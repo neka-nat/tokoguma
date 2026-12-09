@@ -78,7 +78,7 @@ def purchased() -> list[dict]:
     add("制御", "Raspberry Pi 5 (8 GB)", "85×56 mm, 取付穴 58×49 M2.5", 1, 46, "")
     add("制御", "Raspberry Pi Active Cooler", "純正", 1, 20, "")
     add("制御", "microSD カード", "64 GB A2", 1, 1, "")
-    add("制御", "RobStride USB-CAN HUB V03", "USB2.0 Type-C → CAN×5 (SocketCAN/gs_usb), 65×55 mm", 1, 25, "CAN1,2,4,5=脚, CAN3=電源ボード")
+    add("制御", "RobStride USB-CAN HUB V03", "USB2.0 Type-C → CAN×5, 65×55 mm (ドライバ方式は要確認)", 1, 25, "CAN1,2,4,5=脚, CAN3=電源ボード")
     add("制御", "Adafruit BNO085 (#4754)", "9軸IMU, I2C (STEMMA QT)", 1, 3, "")
     add("機構", "深溝玉軸受 608ZZ", "8×22×7", 8, 12, "膝 2個/脚")
     add("機構", "ロッドエンド M6 メネジ", "ISO 12240-4 Kシリーズ 穴径6, 球幅9 (PHS6 相当), 右ねじ", 8, 25, "プッシュロッド両端")

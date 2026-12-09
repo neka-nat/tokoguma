@@ -165,3 +165,54 @@ def robot_clashes(pose, tol: float = 1.0, legs=("FL", "FR", "RL", "RR"), body: d
                 if vol > tol:
                     out.append((f"{na}.{ka}", f"{nb}.{kb}", vol))
     return out
+
+
+# ---------------------------------------------------------------------------
+# Assembly-path checks: can every part reach its seat along the direction
+# shown in the assembly guide without passing through another part?
+# ---------------------------------------------------------------------------
+def assembly_path_checks(tol: float = 1.0, verbose: bool = True) -> list:
+    from . import guide_steps as GS
+
+    LB = GS.leg_bodies()
+    BP = GS.body_printed()
+    EL = GS.elec()
+    U2 = GS.U2
+    in_assy = ["yoke_in", "M_HAA", "M_HFE", "thigh", "knee_brg_1", "knee_brg_2"]
+    out_assy = ["yoke_out", "M_KFE", "crank", "rod", "crank_pin"]
+    body = ["tub_rear", "tub_front", "bulkhead_front", "bulkhead_rear", "cable_tray"]
+    cases = [
+        # (label, moving shapes, direction of the pull-back, distances, static shapes)
+        ("A1 HAA motor from the front", [LB["M_HAA"]], (1, 0, 0), (5, 10, 25, 50, 90, 125), [LB["yoke_in"]]),
+        ("A2 HFE motor from inboard", [LB["M_HFE"]], (0, -1, 0), (5, 10, 25, 50, 90, 125), [LB["yoke_in"], LB["M_HAA"]]),
+        ("A3 thigh onto the HFE flange", [LB["thigh"], LB["knee_brg_1"], LB["knee_brg_2"]], (0, 1, 0), (4, 10, 25, 50, 72), [LB["yoke_in"], LB["M_HAA"], LB["M_HFE"]]),
+        ("A4 yoke_out onto the KFE motor", [LB["yoke_out"]], (0, -1, 0), (5, 10, 25, 50, 78), [LB["M_KFE"]]),
+        ("A4 crank onto the KFE flange", [LB["crank"]], (0, -1, 0), (4, 10, 25, 62), [LB["M_KFE"], LB["yoke_out"]]),
+        ("A5 rod onto the crank pin", [LB["rod"]], (0, -1, 0), (2, 10, 25, 40), [LB["M_KFE"], LB["yoke_out"], LB["crank"]]),
+        ("A6 outer unit onto yoke_in", [LB[k] for k in out_assy], (0, 1, 0), (2, 5, 10, 20, 35, 50, 70, 90, 110), [LB[k] for k in in_assy]),
+        ("A7 shank onto the knee", [LB["shank"]], U2, (3, 8, 15, 25, 40, 64), [LB[k] for k in in_assy + out_assy]),
+        ("B1 battery adapter from above", [EL["adapter"]], (0, 0, 1), (2, 10, 30, 60, 105), [BP["tub_rear"]]),
+        ("B1 cable tray from the front", [BP["cable_tray"]], (1, 0, 0), (3, 10, 30, 60, 105), [BP["tub_rear"], EL["adapter"], EL["fuse"]]),
+        ("B2 tub_front to tub_rear", [BP["tub_front"]], (1, 0, 0), (2, 10, 40, 85), [BP["tub_rear"], BP["cable_tray"]]),
+        ("B3 power board from above", [EL["power_board"]], (0, 0, 1), (2, 10, 30, 60, 100), [BP["tub_rear"], BP["tub_front"]]),
+        ("B3 resistor from inside", [EL["resistor"]], (0, 1, 0), (3, 10, 30, 60), [BP["tub_rear"], BP["tub_front"], EL["power_board"]]),
+        ("B4 bulkheads from the ends", [BP["bulkhead_front"]], (1, 0, 0), (2, 10, 70), [BP["tub_front"], EL["power_board"]]),
+        ("B7 deck with boards from above", [BP["deck"], EL["rpi5"], EL["can_hub"], EL["dcdc"], EL["imu"]], (0, 0, 1), (2, 5, 10, 20, 30, 45, 60, 80, 95),
+         [BP[k] for k in body] + [EL["power_board"], EL["resistor"]]),
+        ("B9 lids from above", [BP["lid_front"], BP["lid_rear"]], (0, 0, 1), (2, 20, 78), [BP[k] for k in body] + [BP["deck"], EL["rpi5"], EL["can_hub"], EL["dcdc"], EL["imu"]]),
+        ("B9 battery from the left", [EL["battery"]], (0, 1, 0), (5, 20, 50, 100, 175), [BP[k] for k in body] + [BP["lid_rear"], BP["lid_front"], EL["fuse"]]),
+    ]
+    bad = []
+    for label, moving, d, dists, static in cases:
+        worst = 0.0
+        for dist in dists:
+            for mv in moving:
+                shifted = Pos(d[0] * dist, d[1] * dist, d[2] * dist) * mv
+                for st in static:
+                    vol = clash_volume(shifted, st)
+                    if vol > tol:
+                        worst = max(worst, vol)
+                        bad.append((label, dist, vol))
+        if verbose:
+            print(f"  {label:34s}: {'OK' if worst <= tol else f'CLASH {worst:.0f} mm3'}  ({len(dists)} positions)")
+    return bad

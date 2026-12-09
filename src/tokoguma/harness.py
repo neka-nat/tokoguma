@@ -118,7 +118,8 @@ def leg_harnesses(name: str) -> list:
         split = (18.0, 77.0, 2.0)
         pwr = [split, (p_pwr[0] + 6.0, 77.0, -22.0), (p_pwr[0], 68.0, -33.0), pwr_end]
         can = [split, (60.0, 77.0, 4.0), (100.0, 70.0, 0.0), can_end]
-    trunk_pts = lambda haa: list(reversed(_leg_trunk_pts(name, haa))) + [notch_out] + inside + [split]  # noqa: E731
+    # plug -> over the R plate -> bulkhead notch -> inside the body -> split point
+    trunk_pts = lambda haa: _leg_trunk_pts(name, haa) + [notch_out] + inside + [split]  # noqa: E731
     trunk = Segment("trunk", list(reversed(trunk_pts(0.0))), "16AWG x2 (赤/黒) + 24AWG ツイストペア (CAN H/L), 編組スリーブ", tails=PLUG_TAIL)
     extra = {"trunk": max(sum(math.dist(p, q) for p, q in zip(pp[:-1], pp[1:])) for pp in (trunk_pts(-lg.haa_range), trunk_pts(lg.haa_range)))}
     w1 = Harness(
@@ -178,18 +179,18 @@ def body_harnesses() -> list:
     out.append(Harness(
         "W11", "プリチャージ抵抗", "電源ボード PRE/DIS_R", "50W抵抗 両端子", "ねじ端子(棒端子) ⇔ 丸端子/はんだ",
         [
-            Segment("R-a", [(pre[0], pre[1] - 4.0, pre[2]), (pre[0] - 4.0, -68.0, -28.0), (20.0, -72.0, -10.0), ra], "18AWG", tails=10.0, kind="aux"),
-            Segment("R-b", [(pre[0], pre[1] - 4.0, pre[2]), (pre[0] + 4.0, -68.0, -28.0), (50.0, -72.0, -10.0), rb], "18AWG", tails=10.0, kind="aux"),
+            Segment("R-a", [(pre[0], pre[1] - 4.0, pre[2]), (pre[0] - 4.0, -68.0, -28.0), (lay.RES_XC - 27.0, -70.0, -10.0), ra], "18AWG", tails=10.0, kind="aux"),
+            Segment("R-b", [(pre[0], pre[1] - 4.0, pre[2]), (pre[0] + 6.0, -68.0, -28.0), (lay.RES_XC + 26.0, -70.0, -10.0), rb], "18AWG", tails=10.0, kind="aux"),
         ], slack=10.0, note="デッキ右縁の切欠きを通す",
     ))
     out.append(Harness(
         "W12", "12V → DC-DC", "電源ボード 12V (Micro-Fit 3.0 2P)", "DC-DC VIN/GND", "Micro-Fit 3.0 2Pレセプタクル ⇔ はんだ",
-        [Segment("12V", [(v12[0], v12[1] - 12.0, v12[2]), (62.0, -68.0, -30.0), (62.0, -70.0, -12.0), (80.0, -72.0, -9.0), (vin[0], vin[1], -9.0)], "20AWG x2", tails=10.0, kind="aux")],
-        slack=10.0,
+        [Segment("12V", [(v12[0], v12[1] - 12.0, v12[2]), (78.0, -68.0, -30.0), (78.0, -69.0, -13.0), (30.0, -58.0, -13.0), (14.0, -30.0, -13.0), (12.0, 3.0, -13.0), (vin[0], vin[1], -11.5)], "20AWG x2", tails=10.0, kind="aux")],
+        slack=10.0, note="デッキ右縁の切欠きから上がり、Pi の下(スペーサ高さ 6 mm のすき間)を通す",
     ))
     out.append(Harness(
         "W13", "5V → Raspberry Pi", "DC-DC VOUT/GND", "Pi GPIO pin 2,4 (5V) / 6 (GND)", "はんだ ⇔ 2.54mm 2x2 QIハウジング",
-        [Segment("5V", [(vout[0], vout[1], -9.0), (88.0, -60.0, 5.0), (60.0, -40.0, 14.0), (12.0, -10.0, 13.0), (g5[0], g5[1], g5[2] + 8.0)], "20AWG x2 (5V線は2本並列推奨)", tails=10.0, kind="aux")],
+        [Segment("5V", [(vout[0], vout[1], -11.5), (15.0, 5.0, -12.5), (9.5, 3.5, -2.0), (g5[0], g5[1], g5[2] + 8.0)], "20AWG x2 (5V線は2本並列推奨)", tails=10.0, kind="aux")],
         slack=10.0, note="Pi 5 は EEPROM 設定 PSU_MAX_CURRENT=5000 とする",
     ))
     out.append(Harness(

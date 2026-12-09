@@ -5,6 +5,7 @@ Command line (``uv run tokoguma <command>``):
     build   export STEP / STL / GLB / BOM CSV into ./out
     check   run the interference checks over the joint range
     info    print the main dimensions and the mass budget
+    guide   render the illustrated assembly guide (docs/assembly.md, needs Blender)
 """
 
 from __future__ import annotations
@@ -121,6 +122,10 @@ def check() -> None:
         print(f"[{time.time() - t0:5.1f}s] robot pose '{label}': {len(cl)} clashes")
         for a, b, v in cl:
             print(f"     {a} x {b} = {v:.0f} mm3")
+    print("assembly paths (parts moved along the directions shown in docs/assembly.md):")
+    ap = ck.assembly_path_checks()
+    total += len(ap)
+    print(f"[{time.time() - t0:5.1f}s] assembly-path check: {len(ap)} clashes")
     print("TOTAL CLASHES:", total)
 
 
@@ -141,6 +146,10 @@ def main() -> None:
         check()
     elif cmd == "info":
         info()
+    elif cmd == "guide":
+        from .guide_doc import write_doc
+
+        write_doc(Path("docs") / "assembly.md", Path("out") / "guide", force="--force" in sys.argv)
     else:
         print(__doc__)
         raise SystemExit(2)

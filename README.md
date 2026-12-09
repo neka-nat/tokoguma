@@ -16,7 +16,7 @@
 ## ドキュメント
 
 - [docs/design.md](docs/design.md) — 設計書 (部品選定理由、機構、負荷見積り、造形条件、検証、既知の制約)
-- [docs/assembly.md](docs/assembly.md) — 組立手順
+- [docs/assembly.md](docs/assembly.md) — **図解の組立手順書**(工程ごとの分解図 + 部品表 + 確認項目) ※図も本文も自動生成
 - [docs/harness.md](docs/harness.md) — 配線系統と経路
 - [docs/bom.md](docs/bom.md) — BOM (造形品 / 購入品 / ねじ類 / **ハーネス切断長**) ※自動生成
 
@@ -38,7 +38,8 @@ uv sync
 uv run tokoguma info     # 主要寸法と質量見積り
 uv run tokoguma build    # STEP / STL / GLB / BOM / docs/bom.md を再生成 (約1分)
 uv run tokoguma check    # 関節可動範囲での干渉チェック (約5分)
-./tools/render_all.sh                  # docs/img のレンダリング (Blender 4 以降)
+uv run tokoguma guide    # 図解の組立手順書 docs/assembly.md と docs/img/assembly を再生成 (Blender 4 以降、約7分)
+./tools/render_all.sh    # docs/img の外観レンダリング (Blender 4 以降)
 ```
 
 寸法を変えるときは `src/tokoguma/params.py` を編集して `build` → `check` を実行する。BOM・ハーネス長・STL はすべて追従する。
@@ -57,6 +58,9 @@ uv run tokoguma check    # 関節可動範囲での干渉チェック (約5分)
 | `harness.py` | ハーネス経路の定義、長さ算出、3D モデル |
 | `bom.py` | BOM 生成 |
 | `checks.py` | 干渉チェック |
+| `guide.py` | 組立図の基盤 (分解シーン → Blender レンダリング → バルーン・矢印の合成) |
+| `guide_steps.py` | 組立手順の定義 (工程ごとのシーンと本文) |
+| `guide_doc.py` | `docs/assembly.md` の生成 |
 
 ## 出典
 

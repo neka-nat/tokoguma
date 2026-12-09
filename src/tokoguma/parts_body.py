@@ -110,8 +110,8 @@ def tub_rear():
     body = fuse(body)
 
     holes = [
-        prism_xz(Polygon((b.x_ti0, b.z_floor), (b.x_ti1, b.z_floor), (b.x_ti1, b.tunnel_top - 10.0), (b.x_ti1 - 10.0, b.tunnel_top),
-                         (b.x_ti0 + 10.0, b.tunnel_top), (b.x_ti0, b.tunnel_top - 10.0), align=None), b.y_in - 1, W2 + 1),   # battery opening (left wall), chamfered top
+        prism_xz(Polygon((b.x_ti0, b.z_floor), (b.x_ti1, b.z_floor), (b.x_ti1, b.tunnel_top - 5.0), (b.x_ti1 - 5.0, b.tunnel_top),
+                         (b.x_ti0 + 5.0, b.tunnel_top), (b.x_ti0, b.tunnel_top - 5.0), align=None), b.y_in - 1, W2 + 1),   # battery opening (left wall); C5 corners clear the battery's rounded top edges
         box(b.x_ti1 - 1, xj + 1, -70.0, 70.0, b.tunnel_top + b.tray_t, b.z_rim + 1),  # cable duct through the joint wall
         box(b.x_ti1 - 1, xj + 1, -b.y_in + 0.5, b.y_in - 0.5, b.tunnel_top, b.tunnel_top + b.tray_t + 0.3),  # tray ledge
         box(b.x_ti1 - 1, xj + 1, -80.0, -62.0, b.z_floor + 3.0, b.z_floor + 19.0),    # battery lead pass-through
@@ -178,7 +178,7 @@ def tub_front():
         for i in range(6):
             x = 20.0 + 14.0 * i
             y0, y1 = (b.y_in - 1, W2 + 1) if sy > 0 else (-W2 - 1, -b.y_in + 1)
-            if sy < 0 and 0.0 < x < 60.0:
+            if sy < 0 and lay.RES_XC - 36.0 < x < lay.RES_XC + 36.0:
                 continue                                   # the pre-charge resistor sits here
             holes.append(box(x - 2.0, x + 2.0, y0, y1, 24.0, 44.0))
     # floor vents under the power board
@@ -192,20 +192,27 @@ def tub_front():
 # ---------------------------------------------------------------------------
 @lru_cache(maxsize=None)
 def deck():
+    """Electronics deck.  The main plate stays inside |y| <= DECK_HALF_W so that
+    it passes every block on the side walls when lowered in from above; only
+    four ears reach the wall, at the posts."""
     z0, z1 = b.deck_z, b.deck_z + b.deck_t
-    body = box(-4.0, 110.0, -(b.y_in - 0.5), b.y_in - 0.5, z0, z1)
+    ye = lay.DECK_HALF_W
+    parts = [box(-4.0, 109.0, -ye, ye, z0, z1)]
+    for x, y in lay.DECK_POSTS:
+        sy = 1.0 if y > 0 else -1.0
+        parts.append(box(x - 5.0, x + 4.5, sy * (ye - 1.0), sy * (b.y_in - 0.5), z0, z1))
+    body = fuse(parts)
     holes = [
-        box(10.0, 70.0, 72.0, b.y_in + 1, z0 - 1, z1 + 1),      # left edge: branch power cables come up here
-        box(10.0, 64.0, -b.y_in - 1, -64.0, z0 - 1, z1 + 1),    # right edge: pre-charge resistor / XT60 lead
-        box(86.0, 111.0, -22.0, 60.0, z0 - 1, z1 + 1),          # front: CAN / E-stop / USB cables
+        box(lay.RES_XC - 34.0, lay.RES_XC + 36.0, -ye - 1, -64.0, z0 - 1, z1 + 1),   # right edge: passes the resistor, W11 / W12 come up here
+        box(86.0, 111.0, -22.0, 60.0, z0 - 1, z1 + 1),                              # front: CAN / E-stop / USB cables
     ]
     for x, y in lay.DECK_POSTS:
         holes.append(cyl_z(f.clear_m3, z0 - 1, z1 + 1, x, y))
     for name, d in (("rpi5", f.clear_m25), ("can_hub", f.clear_m3), ("dcdc", f.clear_m2), ("imu", f.clear_m25)):
         for x, y in lay.hole_xy(name):
             holes.append(cyl_z(d, z0 - 1, z1 + 1, x, y))
-    # cable-tie slots
-    for x, y in ((6.0, 20.0), (6.0, -20.0), (40.0, 4.0), (70.0, 4.0), (30.0, -62.0), (75.0, -62.0)):
+    # cable-tie slots (pairs)
+    for x, y in ((40.0, 4.0), (70.0, 4.0), (30.0, -60.0), (72.0, -60.0), (-1.0, 0.0)):
         holes.append(box(x - 2.0, x + 2.0, y - 1.1, y + 1.1, z0 - 1, z1 + 1))
         holes.append(box(x - 2.0, x + 2.0, y + 4.9, y + 7.1, z0 - 1, z1 + 1))
     return cut(body, holes)

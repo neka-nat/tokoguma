@@ -16,13 +16,14 @@ b, e = P.body, P.el
 
 # --- locations (model frame -> body frame) ---------------------------------
 PB_X0, PB_Y0 = 104.0, -45.0                     # board corner (u=0, v=0); u -> +y, v -> -x
+RES_XC = 46.0                                   # pre-charge resistor centre (right wall); clear of the rear deck ear
 LOC = {
     "power_board": Pos(PB_X0, PB_Y0, b.z_floor + e.pb_standoff) * Rot(0, 0, 90),
     "rpi5": Pos(-2.0, -55.0, b.deck_z + b.deck_t + 6.0),
     "can_hub": Pos(85.0, 7.0, b.deck_z + b.deck_t + 6.0) * Rot(0, 0, 90),
-    "dcdc": Pos(84.0, -80.0, b.deck_z + b.deck_t + 4.0),
+    "dcdc": Pos(2.0, 8.0, b.deck_z + b.deck_t + 4.0),          # next to the Pi GPIO header (short 5 V lead)
     "imu": Pos(-2.0, 40.0, b.deck_z + b.deck_t + 5.0),
-    "resistor": frame((27.0, -b.y_in + 2.5, 6.0), x_dir=(1, 0, 0), z_dir=(0, 1, 0)),
+    "resistor": frame((RES_XC, -b.y_in + 2.5, 6.0), x_dir=(1, 0, 0), z_dir=(0, 1, 0)),
     "estop": Pos(60.0, 30.0, b.z_top),
 }
 # battery stack in the tunnel (battery slides along -y, rails down)
@@ -62,8 +63,8 @@ def ports() -> dict:
     out["IMU_QT"] = (world("imu", (0.2, 11.3, 3.0)), world_dir("imu", (-1, 0, 0)))
     out["ADAPTER"] = ((BATT_XC, BATT_Y_LEAD - 4.0, b.z_floor + 9.0), (0, -1, 0))
     out["ESTOP"] = ((60.0, 30.0, b.z_top - 30.0), (0, 0, -1))
-    out["RES_A"] = ((27.0 - 30.0, -b.y_in + 10.0, 6.0), (-1, 0, 0))
-    out["RES_B"] = ((27.0 + 30.0, -b.y_in + 10.0, 6.0), (1, 0, 0))
+    out["RES_A"] = ((RES_XC - 30.0, -b.y_in + 10.0, 6.0), (-1, 0, 0))
+    out["RES_B"] = ((RES_XC + 30.0, -b.y_in + 10.0, 6.0), (1, 0, 0))
     return out
 
 
@@ -96,10 +97,13 @@ def lid_screws(part: str) -> list[tuple[float, float]]:
     yi = b.y_in - 4.5
     xb = 0.5 * b.length - 4.0
     if part == "front":
-        return [(xb, -70.0), (xb, -20.0), (xb, 20.0), (xb, 70.0), (50.0, -yi), (50.0, yi), (5.0, -yi), (5.0, yi)]
+        return [(xb, -70.0), (xb, -20.0), (xb, 20.0), (xb, 70.0), (50.0, -yi), (50.0, yi), (27.0, -yi), (27.0, yi)]
     return [(-xb, -70.0), (-xb, -20.0), (-xb, 20.0), (-xb, 70.0), (b.x_joint + 5.0, -yi), (b.x_joint + 5.0, yi), (b.x_t0 - 5.0, -yi), (b.x_t0 - 5.0, yi)]
 
 
-DECK_POSTS = [(2.0, -(b.y_in - 4.5)), (2.0, b.y_in - 4.5), (104.0, -(b.y_in - 4.5)), (104.0, b.y_in - 4.5)]
+# Deck posts: nothing may overhang them (lid-screw blocks, bulkhead-screw blocks,
+# resistor), otherwise the deck cannot be lowered in from above.
+DECK_POSTS = [(4.0, -(b.y_in - 4.5)), (4.0, b.y_in - 4.5), (103.0, -(b.y_in - 4.5)), (103.0, b.y_in - 4.5)]
+DECK_HALF_W = 72.0          # main deck plate: clear of every block on the side walls
 TRAY_SCREWS = [(b.x_ti1 + 4.0, -40.0), (b.x_ti1 + 4.0, 40.0), (-90.0, -(b.y_in - 4.5)), (-34.0, -(b.y_in - 4.5))]
-RES_HOLES = [(27.0 + sx * e.res_hole_pitch[0] / 2, 6.0 + sz * e.res_hole_pitch[1] / 2) for sx in (-1, 1) for sz in (-1, 1)]
+RES_HOLES = [(RES_XC + sx * e.res_hole_pitch[0] / 2, 6.0 + sz * e.res_hole_pitch[1] / 2) for sx in (-1, 1) for sz in (-1, 1)]
