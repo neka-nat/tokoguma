@@ -1,4 +1,4 @@
-"""PWR1 Rev 0.1. Robot X = 150 − KiCad X, robot Y = KiCad Y − 100.
+"""PWR1 Rev 0.2. Robot X = 150 − KiCad X, robot Y = KiCad Y − 100.
 
 The board is rotated 180° relative to PDB1. The placement table uses robot
 coordinates in mm and original top-view KiCad angles. tools/export_pwr1.py
@@ -122,6 +122,7 @@ _GAUGES = {
     "LED_0805_2012Metric": (2.1, 1.4, 1.3),
     "R_2512_6332Metric": (6.8, 3.6, 1.0),
     "D_SOD-123F": (3.8, 1.9, 1.3),
+    "D_SMB": (5.6, 3.95, 2.6),
     "D_SMC": (8.3, 6.2, 2.8),
     "NANO2_885": (10.86, 4.78, 4.8),
     "S07K17": (9, 3.6, 13),
@@ -132,6 +133,9 @@ _GAUGES = {
 
 def _gauge(p):
     """Centre offsets and maximum envelope. Includes plugs on J7 to J10."""
+    if p.package == "TO-263-3_TabPin2":
+        # KiCad's asymmetric reference spans u = -10.2 .. +6.45 at the courtyard.
+        return -1.875, 0, *_GAUGES["TO-263-3"]
     if p.ref == "J7":
         return 1.98, 0, 10.0, 10.5, 17
     if p.ref in ("J8", "J9", "J10"):

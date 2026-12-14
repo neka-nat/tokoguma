@@ -12,6 +12,10 @@ from .files import write_csv
 POWER = (
     "t_us",
     "bat_v",
+    "block_v",
+    "ks_v",
+    "mid_v",
+    "pre_v",
     "bus_v",
     "branch_v",
     "kfe_v",
@@ -19,10 +23,12 @@ POWER = (
     "branch_a",
     "w11_v",
     "w11_a",
+    "assist_a",
     "rd_v",
     "rd_a",
     "pi_v",
     "aux12_v",
+    "ts_open",
     "stop",
     "drive",
     "reset",
@@ -41,7 +47,11 @@ LEG = (
     "socket_c",
     "yoke_c",
 )
-THERMAL = ("t_s", "w11_c", "rd_c", "pwr1_c", "relay_c", "plate_c", "converter_c", "terminal_c", "ambient_c")
+THERMAL = (
+    "t_s", "w11_c", "rd1_c", "rd2_c", "rd3_c", "rd4_c", "pwr1_c", "relay_c",
+    "plate_c", "ts1_c", "ts2_c", "ts3_c", "ts4_c", "ts5_c", "converter_c",
+    "terminal_c", "cap_c", "ambient_c",
+)
 SCHEMAS = {"power": POWER, "leg": LEG, "thermal": THERMAL}
 
 
@@ -107,11 +117,17 @@ def inspect_power(path, *, voltage_error, max_gap, stop_limit=None):
     latched = armed = False
     delays = []
     n = 0
+    i2t = {"battery": 0, "branch": 0, "assist": 0, "rd": 0}
     for n, row in enumerate(samples(path, POWER), 1):
         t = row["t_us"]
-        if any(row[k] not in (0, 1) for k in ("stop", "drive", "reset", "start")):
+        if any(row[k] not in (0, 1) for k in POWER[-5:]):
             raise ValueError("flags must be 0 or 1")
-        for k in POWER[1:-4]:
+        # A single open TS switch acts as a stop even with the button released.
+        row["stop_request"] = row["stop"] or row["ts_open"]
+        row["q1_vds_v"] = row["block_v"] - row["bat_v"]
+        row["u1_diff_v"] = row["ks_v"] - row["bat_v"]
+        row["r76_v"] = row["block_v"] - row["ks_v"]
+        for k in (*POWER[1:-5], "q1_vds_v", "u1_diff_v", "r76_v"):
             high[k] = max(row[k], high.get(k, -math.inf))
             low[k] = min(row[k], low.get(k, math.inf))
         watts = _power(row)
@@ -120,22 +136,24 @@ def inspect_power(path, *, voltage_error, max_gap, stop_limit=None):
             last_gap = max(gap, last_gap)
             if gap > max_gap:
                 issues.add("sampling_gap")
+            for key, signal in (("battery", "bat_a"), ("branch", "branch_a"), ("assist", "assist_a"), ("rd", "rd_a")):
+                i2t[key] += 0.5 * (prev[signal] ** 2 + row[signal] ** 2) * gap * 1e-6
             for k, value in watts.items():
                 energy[k] = energy.get(k, 0) + 0.5 * (value + previous_power[k]) * gap * 1e-6
         else:
             begin = t
-            if row["stop"]:
+            if row["stop_request"]:
                 issues.add("missing_pretrigger")
 
-        if row["stop"]:
-            if prev and not prev["stop"]:
+        if row["stop_request"]:
+            if prev and not prev["stop_request"]:
                 if not prev["drive"]:
                     issues.add("stop_without_prior_drive")
                 stopped_at = t
                 release = reset = None
                 armed = False
             latched = True
-        elif prev and prev["stop"]:
+        elif prev and prev["stop_request"]:
             release = t
             if stopped_at is not None:
                 issues.add("release_before_drive_off")
@@ -145,10 +163,10 @@ def inspect_power(path, *, voltage_error, max_gap, stop_limit=None):
 
         if latched and prev:
             if row["drive"] and not prev["drive"]:
-                if not armed or row["stop"]:
+                if not armed or row["stop_request"]:
                     issues.add("unexpected_restart")
                 latched = armed = False
-            elif not row["drive"] and not row["stop"] and release is not None:
+            elif not row["drive"] and not row["stop_request"] and release is not None:
                 if row["reset"] and not prev["reset"] and t > release:
                     reset = t
                 if row["start"] and not prev["start"] and reset is not None and t > reset:
@@ -156,7 +174,7 @@ def inspect_power(path, *, voltage_error, max_gap, stop_limit=None):
         prev, previous_power = row, watts
     if n < 2:
         raise ValueError("need at least two measured samples")
-    if not all(math.isfinite(x) for x in (*energy.values(), t - begin)):
+    if not all(math.isfinite(x) for x in (*energy.values(), *i2t.values(), t - begin)):
         raise ValueError("non-finite integrated result")
     if stop_limit is not None:
         if not delays or stopped_at is not None or release is None or t <= release:
@@ -170,6 +188,17 @@ def inspect_power(path, *, voltage_error, max_gap, stop_limit=None):
             issues.add(f"over_target_{k}")
         if low[k] < -voltage_error:
             issues.add(f"negative_voltage_{k}")
+    if low["u1_diff_v"] - 2 * voltage_error <= -5 or high["u1_diff_v"] + 2 * voltage_error >= 75:
+        issues.add("U1_differential_limit")
+    if low["bat_v"] - voltage_error <= -65 or high["bat_v"] + voltage_error >= 70:
+        issues.add("U1_input_limit")
+    if high["q1_vds_v"] + 2 * voltage_error >= 150:
+        issues.add("Q1_VDS_limit")
+    if (high["ks_v"] + voltage_error > 65 or high["u1_diff_v"] + 2 * voltage_error > 70
+            or low["bat_v"] - voltage_error < -60 or high["bat_v"] + voltage_error > 65):
+        issues.add("U1_operating_limit")
+    if high["r76_v"] - 2 * voltage_error > 0.1 or low["r76_v"] + 2 * voltage_error < -0.1:
+        issues.add("sense_clamp_review")
     if low["bat_a"] < 0:
         issues.add("source_reverse_current_review")
     # Review peak samples. Fuse operation also depends on pulse time, heat
@@ -190,6 +219,7 @@ def inspect_power(path, *, voltage_error, max_gap, stop_limit=None):
         "high": high,
         "low": low,
         "energy": energy,
+        "integral_A2s": i2t,
         "stop_delays_us": delays,
         "issues": sorted(issues),
     }
@@ -216,6 +246,11 @@ def inspect_slow(path, kind):
         "low": low,
         "issues": [],
     }
+    if kind == "thermal":
+        report["hottest_switch_C"] = max(high[f"ts{i}_c"] for i in range(1, 6))
+        report["hottest_resistor_C"] = max(high[k] for k in ("w11_c", "rd1_c", "rd2_c", "rd3_c", "rd4_c"))
+        if high["plate_c"] >= 55 or high["pwr1_c"] >= 48 or report["hottest_switch_C"] >= 55:
+            report["issues"].append("thermal_trip_region_review")
     if kind == "leg":
         if any(abs(v[k]) > 1 for v in (start, row) for k in ("fz_n", "fy_n")):
             report["issues"].append("unloaded_endpoints_missing")

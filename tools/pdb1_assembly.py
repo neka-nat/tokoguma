@@ -63,7 +63,7 @@ def components(bom, netlist, pads, pin_net):
                 note = {
                     "01": f"PWR1からXT{section}経由（基板表記PB M{section}）。1 BUS＋、2 RTN。",
                     "02": "脚側のモータ3台へ。1 BUS＋、2 RTN。",
-                    "03": "外付け抵抗専用。1 BUS＋、2 SW。2番はRTNに接続しないこと。",
+                    "03": "RD専用。2 Ω、14 AWG。1 BUS＋、2 SW。2番はRTNに接続しないこと。",
                 }[ref[-2:]]
         yield {
             "ref": ref,
@@ -115,7 +115,7 @@ def generate(tmp, board, cli, pads, nets, vias):
     )
     parts = list(components(board.with_name("bom.csv"), tmp / "PDB1.xml", pads, nets))
     counts = [sum(p["scope"] == s and bool(p["mpn"]) for p in parts) for s in SECTIONS]
-    if counts != [4, 22, 22, 22, 22] or len(parts) != 124:
+    if counts != [4, 24, 24, 24, 24] or len(parts) != 132:
         raise ValueError("Unexpected PDB1 population")
     populate(tmp / "PDB1-population.csv", parts)
     drawings = {k: plot(plots / ("PDB1-" + k.replace(".", "_") + ".svg")) for k in LAYERS}

@@ -18,7 +18,7 @@ from tokoguma.onboard import pdb1, pwr1, radiator, wiring
 INK, DIM, RULE = "#102f45", "#425f72", "#c2d2da"
 MINT, TEAL, BLUE = "#e3f5f2", "#006d63", "#195984"
 AMBER, RUST, GRAY, WHITE = "#fff0db", "#ac3e17", "#eef4f7", "#ffffff"
-PAGES = 7
+PAGES = 8
 
 
 class Drawing:
@@ -80,7 +80,7 @@ class Drawing:
         self.c.addOutlineEntry(title, str(self.number))
         self.rect(0, 0, 297, 210, WHITE)
         self.rect(12, 10, 2, 12, TEAL)
-        self.text(18, 12, "TOKOGUMA   /   PWR1  +  PDB1     REV 0.1", 3.1, TEAL)
+        self.text(18, 12, "TOKOGUMA   /   PWR1  +  PDB1     REV 0.2", 3.1, TEAL)
         self.text(18, 21.8, title, 6)
         self.text(242, 13, f"電装図   {self.number:02} / {PAGES:02}", 3.5, DIM)
         self.text(242, 21, "無通電の組立照合用", 3.5, RUST)
@@ -110,7 +110,7 @@ def overview(d):
 
     d.text(12, 44, "01  駆動電源", 3.9, BLUE)
     d.text(211, 44, "脚別ヒューズの下流で回生を消費", 3.25, RUST)
-    unit(12, 49, 39, "10S 電池", "BMS ＋ FMAIN")
+    unit(12, 49, 39, "10S 電池", "BMS ＋ FMAIN候補20 A")
     unit(61, 49, 45, "PWR1  J1", "逆流対策・電流検出")
     unit(121, 49, 23, "K1", "主接点 A", MINT, TEAL)
     unit(159, 49, 23, "K2", "主接点 B", MINT, TEAL)
@@ -130,13 +130,13 @@ def overview(d):
     d.path([(216, 67), (216, 80)], BLUE)
     unit(198, 80, 36, "C11～14", "1.5 mF ＋ 10 kΩ")
     d.path([(265, 67), (265, 80)], RUST, 0.65)
-    unit(246, 80, 39, "Jx03 → RDx", "回生抵抗 4.7 Ω", AMBER, RUST)
-    d.text(239, 104, "分岐ごとに各1個。x は 1～4。", 2.9, DIM, center=True)
+    unit(246, 80, 39, "Jx03 → RDx", "回生抵抗 2 Ω", AMBER, RUST)
+    d.text(242, 104, "XTの脚側にも各1 mFと10 kΩ。x は1～4。", 2.9, DIM, center=True)
 
     d.dot(113, 58, 1, BLUE)
     d.path([(113, 58), (113, 75), (16, 75), (16, 120), (22, 120)], BLUE)
     d.text(22, 85, "02  K1より手前の制御電源", 3.9, BLUE)
-    unit(22, 91, 39, "F5  2 A・J7", "W12 → PDB1 J1")
+    unit(22, 91, 39, "F5  3.15 A・J7", "W12 → PDB1 J1")
     d.path([(16, 100), (22, 100)], BLUE)
     d.dot(16, 100, 0.85, BLUE)
     unit(68, 91, 41, "PDB1  5 V", "J2 → W13 → Pi")
@@ -151,7 +151,7 @@ def overview(d):
 
     d.text(12, 142, "03  停止・復帰と始動", 3.9, BLUE)
     unit(12, 147, 79, "J8  W16   /   停止ボタン 2NC", "接点AでK1、接点BでK2・K3のコイル給電を遮断", AMBER, RUST)
-    unit(97, 147, 74, "J9  W18   /   RESET → START", "放熱板の温度を監視。復帰と始動は別操作。")
+    unit(97, 147, 74, "J9  W18   /   RESET → START", "NTCと常閉TS×5を別々に監視。")
     unit(178, 147, 49, "J10  W19   /   Pi", "監視信号と準備完了の返信")
     unit(233, 147, 52, "U5～9  /  監視・保持", "独立タイマ・許可の消去", MINT, TEAL)
     d.text(12, 176, "停止を解除しただけでは再始動しない。駆動電源の準備完了とモータの動作指令は別。", 3.9, TEAL)
@@ -225,13 +225,13 @@ def lower(d):
     notes(d, 181, 100, [
         "J7　 W12　 2極 VH → 中段J1",
         "J8　 W16　 4極 XH → 停止2回路",
-        "J9　 W18　 5極 XH → 操作・温度",
+        "J9　 W18　 7極 XH → 操作・温度",
         "J10　W19　 6極 XH → Pi。3・4は空き。",
         "J11　ISP　 機体配線なし。治具専用。",
     ])
     heading(d, 181, 140, "取付前に確認")
     notes(d, 181, 148, [
-        "裏面のQ6、F7、U9を床から絶縁する。",
+        "裏面のQ6・Q10、F7、U9を床から絶縁する。",
         "電解コンデンサの上5 mmは空ける。",
     ])
     d.rect(12, 165, 273, 22, MINT, 1.5)
@@ -262,6 +262,11 @@ def middle(d):
     d.text(94, 118, "5 V", 4.5, TEAL, center=True)
     for n, leg in enumerate(pdb1.LEGS, 1):
         sx, sy = (1 if n <= 2 else -1), (1 if n in (1, 4) else -1)
+        plus, minus, _ = pdb1.reservoir(n)
+        x, y = pos((plus[0] + minus[0]) / 2, plus[1])
+        d.dot(x, y, 6.85, MINT)
+        d.text(x, y + 1, f"C{n}06", 3.1, TEAL, center=True)
+        d.text(x+sx*3, y+4.9, "＋", 3, RUST, center=True)
         x, y = pos(43*sx, 27*sy)
         d.text(x, y, leg, 5.5, TEAL, center=True)
         d.text(x, y+6, f"RD{n}", 3.1, DIM, center=True)
@@ -289,7 +294,8 @@ def middle(d):
         d.rect(185, y-6.8, 100, 9, GRAY if i % 2 else MINT)
         d.text(188, y-1, f"{leg}   XT{i} → J{i}01 → J{i}02     RD{i}    {harness.BRANCH[leg][1]}", 3.4)
     notes(d, 186, 158, [
-        "XTは2極。機体側と脚側の発電に注意。",
+        "Cx06は1 mF・80 V。外側の端子が＋。",
+        "XTの両側で残電圧を確認する。",
         "Jx02とハブのCANを脚の線束に合わせる。",
         "W2はHAA-B → HFE-B。",
         "W3はHFE-A → KFE-A。",
@@ -317,7 +323,7 @@ def panel(d):
         "J9 → SM3　 1は共通、2はRESET、3はSTART。",
         "SM3.1は1本圧着。25 mm先のCで共通線を分ける。",
         "両ボタンともCOMと押すと閉じる端子を使う。",
-        "J9の4・5 → 放熱板NTC。蓋を外しても板に残す。",
+        "J9の4・5 → 板上NTC。6・7 → 板裏TS（8枚目）。",
         "結束帯はSMのロック部を避ける。接点端子を絶縁。",
     ], delta=8, limit=125)
     heading(d, 151, 45, "Pi 5  /  物理ピン番号")
@@ -388,6 +394,47 @@ def schedule(d):
     table(12, "主電源・制御電源・停止", ("W10_pack", "W10_in", "W11", "W12", "W13", "W14_USB", "W16", "W16_stop"))
     table(151, "IMU・操作部・監視", ("W17_IMU", "W18", "W18_ntc", "W18_reset", "W18_start", "W19"))
     d.text(12, 186, "FP-AとFP-Bは電池側と機体側。SM3.1~splice.C は共通線の途中で分岐。J10の3・4は空き。各列の長さは仮予長込み。", 3.25, DIM)
+    d.c.showPage()
+    d.page("放熱板  /  温度スイッチと結線表", "機体上面から透視した取付位置。右が前。TSは板の下面、抵抗とNTCは上面。A・Bは照合用の端子名。")
+    table(151, "W18から分かれる常閉回路　24 AWG", tuple(wiring.TAILS))
+    heading(d, 12, 44, "上から見た板の裏面　＋X →")
+    def pos(x, y):
+        return 79 + 0.55 * x, 100 - 0.55 * y
+
+    d.rect(13, 54.35, 132, 91.3, GRAY, 3)
+    for key, (x, y) in radiator.THERMAL.items():
+        x0, y0 = pos(x, y)
+        tag = "W11" if key == "TS5" else "RD" + key[-1]
+        d.rect(x0-15.7, y0-16.5, 31.4, 33, WHITE, 1.4)
+        d.rect(x0-10, y0-5.1, 20, 10.2, TEAL, 1)
+        d.text(x0, y0+1.5, key, 4.1, WHITE, center=True)
+        d.text(x0, y0+(-9 if y>0 else 12), tag+("  4.7 Ω" if key=="TS5" else "  2 Ω"), 3.15, INK, center=True)
+    for name, (start, end, pts) in wiring.TAILS.items():
+        path = [pos(x, y) for x, y in pts]
+        color = BLUE if name != "TS_F" else RUST
+        d.path(path, color, 0.6)
+        for pin, (x, y) in ((start, path[0]), (end, path[-1])):
+            if pin.startswith("TS"):
+                sx, sy = radiator.THERMAL[pin.split(".")[0]]
+                y_edge = pos(sx, sy)[1] + (5.1 if sy > 0 else -5.1)
+                d.path([(x, y), (x, y_edge)], TEAL, 0.45)
+            d.dot(x, y, 0.95, color)
+    d.text(79, 69, "J9.6  →  TS1", 3.25, BLUE, center=True)
+    d.text(79, 76, "J9.7  ←  TS4", 3.25, RUST, center=True)
+    d.text(79, 102, "TS1 → TS2 → TS5 → TS3 → TS4", 3.25, TEAL, center=True)
+    d.text(79, 152, "常閉接点を直列につなぐ。各接点に極性はない。", 3.3, DIM, center=True)
+    heading(d, 151, 102, "取付と配線の確認")
+    notes(d, 151, 111, [
+        "J9.6はsplice.T、J9.7はsplice.0に接続する。",
+        "W18の2本を板の下で分け、接続部を個別に絶縁する。",
+        "TS1～4は各RD、TS5はW11の真下に密着させる。",
+        "端子を板の中央側に向け、線に張力が掛からないようにする。",
+        "NTCはJ9.4とJ9.5へ。TS回路と混ぜない。",
+        "接着と絶縁を確認し、電解コンデンサの上を空ける。",
+    ], limit=134)
+    d.rect(12, 159, 273, 26, AMBER, 1.5)
+    d.text(16, 167, "無通電で照合　　抵抗5個の値、放熱板との絶縁、J9.6～7間の導通、各接点の開放で導通が切れることを確かめる。", 3.35, RUST)
+    d.text(16, 177, "スイッチの短絡と板からの剥離は配線だけでは検知できない。実際の作動温度と停止時間は別途評価する。", 3.35, RUST)
     if rows or lengths:
         raise ValueError("Unlisted harness")
     d.c.showPage()

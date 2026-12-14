@@ -1,5 +1,6 @@
 """PWR1 integration checks without instruments, GPIO or a connected motor."""
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -10,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from electronics.PWR1.firmware import host
-from tokoguma.onboard import power, pwr1, wiring
+from tokoguma.onboard import power, protection, pwr1, shunt, wiring
 from tools import export_pwr1 as fab
 
 
@@ -20,17 +21,21 @@ class BoardTests(unittest.TestCase):
         parts = fab.read_bom(fab.SOURCE / "bom.csv")
         fab.check_pins(pwr1.LAYOUT)
         self.assertEqual(Counter(p["type"] for p in parts.values()),
-                         {"SMD": 128, "THT": 18, "WIRE": 6, "NPTH": 6})
+                         {"SMD": 142, "THT": 18, "WIRE": 6, "NPTH": 6})
         for ref, mpn in [
-            ("F1 F2 F3 F4", "0885005.DR"), ("F5 F7", "0885002.DR"), ("F6", "0885001.DR"),
+            ("F1 F2 F3 F4", "0885005.DR"), ("F7", "0885002.DR"), ("F5", "08853.15DR"), ("F6", "0885001.DR"),
             ("C11 C12 C13 C14", "EKZN800ELL152MMP1S"), ("RT1", "NT08104F3435B1F"),
             ("K1 K2 K3", "AHEV2291"), ("U6", "STWD100NXWY3F"), ("U9", "ATMEGA328P-AU"),
             ("U10 U12", "LTV-817-C"), ("U11", "TLV1701AIDBVR"),
-            ("R53 R54 R55 R56", "CRCW25121R80FKEGHP"), ("Q6", "IRF5210STRLPBF"),
+            ("RS1", "WSLP39212L500FEA"), ("R30", "RT0805BRD0717K8L"),
+            ("J9", "B7B-XH-A(LF)(SN)"), ("Q9", "2N7002,215"), ("R64 R67", "RT0805BRD07100KL"),
+            ("D8", "1SMB5944BT3G"), ("R76", "CRCW20101K50FKEFHP"), ("Q1", "IPB048N15N5LFATMA1"),
+            ("D1", "5.0SMDJ43CA"), ("D2", "TPSMB64A-L"),
+            ("R53 R54 R55 R56", "CRCW25121R50FKEGHP"), ("Q6 Q10", "IRF5210STRLPBF"),
         ]:
             self.assertEqual({parts[r]["mpn"] for r in ref.split()}, {mpn})
-        self.assertEqual(parts["C11"]["value"], f"{1000 * power.CAP_MF:g}u 80V")
-        self.assertEqual((power.MIN_MF, power.MAX_MF), (1.2, 1.8))
+        self.assertEqual(parts["C11"]["value"], f"{1000 * shunt.PWR_MF:g}u 80V")
+        self.assertEqual((power.MIN_MF, power.MAX_MF), (2.0, 3.0))
         self.assertEqual(parts["RT1"]["value"], "10k B3435")
         holes = list(pwr1.bores())
         self.assertEqual(len(holes), len({(x, y) for _, _, x, y, _ in holes}))
@@ -55,11 +60,13 @@ class BoardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "bom.csv"
             data = (fab.SOURCE / "bom.csv").read_text()
-            for before, after in (("K1 K2 K3,3", "K1 K2 K3,2"), ("U10 U12", "U10 U10")):
+            for before, after in (("K1 K2 K3,3", "K1 K2 K3,2"), ("U10 U12", "U10 U10"),
+                                  ("2.5m 5W", "2m 5W"), ("08853.15DR", "0885002.DR"),
+                                  ("B7B-XH-A(LF)", "B5B-XH-A(LF)"), ("17.8k", "17.5k")):
                 target.write_text(data.replace(before, after))
                 with self.assertRaises(ValueError):
                     fab.read_bom(target)
-        for ref in ("U1", "U5", "U8", "U11", "U12", "Q6", "F4", "K3", "J10", "R24", "C31", "RT1"):
+        for ref in ("J9", "Q9", "R74", "C44", "U1", "R76", "D8", "U5", "U8", "U11", "U12", "Q6", "Q10", "Q11", "R77", "D9", "C45", "F4", "K3", "J10", "R24", "C31", "RT1"):
             p = pwr1.LAYOUT[ref]
             broken = replace(p, nets=("short", *p.nets[1:]))
             with self.subTest(ref=ref), self.assertRaises(ValueError):
@@ -71,14 +78,16 @@ class BoardTests(unittest.TestCase):
         for ref, old, new in (
             ("C11", 'gr_text "80V"', 'gr_text "100V"'),
             ("F2", 'gr_text "F2  5A"', 'gr_text "F2  7A"'),
-            ("F7", 'gr_text "F7    /    2A"', 'gr_text "F7    /    1A"'),
+            ("F7", 'gr_text "F7 2A"', 'gr_text "F7 1A"'),
+            ("RS1", 'gr_text "RS1  2m5"', 'gr_text "RS1  2m0"'),
+            ("J9", 'gr_text "0   R   S   T   0   H   0"', 'gr_text "0   R   S   T   0"'),
         ):
             with self.subTest(ref=ref), self.assertRaisesRegex(ValueError, "silkscreen " + ref):
                 fab.check_markings(original.replace(old, new, 1), parts)
 
     def test_every_terminal_used_exactly_once(self):
         terms = list(wiring.terminations())
-        self.assertEqual(len(terms), 128)
+        self.assertEqual(len(terms), 136)
         seen = Counter(t[k] for t in terms for k in ("source", "dest"))
         self.assertEqual(
             Counter({k: v for k, v in seen.items() if k.startswith("J")}),
@@ -100,6 +109,59 @@ class BoardTests(unittest.TestCase):
         with patch.dict(pwr1.LAYOUT, {"J8": bad}), self.assertRaisesRegex(ValueError, "J8.2"):
             list(wiring.terminations())
 
+    def test_thermal_path_and_voltage_stress(self):
+        cables = {r["source"]: r["dest"] for r in wiring.terminations()}
+        self.assertEqual(cables["J9.6"], "splice.T")
+        self.assertEqual(cables["J9.7"], "splice.0")
+        src = "splice.T"
+        for n in (1, 2, 5, 3, 4):
+            self.assertEqual(cables[src], f"TS{n}.A")
+            src = f"TS{n}.B"
+        self.assertEqual(cables[src], "splice.0")
+        for r in protection.thermal_loop():
+            if not r["closed"]:
+                self.assertLess(r["open_to_3V_us"], 400)
+            if r["loop_ohm"] == 0.25:
+                self.assertTrue(2 < r["loop_mA"] < 2.5)
+                self.assertLess(r["gate_V"], 0.001)
+        ntc = {r["limit"]: r["nominal_C"] for r in protection.ntc() if r["beta_K"] == 3435}
+        self.assertLess(ntc["board_reset"], ntc["board_trip"])
+        self.assertLess(ntc["plate_reset"], ntc["plate_trip"])
+        risk = {r["case"]: r for r in protection.input_stress()}
+        self.assertLess(risk["residual_reverse"]["D8_open_U1_margin_V"], 0)
+        self.assertEqual(risk["residual_reverse"]["ideal_U1_differential_V"], 62)
+        self.assertAlmostEqual(risk["residual_reverse"]["ideal_D8_mA"], 22 / 1.5)
+        self.assertTrue(all(r["Q1_VDS_margin_V"] > 0 for r in risk.values()))
+        self.assertEqual(risk["D1_negative"]["status"], "LIMIT_REACHED")
+        self.assertEqual(risk["D2_source_present"]["status"], "OUTSIDE_OPERATION")
+        self.assertEqual(risk["D2_source_open"]["status"], "VERIFY_CLAMP")
+        self.assertEqual(risk["full"]["status"], "REVIEW_ONLY")
+        typical = [r for r in protection.sense_clamp() if r["cathode_uA"] == 3.5 and r["R76_ohm"] == 1500]
+        self.assertEqual({r["KS_error_mV"] for r in typical}, {5.25})
+        short = list(protection.assist_short())
+        singles = [r for r in short if r["case"] in ("Q6_short", "Q10_short")]
+        self.assertEqual(len(singles), 72)
+        self.assertTrue(all(r["assist_initial_A"] == 0 and r["K3_initial_A"] < 10 for r in singles))
+        self.assertTrue(all(r["over_K3_inrush"] for r in short if r["case"] == "both_short"))
+        self.assertTrue(any(r["over_F7_nominal_melt"] for r in short))
+        self.assertTrue(all(4.2 < r["EN2_V"] < 5 for r in protection.assist_gates()))
+        self.assertTrue(any(r["below_40A"] is False for r in power.contact_step()))
+
+    def test_fuse_stress_and_published_dc_test_points(self):
+        parts = fab.read_bom(fab.SOURCE / "bom.csv")
+        rows = {r["ref"]: r for r in protection.fuse_loads()}
+        self.assertEqual(rows.keys(), protection.FUSES.keys())
+        for ref, r in rows.items():
+            if ref != "FMAIN":
+                for part in ("F1 F2 F3 F4".split() if ref == "F1..4" else (ref,)):
+                    self.assertEqual(r["part"], parts[part]["mpn"])
+            voltage, current = (
+                (48, 1400) if ref == "FMAIN" else (350, 1500) if ref in ("F6", "F7") else (125, 1500)
+            )
+            self.assertEqual((r["interrupt_test_VDC"], r["interrupt_A"]), (voltage, current))
+            self.assertGreater(voltage, power.FULL_V)
+        self.assertAlmostEqual(rows["F7"]["pulse_fraction"], rows["F7"]["pulse_A2s"] / 4.7)
+
     def test_coils_dividers_and_closing_step(self):
         coils = list(power.auxiliary())
         self.assertEqual(len(coils), 36)
@@ -111,8 +173,8 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(len(sense), 27)
         for r in sense:
             self.assertLess(abs(r["input_V"] - r["scaled_V"]), 0.16)
-            self.assertAlmostEqual(r["U5_over_A"], 10 * r["VCC_V"] / 2.74)
-            self.assertEqual(r["U11_veto_delta_V"], r["VCC_V"])
+            self.assertAlmostEqual(r["U5_over_A"], r["VCC_V"] / 2.78 / 0.125)
+            self.assertAlmostEqual(r["U11_veto_delta_V"], r["VCC_V"] * 1.2)
         steps = list(power.contact_step())
         self.assertEqual(len(steps), 36)
         for r in steps:
@@ -123,24 +185,50 @@ class BoardTests(unittest.TestCase):
                        and r["loop_mohm"] == 20 and r["total_mf"] == 12)
         self.assertGreater(nominal["peak_A"], 25)
 
+    def test_supervisor_and_model_limits_agree(self):
+        header = (fab.SOURCE / "firmware/supervisor.h").read_text()
+        values = {name: int(n) for name, n in re.findall(r"\b([A-Z_]+)\s*=\s*(\d+)", header)}
+        for name, model in {
+            "TICK_MS": 4, "CHARGE_LIMIT_MS": power.CLOSE_TIMEOUT_MS,
+            "FIRST_RISE_MS": power.FIRST_RISE_MS, "HALF_RISE_MS": power.HALF_RISE_MS,
+            "ASSIST_LIMIT_MS": power.ASSIST_LIMIT_MS,
+            "CLOSE_BAND": power.CLOSE_DELTA * 1024 / 65,
+            "SECOND_STAGE_BAND": power.SECOND_DELTA * 1024 / 65,
+            "CURRENT_TRIP": round(power.TRIP_A * power.SENSE_V_PER_A * 1024 / 5),
+            "PLATE_TRIP": protection.PLATE_TRIP, "PLATE_REARM": protection.PLATE_REARM,
+            "BOARD_TRIP": protection.BOARD_TRIP, "BOARD_REARM": protection.BOARD_REARM,
+        }.items():
+            self.assertEqual(values[name], model, name)
+
     def test_voltage_and_time_windows(self):
         rows = list(power.precharge())
-        self.assertEqual(len(rows), 168)
+        self.assertEqual(len(rows), 1134)
+        self.assertEqual({r["assist_extra_ohm"] for r in rows}, {0.11, 0.30, None})
         for row in rows:
             if row["K2_request_ms"] is None:
-                self.assertIn(row["status"], ("TIMEOUT", "NO_CONVERGENCE"))
+                self.assertIn(row["status"], ("TIMEOUT", "ASSIST_TIMEOUT", "SLOW_RISE"))
             else:
                 self.assertLess(row["K2_request_ms"], power.CLOSE_TIMEOUT_MS)
                 self.assertLessEqual(row["delta_at_end_V"], power.CLOSE_DELTA)
-                self.assertEqual(row["K3_request_ms"] - row["K2_request_ms"], 60)
+                self.assertEqual(row["K3_release_ms"] - row["K2_request_ms"], 60)
             if not row["assist_fitted"]:
                 self.assertEqual(row["F7_A2s"], 0)
         high = {(r["idle_A"], r["assist_fitted"]): r["K2_request_ms"] for r in rows
-                if r["total_mf"] == 12 and r["W11_ohm"] > 4.7}
+                if r["source_V"] == 42 and r["total_mf"] == 12 and r["W11_ohm"] > 4.7
+                and r["assist_extra_ohm"] in (None, 0.30)}
         self.assertLess(high[0.5, True], 300)
         self.assertIsNone(high[0.5, False])
-        self.assertIsNone(high[0.75, True])
-        slow = max(power.residual(), key=lambda r: r["to_reset_s"])
+        self.assertEqual(high[0.75, True], 312)
+        self.assertIsNone(high[1, True])
+        self.assertEqual(power.charge_case(20, 5, 0.75, True)["K2_request_ms"], 484)
+        self.assertEqual(power.charge_case(32, 5, 1.25, True)["status"], "SLOW_RISE")
+        self.assertLess(max(r["peak_with_aux_A"] for r in rows),
+                        min(r["min_A"] for r in protection.current_limits()))
+        self.assertLess(max(r["max_A"] for r in protection.current_limits()), power.CONTINUOUS_A)
+        self.assertTrue(all(r["offset_budget_V"] > 0 for r in protection.u11_limits()))
+        self.assertLess(max(r["F7_A2s"] for r in rows), protection.FUSES["F7"].melt_a2s)
+        self.assertTrue(all(r["to_5V_s"] is None for r in power.residual() if r["bleeders"] == 0))
+        slow = max((r for r in power.residual() if r["bleeders"]), key=lambda r: r["to_reset_s"])
         self.assertGreater(slow["to_5V_s"], 120)
         self.assertGreater(slow["to_reset_s"], slow["to_5V_s"])
 

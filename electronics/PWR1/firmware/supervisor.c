@@ -109,9 +109,12 @@ Outputs supervisor_tick(Supervisor *s, const Inputs *raw) {
         return stop(s, BAD_SUPPLY);
     if (i->stop_a < 418 || i->stop_a > 551 || i->stop_b < 418 || i->stop_b > 551)
         return stop(s, STOP_LOOP);
-    if (i->current >= 287)  /* 14 A nominal, includes control and auxiliaries */
+    if (i->current >= CURRENT_TRIP)  /* 14 A nominal, includes control and auxiliaries */
         return stop(s, OVERCURRENT);
-    if (i->plate < 210 || i->plate > 760 || i->board < 313 || i->board > 760)
+    /* Require a cooler plate and board throughout the manual restart.
+       A broken TS1..5 loop also clears the latch via Q9 without U9. */
+    if (i->plate < (driving ? PLATE_TRIP : PLATE_REARM) || i->plate > 760 ||
+        i->board < (driving ? BOARD_TRIP : BOARD_REARM) || i->board > 760)
         return stop(s, TEMPERATURE);
 
     if (s->phase == OFF) {
@@ -159,6 +162,11 @@ Outputs supervisor_tick(Supervisor *s, const Inputs *raw) {
             return stop(s, DRIVE_VOLTAGE);
         if (s->ticks >= TICKS(CHARGE_LIMIT_MS))
             return stop(s, CHARGE_TIMEOUT);
+        /* Give K3 time to pick up, then limit W11 fault energy even if
+           a short keeps total input current below the current trip. */
+        if ((s->ticks >= TICKS(FIRST_RISE_MS) && 5U * i->bus < i->mid) ||
+            (s->ticks >= TICKS(HALF_RISE_MS) && 2U * i->bus < i->mid))
+            return stop(s, SLOW_RISE);
         if (s->phase == PRECHARGE) {
             if (s->ticks >= TICKS(60) && within(i->mid, i->bus, SECOND_STAGE_BAND) &&
                 within(i->vb, i->bus, SECOND_STAGE_BAND)) {
@@ -173,7 +181,10 @@ Outputs supervisor_tick(Supervisor *s, const Inputs *raw) {
         } else {
             if (!within(i->bus, i->mid, SECOND_STAGE_BAND + 8))
                 return stop(s, DRIVE_VOLTAGE);
-            ++s->equal_ticks;
+            /* No direct Q6/Q10 feedback. A blown F7 or U11 veto must not
+               leave an unloaded assist request asserted indefinitely. */
+            if (++s->equal_ticks >= TICKS(ASSIST_LIMIT_MS))
+                return stop(s, ASSIST_TIMEOUT);
         }
         if (s->equal_ticks >= TICKS(20) && permit_closure(i)) {
             if (++s->quiet >= TICKS(20)) {

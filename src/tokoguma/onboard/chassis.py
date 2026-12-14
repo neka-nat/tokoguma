@@ -7,7 +7,7 @@ from ..body import BOARDS, COVER, SIGNS, mount, rounded
 from ..files import PRINT_MATERIAL, Part
 from ..geom import COL, TO_X, cyl_y, cyl_z, fuse, group, hexagon, named
 from ..params import P
-from . import pdb1, profiles, pwr1
+from . import pdb1, profiles, pwr1, radiator
 
 B = P.body
 
@@ -93,7 +93,7 @@ def power():
 
 
 def columns():
-    """M3 insert, 1 mm insulating washer, PDB1, MF30 and the spreader."""
+    """M3 insert, 1 mm insulating washer, PDB1, MF32 and the spreader."""
     if set(COVER) != set(pdb1.MOUNTS):
         raise ValueError("pad and PDB1 do not share the same datums")
     items = {}
@@ -105,15 +105,15 @@ def columns():
         post += cyl_z(3, 57, pdb1.TOP, x, y) + cyl_z(2.45, pdb1.TOP - 6, 57, x, y)
         bolts = fuse(
             [
-                cyl_z(3, z - 5, z + 3, x, y),
-                cyl_z(5.4, z + 3, z + 5.4, x, y),
+                cyl_z(3, radiator.HOT_Z - 8, radiator.HOT_Z, x, y),
+                cyl_z(5.4, radiator.HOT_Z, radiator.HOT_Z + 2.4, x, y),
             ]
         )
         items[f"stack{j}"] = group(
             "posts",
             [
                 named(washer, "insulator", COL["frame2"]),
-                named(post, "MF30", COL["rotor"]),
+                named(post, "MF32", COL["rotor"]),
                 named(bolts, "M3", COL["steel"]),
             ],
         )

@@ -29,7 +29,7 @@ uv run --locked python -m unittest discover -s tests -v
 ```
 
 - `info` は寸法、質量、静的な荷重と回生の試算を表示します。
-- `build` は機体と治具を出力します。`audit` はそのファイルを読み戻して部品表と照合します。未使用の旧ファイルが混ざると照合に失敗するので、設計を切り替える場合は出力先を分けてください。例として `uv run --locked tokoguma build out/fit` を実行した場合、`audit out/fit` と `check out/fit` を使います。
+- `build` は機体と治具を出力します。`audit` はそのファイルを読み戻して部品表と照合します。機体と放熱板の質量から電装の計算表も再計算し、各CSVを照合します。照合後に計算表が変わると配布用ZIPの生成を中止します。未使用の旧ファイルが混ざると照合に失敗するので、設計を切り替える場合は出力先を分けてください。例として `uv run --locked tokoguma build out/fit` を実行した場合、`audit out/fit` と `check out/fit` を使います。
 - `check` は現行ソースから選んだ姿勢の干渉と、取り外し経路などの距離を検査します。完了まで数十分かかる場合があります。成功時の `SAMPLES_ONLY` は指定したケースだけが対象です。[実機で必要な確認](main/safety.md)も参照してください。
 - ホスト上のファームウェア試験にはCコンパイラとMakeを使います。単独では `make -C electronics/PWR1/firmware test` を実行します。機体への書き込みは行いません。
 
@@ -43,6 +43,19 @@ uv run --locked python -m unittest discover -s tests -v
 | `tooling/` | ロッド長治具J02と造形試験片J03～J06 |
 | `bom/` | 数量、加工穴、溝、配線経路、端末。加工前に図面と公差を別途確認 |
 | `analysis/` ・ `check/` ・ `templates/` | 計算値、干渉結果、計測用の空欄CSV。実測値は含まない |
+
+<a id="measurements"></a>
+
+## 電源と熱の計測記録
+
+`build` が `out/main/templates/` に列名だけのCSVを作ります。記録は別のディレクトリにコピーして使い、計測器の帯域、同期間隔、精度、プローブの位置、基板の版と試験条件を[検査票](main/inspection.csv)に記入します。既存ファイルは上書きされません。列を更新したときは別の出力先で空欄CSVを再生成します。
+
+- `power.csv` は時刻をµsで記録します。`bat_v` はJ1のPACK、`block_v` はQ1のドレイン、`ks_v` はR76を介したU1のCATHODE端子、`mid_v` はK1とK2の間、`pre_v` はK3の下流です。`bus_v`、`branch_v`、`kfe_v` は共通バス、分岐、脚の遠端です。Q1の両端は `block_v - bat_v`、U1の検出差は `ks_v - bat_v` で求めます。区間ごとに戻り線を識別します。
+- `bat_a` と `branch_a` は電源から負荷を正とし、枝電流はヒューズを通る導体で記録します。`assist_a` はF7を通る電流、W11とRDの電圧・電流は抵抗で消費するときに積が正となる向きです。積算値は測定区間ごとに扱い、同じエネルギーを重複して足しません。
+- 末尾5列は0か1です。`ts_open` はTS直列回路の開放、`stop` は停止要求、`drive` は実測した駆動給電状態、`reset`、`start` は各操作を表します。給電の解除から機械的な停止までは別に測ります。
+- `thermal.csv` は時刻を秒、各温度を°Cで記録します。抵抗5個、温度スイッチ5個、板と基板、リレー、変換器、端子、電解コンデンサ、周囲を区別します。`leg.csv` は荷重、変位、関節の温度などを扱います。
+
+`uv run --locked tokoguma inspect power --help` で指定方法を確認します。実際の電圧誤差上限を `--voltage-error-v`、許容サンプル間隔を `--max-gap-us`、事前に定めた遮断時間の評価には `--stop-limit-us` を指定します。温度は `uv run --locked tokoguma inspect thermal 記録.csv` で集計できます。いずれも `REVIEW_ONLY` で、空の指摘一覧は安全性を保証しません。
 
 <a id="pcb"></a>
 

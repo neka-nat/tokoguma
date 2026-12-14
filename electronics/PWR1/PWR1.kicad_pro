@@ -299,6 +299,26 @@
       },
       {
         "netclass": "Power",
+        "pattern": "/SW2"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/PG2"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/PM2"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/PULL2"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/KS"
+      },
+      {
+        "netclass": "Power",
         "pattern": "/BLOCK"
       },
       {

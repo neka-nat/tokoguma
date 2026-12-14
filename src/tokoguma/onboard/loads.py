@@ -14,13 +14,14 @@ from . import assembly, cassette, profiles, pwr1, radiator
 # Bought components are estimates. Do not infer their mass from occupied volumes.
 UNIT_G = {
     "pack": cassette.MASS_KG * 1000,
-    "PDB1": 150,  # FR-4, copper, THN, four shunts and terminations
+    "PDB1": 150 + 4 * 10.9 + 4,  # FR-4, copper, THN, four shunts and terminations
     "estop": 40,
     "start": 10,
     "reset": 10,
     "stop_link": 5,
     "panel_link": 5,
     "hot_ntc": 1,
+    **dict.fromkeys(radiator.THERMAL, 3),  # switch, bond and sleeving, estimated
     **{f"XT{n}_{half}": 2 for n in range(1, 5) for half in "FM"},
     "dock": 11,
     "pack_plug": 11,
@@ -38,13 +39,13 @@ def component(name, shape):
         # Ground plane + FR4 + copper allowance. HE-V 120 g each (manufacturer),
         # four cans at manufacturer reference weight. Remaining parts estimated.
         items = [statics.Lump(0.083, (0, 0, -39)), statics.Lump(0.055, (8, 20, -35)),
-                 statics.Lump(0.006, (-60, -16, -42)), statics.Lump(0.002, (-70, 35, -35))]
+                 statics.Lump(0.009, (-58, -20, -42)), statics.Lump(0.002, (-70, 35, -35))]
         for ref in ("K1", "K2", "K3"):
             p = pwr1.LAYOUT[ref]
             items.append(statics.Lump(0.120, (p.x, p.y, pwr1.TOP + 19.7)))
         for ref in ("C11", "C12", "C13", "C14"):
             items.append(statics.Lump(0.0145, (*pwr1.LAYOUT[ref].point(3.75, 0), pwr1.TOP + 17.75)))
-        return statics.combine(items), "PCB_83g_HEV_3x120g_caps_4x14.5g_other_63g"
+        return statics.combine(items), "PCB_83g_HEV_3x120g_caps_4x14.5g_other_66g"
     point = tuple(shape.center(CenterOf.MASS))
     if name in UNIT_G:
         return statics.Lump(UNIT_G[name] / 1000, point), "unit_g_est"
@@ -76,7 +77,7 @@ def budget():
         for name, shape in objects.items():
             add(scope, name, *component(name, shape))
     add("base", "fittings_boots_inserts", statics.Lump(0.120, (0, 0, 35)), "allowance")
-    add("base", "internal_harness", statics.Lump(0.230, (0, 0, 49)), "allowance")
+    add("base", "internal_harness", statics.Lump(0.255, (0, 0, 53)), "allowance")
     return statics.combine(parts), rows + statics.leg_budget()[1]
 
 
@@ -130,6 +131,26 @@ def screen():
                 }
 
 
+def peaks_by_pose(rows):
+    for height, extra, shift in product((300, assembly.HEIGHT), (0, 0.5), (0, 20, 30)):
+        cases = [r for r in rows if (r["height_mm"], r["added_kg"], r["shift_mm"]) == (height, extra, shift)]
+        minimum = min(r["margin_mm"] for r in cases)
+        peaks = {
+            k: max(r[k] for r in cases) if minimum > 0 else None
+            for k in ("fz_N", "haa_Nm", "hfe_Nm", "kfe_Nm", "rod_N")
+        }
+        yield dict(height_mm=height, added_kg=extra, shift_mm=shift, min_margin_mm=minimum, **peaks)
+
+
+def tables(rows):
+    from .power import holding
+
+    yield "mass", budget()[1]
+    yield "holding", holding(rows)
+    yield "tripod", rows
+    yield "peaks", peaks_by_pose(rows)
+
+
 def report(folder=None):
     pose = a.Pose.stand(assembly.HEIGHT)
     total = system(pose)
@@ -139,22 +160,14 @@ def report(folder=None):
     print(
         f"Axis height {assembly.HEIGHT} mm, belly clearance {assembly.HEIGHT + FOOT_RADIUS + floor:.1f} mm (no deflection)"
     )
-    summary = []
-    for height, extra, shift in product((300, assembly.HEIGHT), (0, 0.5), (0, 20, 30)):
-        cases = [r for r in rows if (r["height_mm"], r["added_kg"], r["shift_mm"]) == (height, extra, shift)]
-        minimum = min(r["margin_mm"] for r in cases)
-        peaks = {
-            k: max(r[k] for r in cases) if minimum > 0 else None
-            for k in ("fz_N", "haa_Nm", "hfe_Nm", "kfe_Nm", "rod_N")
-        }
-        if shift:
+    for case in peaks_by_pose(rows):
+        if case["shift_mm"]:
             print(
-                f"{height} mm, +{extra} kg, shift {shift} mm, margin {minimum:.2f} mm",
-                {k: round(v, 3) for k, v in peaks.items() if v},
+                f"{case['height_mm']} mm, +{case['added_kg']} kg, shift {case['shift_mm']} mm, "
+                f"margin {case['min_margin_mm']:.2f} mm",
+                {key: round(case[key], 3) for key in ("fz_N", "haa_Nm", "hfe_Nm", "kfe_Nm", "rod_N") if case[key]},
             )
-        summary.append(dict(height_mm=height, added_kg=extra, shift_mm=shift, min_margin_mm=minimum, **peaks))
     if folder:
-        write_csv(folder / "mass.csv", budget()[1])
-        write_csv(folder / "tripod.csv", rows)
-        write_csv(folder / "peaks.csv", summary)
+        for name, data in tables(rows):
+            write_csv(folder / f"{name}.csv", data)
     return total

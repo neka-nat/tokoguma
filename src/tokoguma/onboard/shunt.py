@@ -9,17 +9,21 @@ from math import expm1, sqrt
 
 from ..bus import V_LIMIT, V_TARGET
 
-RH, RL, RF = 191_000, 10_000, 750_000
-BIAS_R = 2 * 3600
+RH, RL, RF = 180_000, 10_000, 750_000
+BIAS_R = 2 * 1500
 REF_R, SHDN_R, PULL_R = 68_000, 22_000, 22_000
 UV_R = 261_000
 UV_RATIO = 1 + UV_R / RL
 BIAS_V = 12
 REF_V = 2.5
 # Rounded high-end assumptions used for the installed shunts.
-ON_V, OFF_V = 52.5, 49.5
-# PWR1 C11..14. Each capacitor must remain with its own branch after a fuse opens.
-CAP_MF, MIN_MF, MAX_MF = 1.5, 1.2, 1.8  # 20 °C at 120 Hz, excludes ageing
+ON_V, OFF_V = 49.5, 47.0
+# One PWR1 and one PDB1 capacitor per island, 20 °C / 120 Hz / ±20%.
+# Only the second one remains on the motor side when XT is removed.
+PWR_MF, LOCAL_MF = 1.5, 1.0
+LOCAL_MIN_MF, LOCAL_MAX_MF = 0.8, 1.2
+CAP_MF = PWR_MF + LOCAL_MF
+MIN_MF, MAX_MF = CAP_MF * 0.8, CAP_MF * 1.2
 R_SPREAD = 0.001 + 65 * 25e-6  # initial tolerance plus 65 K at 25 ppm/K
 
 
@@ -70,7 +74,7 @@ def idle_w(v):
 
 def bias():
     """Indicative headroom. The Zener is specified at 5 mA, not at all these loads."""
-    for v, hz in product((27.5, 36, 42, 48, 52.5, 55, 60), (0, 1000, 5000, 10000)):
+    for v, hz in product((27.5, 36, 42, 48, ON_V, 55, 60), (0, 1000, 5000, 10000)):
         feed = (v - BIAS_V) / BIAS_R
         # 80 nC illustrative gate charge at 12 V. Assume 100% high for the
         # bleeder budget even though a switching gate has lower mean duty.
@@ -94,11 +98,13 @@ def cold_start(energy_j):
 
     Ideal constant returned power into the isolated bus. Integrate the RC
     response to the rising bus with exact constant-input steps at midpoints.
-    Ignore the bias load, bus depletion and turn-on until qualification.
+    Reserve 0.5 mA on the rail once it starts rising. No gate current yet.
     Record time available, never extrapolate a driven MOSFET from this result.
     """
+    load_a = 0.0005
+    release_v = max(c["rail_v"] for c in uvlo())
     for cap_mf, pulse_ms, gate_uf in product(
-        (0.001, 0.25, 0.5, 1, MIN_MF, CAP_MF, MAX_MF, 2), (10, 20, 50, 100), (0.33, 0.67, 0.737, 1.2, 2.4)
+        (0.001, 0.25, 0.5, LOCAL_MIN_MF, LOCAL_MF, LOCAL_MAX_MF, MIN_MF, CAP_MF, MAX_MF), (10, 20, 50, 100), (0.33, 0.67, 0.737, 1.2, 2.4)
     ):
         watts = energy_j * 1000 / pulse_ms
         c = cap_mf * 1e-3
@@ -113,16 +119,18 @@ def cold_start(energy_j):
         t_power = ready = None
         for j in range(2048):
             v = sqrt(2 * watts * (j + 0.5) * dt / c)
-            rail = min(BIAS_V, rail + (v - rail) * scale)
+            rail = max(0, min(BIAS_V, rail + (v - rail - BIAS_R * load_a) * scale))
             if rail >= 1.8 and t_power is None:
                 t_power = (j + 1) * dt
-            if rail >= UV_RATIO * 0.4:
+            if rail >= release_v:
                 # Startup allowance from VDD=1.8 V plus assumed switching delay.
                 ready = max((j + 1) * dt, t_power + 450e-6) + 50e-6
                 break
         deadline = min(time_at(V_TARGET), end)
         yield {
             "bus_mf": cap_mf,
+            "load_ma": load_a * 1000,
+            "release_v": release_v,
             "bias_uf": gate_uf,
             "pulse_ms": pulse_ms,
             "input_W": watts,
@@ -160,15 +168,14 @@ def traces():
         }
 
 
-def output(folder, energy_j):
-    from ..files import write_csv
-
+def tables(energy_j):
     cases = list(corners())
-    if max(c["on_v"] for c in cases) > ON_V or max(c["off_v"] for c in cases) > OFF_V:
+    if (max(c["on_v"] for c in cases) > ON_V or max(c["off_v"] for c in cases) > OFF_V
+            or min(c["off_v"] for c in cases) <= 42):
         raise ValueError("PDB1 threshold assumption no longer covers the sensitivity grid")
-    write_csv(folder / "pdb1_thresholds.csv", cases)
-    write_csv(folder / "pdb1_uvlo.csv", uvlo())
-    write_csv(folder / "pdb1_bias.csv", bias())
-    write_csv(folder / "pdb1_cold.csv", cold_start(energy_j))
-    write_csv(folder / "pdb1_gate.csv", gate_charge())
-    write_csv(folder / "pdb1_traces.csv", traces())
+    yield "pdb1_thresholds", cases
+    yield "pdb1_uvlo", uvlo()
+    yield "pdb1_bias", bias()
+    yield "pdb1_cold", cold_start(energy_j)
+    yield "pdb1_gate", gate_charge()
+    yield "pdb1_traces", traces()

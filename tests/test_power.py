@@ -10,7 +10,7 @@ from pathlib import Path
 from tokoguma import bus as p
 from tokoguma import records
 from tokoguma.files import write_csv
-from tokoguma.onboard import power
+from tokoguma.onboard import power, protection
 
 
 class BusTests(unittest.TestCase):
@@ -23,6 +23,27 @@ class BusTests(unittest.TestCase):
         self.assertAlmostEqual(row["applied_j"], headroom)
         self.assertEqual(row["dump_j"], 0)
 
+    def test_capacitor_and_dump_path_pulse_currents(self):
+        # I = P/V with no dump. The event integration stops at the voltage limit.
+        case = p.Case("open", 20, None, 2, 12)
+        row, events = p.simulate(case)
+        amps, integral = protection.capacitor_pulse(row, events)
+        self.assertAlmostEqual(amps, 600 / 42)
+        self.assertAlmostEqual(integral, 0.002 * 600 * math.log(60 / 42))
+        # Only the capacitor supplies the resistor after the pulse.
+        trace = [
+            {"t_ms": 20, "event": "pulse_end", "bus_v": 50, "dump_a_after": 25},
+            {"t_ms": 20 + 4 * math.log(50 / 47), "event": "off", "bus_v": 47, "dump_a_after": 0},
+        ]
+        amps, integral = protection.capacitor_pulse(row, trace)
+        self.assertEqual(amps, 25)
+        self.assertAlmostEqual(integral, 0.002 * (50**2 - 47**2) / 4)
+        rows = [r for r in protection.ripple(12) if r["case"] == "PDB1_concentrated"]
+        self.assertEqual(len(rows), 4)
+        for r in rows:
+            self.assertNotEqual(r["RD_path_A2s"], r["bank_pulse_A2s"])
+            self.assertAlmostEqual(r["bank_pulse_rms_A"]**2, r["bank_pulse_A2s"] * r["events_Hz"])
+
     def test_diagnostics_and_balance(self):
         results = {}
         for row, events in power.regen(12):
@@ -30,11 +51,12 @@ class BusTests(unittest.TestCase):
             self.assertAlmostEqual(row["applied_j"], row["delta_cap_j"] + row["dump_j"])
             self.assertGreaterEqual(row["peak_v"], row["final_v"])
             self.assertTrue(all(a["t_ms"] <= b["t_ms"] for a, b in itertools.pairwise(events)))
-        for key in ("PDB1_10ms", "open_no_shunt", "PDB1_onboard_C_only"):
+        for key in ("PDB1_overload", "open_no_shunt", "XT_open_no_shunt", "local_cap_open"):
             self.assertEqual(results[key]["status"], "STOP_60V")
         self.assertEqual(results["PDB1_lag"]["status"], "MODEL_ONLY")
-        for key in ("PDB1_lag_derated", "PDB1_lag_500us"):
-            self.assertEqual(results[key]["status"], "OVER_55V")
+        for key in ("PDB1_10ms", "PDB1_onboard_C_only", "PDB1_lag_derated", "PDB1_lag_500us"):
+            self.assertEqual(results[key]["status"], "MODEL_ONLY")
+        self.assertEqual(results["XT_open_250us"]["status"], "OVER_55V")
         self.assertEqual(results["PDB1_concentrated"]["status"], "MODEL_ONLY")
 
     def test_zero_delay_and_early_pulse_end(self):
@@ -54,7 +76,7 @@ class BusTests(unittest.TestCase):
 
     def test_tolerance_sweep(self):
         rows = list(power.sweep(12))
-        self.assertEqual(len(rows), 384)
+        self.assertEqual(len(rows), 672)
         self.assertEqual({r["case"] for r in rows}, {"PDB1"})
         for r in rows:
             self.assertAlmostEqual(r["ohm"], power.RESISTOR * (1 + r["tol_pct"] / 100) + r["series_ohm"])
@@ -86,6 +108,8 @@ class CaptureTests(unittest.TestCase):
             r.update(
                 t_us=5 * i,
                 bat_v=42,
+                block_v=42,
+                ks_v=42,
                 bus_v=47,
                 branch_v=48,
                 kfe_v=49,
@@ -143,6 +167,33 @@ class CaptureTests(unittest.TestCase):
         for row in rows:
             row["start"] = 1
         self.assertIn("unexpected_restart", self.capture(rows)["issues"])
+
+    def test_open_thermal_chain_and_transient_capture(self):
+        rows = self.trace()
+        for row in rows:
+            row["ts_open"], row["stop"] = row["stop"], 0
+            row["assist_a"] = 2
+        report = self.capture(rows)
+        self.assertEqual(report["stop_delays_us"], [5])
+        self.assertAlmostEqual(report["integral_A2s"]["assist"], 4 * 45e-6)
+        self.assertEqual(report["issues"], [])
+        rows[7]["reset"] = rows[6]["reset"] = 0
+        rows[0].update(bat_v=-42, block_v=42)
+        self.assertIn("unexpected_restart", self.capture(rows)["issues"])
+        self.assertIn("U1_differential_limit", self.capture(rows)["issues"])
+        rows[0]["ks_v"] = 20
+        report = self.capture(rows)
+        self.assertEqual(report["high"]["q1_vds_v"], 84)
+        self.assertEqual(report["high"]["u1_diff_v"], 62)
+        self.assertIn("sense_clamp_review", report["issues"])
+        self.assertNotIn("U1_differential_limit", report["issues"])
+        rows[0].update(block_v=109)
+        self.assertIn("Q1_VDS_limit", self.capture(rows)["issues"])
+        slow = [dict.fromkeys(records.THERMAL, 25) for _ in range(2)]
+        slow[0]["t_s"] = 0
+        slow[1]["ts4_c"] = 60
+        write_csv(self.path, slow)
+        self.assertIn("thermal_trip_region_review", records.inspect_slow(self.path, "thermal")["issues"])
 
     def test_bad_inputs_and_preserve_measurements(self):
         records.templates(self.folder)

@@ -1,8 +1,10 @@
 """Read back the primary robot files, independently of the export path."""
 
 import csv
+import hashlib
 import json
 from collections import Counter
+from itertools import chain
 from math import isclose, isfinite
 
 from build123d import import_step
@@ -10,7 +12,7 @@ from build123d import import_step
 from .. import fixture
 from ..cad_audit import _glb, drawing
 from ..files import mesh_volume
-from . import assembly, bill, invalidate_audit, power, profiles, wiring
+from . import assembly, bill, invalidate_audit, loads, power, profiles, wiring
 from .export import STEPS
 
 
@@ -33,8 +35,8 @@ def check_table(path, expected, *keys):
     if len(actual) != len(expected) or list(actual[0]) != list(expected[0]):
         raise ValueError(f"{path}: unexpected row count or columns")
     seen = set()
-    for row, target in zip(actual, expected, strict=True):
-        key = tuple(row[k] for k in keys)
+    for index, (row, target) in enumerate(zip(actual, expected, strict=True), start=2):
+        key = tuple(row[k] for k in keys) if keys else (index,)
         if key in seen or not all(key):
             raise ValueError(f"{path}: duplicate or empty key {key}")
         seen.add(key)
@@ -46,6 +48,18 @@ def check_table(path, expected, *keys):
                 continue
             raise ValueError(f"{path}: {key} {field} = {row[field]!r}, expected {value!r}")
     return actual
+
+
+def check_calculations(folder, tables):
+    """Match the generated tables, leaving measurement files outside the inventory."""
+    hashes = {}
+    for name, expected in tables:
+        path = folder / f"{name}.csv"
+        if path.name in hashes:
+            raise ValueError(f"duplicate calculation: {path}")
+        check_table(path, expected)
+        hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashes
 
 
 def check_bom(folder):
@@ -123,7 +137,9 @@ def check_robot(doc, parts, ledger, wires, masses):
     counts = {r["id"]: int(r["qty"]) for r in ledger}
     installed = {
         "motor": names["M_HAA"] + names["M_HFE"] + names["M_KFE"],
-        "LPS": names["W11"] + sum(names[f"RD{n}"] for n in range(1, 5)),
+        "W11": names["W11"],
+        "RD": sum(names[f"RD{n}"] for n in range(1, 5)),
+        "TS": sum(names[f"TS{n}"] for n in range(1, 6)),
         "pwr_post": sum(names[f"pwr_post{j}"] for j in range(6)),
         "W10": names["pack_plug"] + names["dock"],
         "stop": names["estop"],
@@ -227,11 +243,11 @@ def audit(out):
             check_robot(doc, parts, ledger, wires, masses)
     counts = {r["id"]: int(r["qty"]) for r in ledger}
     required = {
-        "motor": 12, "LPS": 5, "branch": 4, "pack": 1, "PDB1": 1, "PWR1": 1, "pwr_post": 6,
+        "motor": 12, "W11": 1, "RD": 4, "TS": 5, "branch": 4, "pack": 1, "PDB1": 1, "PWR1": 1, "pwr_post": 6,
         "hfs": 4, "end_fix": 8, "join_fix": 4, "slot5": 4, "deck_fix": 4,
         "pdb_insert": 4, "hub_mount": 4, "pi_mount": 8, "belt": 2,
         "pwr_floor": 6, "stop": 1, "stop_link": 1, "panel_link": 1, "ring": 2,
-        "reset": 1, "start": 1, "hot_ntc": 1, "W19": 1, "XH_crimp": 13, "SM_crimp": 7,
+        "reset": 1, "start": 1, "hot_ntc": 1, "W19": 1, "XH_crimp": 15, "SM_crimp": 7,
         "feed_link": 4, "W10_crimp": 4, "W10": 2, "gpio_crimp": 12, "W12_aux": 1,
     }
     if any(
@@ -247,9 +263,11 @@ def audit(out):
     if not legs[0] or any(dict(q) != dict(legs[0]) for q in legs[1:]):
         raise ValueError("different part masses in mirrored legs")
     mass = sum(float(r["mass_g"]) for r in masses) / 1000
-    # A change in structure changes the overvoltage cases: verify every
-    # pulse and report the concentrated example independently of file status.
-    pulses = check_table(out / "analysis/regen.csv", (r for r, _ in power.regen(mass)), "case")
+    plate_kg = sum(float(r["mass_g"]) for r in masses if r["part"] == "spreader") / 1000
+    calculations = check_calculations(
+        out / "analysis", chain(loads.tables(list(loads.screen())), power.tables(mass, plate_kg))
+    )
+    pulses = rows(out / "analysis/regen.csv")
     concentrated = next(row for row in pulses if row["case"] == "PDB1_concentrated")
     summary = {
         "status": "FILES_CHECKED",
@@ -263,6 +281,7 @@ def audit(out):
         "routes": len(wires),
         "conductor_entries": len(rows(out / "bom/terminations.csv")),
         "estimated_kg": round(mass, 5),
+        "analysis_sha256": calculations,
         "frame": {"profile": ref, "quantity": counts["hfs"], "slot_nuts": counts["slot5"]},
         "regen_100mm_one_branch": {
             "pulse_ms": float(concentrated["pulse_ms"]),
@@ -272,5 +291,6 @@ def audit(out):
         "hardware": "UNTESTED",
     }
     (out / "audit.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(summary)
+    print({k: v for k, v in summary.items() if k != "analysis_sha256"})
+    print(f"{len(calculations)} engineering tables checked")
     return summary

@@ -57,7 +57,7 @@ BOARD_VIEWS = {
     "PWR1 各層図": "PWR1/layers.pdf",
     "PDB1 実装照合図": "PDB1/PDB1-assembly.html",
 }
-PAGES = {"fit": 14, "inspection": 6, "wiring": 7, "leg-assembly": 7, "battery-rfq": 2}
+PAGES = {"fit": 14, "inspection": 6, "wiring": 8, "leg-assembly": 7, "battery-rfq": 2}
 
 
 def require(ok, label):
@@ -68,6 +68,14 @@ def require(ok, label):
 def sha(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def schematic_pages(path):
+    """KiCad can change PDF creation metadata without changing the drawing."""
+    return [
+        (tuple(page.mediabox), page.rotation, hashlib.sha256(page.get_contents().get_data()).digest())
+        for page in PdfReader(path).pages
+    ]
 
 
 def inventory(*, source_only=False):
@@ -133,6 +141,8 @@ def validate():
             require(sha(docs / name) == sha(cad / directory / name), name)
     model = (docs / "body.js").read_text().split("window.tokogumaBody=")[1].strip().removesuffix(";")
     require(json.loads(model)["source"] == sha(cad / "glb/body.glb"), "run tools/update_docs.py")
+    for name, digest in audit["analysis_sha256"].items():
+        require(sha(cad / "analysis" / name) == digest, f"analysis/{name} changed since audit")
     with (cad / "analysis/regen.csv").open(encoding="utf-8-sig") as stream:
         pulse = next(r for r in csv.DictReader(stream) if r["case"] == "PDB1_concentrated")
     peak = float(pulse["peak_v"])
@@ -154,6 +164,9 @@ def validate():
             require(sha(folder / name) == sig, name)
         for name, sig in report["outputs"].items():
             require(sha(dest / name) == sig, name)
+        drawing = f"{board}.pdf"
+        pages = schematic_pages(dest / drawing)
+        require(pages and schematic_pages(source / drawing) == pages, f"review electronics/{board}/{drawing}")
         if board == "PDB1":
             require(report["status"] == "CAD_CHECKS_ONLY" and not any(report["issues"].values()), board)
         else:
@@ -171,6 +184,10 @@ def validate():
 
 
 def check_cad_files(files, audit):
+    require(
+        {CAD / "analysis" / name for name in audit["analysis_sha256"]} <= files,
+        "include all audited calculations in the public inventory",
+    )
     for key, pattern in [
         ("stl", "stl/*.stl"),
         ("single_parts", "step/parts/*.step"),

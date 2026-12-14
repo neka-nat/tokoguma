@@ -59,9 +59,18 @@ class PdbTests(unittest.TestCase):
                 self.assertEqual(abs(p[0] - r[0]), 8)
                 self.assertEqual(fab.PIN_NET[f"J{n}0{j}.1"], f"/M{n}_BUS")
                 self.assertEqual(fab.PIN_NET[f"J{n}0{j}.2"], f"/M{n}_" + ("SW" if j == 3 else "RTN"))
+            plus, minus, _ = pdb1.reservoir(n)
+            self.assertEqual(abs(plus[0] - minus[0]), 7.5)
+            self.assertGreater(abs(plus[0]), abs(minus[0]))
+            for ref in (f"C{n}06", f"R{n}12"):
+                self.assertEqual(fab.PIN_NET[f"{ref}.1"], f"/M{n}_BUS")
+                self.assertEqual(fab.PIN_NET[f"{ref}.2"], f"/M{n}_RTN")
+            for face in (True, False):
+                pads = fab.pad_centres(face)
+                self.assertEqual((pads[f"C{n}06.1"], pads[f"C{n}06.2"]), (plus, minus))
         self.assertEqual(set(fab.pad_centres(True)), set(fab.PIN_NET))
-        self.assertEqual(len(set(fab.pad_centres(True).values())), 278)
-        self.assertEqual(Counter(p for *_, p in pdb1.bores()), {True: 40, False: 36})
+        self.assertEqual(len(set(fab.pad_centres(True).values())), 294)
+        self.assertEqual(Counter(p for *_, p in pdb1.bores()), {True: 48, False: 36})
 
     def test_altered_polarity_or_bridge_fails(self):
         tree = ET.Element("export")
@@ -75,7 +84,7 @@ class PdbTests(unittest.TestCase):
         for name, (value, _, _) in fab.FITTED.items():
             ET.SubElement(ET.SubElement(comps, "comp", ref=name), "value").text = value
         for n, leg in enumerate(pdb1.LEGS, 1):
-            for key, val in enumerate((f"PB M{n}", f"W1P {leg}", f"RD{n} 4R7 EXT"), 1):
+            for key, val in enumerate((f"PB M{n}", f"W1P {leg}", f"RD{n} 2R0 EXT"), 1):
                 ET.SubElement(ET.SubElement(comps, "comp", ref=f"J{n}0{key}"), "value").text = val
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder) / "net.xml"
@@ -100,14 +109,16 @@ class PdbTests(unittest.TestCase):
     def test_bom_and_rules(self):
         source = fab.SOURCE / "bom.csv"
         fab.check_bom(source)
-        self.assertEqual(set(fab.CHANNEL), set(pdb1.LANDS))
-        self.assertEqual((len(fab.FITTED), len(fab.positions())), (92, 89))
+        self.assertEqual(set(fab.CHANNEL), set(pdb1.LANDS) | {"C06", "R12"})
+        self.assertEqual((len(fab.FITTED), len(fab.positions())), (100, 93))
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder) / "bad.csv"
             for before, after in [
                 ("STB100N10F7", "STD100N10F7"),
                 ("R410,8", "R410,4"),
                 ("THN 30-4811WI", "THN 30-4812WI"),
+                ("EKZN800ELL102MM25S", "EKZN800ELL152MMP1S"),
+                ("STPS41H100CG-TR", "STPS20H100CG-TR"),
                 ("J2,1,JST", "J2,2,JST"),
                 ("TPS3700DDCR", "TPS3700DSET"),
                 ("R103 R203", "R103 R103"),
@@ -205,7 +216,7 @@ M02*"""
             xml = out.with_suffix(".xml")
             ET.ElementTree(components).write(xml)
             parts = list(panel.components(fab.SOURCE / "bom.csv", xml, fab.pad_centres(True), fab.PIN_NET))
-            self.assertEqual(len(parts), 124)
+            self.assertEqual(len(parts), 132)
             rd = next(p for p in parts if p["ref"] == "J103")
             self.assertEqual(rd["pins"], [[1, 224, 73, "/M1_BUS"], [2, 216, 73, "/M1_SW"]])
             panel.populate(out, parts)
@@ -219,8 +230,8 @@ M02*"""
 
     def test_threshold_envelope_and_feedback(self):
         on, off = shunt.thresholds()
-        self.assertAlmostEqual(on, 51.02915, places=4)
-        self.assertAlmostEqual(off, 47.68818, places=4)
+        self.assertAlmostEqual(on, 48.23468, places=4)
+        self.assertAlmostEqual(off, 45.08532, places=4)
         rows = list(shunt.corners())
         self.assertEqual(len(rows), 256)
         for row in rows:
@@ -236,14 +247,15 @@ M02*"""
         cases = {(r["bus_mf"], r["bias_uf"], r["pulse_ms"]): r for r in shunt.cold_start(11.58)}
         self.assertEqual(cases[0.001, 0.67, 100]["status"], "NO_CREDIT")
         self.assertEqual(cases[0.25, 0.67, 20]["status"], "NO_CREDIT")
-        self.assertIsNone(cases[1, 2.4, 20]["bias_ready_us"])
+        self.assertEqual(cases[0.8, 2.4, 10]["status"], "NO_CREDIT")
+        self.assertEqual(cases[0.8, 0.67, 20]["status"], "CHECK_TIMING")
         case = cases[1, 0.67, 20]
         self.assertLess(case["bias_ready_us"], case["open_55_us"])
         self.assertAlmostEqual(case["open_60_us"], 1.8 / 579 * 1e6)
         self.assertIn("CHECK_TIMING", {r["status"] for r in cases.values()})
         # Less reservoir charge can cost the complete typical UVLO band.
         self.assertTrue(any(r["nominal_margin_at_release_v"] < 0 for r in shunt.gate_charge()))
-        self.assertLess(shunt.idle_w(42), 1)
+        self.assertAlmostEqual(shunt.idle_w(42), 1.815, delta=0.005)
 
 
 if __name__ == "__main__":

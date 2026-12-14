@@ -129,10 +129,10 @@ static void faults(void) {
         TRIP(vb, 863);
         TRIP(bandgap, 0);
         TRIP(bandgap, 300);
-        TRIP(current, 287);
+        TRIP(current, CURRENT_TRIP);
         TRIP(board, 312);
         TRIP(board, 1023);
-        TRIP(plate, 209);
+        TRIP(plate, PLATE_TRIP - 1);
         TRIP(plate, 1023);
         if (p >= VERIFY_RUN) {
             TRIP(reset, true);
@@ -207,14 +207,34 @@ static void contacts(void) {
     b = reach(PRECHARGE);
     TRIP(mid, 20);
     TRIP(bus, b.in.vb + 9);
-    wait_for(&b, CHARGE_LIMIT_MS);
+    wait_for(&b, FIRST_RISE_MS - TICK_MS);
+    assert(b.s.phase == PRECHARGE);
+    wait_for(&b, TICK_MS);
+    stopped(&b);
+    assert(b.s.last_trip == SLOW_RISE);
+    b = reach(PRECHARGE);
+    b.in.bus = (b.in.vb + 4) / 5;
+    wait_for(&b, HALF_RISE_MS - TICK_MS);
+    assert(b.s.phase == PRECHARGE);
+    wait_for(&b, TICK_MS);
+    stopped(&b);
+    assert(b.s.last_trip == SLOW_RISE);
+    b = reach(PRECHARGE);
+    b.in.bus = (b.in.vb + 1) / 2;
+    wait_for(&b, CHARGE_LIMIT_MS - 48);
+    b.in.bus = b.in.vb - SECOND_STAGE_BAND;
+    wait_for(&b, 12);
+    assert(b.s.phase == EQUALIZE);
+    wait_for(&b, 36);
     stopped(&b);
     assert(b.s.last_trip == CHARGE_TIMEOUT);
     b = reach(EQUALIZE);
     TRIP(bus, 0);
-    wait_for(&b, CHARGE_LIMIT_MS - b.s.ticks * TICK_MS);
+    wait_for(&b, ASSIST_LIMIT_MS - TICK_MS);
+    assert(b.s.phase == EQUALIZE);
+    wait_for(&b, TICK_MS);
     stopped(&b);
-    assert(b.s.last_trip == CHARGE_TIMEOUT);
+    assert(b.s.last_trip == ASSIST_TIMEOUT);
     b = reach(EQUALIZE);
     b.in.bus = b.in.vb - CLOSE_BAND;
     wait_for(&b, 32);
@@ -265,19 +285,76 @@ static void reference(void) {
         b.in.vb = (662 * 5000 + mv / 2) / mv;
         b.in.mid = 80 * 5000 / mv;
         b.in.stop_a = b.in.stop_b = 501 * 5000 / mv;
-        b.in.board = 313;  /* ratiometric, must stay at the accepted limit */
+        b.in.board = BOARD_REARM;  /* ratiometric, must stay at the accepted limit */
         b.in.plate = 760;
         wait_for(&b, 11000);
         assert(b.s.phase == WAIT_RESET);
         TRIP(vb, 720 * 5000 / mv);
-        TRIP(current, 290 * 5000 / mv);
+        TRIP(current, 362 * 5000 / mv);
         TRIP(plate, 761);
         TRIP(board, 312);
     }
 }
 
+static void temperature(void) {
+    for (int plate = 0; plate <= 1; ++plate) {
+        Bench b = reach(RUN);
+        uint16_t *count = plate ? &b.in.plate : &b.in.board;
+        *count = plate ? PLATE_TRIP : BOARD_TRIP;
+        wait_for(&b, TICK_MS);
+        assert(b.s.phase == RUN);
+        --*count;
+        wait_for(&b, TICK_MS);
+        stopped(&b);
+        assert(b.s.last_trip == TEMPERATURE);
+        b.in.bus = 0;
+        b.in.mid = 80;
+        *count = (plate ? PLATE_REARM : BOARD_REARM) - 1;
+        wait_for(&b, 11000);
+        stopped(&b);
+        ++*count;
+        wait_for(&b, 240);
+        assert(b.s.phase == WAIT_RESET && !b.out.relays && !b.in.armed);
+    }
+}
+
 /* Host-only bridge for the Pi test. One record per 4 ms, ideal latch
    feedback as above. No simulated data are accepted in the AVR target. */
+/* Independent RC integration at 100 us and rounded ten-bit ADC samples.
+   This exercises the supervisor with a delayed K3 and Q6/Q10. No claims
+   about the current or the contact bounce at physical K2 closure. */
+static void charging(double source, double load, bool fitted, unsigned target) {
+    Bench b = reach(PRECHARGE);
+    b.in.vb = b.in.mid = (uint16_t)(source * 1024 / 65 + 0.5);
+    double bus = 0, supply = 0;
+    unsigned assist = 0;
+    for (unsigned ms = 0; ms < CHARGE_LIMIT_MS; ms += TICK_MS) {
+        if (b.out.equalize && !assist)
+            assist = ms;
+        for (unsigned t = 10 * ms; t < 10 * (ms + TICK_MS); t++) {
+            if (t < 300)
+                continue;
+            supply = (source - bus) / 4.935;
+            if (fitted && assist && t >= 10 * (assist + 2))
+                supply += (source - bus) / 0.67875;
+            bus += (supply - load) * 0.0001 / 0.020;
+        }
+        b.in.bus = (uint16_t)(bus * 1024 / 65 + 0.5);
+        b.in.current = (uint16_t)((supply + 40 / source) * 25.6 + 0.5);
+        wait_for(&b, TICK_MS);
+        if (b.s.phase == OVERLAP) {
+            unsigned at = ms + TICK_MS;
+            assert(target && assist && at >= target - 16 && at <= target + 16);
+            assert(b.out.relays == (K1 | K2 | K3));
+            return;
+        }
+        if (b.s.phase == OFF)
+            break;
+    }
+    stopped(&b);
+    assert(!target && b.s.last_trip == (fitted ? CHARGE_TIMEOUT : ASSIST_TIMEOUT));
+}
+
 static int exchange(void) {
     Bench b = fresh();
     unsigned hb, reset, start, closed, mid, bus;
@@ -302,6 +379,12 @@ int main(int argc, char **argv) {
     faults();
     panel();
     contacts();
+    temperature();
+    charging(32, 0.75, true, 456);
+    charging(36, 0.75, true, 468);
+    charging(42, 0.75, true, 484);
+    charging(42, 0.75, false, 0);
+    charging(42, 1.00, true, 0);
     puts("PWR1 supervisory logic passed. Synthetic inputs only.");
     return 0;
 }

@@ -21,7 +21,7 @@ CAD入りの配布ZIPを使う場合は、展開後に `tokoguma/index.html` を
 | 部材をそろえる | [調達方法](docs/main/parts.md) ・ [購入品](docs/main/purchases.csv) ・ [製作部品](docs/main/parts.csv) ・ [金属加工の寸法](docs/main/machining.csv) |
 | 3Dプリントする | [プレート番号・数量・造形方向](docs/main/printing.md) ・ [A1 mini用3MF](docs/main/tokoguma-a1-mini.3mf) ・ [スライス見積表](docs/main/a1-mini.csv) |
 | 胴体と脚を組む | [胴体の組み方](docs/main/frame.md) ・ [機体全体の組立手順](docs/main/assembly.md) ・ [脚の組立図 7枚](docs/main/leg-assembly.pdf) ・ [原寸照合図 14枚](docs/main/fit.pdf) |
-| 電装を確認する | [電源と回生](docs/main/power.md) ・ [電装図](docs/main/wiring.pdf) ・ [端子表](docs/main/terminations.csv) ・ [線材表](docs/main/wire_stock.csv) ・ [電池の仕様照会](docs/main/rfq.md) |
+| 電装を確認する | [電源と回生](docs/main/power.md) ・ [電装図 8枚](docs/main/wiring.pdf) ・ [端子表](docs/main/terminations.csv) ・ [線材表](docs/main/wire_stock.csv) ・ [電池の仕様照会](docs/main/rfq.md) |
 | 現物を測る | [検査票](docs/main/inspection.pdf) ・ [記入用CSV](docs/main/inspection.csv) |
 | 設計を変更する | [プロジェクト構成と再生成手順](docs/development.md) ・ [機体パラメーター](src/tokoguma/params.py) ・ [PWR1](electronics/PWR1/README.md) ・ [PDB1](electronics/PDB1/README.md) |
 
@@ -37,8 +37,8 @@ CAD入りの配布ZIPを使う場合は、展開後に `tokoguma/index.html` を
 | 基準姿勢 | 前後の股軸間437 mm、左右の足先中心間211 mm、足先球中心から股軸まで310 mm |
 | 造形品 | 脚16個と胴体4個。PETGで約1.94 kg、約87時間20分。試験片を除くスライサーの見積もり |
 | 制御 | Raspberry Pi 5、USB-CAN Hub、BNO085 |
-| 電源 | 10S電池の搭載を想定。PWR1が主電源・停止監視、PDB1が脚別分配・回生放電と5 V電源を担当 |
-| 機体質量 | 電池を700 gと仮定した推定約12.08 kg |
+| 電源 | 10S電池、入力12 Aを設計上の予算とする。PWR1が主電源・停止監視、PDB1が脚別分配・回生放電と5 V電源を担当 |
+| 機体質量 | 電池を700 gと仮定した推定約12.27 kg |
 
 ## CADを生成する
 

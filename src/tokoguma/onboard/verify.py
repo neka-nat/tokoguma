@@ -196,7 +196,7 @@ def service(chassis, record, gap):
         + [k for k in rest if k.startswith("guard_post")],
         steps,
     )
-    # Remove one MF30 at a time from above, socket OD 10. Other
+    # Remove one MF32 at a time from above, socket OD 10. Other
     # posts and insulating washers remain in place for the tool check.
     for j, (x, y) in enumerate(radiator.COVER):
         post = [
@@ -542,6 +542,21 @@ def check(directory):
             ref,
             clashes({ref: keepouts[f"{ref}_escape"]}, fixed | board_parts),
         )
+    # PDB1 carries a second, independent set of reservoirs downstream of XT.
+    # Check their vents against the switches, plate, cables and the adjacent parts.
+    pdb = chassis["PDB1"].model
+    upper_parts = {q.label: Envelope.of(q.moved(pdb.location)) for q in pdb.children}
+    upper_fixed = {k: v for k, v in chassis.items() if k != "PDB1"}
+    for n in range(1, 5):
+        ref = f"C{n}06"
+        vent = upper_parts[f"{ref}_vent"]
+        x, y, z = vent.model.center().X, vent.model.center().Y, vent.high[2]
+        keepouts[f"{ref}_escape"] = Envelope.of(cyl_z(18.5, z, z + 5, x, y))
+        gap("vent_space", ref, _closest({ref: vent}, upper_fixed), 5)
+        record("vent_path", ref, clashes({ref: keepouts[f"{ref}_escape"]}, upper_fixed | upper_parts))
+        can = upper_parts[ref]
+        neighbours = {k: v for k, v in upper_parts.items() if k != "PDB1_FR4" and not k.startswith(ref)}
+        gap("can_clearance", ref, _closest({ref: can}, neighbours), 0.5)
     # Exclude PWR1 mounting hardware, which intentionally touches the PCB.
     base = {
         k: v for k, v in chassis.items() if k in frame_parts(assembly.units()["frame"])

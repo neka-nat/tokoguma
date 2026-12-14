@@ -1,4 +1,4 @@
-"""PDB1 Rev 0.1. Common mechanical datums for KiCad, harness, fit sheet and assembly.
+"""PDB1 Rev 0.2. Common mechanical datums for KiCad, harness, fit sheet and assembly.
 
 All coordinates below are mm in the robot frame, looking down from +Z. The
 KiCad board centre is (150, 100) and KiCad +Y points towards robot -Y.
@@ -6,7 +6,7 @@ KiCad board centre is (150, 100) and KiCad +Y points towards robot -Y.
 
 BOTTOM, THICKNESS = 58.0, 1.6
 TOP = BOTTOM + THICKNESS
-POST = 30
+POST = 32  # allow a 27 mm capacitor envelope and 5 mm vent space
 SPREADER = TOP + POST
 ORIGIN = (150, 100)
 MOUNTS = ((-60, -76), (-60, 76), (60, -76), (60, 76))
@@ -14,8 +14,10 @@ LOGIC = tuple((x, y) for x in (-29, 29) for y in (26, 49))
 PASSAGES = ((-21, -44), (21, -44))
 # Local ears leave the rail screws accessible. No copper under the rails.
 _CORNER = (
-    (49, 60),
-    (53, 64),
+    (26, 60),
+    (30, 64),
+    (44, 78),
+    (51, 78),
     (53, 80),
     (55, 82),
     (65, 82),
@@ -70,6 +72,12 @@ def exit_point(n, index):
     return channel(n, (x + xx) / 2, (y + yy) / 2)
 
 
+def reservoir(n):
+    """C x06 pin 1 (+), pin 2 and R x12 centre. Pin 1 towards the leg."""
+    sx, sy = (1 if n < 3 else -1), (1 if n in (1, 4) else -1)
+    return (sx * 48, sy * 64), (sx * 40.5, sy * 64), (sx * 30, sy * 55)
+
+
 def bores():
     """All non-via holes. Yield location, diameter and plating."""
     for x, y in MOUNTS + LOGIC:
@@ -84,6 +92,8 @@ def bores():
         for xy in points:
             yield *control(*xy), CTRL_DRILL[ref], True
     for n in range(1, 5):
+        for xy in reservoir(n)[:2]:
+            yield *xy, 1.2, True
         for xy in TIES:
             yield *channel(n, *xy), 3, False
         for pair in terminals(n):
@@ -161,6 +171,14 @@ def model():
 
     smd("C1", control(*CTRL_C1), 0, "1210")
     for n in range(1, 5):
+        plus, minus, bleed = reservoir(n)
+        x, y = (plus[0] + minus[0]) / 2, plus[1]
+        z = THICKNESS + 27  # Ø18 × 25 mm nominal can, include dimensional allowance
+        pieces.append(named(cyl_z(18.5, THICKNESS, z - 0.5, x, y), f"C{n}06", COL["conn_black"]))
+        pieces.append(named(cyl_z(16, z - 0.5, z, x, y), f"C{n}06_vent", COL["steel"]))
+        for j, xy in enumerate((plus, minus), 1):
+            pieces.append(named(cyl_z(0.8, -2, THICKNESS, *xy), f"C{n}06_{j}", COL["brass"]))
+        smd(f"R{n}12", bleed, 180 if n < 3 else 0, "2010")
         for key, (x, y, angle, kind) in LANDS.items():
             smd(f"{key[0]}{n}{key[1:]}", channel(n, x, y), angle + (180 if n > 2 else 0), kind)
         for i, pair in enumerate(terminals(n), 1):

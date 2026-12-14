@@ -18,7 +18,11 @@ BUTTONS = {"reset": (-24, 65), "start": (24, 65)}
 PASSAGES = {"W16": (13, 9), "W18": (-13, 9)}
 # Retain the centre of each mated SM housing with a heat-resistant tie.
 COUPLERS = {"stop_link": 24, "panel_link": -24}
-HOT_Z = SPREADER + 3
+PLATE_T = 4
+HOT_Z = SPREADER + PLATE_T
+# TS1..4 under the corresponding RD, TS5 under W11. Leads face Y=0.
+THERMAL = {f"TS{n}": CENTRES[key] for n, key in enumerate(("RD1", "RD2", "RD3", "RD4", "W11"), 1)}
+VENT_PITCH, VENTS_PER_CASE = 8, 7
 LID_Z = HOT_Z + 45
 
 
@@ -57,7 +61,7 @@ def screen_slots(z):
                 x, y, dx, dy = u, s * offset, 7.8, 1.1
                 if kind == "end":
                     x, y, dx, dy = y, x, dy, dx
-                yield rounded(x - dx, x + dx, y - dy, y + dy, z - 1, z + 4, 1)
+                yield rounded(x - dx, x + dx, y - dy, y + dy, z - 1, z + PLATE_T + 1, 1)
 
 
 def screens():
@@ -124,8 +128,8 @@ def guard():
     for x, y in BUTTONS.values():
         holes.extend((cyl_z(6.5, z-1, z+3, x, y), cyl_z(2.2, z-1, z+3, x, y-6.5)))
     for x, y in CENTRES.values():
-        for j in range(-2, 3):
-            holes.append(rounded(x - 24, x + 24, y + j * 10 - 2, y + j * 10 + 2, z - 1, z + 3, 1.9))
+        for j in range(-(VENTS_PER_CASE // 2), VENTS_PER_CASE // 2 + 1):
+            holes.append(rounded(x - 24, x + 24, y + j * VENT_PITCH - 2, y + j * VENT_PITCH + 2, z - 1, z + 3, 1.9))
     return cut(stock, holes)
 
 
@@ -149,13 +153,27 @@ def fixings():
     # M4x25, head at 15.2 + 1.0, full external nut on back of plate.
     washer = cyl_z(8, 15.2, 16.2) - cyl_z(4.3, 15, 17)
     bolt = cyl_z(4, -8.8, 16.2) + cyl_z(7, 16.2, 20.2)
-    nut = hexagon(7, 4, -7) - cyl_z(4, -8, -2)
+    nut = hexagon(7, 4, -PLATE_T-4) - cyl_z(4, -PLATE_T-5, -PLATE_T+1)
     return named(fuse([washer, bolt, nut]), "M4x25", COL["steel"])
+
+
+def thermostat(x, y):
+    """67L060 envelope with insulated lead ends. Bond the isolated metal tab to the plate."""
+    # Local +Y points to the tab. Size includes bondline and lead sleeving.
+    z = SPREADER
+    part = group("67L060", [
+        named(box(-5.25, 5.25, -2, 15.5, z-0.95, z), "tab", COL["steel"]),
+        named(box(-5.25, 5.25, -2, 9, z-6, z-0.95), "body", COL["conn_black"]),
+        *[named(box(a-0.9, a+0.9, -15.5, -2, z-4.4, z-2.4), "lead", COL["brass"])
+          for a in (-2.54, 2.54)],
+    ])
+    return Pos(x, y, 0) * Rot(0, 0, 180 if y < 0 else 0) * part
 
 
 def hot():
     return {
-        "spreader": named(plate().moved(Pos()), "Al_t3", COL["motor_face"]),
+        "spreader": named(plate().moved(Pos()), f"Al_t{PLATE_T}", COL["motor_face"]),
+        **{ref: thermostat(*xy) for ref, xy in THERMAL.items()},
         # Bonded film with insulated splice, separate from the board thermistor.
         "hot_ntc": named(box(-2.5, 2.5, 23, 48, HOT_Z, HOT_Z+0.8), "103JT_025", COL["batt"]),
         **{
@@ -176,7 +194,7 @@ def cover():
         "start": Pos(*BUTTONS["start"], LID_Z) * pushbutton("cable_aux"),
     }
     for j, (x, y) in enumerate(PANEL):
-        pieces[f"guard_post{j}"] = mount(x, y, 3, HOT_Z, LID_Z, 3, 8, 6, 2)
+        pieces[f"guard_post{j}"] = mount(x, y, 3, HOT_Z, LID_Z, PLATE_T, 8, 6, 2)
     return pieces
 
 
@@ -193,6 +211,6 @@ def parts():
             )
             for kind in SCREENS
         ],
-        Part("spreader", plate(), 1, "Al t3", "抵抗5個と温度センサー。W16/W18通し穴、SM固定用4長穴、接触面の平面度・粗さを確認", sheet=True),
+        Part("spreader", plate(), 1, f"Al t{PLATE_T}", "上に抵抗5個とNTC、裏面にTS1～5を絶縁接着。W16/W18通し穴、SM固定用4長穴、接触面の平面度・粗さを確認", sheet=True),
         Part("guard", guard(), 1, "耐熱絶縁板 t2", "停止、RESET、STARTの回り止め付き。4面の差し込みを確認", sheet=True),
     ]

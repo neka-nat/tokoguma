@@ -1,4 +1,4 @@
-/* PWR1 r0.1 — prototype, no hardware qualification. */
+/* PWR1 r0.2 — prototype, no hardware qualification. */
 #ifndef TOKOGUMA_SUPERVISOR_H
 #define TOKOGUMA_SUPERVISOR_H
 
@@ -17,8 +17,13 @@
 enum {
     TICK_MS = 4,
     K1 = 1, K2 = 2, K3 = 4,
-    CHARGE_LIMIT_MS = 360,
-    SECOND_STAGE_BAND = 60,    /* 3.81 V. U11 adds an independent veto near 5 V. */
+    CHARGE_LIMIT_MS = 600,     /* shared by both stages, from K3 command */
+    FIRST_RISE_MS = 80, HALF_RISE_MS = 160,
+    ASSIST_LIMIT_MS = 100,     /* additional deadline from Q6 request */
+    SECOND_STAGE_BAND = 72,     /* 4.57 V. U11 veto near 1.2 * VCC. */
+    CURRENT_TRIP = 358,        /* 125 mV/A, approx. 14 A at AVCC = 5 V */
+    PLATE_TRIP = 265, PLATE_REARM = 320,
+    BOARD_TRIP = 313, BOARD_REARM = 365,
     CLOSE_BAND = 8,            /* 8 * 65/1024 V, nominal ADC error excluded */
     READY_WAIT_MS = 200, READY_EDGE_MS = 80,
     ZERO_BUS = 23,             /* < 1.5 V nominal */
@@ -31,6 +36,7 @@ typedef enum {
 typedef enum {
     BOOT, BAD_HEARTBEAT, BAD_SUPPLY, STOP_LOOP, OVERCURRENT, TEMPERATURE,
     BAD_LATCH, BUTTONS, NOT_OPEN, MAIN_CONTACT, CHARGE_TIMEOUT, DRIVE_VOLTAGE,
+    SLOW_RISE, ASSIST_TIMEOUT,
     BAD_STATE
 } Fault;
 

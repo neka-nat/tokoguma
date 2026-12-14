@@ -744,7 +744,7 @@ def draw(out, dxf):
         label(c, 12, 69 - 9 * j, txt)
     c.showPage()
 
-    sheet(c, 2, "PDB1 Rev 0.1　取付と端子")
+    sheet(c, 2, "PDB1 Rev 0.2　取付と端子")
     label(c, 12, 265, "部品面。右が前、上が機体左。外接183 × 164、板厚1.6。四角は各端子の1番。")
     c.saveState()
     c.translate(105, 162)
@@ -757,6 +757,12 @@ def draw(out, dxf):
     positive = {pdb1.control(*v[0]) for v in pdb1.CTRL_THT.values()}
     for n, leg in enumerate(pdb1.LEGS, 1):
         sign = 1 if n < 3 else -1
+        plus, minus, _ = pdb1.reservoir(n)
+        positive.add(plus)
+        cx = (plus[0] + minus[0]) / 2
+        c.circle(cx, plus[1], 9.25)
+        label(c, cx, plus[1] + 3, f"C{n}06", 2.45, GREEN, middle=True)
+        label(c, plus[0], plus[1] - 4.5, "＋", 2.6, ORANGE, middle=True)
         for i, pair in enumerate(pdb1.terminals(n), 1):
             positive.add(pdb1.channel(n, *pair[0]))
             x, y = pdb1.exit_point(n, i - 1)
@@ -778,16 +784,16 @@ def draw(out, dxf):
     for j, txt in enumerate(
         [
             "取付穴はØ3.4、ピッチ120 × 152。一体の受けにM3インサートを使う。",
-            "下から樹脂の受け、絶縁座t1、基板、六角支柱L30、放熱板。ねじ先を確認。",
+            "下から樹脂の受け、絶縁座t1、基板、六角支柱L32、放熱板。ねじ先を確認。",
             "Jx01と02は1が＋、2が戻り。Jx03は1が＋、2がスイッチ端SW。脚間の共通化禁止。",
             "電線24穴はめっきØ3.2。端の引留め24穴は非めっきØ3。通し穴2個はØ13。",
-            "寸法は公称。配線、引留め、支柱の面圧と機体への抜き差しをダミーで先に照合。",
+            "Cx06 は Ø18、1000 µF、80 V。高さ27以内。圧力弁の上に5 mmを確保する。",
         ]
     ):
         label(c, 12, 66 - 8 * j, txt)
     c.showPage()
 
-    sheet(c, 3, "PWR1 Rev 0.1　下段基板と支柱")
+    sheet(c, 3, "PWR1 Rev 0.2　下段基板と支柱")
     label(c, 12, 265, "部品面。右が前、上が機体左。KiCadの部品面から180°回転。外接174 × 112、板厚2。")
     c.saveState()
     c.translate(105, 194)
@@ -836,12 +842,15 @@ def draw(out, dxf):
         label(c, 12, 111 - 10 * j, txt, 3.35, INK if j < 7 else ORANGE)
     c.showPage()
 
-    sheet(c, 4, "放熱板　予備充電 W11・回生 RD1～4　t3", wide=True)
+    sheet(c, 4, "放熱板　予備充電 W11・回生 RD1～4　t4", wide=True)
     c.saveState()
     c.translate(148.5, 104)
     profile(c, dxf / "spreader.dxf")
     for tag, (x, y) in radiator.CENTRES.items():
         gauge(c, x - 28.5, y - 30, 57, 60, tag)
+    for name, (x, y) in radiator.THERMAL.items():
+        label(c, x, y - 10, "裏面 " + name, 2.9, ORANGE, middle=True)
+        label(c, x, y + 8, "4.7 Ω" if name == "TS5" else "2 Ω", 2.9, INK, middle=True)
     for tag, x in radiator.COUPLERS.items():
         gauge(c, x - 8.5, 22, 17, 31, "SM4" if tag == "stop_link" else "SM3")
     gauge(c, -2.5, 23, 5, 25, "")

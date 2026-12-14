@@ -57,7 +57,7 @@ def branches(name, haa):
             (96 * sx, y, h + 38),
             (70 * sx, y, h + 38),
         ],
-        6,
+        7,
         "pwr",
     )
 
@@ -103,7 +103,7 @@ def fixed():
             (-106, -38, 66),
             (-103, -47, 75),
             (-94, -59, 77),
-            (-78, -66, 74),
+            (-70, -53, 74), (-45, -48, 74), (-28, -54, 74),
             (0, -73, h - 19),
             (0, -73, h + 34),
             (0, -55, h + 38),
@@ -145,7 +145,7 @@ def fixed():
         "W16",
         [pwr1.exit_point(8), (-25, 59, -12), (-20, 62, -6), (10, 62, -4),
          (58, 69, -6), (77, 69, 7), (84, 62, 21), (96, 48, 32),
-         (106, 38, 45), (106, 38, 66), (103, 47, 75), (92, 56, 77), (55, 57, 74), (21, 41, 74), (13, 20, 76),
+         (106, 38, 45), (106, 38, 66), (103, 47, 75), (92, 56, 77), (55, 51, 74), (21, 41, 74), (13, 20, 76),
          (*radiator.PASSAGES["W16"], 81), (*radiator.PASSAGES["W16"], h + 7),
          (19, 14, h + 9), (24, 17, h + 9)],
         5, "aux",
@@ -154,11 +154,15 @@ def fixed():
     yield Route(
         "W18",
         [pwr1.exit_point(9), (-47, 64, -9), (-68, 70, 4), (-84, 62, 22), (-96, 48, 32),
-         (-106, 38, 45), (-106, 38, 66), (-103, 47, 75), (-92, 56, 77), (-53, 57, 74), (-19, 45, 74),
+         (-106, 38, 45), (-106, 38, 66), (-103, 47, 75), (-92, 56, 77), (-53, 51, 74), (-19, 43, 74),
          (-13, 22, 77), (*radiator.PASSAGES["W18"], 81),
          (*radiator.PASSAGES["W18"], h+7), (-19, 14, h+9), (-24, 17, h+9)],
-        5, "aux",
+        6, "aux",
     )
+    # Break the two loop wires out below the spreader. Termination lengths
+    # include the final reach to the sleeved pins and the harness split.
+    for key, (_, _, pts) in TAILS.items():
+        yield Route(key, [(x, y, radiator.SPREADER-3.4) for x, y in pts], 1.5, "aux")
     yield Route("W18_ntc", [(-8, 13, h+6), (-3, 17, h+5), (0, 21, h+4)], 2.5, "aux")
     yield Route("W18_reset", [(-24, 58, h+9), (-24, 65, h+17)], 3, "aux")
     yield Route("W18_start", [(-18, 58, h+9), (-11, 69, h+10), (13, 69, h+12), (24, 65, h+17)], 3, "aux")
@@ -171,7 +175,16 @@ def routes(pose):
 
 
 # Drawing endpoints, including the unmodelled length at service connectors.
+TAILS = {
+    "TS_A": ("splice.T", "TS1.A", [(-7, 11), (2, 16), (67.46, 14)]),
+    "TS_B": ("TS1.B", "TS2.A", [(72.54, 14), (72.54, -14)]),
+    "TS_C": ("TS2.B", "TS5.A", [(67.46, -14), (2.54, -14)]),
+    "TS_D": ("TS5.B", "TS3.A", [(-2.54, -14), (-67.46, -14)]),
+    "TS_E": ("TS3.B", "TS4.A", [(-72.54, -14), (-72.54, 14)]),
+    "TS_F": ("TS4.B", "splice.0", [(-67.46, 14), (-19, 14)]),
+}
 FIXED = {
+    **{key: (a, b, 35) for key, (a, b, _) in TAILS.items()},
     "W10_pack": ("Pack + integral protection", "PP-FP pack", 65),
     "W10_in": ("PP-FP machine", "PWR1 J1", 65),
     "W11": ("PWR1 J2", "W11 lugs", 120),
@@ -181,7 +194,7 @@ FIXED = {
     "W16": ("PWR1 J8", "SM4", 85),
     "W16_stop": ("SM4", "A165E 2NC", 95),
     "W17_IMU": ("Pi I2C", "IMU", 40),
-    "W18": ("PWR1 J9", "SM3 + NTC split", 85),
+    "W18": ("PWR1 J9", "SM3 + NTC + TS", 85),
     "W18_ntc": ("NTC split", "103JT-025", 35),
     "W18_reset": ("SM3", "RESET NO", 90),
     "W18_start": ("SM3", "START NO", 90),
@@ -212,7 +225,9 @@ def conductors(key):
         return (12, 12)
     if kind in {"W1", "W2", "W3"}:
         return (16, 16, 24, 24)
-    if kind in {"feed", "W11", "W1P"} or kind.startswith("RD"):
+    if kind.startswith("RD"):
+        return (14, 14)
+    if kind in {"feed", "W11", "W1P"}:
         return (16, 16)
     if kind == "W12":
         return (22, 22)
@@ -223,7 +238,9 @@ def conductors(key):
     if kind in {"W16", "W17", "W19"}:
         return (24,) * 4
     if key == "W18":
-        return (24,) * 5
+        return (24,) * 7
+    if kind == "TS":
+        return (24,)
     if kind in {"W18", "W1C"}:
         return (24, 24)
     raise KeyError(key)
@@ -269,7 +286,10 @@ def terminations():
     add("W16", "J8.1 J8.2 J8.3 J8.4", "SM4.1 SM4.2 SM4.3 SM4.4", "AUX12 NC_A AUX12 NC_B")
     add("W16_stop", "SM4.1 SM4.2 SM4.3 SM4.4", "STOP.A1 STOP.A2 STOP.B1 STOP.B2", "AUX12 NC_A AUX12 NC_B")
     add("W17_IMU", "Pi.1 Pi.25 Pi.3 Pi.5", "IMU.VIN IMU.GND IMU.SDA IMU.SCL", "3V3 0V SDA SCL")
-    add("W18", "J9.1 J9.2 J9.3 J9.4 J9.5", "SM3.1 SM3.2 SM3.3 splice.H splice.R", "GND ARM_N START_N HOT GND")
+    add("W18", "J9.1 J9.2 J9.3 J9.4 J9.5 J9.6 J9.7", "SM3.1 SM3.2 SM3.3 splice.H splice.R splice.T splice.0",
+        "GND ARM_N START_N HOT GND TH_LOOP GND")
+    for key, (first, second, _) in TAILS.items():
+        add(key, first, second, {"TS_A": "TH_LOOP", "TS_F": "GND"}.get(key, key))
     add("W18_ntc", "splice.H splice.R", "NTC.A NTC.B", "HOT GND")
     # The SM3.1 pigtail is part of W18_reset wire 1. Tap C after the single crimp.
     add("W18_reset", "SM3.1~splice.C SM3.2", "RESET.COM RESET.NO", "GND ARM_N")

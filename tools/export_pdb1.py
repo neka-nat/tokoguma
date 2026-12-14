@@ -49,15 +49,15 @@ TI, ST, Y = "Texas Instruments", "STMicroelectronics", "YAGEO"
 # Local key -> schematic text, maker, orderable part, local net of pins 1..N.
 CHANNEL = {
     "Q01": ("STB100N10F7", ST, "STB100N10F7", "G SW RTN"),
-    "D01": ("STPS20H100CG", ST, "STPS20H100CG-TR", "SW BUS SW"),
+    "D01": ("STPS41H100CG", ST, "STPS41H100CG-TR", "SW BUS SW"),
     "D02": ("BZT52H-B12", "Nexperia", "BZT52H-B12,115", "BIAS RTN"),
     "U01": ("TLV1805DBVR", TI, "TLV1805DBVR", "OUT RTN REF VS SD BIAS"),
     "U02": ("LM4040A25", TI, "LM4040A25IDBZR", "REF RTN RTN"),
     "U03": ("TPS3700DDCR", TI, "TPS3700DDCR", "NC RTN RTN UV BIAS SD"),
-    "R01": ("3k6", "Vishay", "CRCW20103K60FKEF", "BUS B_MID"),
-    "R02": ("3k6", "Vishay", "CRCW20103K60FKEF", "B_MID BIAS"),
+    "R01": ("1k5", "Vishay", "CRCW20101K50FKEFHP", "BUS B_MID"),
+    "R02": ("1k5", "Vishay", "CRCW20101K50FKEFHP", "B_MID BIAS"),
     "R03": ("68k", Y, "RC1206FR-0768KL", "BUS REF"),
-    "R04": ("191k", Y, "RT0805BRD07191KL", "BUS VS"),
+    "R04": ("180k", Y, "RT0805BRD07180KL", "BUS VS"),
     "R05": ("10k", Y, "RT0805BRD0710KL", "VS RTN"),
     "R06": ("750k", Y, "RT0805BRD07750KL", "VS OUT"),
     "R07": ("47R", Y, "RC0805FR-0747RL", "OUT G"),
@@ -65,6 +65,8 @@ CHANNEL = {
     "R09": ("261k", Y, "RT0805BRD07261KL", "BIAS UV"),
     "R10": ("10k", Y, "RT0805BRD0710KL", "UV RTN"),
     "R11": ("22k", Y, "RC0805FR-0722KL", "REF SD"),
+    "R12": ("10k", "Vishay", "CRCW201010K0FKEFHP", "BUS RTN"),
+    "C06": ("1000u 80V", "Nippon Chemi-Con", "EKZN800ELL102MM25S", "BUS RTN"),
     "C01": ("470n 100V", "Murata", "GRM32MR72A474KA01L", "BIAS RTN"),
     "C02": ("100n 50V", Y, "CC0805KRX7R9BB104", "BIAS RTN"),
     "C03": ("220p C0G", Y, "CC0805JRNPO9BN221", "VS RTN"),
@@ -101,7 +103,7 @@ def check_bom(path):
     pending = {k: ("fit", 1, maker, mpn) for k, (_, maker, mpn) in FITTED.items()}
     pending.update(
         {
-            "PCB": ("board", 1, "custom", "PDB1-r01"),
+            "PCB": ("board", 1, "custom", "PDB1-r02"),
             "W12": ("harness", 1, "JST", "VHR-2N"),
             "W13": ("harness", 1, "JST", "VHR-4N"),
             "W12+W13": ("harness", 6, "JST", "SVH-21T-P1.1"),
@@ -134,7 +136,7 @@ def check_nets(path):
         if tree.findtext(f".//comp[@ref='{key}']/value") != value:
             raise ValueError(f"Wrong component {key}")
     for n, leg in enumerate(pdb1.LEGS, 1):
-        for j, value in enumerate((f"PB M{n}", f"W1P {leg}", f"RD{n} 4R7 EXT"), 1):
+        for j, value in enumerate((f"PB M{n}", f"W1P {leg}", f"RD{n} 2R0 EXT"), 1):
             if tree.findtext(f".//comp[@ref='J{n}0{j}']/value") != value:
                 raise ValueError(f"Channel {n} is not {leg}")
 
@@ -161,11 +163,11 @@ def check_rules(project):
     ):
         raise ValueError("PDB1 layout rules missing or relaxed")
     if (shunt.RH, shunt.RL, shunt.RF, shunt.UV_R, shunt.BIAS_R, shunt.REF_R, shunt.SHDN_R, shunt.PULL_R) != (
-        191000,
+        180000,
         10000,
         750000,
         261000,
-        7200,
+        3000,
         68000,
         22000,
         22000,
@@ -204,6 +206,7 @@ def positions():
     """Package origin and angle, not pick coordinates. D2PAK origin is the tab."""
     result = {"C1": (*pdb1.control(*pdb1.CTRL_C1), 0)}
     for n in range(1, 5):
+        result[ref(n, "R12")] = (*pdb1.reservoir(n)[2], 180 if n < 3 else 0)
         for key, (x, y, a, _) in pdb1.LANDS.items():
             result[ref(n, key)] = (*pdb1.channel(n, x, y), (a + (180 if n > 2 else 0)) % 360)
     return result
@@ -241,6 +244,12 @@ def pad_centres(top):
         for i, (x, y) in enumerate(offsets("C1", "1210"), 1):
             put("C1", i, pdb1.control(pdb1.CTRL_C1[0] + x, pdb1.CTRL_C1[1] + y))
     for n in range(1, 5):
+        plus, minus, bleed = pdb1.reservoir(n)
+        put(ref(n, "C06"), 1, plus)
+        put(ref(n, "C06"), 2, minus)
+        if top:
+            for i, (dx, _) in enumerate(offsets("R12", "2010"), 1):
+                put(ref(n, "R12"), i, (bleed[0] + (-dx if n < 3 else dx), bleed[1]))
         for j, pair in enumerate(pdb1.terminals(n), 1):
             for i, xy in enumerate(pair, 1):
                 put(f"J{n}0{j}", i, pdb1.channel(n, *xy))
@@ -365,7 +374,7 @@ def check_fab(files):
         {
             (f"/M{n}_{name}", dia): qty
             for n in range(1, 5)
-            for name, dia, qty in (("RTN", 1.0, 20), ("RTN", 0.8, 1), ("SD", 0.9, 3), ("OUT", 1.0, 2))
+            for name, dia, qty in (("RTN", 1.0, 21), ("RTN", 0.8, 1), ("SD", 0.9, 3), ("OUT", 1.0, 2))
         }
     ):
         raise ValueError("Check branch via banks")
@@ -563,7 +572,7 @@ def run_checks(src, tmp):
         raise ValueError(f"Unexpected fabrication files: {actual}")
     check_paste((tmp / "PDB1-F_Paste.gbr").read_text())
     check_stack(json.loads((tmp / "PDB1-job.gbrjob").read_text()))
-    archive = tmp / "PDB1-r01-bare-review.zip"
+    archive = tmp / "PDB1-r02-bare-review.zip"
     with ZipFile(archive, "w", ZIP_DEFLATED) as z:
         for name in sorted(BARE):
             z.write(tmp / name, name)
@@ -643,7 +652,9 @@ def export(out):
             "sha256": {
                 str(p.relative_to(src)): digest(p)
                 for p in sorted(src.rglob("*"))
-                if p.is_file() and p.suffix not in (".kicad_prl", ".md")
+                # The public drawing can be replaced by this export after review.
+                # package.py compares its page contents with the checked output.
+                if p.is_file() and p.name != "PDB1.pdf" and p.suffix not in (".kicad_prl", ".md")
             },
         }
         report.write_text(json.dumps(result, indent=2) + "\n")

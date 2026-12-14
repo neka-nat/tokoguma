@@ -25,11 +25,11 @@ from tools import pwr1_assembly
 
 SOURCE = ROOT / "electronics/PWR1"
 PCB, SCH = "PWR1.kicad_pcb", "PWR1.kicad_sch"
-POWER = set("PACK BLOCK IGATE VCP VB LINK1 LINK2 LINK3 MID BUS PRE L1 L2 L3 L4 FCTRL FAUX BIAS COIL1 COIL2 COIL3 BOOSTD EQR PG PM PULL".split())
+POWER = set("PACK BLOCK KS IGATE VCP VB LINK1 LINK2 LINK3 MID BUS PRE L1 L2 L3 L4 FCTRL FAUX BIAS COIL1 COIL2 COIL3 BOOSTD EQR PG PM PULL SW2 PG2 PM2 PULL2".split())
 # Independent pin contracts. In particular, LM74700D-Q1 SOIC pin 8 is
 # CATHODE and the MCP6549 uses the quad op-amp pin arrangement.
 PINOUT = {
-    "U1": "GND PACK NC VCP PACK IGATE NC BLOCK",
+    "U1": "GND PACK NC VCP PACK IGATE NC KS",
     "U2": "VB GND GND GND ISENSE VCC GND BLOCK",
     "U3": "GND NC NC AUX12 GND FAUX",  # 1 7 8 9 10 16
     "U4": "AUX12 GND VCC",
@@ -42,17 +42,22 @@ PINOUT = {
         "MOSI MISO SCK VCC S_A AREF GND S_B S_VB S_MID S_BUS ISENSE HOT BOARD RESET_N ARM_N START_N HB_N"
     ),
     "U10": "HB_LED PI_GND GND HB_N", "R48": "PI_HB HB_LED", "R49": "VCC HB_N",
+    "R74": "VCC TH_LOOP", "R75": "TH_LOOP TH_GATE",
+    "Q9": "TH_GATE GND CLEAR_N", "C44": "TH_GATE GND",
     "U11": "EQP GND EQN EN2 VCC",
     "U12": "RDY_A RDY_K PI_GND RDY_C", "Q8": "RDY_G GND RDY_K",
     "R69": "MISO RDY_A", "R70": "RUN RDY_G", "R71": "RDY_G GND",
     "R72": "PI_3V3 RDY_C", "R73": "RDY_C PI_RDY",
-    "F7": "BOOSTD EQR", "Q6": "PG BOOSTD PRE", "Q7": "EN2 GND PULL",
+    "F7": "BOOSTD EQR", "Q6": "PG SW2 PRE", "Q7": "EN2 GND PULL",
+    "Q10": "PG2 BOOSTD SW2", "Q11": "EN2 GND PULL2",
+    "R77": "SW2 PG2", "D9": "SW2 PG2", "C45": "SW2 PG2", "R78": "PG2 PM2", "R79": "PM2 PULL2",
+    "R80": "EN2 GND",
     "R57": "PRE PG", "D7": "PRE PG", "C42": "PRE PG", "R58": "PG PM", "R59": "PM PULL",
     "R60": "BOOST EN2", "R61": "EN2 GND", "R62": "SCK GND",
     "R63": "PRE EQN", "R64": "EQN GND", "R65": "EQN GND",
     "R66": "BUS EQP", "R67": "VCC EQP", "R68": "EQP GND",
     "J1": "PACK GND", "J2": "PRE BUS", "J7": "FCTRL GND", "J8": "AUX12 NC_A AUX12 NC_B",
-    "J9": "GND ARM_N START_N HOT GND", "J10": "PI_HB PI_GND NC NC PI_3V3 PI_RDY", "J11": "MISO VCC SCK MOSI RESET_N GND",
+    "J9": "GND ARM_N START_N HOT GND TH_LOOP GND", "J10": "PI_HB PI_GND NC NC PI_3V3 PI_RDY", "J11": "MISO VCC SCK MOSI RESET_N GND",
     "F5": "VB FCTRL", "F6": "VB FAUX", "Q1": "IGATE BLOCK PACK", "RS1": "BLOCK VB",
     "D1": "PACK GND", "D2": "BLOCK GND", "D3": "AUX12 NC BIAS",
     "Q5": "INHIBIT GND CLEAR_N", "R7": "BIAS MID", "R8": "MID GND",
@@ -62,7 +67,7 @@ PINOUT = {
     "C6": "AUX12 GND", "C7": "AUX12 GND", "C25": "LIMIT GND", "C37": "AREF GND",
     "R30": "VCC LIMIT", "R31": "LIMIT GND", "R32": "VCC CLEAR_N", "R33": "VCC INHIBIT",
     "R40": "CLEAR_N OK_FB", "R41": "ARMED ARM_FB", "R42": "RUN GO_FB", "R43": "VCC RESET_N",
-    "RT1": "BOARD GND",
+    "RT1": "BOARD GND", "R76": "KS BLOCK", "D8": "KS PACK",
 }
 
 
@@ -117,9 +122,31 @@ def read_bom(path):
                     raise ValueError(f"assembly status: {ref}")
                 parts[ref] = row
     if parts.keys() != m.LAYOUT.keys() or Counter(r["type"] for r in parts.values()) != {
-        "SMD": 128, "THT": 18, "WIRE": 6, "NPTH": 6
+        "SMD": 142, "THT": 18, "WIRE": 6, "NPTH": 6
     }:
         raise ValueError("placement inventory")
+    # A schematic and a BOM copied together can still belong to an older
+    # current scale, auxiliary limit or panel harness.
+    for group, value, mpn in (
+        ("RS1", "2.5m 5W 1%", "WSLP39212L500FEA"),
+        ("R30", "17.8k", "RT0805BRD0717K8L"),
+        ("R11 R12 R13 R14", "10k", "CRCW201010K0FKEFHP"),
+        ("R53 R54 R55 R56", "1.5R HP", "CRCW25121R50FKEGHP"),
+        ("Q6 Q10", "IRF5210S", "IRF5210STRLPBF"), ("Q7 Q11", "IRLML0100", "IRLML0100TRPBF"),
+        ("R58 R59 R78 R79", "2.2k", "CRCW20102K20FKEFHP"), ("D7 D9", "12V VGS", "BZT52H-B12,115"),
+        ("R64 R67", "100k", "RT0805BRD07100KL"),
+        ("F1 F2 F3 F4", "5A DC", "0885005.DR"), ("F5", "3.15A DC", "08853.15DR"),
+        ("F6", "1A DC", "0885001.DR"), ("F7", "2A DC", "0885002.DR"),
+        ("D1", "5.0SMDJ43CA", "5.0SMDJ43CA"), ("D2", "TPSMB64A-L", "TPSMB64A-L"),
+        ("K1 K2 K3", "HEV2aN 12V", "AHEV2291"), ("J9", "W18 PANEL", "B7B-XH-A(LF)(SN)"),
+        ("D8", "62V Zener", "1SMB5944BT3G"), ("R76", "1.5k HP", "CRCW20101K50FKEFHP"),
+        ("Q1", "IPB048N15N5LF", "IPB048N15N5LFATMA1"),
+        ("Q9", "2N7002", "2N7002,215"), ("R74", "2.2k", "RC0805FR-072K2L"),
+        ("R75", "1k", "RC0805FR-071KL"), ("C44", "100n 50V", "C2012X7R1H104K125AA"),
+    ):
+        for ref in group.split():
+            if (parts[ref]["value"], parts[ref]["mpn"]) != (value, mpn):
+                raise ValueError(f"protection BOM mismatch: {ref}")
     return parts
 
 
@@ -195,7 +222,7 @@ def check_ipc(path):
         holes.append((ref, pin, m.ORIGIN[0] - x, -y - m.ORIGIN[1], d))
     pads = Counter((p.ref, n) for p in m.LAYOUT.values() for n in p.pins())
     pads.update((f"K{j}", n) for j in range(1, 4) for n in range(1, 5))
-    pads.update([("Q1", 2), ("Q6", 2), ("U4", 2)])
+    pads.update([("Q1", 2), ("Q6", 2), ("Q10", 2), ("U4", 2)])
     if counts != pads:
         raise ValueError(f"pad count: {pads-counts}, {counts-pads}")
     for a, b in zip(sorted(holes), sorted(m.bores()), strict=True):
@@ -207,6 +234,13 @@ def check_ipc(path):
 def check_markings(data, parts):
     # Free text does not participate in KiCad's schematic parity test.
     labels = re.findall(r'\(gr_text "([^"]+)"\s+\(at ([-.\d]+) ([-.\d]+) [-.\d]+\)\s+\(layer "([FB])\.SilkS"\)', data)
+    for ref, expected, x, y in (
+        ("J9", "0   R   S   T   0   H   0", 196.5, 142.6),
+        ("RS1", "RS1  2m5", 102, 128.5),
+    ):
+        if not any(s == expected and side == "F" and (float(px), float(py)) == (x, y)
+                   for s, px, py, side in labels):
+            raise ValueError(f"silkscreen {ref}: expected {expected}")
     for ref in [*(f"C{i}" for i in range(11, 15)), *(f"F{i}" for i in range(1, 8))]:
         p = m.LAYOUT[ref]
         origin = m.ORIGIN[0] - p.x, m.ORIGIN[1] + p.y
