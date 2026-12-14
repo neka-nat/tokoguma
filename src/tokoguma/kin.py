@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 
-from .params import P
+from .params import STAND_HEIGHT, P
 
 
 def shank_angle(theta: float, gamma: float, knee_sign: int = 1) -> float:
@@ -49,17 +49,10 @@ def ik(x: float, z: float, knee_sign: int = 1) -> tuple[float, float]:
     return phi + knee_sign * alpha, gamma
 
 
-def stand_pose(height: float = 280.0, x: float = 0.0, knee_sign: int = 1) -> tuple[float, float]:
+def stand_pose(height: float = STAND_HEIGHT, x: float = 0.0, knee_sign: int = 1) -> tuple[float, float]:
     return ik(x, -height, knee_sign)
 
 
 def rod_force(knee_torque: float, gamma: float) -> float:
     """Push-rod force [N] for a knee torque [N.m] at interior angle gamma."""
     return knee_torque / (P.leg.crank_r * 1e-3 * math.sin(math.radians(gamma)))
-
-
-if __name__ == "__main__":
-    for h in (150, 220, 280, 320):
-        th, g = stand_pose(h)
-        pts = leg_points(th, g)
-        print(f"h={h}: theta={th:6.1f} gamma={g:6.1f} psi={pts['psi']:7.1f} K=({pts['K'][0]:7.1f},{pts['K'][1]:7.1f}) F=({pts['F'][0]:6.1f},{pts['F'][1]:7.1f}) C=({pts['C'][0]:6.1f},{pts['C'][1]:6.1f})")

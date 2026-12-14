@@ -1,0 +1,33 @@
+tokoguma
+Copyright (c) 2026 neka-nat and tokoguma contributors
+Source https://github.com/neka-nat/tokoguma
+
+The project uses three licenses, according to what you reuse.
+
+Hardware designs                     CERN-OHL-P-2.0
+    The mechanical and electrical designs, including the design information
+    in the parametric models, KiCad projects, custom symbols and footprints,
+    fabrication drawings, BOMs, wiring tables and exported CAD and 3MF data.
+    See LICENSES/CERN-OHL-P-2.0.txt.
+
+Software                             MIT
+    The program code, including the Python generators, utilities, tests,
+    firmware, host tools, build scripts and JavaScript.
+    See LICENSES/MIT.txt.
+
+Documentation                        CC-BY-4.0
+    The original prose, illustrations, rendered views and manuals. For
+    attribution use "tokoguma, neka-nat and tokoguma contributors", the
+    source link above, and https://creativecommons.org/licenses/by/4.0/.
+    Indicate any modifications.
+    See LICENSES/CC-BY-4.0.txt.
+
+Where a file combines these materials, the respective license applies to
+each part. For example, the Python implementation is MIT-licensed and the
+hardware design it describes is covered by CERN-OHL-P-2.0. An assembly
+guide may contain a hardware drawing as well as documentation.
+
+These terms apply to the contributors' own work. Third-party components,
+software, libraries, stock profiles, trademarks and manufacturer materials
+retain their own terms. Keep applicable notices when redistributing.
+The hardware is an untested prototype. No warranty is provided.

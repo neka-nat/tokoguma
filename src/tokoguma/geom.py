@@ -3,22 +3,25 @@
 from __future__ import annotations
 
 import math
-from typing import Iterable, Sequence
+from collections.abc import Iterable, Sequence
 
 from build123d import (
     Align,
-    Axis,
     Box,
+    Circle,
     Color,
     Compound,
     Cylinder,
     Location,
     Part,
     Plane,
+    Polygon,
     Pos,
+    Rectangle,
     Rot,
-    Solid,
     Vector,
+    extrude,
+    make_hull,
 )
 
 CZ = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -30,7 +33,10 @@ TO_X = Rot(0, 90, 0)
 TO_Y = Rot(-90, 0, 0)
 
 COL = {
-    "frame": Color(0.30, 0.33, 0.38),        # printed structure (PA-CF)
+    "frame": Color(0.259, 0.316, 0.355),     # printed body and vented screens
+    "tray": Color(0.155, 0.208, 0.236),
+    "webbing": Color(0.142, 0.174, 0.206),
+    "deck": Color(0.145, 0.466, 0.421),
     "frame2": Color(0.93, 0.45, 0.10),       # accent (covers / lids)
     "motor": Color(0.13, 0.13, 0.15),
     "motor_face": Color(0.78, 0.79, 0.80),
@@ -126,8 +132,6 @@ def bbox_size(shape) -> tuple[float, float, float]:
 # ---------------------------------------------------------------------------
 # 2-D profile -> prism helpers
 # ---------------------------------------------------------------------------
-from build123d import Circle, Polygon, Rectangle, extrude, make_hull  # noqa: E402
-
 # sketch (X, Y) -> (x, z); prism grows along world +y
 _PLANE_XZ = Plane(origin=(0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
 # sketch (X, Y) -> (y, z); prism grows along world +x

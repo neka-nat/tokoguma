@@ -92,14 +92,19 @@ dirs = {
     "iso": (1, -1.25, 0.75), "iso2": (-1, 1.25, 0.7), "iso3": (1, 1.25, 0.75), "iso4": (-1, -1.25, 0.7),
     "isob": (1, -1.2, -0.8), "isob2": (-1, 1.2, -0.8),
     "front": (1, 0, 0), "back": (-1, 0, 0), "left": (0, 1, 0), "right": (0, -1, 0),
-    "top": (0, 0, 1), "bottom": (0, 0.0001, -1),
+    "top": (0, 0, 1), "bottom": (0, 0.0001, -1), "plan": (0, 0, 1),
+    "shell": (0.86, 1.65, 0.65),
+    "frame": (0.5, -1.4, 1.3),
+    "beams": (0.93, -1.7, 0.49),
+    "corner": (0.85, 1.2, 0.88),
 }
 aspect = res[0] / res[1]
 for vname in views:
     d = mathutils.Vector(dirs[vname]).normalized()
     co.location = ctr + d * size * 3
     up = "Y"
-    co.rotation_euler = (-d).to_track_quat("-Z", up).to_euler()
+    # A straight-down camera has no unique roll. Match XY drill coordinates.
+    co.rotation_euler = (0, 0, 0) if vname == "plan" else (-d).to_track_quat("-Z", up).to_euler()
     bpy.context.view_layer.update()
     # fit ortho scale to the projected bounding box
     inv = co.matrix_world.inverted()
@@ -111,7 +116,12 @@ for vname in views:
     w, h = max(xs) - min(xs), max(ys) - min(ys)
     cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
     co.location = co.matrix_world @ mathutils.Vector((cx, cy, 0))
-    cam.ortho_scale = max(w, h * aspect) * 1.06 / zoom
+    # Blender AUTO scales by the larger render axis (including portrait).
+    cam.ortho_scale = max(w, h * aspect) * 1.06 / (zoom * min(aspect, 1.0))
+    if vname == "shell":
+        # Detail view in the robot frame. Include the cassette and top guard.
+        co.location = mathutils.Vector((0, 0, 0.022)) + d * size * 3
+        cam.ortho_scale = 0.55
     scn.render.filepath = f"{out}_{vname}.png"
     bpy.ops.render.render(write_still=True)
     print("rendered", scn.render.filepath)

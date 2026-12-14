@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>{{BOARD}} 基板と実装の照合 · tokoguma</title>
+<style>
+  :root{font:15px/1.55 system-ui,sans-serif;color:#172f43;background:#f5f7fa;--edge:#d5dfe7;--muted:#52667a;--accent:#006f61}
+  *{box-sizing:border-box} body{margin:0} h1,h2,p{margin:0}
+  h1{font-size:21px} h1 strong{font:700 25px ui-monospace,monospace;letter-spacing:1px;margin-right:14px}
+  h2{font-size:17px} header,footer,.bar,.title{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  header{background:#152e42;color:white;padding:14px 24px;gap:18px}
+  header small{color:#c6d8e5;font-size:13px}header b{margin-left:auto;color:#ffdc92;font-size:13px}
+  main{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,32vw,470px);height:calc(100dvh - 61px);min-height:650px}
+  section,aside{display:flex;flex-direction:column;min-width:0;min-height:0}
+  aside{background:white;border-left:1px solid var(--edge)}.wrap{padding:14px 18px}.bar{gap:5px}
+  section .bar{padding:12px 18px;background:white;border-bottom:1px solid var(--edge)}
+  button,input{font:inherit;color:inherit;background:white;border:1px solid #cbd7e0;border-radius:6px;padding:6px 10px;cursor:pointer}
+  button{font-size:13px}button:hover{background:#ecf5f3}button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:3px solid #f7ab29;outline-offset:1px}
+  button:disabled{color:var(--muted);cursor:initial;background:#f5f7fa}
+  .dual .board{min-height:260px}
+  .spacer{flex:1}.board{flex:1;min-height:0;padding:6px 10px;background:radial-gradient(#dbe4ec .7px,transparent .8px) 0 0/12px 12px}
+  svg{width:100%;height:100%;display:block;user-select:none;touch-action:none;cursor:grab}
+  svg image,#marks{pointer-events:none}svg rect.pick{cursor:pointer;fill:transparent}
+  svg rect.pick:hover{fill:#fff5b135;stroke:#fff;stroke-width:.23}
+  footer{color:var(--muted);justify-content:space-between;padding:10px 20px 16px;font-size:13px}
+  input{width:100%;padding:8px 10px;margin-top:11px;cursor:text;font-size:14px}
+  aside .bar{margin-top:10px}aside .bar button{padding:5px 7px;font-size:12px}
+  #count{font-size:13px;color:var(--muted);margin-left:auto}
+  #parts{flex:1;overflow:auto;border-block:1px solid var(--edge);min-height:120px;overscroll-behavior:contain}
+  .row{display:grid;grid-template-columns:50px 1fr 55px;align-items:center;gap:12px;text-align:left;padding:9px 17px;
+    border:none;border-bottom:1px solid #e6edf1;width:100%;border-radius:0;font-size:14px}
+  .row b,#ref{font-family:ui-monospace,monospace}.row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .row small{color:var(--muted);text-align:right}.row[aria-current=true]{background:#ddf4ee;box-shadow:inset 4px 0 var(--accent);color:#04594d}
+  #detail{padding:16px 18px 18px;max-height:46%;overflow:auto}
+  #ref{font-size:20px;color:#006657}#value{font-weight:650}
+  #meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin:4px 0 8px}
+  #note{font-size:14px}#note.warn{color:#88360d;background:#fff1da;padding:8px 10px;border-radius:5px}
+  #pins{margin-top:11px;display:flex;flex-wrap:wrap;gap:6px}#pins button{font:13px ui-monospace,monospace}
+  #pins button b{margin-right:8px}#pins button[aria-pressed=true]{background:#9d4114;border-color:#9d4114}
+  #tip{font-size:12px;color:var(--muted);margin-top:8px}
+  @media(max-width:940px){main{grid-template-columns:minmax(0,1fr) 344px}header{gap:9px}header small{display:none}aside .bar button{padding:5px}}
+  @media(max-width:760px){header{padding:10px 13px}h1{font-size:17px}h1 strong{font-size:21px}header b{margin-left:0}
+    main{display:flex;flex-direction:column;height:auto;min-height:auto}aside{height:660px;border:0;border-top:1px solid var(--edge)}
+    .board{min-height:min(91vw,520px)}section .bar{padding:10px 12px}footer{padding:3px 12px 10px;font-size:12px}
+    button{padding:6px 8px}#detail{order:-1;border-bottom:1px solid var(--edge);max-height:270px}.wrap,#detail{padding:12px}}
+  @media(max-width:510px){section .bar{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr}.spacer{display:none}#zoom,#reset{grid-column:span 2}}
+</style>
+</head>
+<body>
+<header><h1><strong>{{BOARD}}</strong>基板と実装の照合</h1><small>tokoguma　/　Rev 0.1　/　{{SIZE}} mm</small><b>設計審査用　未通電</b></header>
+<main>
+<section aria-label="基板表示">
+  <div class="bar">
+    <button data-layer="top">部品面</button><button data-layer="front">表銅箔</button><button data-layer="back">裏銅箔</button>
+    <button data-layer="paste">ペースト</button><span class="spacer"></span>
+    <button id="zoom" title="選択した部品と周囲を拡大">選択部を拡大</button><button id="reset">全体</button>
+  </div>
+  <div class="board">
+    <svg id="board" viewBox="54 14 192 172" aria-label="部品面からの投影。機体前方は右、機体左側は上">
+      <g id="orientation"><g id="drawing"><polygon id="outline" stroke="#173342" stroke-width=".2"/>
+      <g id="copper"></g><g id="drills" fill="#edf3f8"></g><g id="marks"></g><g id="targets"></g></g></g>
+    </svg>
+  </div>
+  <footer><span id="perspective">部品面から透視　前方 →　機体左 ↑</span><span>ホイールで拡大・ドラッグで移動</span></footer>
+</section>
+<aside>
+  <div class="wrap">
+    <div class="title"><h2>部品・配線・測定点</h2><span id="count"></span></div>
+    <div class="bar" id="regions"></div>
+    <input id="query" type="search" placeholder="部品番号、型番、ネット名で検索" aria-label="部品番号、型番、ネット名で検索">
+  </div>
+  <div id="parts"></div>
+  <div id="detail" aria-live="polite">
+    <div class="title"><b id="ref"></b><span id="value"></span></div>
+    <p id="meta"></p><p id="note"></p><div id="pins"></div><p id="tip"></p>
+  </div>
+</aside>
+</main>
+<script>
+"use strict";
+const data={{DRAWING}};
+const $=id=>document.getElementById(id), board=$("board"), all=data.parts;
+const make=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
+function svg(tag,attrs,parent){
+  const e=document.createElementNS(board.namespaceURI,tag);
+  for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+  parent.append(e);return e;
+}
+let selected=all.find(p=>p.ref===(data.focus||"J103")), net="", section="", mode="top";
+const dual=!!data.dual,full=data.view||[54,14,192,172];
+let bottom=false, turned=false;
+if(dual){
+  document.body.classList.add("dual");
+  const labels={top:"表面",bottom:"裏面",front:"表銅箔",inner1:"内層1",inner2:"内層2",back:"裏銅箔",paste:"表ペースト",pasteBack:"裏ペースト"};
+  for(const b of document.querySelectorAll("[data-layer]")) b.remove();
+  const sep=document.querySelector(".spacer");
+  for(const [key,label] of Object.entries(labels)){
+    const b=make("button",label);b.dataset.layer=key;sep.before(b);
+  }
+  $("copper").setAttribute("transform","rotate(180 150 100)");
+  const turn=make("button","180°回転");
+  $("perspective").after(turn);
+  turn.onclick=()=>{
+    turned=!turned;
+    const v=board.viewBox.baseVal;
+    view([300-v.x-v.width,200-v.y-v.height,v.width,v.height]);
+    $("orientation").setAttribute("transform",turned?"rotate(180 150 100)":"");
+    layer(mode);
+  };
+  document.querySelector("aside h2").textContent="部品・端子・結線";
+  view(full);
+}
+function view(v){board.setAttribute("viewBox",v.join(" "))}
+function coords(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse())}
+function zoom(){
+  const {x,y,w,h}=selected.bounds,span=Math.max(38,w*1.8,h*2);
+  const vh=span*full[3]/full[2];
+  view([(turned?300-x-w:x)+(w-span)/2,(bottom!==turned?200-y-h:y)+(h-vh)/2,span,vh]);
+}
+$("zoom").onclick=zoom;$("reset").onclick=()=>view(full);
+board.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const {x,y}=coords(e),v=board.viewBox.baseVal,s=Math.exp(Math.sign(e.deltaY)*.19);
+  if(v.width*s>230||v.width*s<14)return;
+  view([x+(v.x-x)*s,y+(v.y-y)*s,v.width*s,v.height*s]);
+},{passive:false});
+let drag=null;
+board.onpointerdown=e=>{
+  if(e.button!==0)return;
+  const pt=coords(e), v=board.viewBox.baseVal;
+  drag={x:e.clientX,y:e.clientY,pt,origin:[v.x,v.y,v.width,v.height],pick:e.target.dataset.ref,moved:false};
+  board.setPointerCapture(e.pointerId);
+};
+board.onpointermove=e=>{
+  if(!drag)return;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4&&!drag.moved)return;
+  drag.moved=true;
+  view(drag.origin);
+  const {x,y}=coords(e),[a,b,w,h]=drag.origin;
+  view([a+drag.pt.x-x,b+drag.pt.y-y,w,h]);
+};
+board.onpointerup=()=>{
+  if(drag&&drag.pick&&!drag.moved){
+    $("query").value="";section="";
+    select(all.find(p=>p.ref===drag.pick),true);
+  }
+  drag=null;
+};
+board.onpointercancel=()=>{drag=null};
+$("outline").setAttribute("points",data.outline.map(p=>p.join(",")).join(" "));
+for(const [name,[w,h,image]] of Object.entries(data.layers)){
+  svg("image",{id:name,width:w,height:h,href:"data:image/svg+xml;base64,"+image},$("copper"));
+}
+for(const [cx,cy,d] of data.holes)svg("circle",{cx,cy,r:d/2},$("drills"));
+function layer(next){
+  mode=next;
+  const reverse=["bottom","back","pasteBack"].includes(mode) && dual;
+  if(bottom!==reverse){
+    bottom=reverse;
+    const v=board.viewBox.baseVal;
+    view([v.x,200-v.y-v.height,v.width,v.height]);
+    $("drawing").setAttribute("transform",bottom?"translate(0 200) scale(1 -1)":"");
+  }
+  if(dual){
+    const caption=(bottom?"裏面から":"表面から")+(turned?"　← 前方":"　前方 →")+
+      (bottom!==turned?"　機体右 ↑":"　機体左 ↑");
+    $("perspective").textContent=caption;
+    board.setAttribute("aria-label",caption);
+    for(const el of $("targets").children)el.style.display=el.dataset.side===(bottom?"F":"B")?"none":"";
+  }
+  const visible={
+    bottom:{"B.Cu":.28,"B.Mask":.96,"B.Silkscreen":1},
+    inner1:{"In1.Cu":1},inner2:{"In2.Cu":1},pasteBack:{"B.Paste":1},
+    top:{"F.Cu":.28,"F.Mask":.96,"F.Silkscreen":1},
+    front:{"F.Cu":1,"F.Mask":.12},back:{"B.Cu":1,"B.Mask":.16},paste:{"F.Paste":1}
+  }[mode];
+  const physical=mode==="top"||mode==="bottom";
+  $("outline").setAttribute("fill",physical?"#164e49":"#fff");
+  for(const name of Object.keys(data.layers)){
+    const e=$(name);e.style.display=name in visible?"":"none";e.style.opacity=visible[name];
+    e.style.filter=physical?(name.endsWith(".Mask")?"brightness(0) invert(81%) sepia(78%) saturate(424%) hue-rotate(334deg) brightness(109%) contrast(110%)":
+      name.endsWith(".Cu")?"brightness(0) invert(85%) sepia(22%)":"brightness(0) invert(100%)"):"";
+  }
+  for(const b of document.querySelectorAll("[data-layer]"))b.setAttribute("aria-pressed",b.dataset.layer===mode);
+  paint();
+}
+for(const b of document.querySelectorAll("[data-layer]"))b.onclick=()=>layer(b.dataset.layer);
+function bounds(p){
+  if(p.box)return p.box;
+  const xx=p.pins.map(pin=>pin[1]),yy=p.pins.map(pin=>pin[2]);
+  let dx=1.05,dy=1.05;
+  if(/^J\d{3}$/.test(p.ref))dx=dy=3.25;
+  if(p.ref==="J1"||p.ref==="J2"){dx=5.3;dy=2.95}
+  if(p.ref==="U1")return {x:137.3,y:96.3,w:25.4,h:25.4};
+  if(p.package==="D2PAK_ST"){
+    const [,x,y]=p.pins[1], [,u,v]=p.pins[0];
+    if(p.ref.startsWith("Q"))return {x:Math.min(x-4.875,u-1.75),y:y-6.1,w:16.9,h:12.2};
+    return {x:x-6.1,y:Math.min(y-4.875,v-1.75),w:12.2,h:16.9};
+  }
+  return {x:Math.min(...xx)-dx,y:Math.min(...yy)-dy,w:Math.max(...xx)-Math.min(...xx)+2*dx,h:Math.max(...yy)-Math.min(...yy)+2*dy};
+}
+for(const p of all){
+  p.bounds=bounds(p);
+  const e=svg("rect",{...p.bounds,width:p.bounds.w,height:p.bounds.h,class:"pick","data-ref":p.ref,rx:.5},$("targets"));
+  svg("title",{},e).textContent=p.ref+" · "+p.value;
+  if(dual){
+    e.dataset.side=p.side;
+    if(p.through)for(const [,cx,cy] of p.pins){
+      const pad=svg("circle",{cx,cy,r:1.4,fill:"transparent",cursor:"pointer","data-side":"B","data-ref":p.ref},$("targets"));
+      svg("title",{},pad).textContent=p.ref+" · "+p.value;
+    }
+  }
+}
+function paint(){
+  $("marks").replaceChildren();
+  const physical=mode==="top"||mode==="bottom";
+  const ink=physical?"#63ffec":"#0b4c5c",lit=physical?"#ff866a":"#af310b";
+  svg("rect",{...selected.bounds,width:selected.bounds.w,height:selected.bounds.h,rx:.7,fill:ink,"fill-opacity":.15,stroke:ink,"stroke-width":.54},$("marks"));
+  let n=0,total=0;
+  for(const p of all)for(const [num,cx,cy,name] of p.pins){
+    if(net&&name===net)total++;
+    if(dual&&!p.through&&p.side!==(bottom?"B":"F"))continue;
+    const small=p.package.startsWith("TQFP")||p.package.startsWith("SOIC");
+    if(net&&name===net){
+      n++;
+      svg("circle",{cx,cy,r:small ? .34:1.05,fill:lit,stroke:"white","stroke-width":small ? .10:.22},$("marks"));
+    }else if(!net&&selected===p&&num===1){
+      svg("circle",{cx,cy,r:small ? .34:.7,fill:lit,stroke:"white","stroke-width":small ? .1:.2},$("marks"));
+    }
+  }
+  const hidden=dual&&!selected.through&&selected.side!==(bottom?"B":"F");
+  $("tip").textContent=net?net.replace(/^\//,"")+"　表示面に "+n+" 点 / 両面で "+total+" 点":
+    selected.pins[0][0]===0?"非めっき穴。導通端子はありません。":
+    hidden?"この部品は反対の面にあります。枠は投影位置です。":"赤い点は1番ピン。端子を選ぶと同じネットの点を表示します。";
+}
+function show(){
+  const p=selected;
+  $("ref").textContent=p.ref;$("value").textContent=p.value+"　/　"+p.scope;
+  $("meta").textContent=[dual?(p.side==="B"?"裏面":"表面"):"",p.manufacturer,p.mpn,p.package].filter(Boolean).join(" · ");
+  $("note").textContent=p.note;$("note").className=(p.warn||/^J\d03$/.test(p.ref))?"warn":"";
+  $("pins").replaceChildren();
+  const done=new Set();
+  for(const [num,,,name] of p.pins){
+    if(!num||done.has(num))continue;
+    done.add(num);
+    const nc=name.startsWith("unconnected-"), count=p.pins.filter(pin=>pin[0]===num).length;
+    const b=make("button",nc?"NC":name.replace(/^\//,""));
+    b.disabled=nc;
+    b.prepend(make("b",count>1?num+"×"+count:num));b.setAttribute("aria-pressed",net===name);
+    b.onclick=()=>{net=net===name?"":name;show()};
+    $("pins").append(b);
+  }
+  paint();
+}
+function select(p,fromBoard=false){
+  selected=p;net="";
+  if(dual&&!fromBoard&&p.side!==(bottom?"B":"F"))layer(p.side==="B"?"bottom":"top");
+  show();list();
+  if(!fromBoard&&board.viewBox.baseVal.width<150)zoom();
+  else if(!fromBoard)view(full);
+  const row=$("parts").querySelector("[aria-current=true]");
+  if(row)$("parts").scrollTop+=row.getBoundingClientRect().top-$("parts").getBoundingClientRect().top-$("parts").clientHeight/3;
+}
+function list(){
+  const q=$("query").value.trim().toUpperCase();
+  const items=all.filter(p=>(!section||p.scope===section)&&
+    [p.ref,p.value,p.mpn,p.manufacturer,p.package,p.wire||"",...p.pins.map(z=>z[3])].join(" ").toUpperCase().includes(q));
+  $("count").textContent=items.length+" 件 · 実装 "+items.filter(p=>p.mpn).length+" 点";
+  for(const b of $("regions").children)b.setAttribute("aria-pressed",section===b.dataset.section);
+  $("parts").replaceChildren();
+  if(!items.length)$("parts").append(make("p","　該当する部品はありません"));
+  for(const p of items){
+    const b=make("button","");b.className="row";b.setAttribute("aria-current",selected===p);
+    b.append(make("b",p.ref),make("span",p.value),make("small",p.scope));
+    b.onclick=()=>select(p);
+    $("parts").append(b);
+  }
+  return items;
+}
+function filter(){
+  $("parts").scrollTop=0;
+  const items=list();
+  if(items.length&&!items.includes(selected))select(items[0]);
+}
+for(const name of ["",...data.sections]){
+  const b=make("button",name||"全て");b.dataset.section=name;
+  b.onclick=()=>{section=name;$("query").value="";filter()};
+  $("regions").append(b);
+}
+$("query").oninput=filter;
+layer("top");select(selected);
+</script>
+</body>
+</html>

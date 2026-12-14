@@ -1,0 +1,19 @@
+(footprint "TEL10WI" (version 20241229)(generator "pcbnew")(layer "F.Cu")
+ (descr "TEL 10WI single output. Reflected bottom view. Pins 7 and 8 are NC.")
+ (property "Reference" "U**" (at 0 -7.85 0) (layer "F.SilkS")(effects (font (size 1 1)(thickness 0.15))))
+ (property "Value" "TEL10WI" (at 0 7.85 0) (layer "F.Fab")(effects (font (size 1 1)(thickness 0.15))))
+ (attr through_hole)
+ (fp_rect (start -11.9 -6.85)(end 11.9 6.85)(stroke(width 0.14)(type default))(fill none)(layer "F.Fab"))
+
+ (fp_rect (start -12.200000000000001 -7.1499999999999995)(end 12.200000000000001 7.1499999999999995)(stroke(width 0.05)(type default))(fill none)(layer "F.CrtYd"))
+
+ (fp_rect (start -12.0 -6.95)(end 12.0 6.95)(stroke(width 0.14)(type default))(fill none)(layer "F.SilkS"))
+(fp_line(start -11 3)(end -9.7 3)(stroke(width 0.15)(type default))(layer "F.SilkS"))
+
+ (pad "1" thru_hole rect (at -8.89 5.08)(size 1.95 1.95)(drill 1)(layers "*.Cu" "*.Mask"))
+(pad "16" thru_hole circle (at -8.89 -5.08)(size 1.95 1.95)(drill 1)(layers "*.Cu" "*.Mask"))
+(pad "7" thru_hole circle (at 6.35 5.08)(size 1.95 1.95)(drill 1)(layers "*.Cu" "*.Mask"))
+(pad "10" thru_hole circle (at 6.35 -5.08)(size 1.95 1.95)(drill 1)(layers "*.Cu" "*.Mask"))
+(pad "8" thru_hole circle (at 8.89 5.08)(size 1.95 1.95)(drill 1)(layers "*.Cu" "*.Mask"))
+(pad "9" thru_hole circle (at 8.89 -5.08)(size 1.95 1.95)(drill 1)(layers "*.Cu" "*.Mask"))
+)

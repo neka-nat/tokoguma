@@ -1,0 +1,98 @@
+# 設計データの構成と再生成
+
+[機体](../README.md) ・ [製作ガイド](main/assembly.md) ・ [部品調達](main/parts.md) ・ [ライセンス](../LICENSE)
+
+機体のCADは [build123d](https://github.com/gumyr/build123d) を使うPythonコードから生成します。回路と基板はKiCadプロジェクトを編集します。組立図と3MFはそのまま利用できます。
+
+## ファイルの場所
+
+| 場所 | 内容 |
+|---|---|
+| `docs/main/` | [構造とプレートの表示](main/shell.html)、組立・調達手順、3MF、図面、CSV |
+| `src/tokoguma/` | [寸法と座標系](../src/tokoguma/params.py)、[共通ボディ](../src/tokoguma/parts_body.py)、[制御デッキ](../src/tokoguma/body.py)、[脚](../src/tokoguma/parts_leg.py)、[治具](../src/tokoguma/fixture.py) |
+| `src/tokoguma/onboard/` | [全体組立](../src/tokoguma/onboard/assembly.py)、[フレーム](../src/tokoguma/onboard/profiles.py)、[電池トレー](../src/tokoguma/onboard/cassette.py)、[部品表](../src/tokoguma/onboard/bill.py)、[ハーネス](../src/tokoguma/onboard/wiring.py) |
+| `electronics/PWR1/` | [主電源・監視基板](../electronics/PWR1/README.md)、専用ライブラリ、BOM、`firmware/` の停止監視コードとホスト側サンプル |
+| `electronics/PDB1/` | [分配・放電基板](../electronics/PDB1/README.md)、専用ライブラリ、BOM |
+| `tools/` ・ `tests/` | 資料・基板データの出力ツールと自動テスト |
+| `out/main/` | ローカルで再生成できるCAD、部品表、計算と検査の出力。Git管理外 |
+
+## CADの生成と検査
+
+Python 3.14 と [uv](https://docs.astral.sh/uv/) を使います。以下はリポジトリを展開したディレクトリで実行してください。`uv.lock` を使って依存ライブラリを解決します。通常のCAD出力にBlenderやKiCadは不要です。
+
+```sh
+uv run --locked tokoguma info
+uv run --locked tokoguma build
+uv run --locked tokoguma audit
+uv run --locked tokoguma check
+uv run --locked python -m unittest discover -s tests -v
+```
+
+- `info` は寸法、質量、静的な荷重と回生の試算を表示します。
+- `build` は機体と治具を出力します。`audit` はそのファイルを読み戻して部品表と照合します。未使用の旧ファイルが混ざると照合に失敗するので、設計を切り替える場合は出力先を分けてください。例として `uv run --locked tokoguma build out/fit` を実行した場合、`audit out/fit` と `check out/fit` を使います。
+- `check` は現行ソースから選んだ姿勢の干渉と、取り外し経路などの距離を検査します。完了まで数十分かかる場合があります。成功時の `SAMPLES_ONLY` は指定したケースだけが対象です。[実機で必要な確認](main/safety.md)も参照してください。
+- ホスト上のファームウェア試験にはCコンパイラとMakeを使います。単独では `make -C electronics/PWR1/firmware test` を実行します。機体への書き込みは行いません。
+
+| `out/main/` からの相対パス | 用途 |
+|---|---|
+| `step/tokoguma_assembly.step` ・ `glb/robot.glb` | 配線を含む機体全体 |
+| `step/body.step` ・ `glb/body.glb` | 電池と電装を含む胴体。配線の経路は全体モデルを使用 |
+| `step/chassis.step` ・ `glb/chassis_exploded.glb` | 機構部分と分解図 |
+| `step/skeleton.step` ・ `step/purchased/` | 角材4本と先入れナット、購入材の照合形状 |
+| `step/parts/` ・ `dxf/` ・ `stl/` | 単品、平板の輪郭、造形方向に合わせたメッシュ。単位はmm |
+| `tooling/` | ロッド長治具J02と造形試験片J03～J06 |
+| `bom/` | 数量、加工穴、溝、配線経路、端末。加工前に図面と公差を別途確認 |
+| `analysis/` ・ `check/` ・ `templates/` | 計算値、干渉結果、計測用の空欄CSV。実測値は含まない |
+
+<a id="pcb"></a>
+
+## KiCadデータの確認
+
+KiCad 9 の `kicad-cli`、標準の回路記号とフットプリントを用意し、専用ライブラリはプロジェクトと同じ位置に置きます。型番やピン割当を変更したら、BOM、基板の外形モデル、[PWR1の搭載座標](../src/tokoguma/onboard/pwr1_layout.csv)、配線も更新します。
+
+```sh
+uv run --locked python tools/export_pwr1.py
+uv run --locked python tools/export_pdb1.py
+```
+
+各基板の `out/main/PWR1/` または `out/main/PDB1/` に検査結果と実装照合図ができます。回路図の変更時は出力されたPDFも確認して `electronics/` の該当基板のPDFを更新します。PDB1で生成されるGerberとドリルのZIPは裸基板の照合用です。部品調達、実装、書き込みや検査の指示は別に必要です。
+
+## 公開資料を更新する
+
+以下の手順では標準出力先 `out/main/` を使います。
+
+1. `build` と `audit` を実行し、`uv run --locked python tools/update_docs.py` で部品表6点とブラウザー表示用の `body.js` を更新します。確認だけなら `--check` を追加します。
+2. [Bambu Studio](https://bambulab.com/ja/download/studio) で造形ファイルを更新します。下記はLinux版AppImageの例です。実行ファイルを直接使う場合は `--profiles` で付属の `resources/profiles/BBL` を指定します。`--publish` は `docs/main/` の3MF、見積表とプレビューをローカルで更新します。スライスに用いた版は02.07.01.62です。
+
+```sh
+uv run --locked python tools/a1mini.py --studio /path/to/BambuStudio.AppImage --publish
+```
+
+3. BlenderとBashを用意し、`uv run --locked tokoguma guide` で組立画像を生成します。脚の組立図にもBlenderを使います。
+4. 図面はReportLab 5.1.3 とIPAゴシックまたはIPA Pゴシックを使用します。Linuxでフォントの場所が異なる場合は各スクリプトの `--font` でTTFを指定します。
+
+```sh
+for name in fit_sheets leg_guide wiring_sheets inspection battery_rfq
+do
+  uv run --locked --with reportlab==5.1.3 python "tools/$name.py" || exit 1
+done
+```
+
+5. 更新後の数値、図中の向きと穴位置、3MFの各面、PDFの縮尺を確認します。SVGや画像の位置は設計寸法の変更に応じて調整してください。
+
+## 配布物を作る
+
+機体の `audit` と `check`、両基板の出力、上記の資料更新が済んだら、次を実行します。
+
+```sh
+uv run --no-project tools/package.py
+```
+
+- `out/tokoguma-source.zip` はソース、KiCadプロジェクト、文書、3MF、ライセンスを収録した履歴なしのソース一式です。これだけを作る場合は `uv run --no-project tools/package.py --source-only` で、CADや基板の出力を省略できます。
+- `out/tokoguma.zip` はソース、ライセンス、製作資料、CADを含みます。展開して `tokoguma/index.html` を開くと、ガイドとファイル一覧をオフラインで参照できます。展開後は `tokoguma/` で `sha256sum --check SHA256SUMS` を実行すると内容を照合できます。
+- `out/shell.html` は単独で開ける閲覧用ファイルです。モデルの回転にはWebGL 2とgzip展開に対応したブラウザーが必要です。非対応環境では静止画で構造を確認できます。
+- 収録するファイルは [公開ファイル一覧](../tools/public-files.txt) で指定します。ファイルを追加したら一覧を見直し、個別の測定値や取引先とのやり取りが含まれていないことを確認してください。このコマンドは外部への送信を行いません。
+
+## 変更を提案する
+
+機構の変更には、対象の部品名、寸法、影響する相手部品と再生成した図を添えてください。基板では、変更した回路、部品番号、BOM、ERC・DRCの結果をそろえます。造形結果を共有する場合は機種、材料、スライス条件と測定箇所を明記し、計算値と実測値を分けてください。

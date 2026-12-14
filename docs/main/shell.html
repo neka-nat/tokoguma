@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tokoguma ｜ 四脚ロボットの構造・分解図・3Dプリント</title>
+<style>
+:root{--ink:#182e37;--soft:#50656d;--paper:#f5f6f4;--teal:#006456;--line:#cbd5d4;--orange:#f57732}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"Noto Sans JP","Yu Gothic",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1140px,92%);margin:auto}
+header,footer,.bar,.summary,.specs,nav,.buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.bar{justify-content:space-between}
+header{padding:22px 0}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:23px;letter-spacing:-.03em}
+.brand svg{width:36px;height:36px}
+.brand small{color:var(--soft);font-size:13px;letter-spacing:0;border-left:1px solid var(--line);padding-left:14px;font-weight:500}
+a{color:var(--teal);text-underline-offset:.22em}
+nav a,footer a{font-size:14px;font-weight:600}
+a.action,button{position:relative;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:white;border-radius:6px;padding:8px 16px;line-height:1.4;font-size:14px;font-weight:600;text-decoration:none}
+button:hover,a.action:hover{border-color:var(--teal);background:#ebf5f1}
+a.action,button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+a.action:hover{background:#004b41;color:white}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(335px,1fr);align-items:center;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+figure{margin:0;position:relative;background:#ededed;align-self:stretch;min-height:396px}
+figure a,figure img{display:block;width:100%;height:100%}
+figure img{position:absolute;inset:0;object-fit:contain}
+figure img[src$="robot_shell.png"]{object-fit:cover;object-position:center 36%}
+figure a{cursor:zoom-in}
+figure span{position:absolute;bottom:14px;left:15px;background:#fffefaeb;border-radius:4px;padding:4px 10px;font-size:12px;font-weight:600}
+.details{padding:clamp(22px,3vw,44px)}
+.kicker{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.07em;font-weight:700;color:var(--teal)}
+.kicker:before{content:"";height:3px;width:22px;background:var(--orange)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,2.2vw,30px);line-height:1.35;letter-spacing:-.02em;margin:14px 0}
+.details p{color:var(--soft);min-height:5.2em;font-size:15px}
+.specs{gap:22px;padding:20px 0;margin:0 0 19px;border-bottom:1px solid var(--line)}
+dt,.hint,.item small,footer{color:var(--soft);font-size:13px}
+dd{margin:0;font-size:19px;font-weight:650}
+.buttons{gap:6px}
+#views{display:grid;grid-template-columns:repeat(4,1fr)}
+#views button{padding:9px 2px}
+#views [data-view="pdb1_plan"],#views [data-view="spreader_plan"]{grid-column:span 2}
+.frame-links{margin:14px 0 0;gap:10px 18px}
+.frame-links a{font-size:13px}
+.model-links{display:flex;flex-basis:100%;gap:8px 18px;flex-wrap:wrap}
+#frame-record .readings{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+[hidden]{display:none!important}
+.buttons button{flex:auto;padding:9px 12px}
+#plates{padding:38px 0 24px}
+h2{font-size:24px;letter-spacing:-.02em}
+.hint{margin-top:4px;font-size:14px}
+.summary{margin:18px 0;justify-content:space-between;padding:12px 16px;border:1px solid #bfd7d0;background:#e6f2ee;border-radius:8px;color:#11463f}
+output{display:flex;gap:clamp(8px,2vw,28px);align-items:baseline;font-size:15px}
+output strong{font-size:21px}
+label{display:flex;gap:7px;align-items:center;cursor:pointer;font-size:14px}
+input{width:19px;height:19px;accent-color:var(--teal);cursor:pointer;margin:0}
+.stock{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.stock select{background:white;border:1px solid #9eb2b1;border-radius:5px;font:inherit;font-size:16px;padding:5px 7px;color:var(--ink)}
+#legs{scroll-margin-top:16px}
+#leg-guide{margin:4px 0 12px;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.item{display:grid;grid-template-columns:36% minmax(0,1fr);align-items:center;gap:12px;background:white;border-radius:9px;border:1px solid var(--line);padding:12px}
+.item.off{background:transparent;border-style:dashed}
+.off .bed{opacity:.42}
+.bed{background:#23313b url("img/a1-mini.png") no-repeat;background-size:400% 400%;border-radius:5px;aspect-ratio:1;width:100%}
+.item h3{font-size:16px;line-height:1.5}
+.item small{display:block;font-size:12px}
+.item .copies{font-weight:700;color:var(--teal)}
+.item .id{font-size:12px;letter-spacing:.04em;font-weight:700}
+#trial-plate:not([hidden]){display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding:16px;background:white;border-radius:9px;border:1px solid var(--line)}
+#trial-plate img{width:144px;border-radius:5px}
+#trial-plate div{flex:1 1 255px}
+#trial-plate h3{font-size:17px}
+#trial-plate p{font-size:14px}
+.note{font-size:14px;color:var(--soft);margin-top:16px}
+#frame-record{margin:16px 0;background:white;border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+#frame-record summary{font-weight:700;cursor:pointer;color:var(--teal)}
+#frame-record .bar{margin-top:14px}
+#frame-record input,#location{width:100%;height:auto;min-width:0;background:white;border:1px solid #9eb2b1;padding:7px 9px;font:inherit;font-size:16px;border-radius:5px;color:var(--ink)}
+#frame-record input:invalid{border-color:#ab3719}
+#frame-record button:disabled{opacity:.5;cursor:default}
+#location{width:auto}
+.readings{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));margin:14px 0}
+.readings label{display:grid;gap:4px;cursor:auto}
+#calculated{padding:10px 14px;background:#e6f2ee;color:#11463f;font-size:15px;overflow-wrap:anywhere}
+#calculated.warn{background:#fff0e7;color:#923811}
+footer{border-top:1px solid var(--line);padding:20px 0 36px}
+@media(max-width:1080px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))} .details{padding:24px} .item{gap:10px}}
+@media(max-width:850px){.hero{grid-template-columns:1fr}figure{aspect-ratio:1.45;min-height:0;width:100%}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.details p{min-height:0}.buttons button{padding:10px}.specs{margin-bottom:14px;padding:12px 0}#plates{padding-top:24px}}
+@media(max-width:580px){header{padding:14px 0;gap:10px}header nav{width:100%;justify-content:space-between}.brand{font-size:21px}.details{padding:18px}.buttons button{padding:8px 10px;font-size:13px}.details p{font-size:14px}h1{margin:8px 0}h2{font-size:21px}
+.specs{justify-content:flex-start}dd{font-size:17px}figure{aspect-ratio:1.353}.summary{margin:14px 0;padding:12px}output{width:100%;justify-content:space-between;font-size:14px}output strong{font-size:18px}
+#grid{gap:9px}.item{display:block;padding:10px}.bed{margin-bottom:6px}.item h3{font-size:15px}figure span{bottom:7px;left:7px}footer{padding-bottom:24px}}
+@media print{body{background:white}main{width:100%}header nav,footer nav,.buttons{display:none}.hero{grid-template-columns:1.3fr 1fr}figure{min-height:0;aspect-ratio:auto}.details{padding:12px}.item{break-inside:avoid}#grid{grid-template-columns:repeat(3,1fr)}.bed{print-color-adjust:exact}}
+#figure{padding-top:26px}
+#figure .panel{margin-top:14px;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#figure .headbar,#figure .zoom,#figure .modes,#figure .range{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#figure .headbar,#figure .range{padding:14px 18px;justify-content:space-between}
+#figure .stage{height:clamp(320px,48vw,580px);position:relative;background:#edf0f1}
+#figure .stage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cad{cursor:grab;touch-action:none}
+#cad.drag{cursor:grabbing}
+#figure .range{background:#edf0f1;flex-wrap:nowrap;gap:12px;font-size:14px}
+#scale{flex:1;min-width:36px}
+#percent{font-size:14px;display:inline-block;width:42px;text-align:right;font-weight:700}
+#figure .legend{padding:12px 18px 14px;font-size:15px}
+#cadhint{font-size:13px;color:var(--soft)}
+.item{min-width:0;overflow-wrap:anywhere}
+@media(max-width:650px){#figure .headbar,#figure .range{padding:10px}#figure button{font-size:13px;padding:7px 9px}
+#figure .modes{width:100%;display:grid;grid-template-columns:1fr 1fr}
+#figure .zoom{margin-left:auto}.brand small{font-size:11px}.brand{gap:7px}#figure .stage{height:320px}}
+@media print{#figure .headbar,#figure .range{display:none}#figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header id="frame-trial">
+  <div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+    <rect y="1" width="36" height="34" rx="9" fill="#182e37"/>
+    <path d="M7 25L11 18 8 11H28L25 18 29 25" stroke="white" stroke-width="3.1" stroke-linejoin="round"/>
+    <path d="M13 11H23" stroke="#f57732" stroke-width="4"/>
+  </svg>tokoguma <small>RS02　/　10S　/　PWR1 ＋ PDB1</small></div>
+  <nav aria-label="造形資料"><a href="#figure">3D分解図</a><a href="#plates">プレート一覧</a><a href="parts.md">調達</a><a href="assembly.md">組立</a><a href="wiring.pdf">電装図</a><a href="printing.md">造形手順</a><a href="leg-assembly.pdf">脚の組立図 PDF</a><a class="action" id="full-download" href="tokoguma-a1-mini.3mf" download>全13面の3MF ↓</a></nav>
+</header>
+<span id="pwr1"></span><span id="pdb1"></span><span id="spreader"></span>
+<span id="exploded"></span>
+<section class="hero" id="chassis" aria-label="機体の構造">
+  <figure><a href="img/robot_shell.png" aria-label="図を原寸で開く"><img src="img/robot_shell.png" alt="前後共通のボディを組んだ四脚ロボット"><span>01 / 14　拡大 ↗</span></a></figure>
+  <div class="details">
+    <div class="kicker">四脚ロボットの構造</div>
+    <div aria-live="polite">
+      <h1>前後共通のボディで組む</h1>
+      <p id="description">股関節の取付面と側面、床を一体で造形します。同じ形を2個作り、片方を水平に180°回して、4本のミスミフレームの両端から差し込みます。</p>
+      <dl class="specs"><div><dt>胴体の造形品</dt><dd>3種類・4個</dd></div><div><dt>モーター</dt><dd>RS02 × 12</dd></div></dl>
+    </div>
+    <div class="buttons" id="views" aria-label="表示する図"></div>
+    <nav class="frame-links" aria-label="主骨格の組立資料">
+      <a href="fit.pdf#page=10">原寸図 PDF</a>
+      <a href="frame_slots.csv" download>溝の配置 CSV ↓</a>
+      <a href="#frame-record">寸法を記録</a>
+    </nav>
+  </div>
+</section>
+<section id="figure" aria-label="胴体の3D分解図">
+<div class="bar"><div><h2>胴体の3D分解図</h2><p class="hint">つまみを左に動かすと組み上がります。図の色は部品の区別用です。</p></div>
+<nav><a href="frame.md">胴体の組立手順</a><a href="#frame-trial">継ぎ目を試す</a></nav></div>
+<div class="panel">
+<div class="headbar"><div class="modes"><button data-mode="frame" aria-pressed="true">骨格と締結</button><button data-mode="only" aria-pressed="false">造形4点</button><button data-mode="all" aria-pressed="false">電装を搭載</button><button data-mode="center" aria-pressed="false">中央を拡大</button></div>
+<div class="zoom"><button id="zoomOut" aria-label="縮小">−</button><button id="zoomIn" aria-label="拡大">＋</button><button id="resetview">視点を戻す</button></div></div>
+<div class="stage"><canvas id="cad" tabindex="0" aria-label="胴体の3Dモデル。ドラッグまたは矢印キーで回転"></canvas><img id="poster" src="img/chassis_exploded_frame.png" alt="角材に前後の胴体を通す分解図"></div>
+<div class="range"><label for="scale">組立</label><input type="range" id="scale" min="0" max="100" value="90" step="1" aria-label="分解量"><span>分解</span><output id="percent" for="scale">90%</output></div>
+<div class="legend"><p id="summary" aria-live="polite">橙はミスミの20角材です。中央のねじ4本で、前後の段を重ねて留めます。</p><span id="cadhint">ドラッグか矢印キーで回転できます。分解量は説明用です。着脱順は組立手順を参照してください。</span></div>
+</div>
+</section>
+<section id="plates">
+  <div class="bar" id="legs">
+    <div><h2>A1 mini の造形プレート</h2><p class="hint" id="plate-hint">1面につき1個です。下腿は左49.3°・右40.7°で配置済みです。</p></div>
+    <div class="buttons" id="scope" aria-label="見積もり範囲">
+      <button data-scope="leg">脚の試験片</button><button data-scope="fl">脚の試験片＋左前脚</button><button data-scope="legs">4脚分</button>
+      <button data-scope="trial">胴体の試験片</button><button data-scope="frame">胴体 4個</button>
+      <button data-scope="all" aria-pressed="true">1台分</button><button data-scope="samples">試験片込み</button>
+    </div>
+  </div>
+  <div class="summary">
+    <output aria-live="polite"></output>
+    <div class="stock">
+      <label><input type="checkbox" id="reuse">M03用の下腿を流用する</label>
+      <div class="stock" id="stock-legs" hidden>
+        <label>左下腿の流用<select id="reuse-L"><option value="0">0本</option><option value="1">1本</option><option value="2">2本</option></select></label>
+        <label>右下腿の流用<select id="reuse-R"><option value="0">0本</option><option value="1">1本</option><option value="2">2本</option></select></label>
+      </div>
+    </div>
+  </div>
+  <p id="leg-guide" hidden><strong>03～08の本体部品だけを集計。</strong> 試験片は01・02です。左前は03・04・05・06を各1個。後脚は内ヨークと下腿の左右記号が逆になります。<a href="leg-assembly.pdf#page=1">4脚の組み合わせ ↗</a></p>
+  <p class="hint" id="leg-hint" style="margin-bottom:12px">流用できる下腿はレバー穴 Ø10.2 mm、樹脂の全長219 mmが目印です。<a href="fit.pdf#page=7">原寸図で照合する ↗</a></p>
+  <article id="trial-plate" hidden>
+    <img src="img/frame_trial_plate.png" alt="同じプレートにJ05とJ06を配置">
+    <div>
+      <h3>胴体の試験片を1枚で造形</h3>
+      <p>J05 ＋ J06　各5周・支持材なし</p>
+      <p class="hint">全13面の12・13と同じ形です。20角材2本にHNTJ5-5を各1個入れ、片方の試験片を水平に180°回してM5×12と座金で仮止めします。</p>
+    </div>
+    <a class="action" id="trial-download" href="tokoguma-J05-J06.3mf" download>J05＋J06の3MFを保存 ↓</a>
+  </article>
+  <div id="grid"></div>
+  <p class="hint" id="trial-hint" hidden>ガイドが溝に通り、上下の重ね部とねじ穴が合うことを確認してから、09を2個、10と11を各1個造形します。<a href="fit.pdf#page=11">仮組みの図と記録欄 ↗</a></p>
+  <details id="frame-record" hidden>
+    <summary>20角材の長さとボディ端面の締結寸法を記録する　M08・M09</summary>
+    <p class="hint"><a href="fit.pdf#page=11">原寸図11枚目</a>と共通の記録です。単位は mm です。座の残厚はボディ端面の内側から座ぐり底までを測ります。掛かりは M5×16 と厚さ0.8の座金を仮定し、16 − 0.8 − 残厚で求めます。</p>
+    <div class="bar">
+      <label>測定箇所<select id="location"><option>左上</option><option>右上</option><option>左下</option><option>右下</option></select></label>
+      <button id="save-record" type="button" disabled>測定CSVを保存 ↓</button>
+    </div>
+    <div id="readings"></div>
+    <p class="hint">前後のボディの端面に同じ高さで4つの基準点を決め、対角2本の長さを測ります。</p>
+    <div class="readings" id="diagonals">
+      <label>対角A　左前と右後<input type="number" min="0.001" step="0.001" inputmode="decimal"></label>
+      <label>対角B　右前と左後<input type="number" min="0.001" step="0.001" inputmode="decimal"></label>
+    </div>
+    <p id="calculated" role="status"></p>
+    <p class="hint">各箇所の入力は画面内だけに保持します。閉じる前にCSVを保存してください。寸法差は比較用です。底付き、座の浮き、割れは別途現物で確認します。</p>
+  </details>
+  <noscript>プレート番号と数量は<a href="a1-mini.csv">見積表</a>でも確認できます。</noscript>
+  <p class="note">「1台分」は造形品20個です。「試験片込み」は01・02・12・13を各1回追加します。Bambu Studioでプロジェクトとして開きます。標準0.4 mmノズル、積層0.20 mm、外側ブリム3 mm。支持材はベッドからのみ生成します。</p>
+</section>
+<footer><strong>PETGは無通電での仮組み用です。機体を支持し、電池はダミーを使います。</strong>
+  <p class="note">機体の推定質量は約12.08 kgです。回生時の電圧は部品の実効容量や応答遅れで変わります。電源・停止回路と部材強度は実機での確認が必要です。<a href="power.md#pulse">回生計算と通電前の確認 ↗</a></p>
+  <nav aria-label="関連資料"><a href="safety.md">安全と確認範囲</a><a href="a1-mini.csv" download>見積CSV ↓</a><a href="frame.md">胴体の組み方</a><a href="assembly.md">組立手順</a><a href="wiring.pdf">電装図</a><a href="inspection.pdf#page=2">検査票</a></nav>
+</footer>
+</main>
+<script type="text/csv" id="slices">
+plate,name,qty,support_on_bed,walls,first_layer_edge_mm,g_each,minutes_each
+1,J04,1,0,4,58.16,16.05,49
+2,J03,1,0,4,19.97,49.19,132
+3,yoke_in_L,2,1,4,16.6,104.9,287
+4,yoke_out,4,0,4,33.39,46.71,134
+5,thigh,4,1,4,1.5,58.63,157
+6,shank_L,2,0,4,2.66,64.17,176
+7,yoke_in_R,2,1,4,16.6,104.89,287
+8,shank_R,2,0,4,2.66,64.21,176
+9,body_half,2,1,5,3.14,326.32,872
+10,deck,1,0,4,4.14,56.11,139
+11,battery_tray,1,1,4,4.14,134.24,341
+12,J05,1,0,5,31.64,12.01,53
+13,J06,1,0,5,31.64,12.01,53
+</script>
+<script type="application/json" id="trial-slice">{"grams": 23.95, "minutes": 85, "edge_mm": 31.64, "gap_mm": 35.52}</script>
+<script>
+"use strict";
+const $ = (selector) => document.querySelector(selector);
+const first = ["筐体","robot_shell",$("h1").textContent,$("#description").textContent,
+               ...Array.from(document.querySelectorAll(".specs dt,.specs dd"),el=>el.textContent)];
+const views = [first,
+  ["全体","robot_iso3","左右で異なる下腿の配置","下腿は背面を下にし、左右別の角度で置くと、約169 mm四方に一体で収まります。","左の下腿","49.3°","右の下腿","40.7°"],
+  ["ボディ","body_shell","前後を中央で重ねる構造","ボディの側面は上部の放熱板近くまで続きます。中央の合わせ目を上下4本のねじで留め、デッキは左右から固定します。","一般部の隙間","0.7 mm","デッキ横ねじ","M3 × 25"],
+  ["主骨格","skeleton_beams","ミスミの20角材を4本並べる","橙はHFS5-2020-236-TPWです。上2本は上向きの溝、下2本は下向きの溝に先入れナットを1個ずつ入れます。","左右 × 上下","135 × 79 mm","HNTJ5-5","計4個"],
+  ["電装配置","layers_iso3","上から順に外せる電装","下から主電源基板PWR1、制御デッキ、分配基板PDB1、放熱板、ガードを重ねます。下のトレーには電池の代わりにダミーを載せます。","放熱板の厚さ","3 mm","専用基板","2枚"],
+  ["胴体分解","chassis_exploded_frame","ボディ両端と中央のねじを分ける","端面8本には薄い座金、中央4本には厚さ1 mmの座金を使います。先入れナットを端面から入れた後、前後のボディを通します。","端面","M5 × 16","中央","M5 × 12"],
+  ["仮組み","frame_trial_corner","上下の溝に通して継ぎ目を試す","J05とJ06を20角材2本の両端から入れます。側壁を同じ側に向けてガイドを通し、厚さ3 mmの段が重なる位置で穴を確認します。","ガイド幅","5.1 mm","上下の芯間","79 mm"],
+  ["内部","body_open_plan","制御デッキを真上に抜く","Pi、Hub、IMUを載せたデッキは横ねじ4本で固定します。取り外すときは上の基板と配線を先に外し、フレームとの狭い隙間に気をつけます。","デッキ","166 × 113.6 mm","片側の隙間","0.7 mm"],
+  ["電池","battery_iso3","トレーにダミーを載せる","絶縁緩衝材と側面のパッドを当て、ベルト2本で保持します。電池とコネクタは取付空間を確認するためのモデルです。","ダミー上限","150 × 120 × 50 mm","質量の仮定","700 g"],
+  ["下面","battery_isob2","トレーを支えて下ろす","機体とトレーを別々に支えます。ダミー配線を外し、ベルトを緩めて下ろします。ベルトを外すとトレーを受ける部品はありません。","ベルト幅","18 mm","溝幅","22 mm"],
+  ["PWR1","lower_plan","下段に主電源と停止監視を集約","右が機体の前です。中央の黒い3個は左から予備充電のK3、駆動のK2、主遮断のK1です。前後の黄色い中継が中段へ続きます。","基板外形","174 × 112 mm","絶縁支柱","M3 6本"],
+  ["基板裏","pwr1_bottom","底面側の部品とねじを確認","PWR1の裏面を下から見た図です。基板を取り付ける前に、はんだ・リード・固定ねじの先端と絶縁距離を確認します。","基板の厚さ","2 mm","支柱長","6 mm"],
+  ["PDB1","pdb1_plan","中段で脚ごとに回生を処理","右上が左前脚の区画です。下段からの給電、脚への出力、放熱板の抵抗へ向かう3組を1脚ずつ電装図で照合します。","分岐","4脚分","Pi用出力","5 V"],
+  ["放熱板","spreader_plan","放熱板に抵抗5個と温度センサー","手前中央が予備充電用、四隅が各脚の放電用です。奥中央には温度センサーと蓋を取り外すための中継を配置しました。","放熱板","240 × 166 mm","抵抗","4.7 Ω × 5"]
+];
+function press(group, chosen) {
+  for (const b of group.children) b.setAttribute("aria-pressed",String(b === chosen));
+}
+views.forEach(([title,file,headline,copy,...values],i) => {
+  const b = document.createElement("button");
+  b.textContent=title;
+  b.dataset.view=file;
+  b.setAttribute("aria-pressed",String(i===0));
+  b.onclick=()=>{
+    press($("#views"),b);
+    $("figure a").href=$("figure img").src="img/"+file+".png";
+    $("figure img").alt=$("h1").textContent=headline;
+    $("figure span").textContent=String(i+1).padStart(2,"0")+" / "+String(views.length).padStart(2,"0")+"　拡大 ↗";
+    $("#description").textContent=copy;
+    if(["skeleton_beams","chassis_exploded_frame"].includes(file)) $('#scope [data-scope="frame"]').click();
+    if(file==="frame_trial_corner") $('#scope [data-scope="trial"]').click();
+    document.querySelectorAll(".specs dt,.specs dd").forEach((el,j)=>el.textContent=values[j]);
+  };
+  $("#views").append(b);
+});
+const labels = {
+  J04:"大腿の断面", J03:"はめ合い", yoke_in_L:"内ヨーク L", yoke_out:"外ヨーク", thigh:"大腿",
+  shank_L:"左下腿 49.3°", yoke_in_R:"内ヨーク R", shank_R:"右下腿 40.7°",
+  body_half:"前後共通ボディ", deck:"制御デッキ", battery_tray:"電池トレー",
+  J05:"継ぎ目 J05", J06:"継ぎ目 J06"
+};
+const rows=$("#slices").textContent.trim().split("\n").slice(1).map(line=>line.split(","));
+const trialSlice=JSON.parse($("#trial-slice").textContent);
+const scopes = {
+  leg:["J04","J03"], fl:["J04","J03","yoke_in_L","yoke_out","thigh","shank_L"],
+  legs:["yoke_in_L","yoke_out","thigh","shank_L","yoke_in_R","shank_R"],
+  trial:[], frame:["body_half","deck","battery_tray"], samples:null,
+  all:rows.map(row=>row[1]).filter(name=>!name.startsWith("J"))
+};
+let selected="all";
+function estimate(){
+  let count=0,grams=0,time=0;
+  const scope=scopes[selected], four=selected==="legs";
+  const stock={shank_L:Number($("#reuse-L").value),shank_R:Number($("#reuse-R").value)};
+  const used=stock.shank_L+stock.shank_R;
+  $("#reuse").checked=selected==="fl"?stock.shank_L>0:used===4;
+  $("#reuse").indeterminate=selected!=="fl"&&used>0&&used<4;
+  $("#stock-legs").hidden=!["legs","all","samples"].includes(selected);
+  $("#leg-guide").hidden=!four;
+  const trial=selected==="trial", frame=trial || selected==="frame";
+  $("#trial-plate").hidden=!trial;
+  $("#plate-hint").hidden=trial;
+  $("#full-download").classList.toggle("action",!trial);
+  if(trial){
+    count=2; grams=trialSlice.grams; time=trialSlice.minutes;
+  }
+  $("#reuse").closest("label").hidden=$("#leg-hint").hidden=frame || selected==="leg";
+  $("#trial-hint").hidden=!frame;
+  $("#frame-record").hidden=!frame && !$("#frame-record").open;
+  $("#grid").replaceChildren();
+  for(const [plate,key,qty,support,walls,edge,g,min] of rows){
+    const i=Number(plate)-1;
+    if(scope && !scope.includes(key)) continue;
+    const need=selected==="fl"||selected==="leg"?1:Number(qty);
+    const kept=Math.min(need,stock[key]||0), n=need-kept;
+    const skip=n===0;
+    count+=n; grams+=n*Number(g); time+=n*Number(min);
+    const card=document.createElement("article");
+    card.className="item"+(skip?" off":"");
+    card.innerHTML='<div class="bed"></div><div><div class="id"></div><h3></h3><small></small><div class="copies"></div></div>';
+    card.firstChild.style.backgroundPosition=(i%4*100/3)+"% "+(Math.floor(i/4)*100/3)+"%";
+    card.querySelector(".id").textContent=plate.padStart(2,"0")+"  /  "+key;
+    card.querySelector("h3").textContent=labels[key];
+    card.querySelector("small").textContent=walls+"周・支持材"+(support==="1"?"あり":"なし");
+    card.querySelector(".copies").textContent=skip?"流用":n+" 個"+(kept?"（"+kept+"本流用）":"");
+    $("#grid").append(card);
+  }
+  const estimateTime=time<60 ? time+"分" : Math.floor(time/60)+"時間"+String(time%60).padStart(2,"0")+"分";
+  $(".summary output").innerHTML="<strong>"+count+" 個</strong><span>PETG 約"+Math.round(grams).toLocaleString("ja-JP")+" g</span><span>"+estimateTime+"</span>";
+}
+document.querySelectorAll("#scope button").forEach(b=>{
+  b.onclick=()=>{selected=b.dataset.scope;press($("#scope"),b);estimate()};
+});
+$("#reuse").onchange=()=>{
+  $("#reuse-L").value=$("#reuse").checked?(selected==="fl"?"1":"2"):"0";
+  if(selected!=="fl")$("#reuse-R").value=$("#reuse-L").value;
+  estimate();
+};
+$("#reuse-L").onchange=$("#reuse-R").onchange=estimate;
+estimate();
+
+// Arithmetic in micrometres. Keep unmeasured entries empty in the CSV.
+const site=$("#location"), save=$("#save-record"), result=$("#calculated");
+const diagonals=[...document.querySelectorAll("#diagonals input")];
+const fields=["長さ","前・有効深さ","後・有効深さ","前・座の残厚","後・座の残厚"];
+const records=Array.from(site.options, option=>{
+  const group=document.createElement("div");
+  group.className="readings";
+  const inputs=fields.map(caption=>{
+    const label=document.createElement("label"), input=document.createElement("input");
+    label.textContent=caption;
+    input.type="number"; input.inputMode="decimal"; input.step="0.001"; input.min="0.001";
+    input.oninput=calculate;
+    label.append(input); group.append(label);
+    return input;
+  });
+  $("#readings").append(group);
+  return {name:option.text,group,inputs};
+});
+const microns=e=>e.value===""?null:Math.round(e.valueAsNumber*1000);
+const display=v=>v===null?"未測定":(v/1000).toFixed(3)+" mm";
+const minus=(a,b)=>a===null||b===null?null:a-b;
+function reduceReadings(row){
+  const values=row.inputs.map(microns);
+  const engagement=values.slice(3).map(t=>minus(15200,t));
+  const margins=engagement.map((v,i)=>minus(values[i+1],v));
+  return {values,engagement,margins};
+}
+function calculate(){
+  const data=records.map(reduceReadings);
+  const current=site.selectedIndex;
+  records.forEach((r,i)=>r.group.hidden=i!==current);
+  const inputs=records.flatMap(r=>r.inputs).concat(diagonals);
+  const bad=inputs.find(e=>!e.validity.valid || (microns(e)!==null && !Number.isSafeInteger(microns(e))));
+  save.disabled=!!bad || inputs.every(e=>e.value==="");
+  const lengths=data.map(d=>d.values[0]).filter(n=>n!==null);
+  const spread=lengths.length<2?null:Math.max(...lengths)-Math.min(...lengths);
+  const diff=minus(...diagonals.map(microns));
+  const a=diff===null?null:Math.abs(diff);
+  const pair=list=>list.map(display).join(" / ");
+  const {engagement,margins}=data[current];
+  const issues=data.flatMap((row,i)=>row.engagement.map((v,j)=>{
+    const key=records[i].name+["前","後"][j];
+    if(v!==null && v<=0)return key+"のねじが届きません。";
+    if(row.margins[j]!==null && row.margins[j]<=0)return key+"の底付きを確認してください。";
+    return "";
+  })).filter(Boolean);
+  result.classList.toggle("warn",!!bad || issues.length>0);
+  result.textContent=bad?"全箇所とも正の数を小数第3位までで入力してください。":
+    "掛かり（前 / 後） "+pair(engagement)+"　ねじ先の余裕 "+pair(margins)+
+    "　長さ差（"+lengths.length+"本測定） "+display(spread)+"　対角差 "+display(a)+"　"+issues.join(" ");
+  return {data,spread,a};
+}
+site.onchange=calculate;
+diagonals.forEach(d=>d.oninput=calculate);
+calculate();
+save.onclick=()=>{
+  const {data,spread,a}=calculate();
+  if(save.disabled)return;
+  const header=["M08・M09","位置",...fields,"前・掛かり","後・掛かり","前・ねじ先余裕","後・ねじ先余裕","長さ差","対角A","対角B","対角差","単位"];
+  const number=v=>v===null?"":(v/1000).toFixed(3);
+  const lines=[header,...data.map(({values,engagement,margins},i)=>[
+    "HFS5-2020-236-TPW",records[i].name,...[...values,...engagement,...margins].map(number),"","","","","mm"
+  ])];
+  lines.push(["胴体","全体",...Array(9).fill(""),...[spread,...diagonals.map(microns),a].map(number),"mm"]);
+  const csv="\uFEFF"+lines.map(cols=>cols.join(",")).join("\r\n")+"\r\n";
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  link.download="tokoguma-M08-M09.csv";link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+function openView(){
+  if(location.hash==="#legs") $('#scope [data-scope="legs"]').click();
+  const picture={"#chassis":"skeleton_beams","#exploded":"chassis_exploded_frame","#pwr1":"lower_plan","#pdb1":"pdb1_plan","#spreader":"spreader_plan"}[location.hash];
+  if(picture) $('#views [data-view="'+picture+'"]').click();
+  if(location.hash==="#frame-trial") $('#views [data-view="frame_trial_corner"]').click();
+  if(location.hash==="#frame-record"){
+    $('#scope [data-scope="frame"]').click();
+    $("#frame-record").open=true;
+    $("#frame-record").scrollIntoView();
+  }
+}
+openView();
+window.addEventListener("hashchange",openView);
+</script>
+<script src="body.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

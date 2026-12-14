@@ -1,0 +1,350 @@
+"""Small regressions for the installed robot. Full sweeps are run by the CLI."""
+
+import json
+import math
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+from unittest.mock import patch
+
+from build123d import Pos, import_step
+
+from tokoguma import assembly as a
+from tokoguma import build, cad_audit, clash, files, fixture, leg, motion
+from tokoguma.geom import box, group
+from tokoguma.params import P
+from tokoguma.onboard import (
+    assembly,
+    bill,
+    cassette,
+    chassis,
+    clearance,
+    loads,
+    pdb1,
+    power,
+    pwr1,
+    radiator,
+    wiring,
+)
+from tokoguma.onboard import audit as installed_audit
+
+
+class InstalledTests(unittest.TestCase):
+    def test_assembly_export_does_not_multiply_shared_children(self):
+        item = group("module", [box(0, 1, 0, 1, 0, 1), box(1, 2, 0, 1, 0, 1)])
+        duplicate = group("four", [Pos(i * 10, 0, 0) * item for i in range(4)])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            files.save_assembly(path, "array", duplicate)
+            model = import_step(path / "array.step")
+            self.assertEqual(len(model.solids()), 8)
+            data = cad_audit._glb(path / "array.glb")
+            self.assertEqual(sum("mesh" in n for n in data["nodes"]), 8)
+
+    def test_one_installed_robot(self):
+        parts = {tag: n for tag, _, n, _ in bill.purchases()}
+        self.assertEqual(parts["motor"], 12)
+        self.assertEqual(parts["branch"], 4)
+        self.assertEqual(parts["LPS"], 5)
+        self.assertEqual(parts["PWR1"], 1)
+        self.assertEqual(parts["pwr_post"], 6)
+        self.assertFalse(set(parts) & {"PB", "AUX12", "FCTRL", "K1", "monitor", "W15"})
+        self.assertEqual(parts["pack"], 1)
+        self.assertEqual(parts["belt"], 2)
+        self.assertEqual(parts["deck_fix"], 4)
+        self.assertEqual(parts["PDB1"], 1)
+        self.assertFalse(set(parts) & {"A01", "Dx", "dx_post", "ctrl_post", "tap"})
+        self.assertEqual(len(parts), len(list(bill.purchases())))
+        self.assertFalse(set(parts) & {"J01_fix", "tether", "Pi_supply", "base_rig", "cover"})
+        self.assertEqual(len(radiator.CENTRES), 5)
+
+    def test_published_lists_match_design(self):
+        directory = Path(__file__).resolve().parents[1] / "docs/main"
+        parts, ledger, wires = installed_audit.check_bom(directory)
+        self.assertEqual((len(parts), len(ledger), len(wires)), (18, 68, 46))
+        qty = Counter()
+        for row in parts:
+            qty[row["process"]] += int(row["qty"])
+        self.assertEqual(qty, {"print": 20, "cut": 27})
+        self.assertEqual(sum(int(r["qty"]) for r in parts if r["name"] in ("M01", "M02", "M03")), 16)
+        self.assertEqual(next(r["from"] for r in wires if r["route"] == "W12"), "PWR1 J7")
+
+    def test_missing_or_altered_wiring(self):
+        stock = list(wiring.stock())
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "wire_stock.csv"
+            for bad in (
+                stock[:-1],
+                stock[:-1] + stock[:1],
+                [dict(stock[0], stock_mm=1), *stock[1:]],
+                [dict(stock[0], min_mm=math.nan), *stock[1:]],
+            ):
+                files.write_csv(path, bad)
+                with self.assertRaises(ValueError):
+                    installed_audit.check_table(path, stock, "route")
+
+    def test_rear_legs_use_opposite_yokes_but_same_side_shanks(self):
+        for unit, yoke, shank in (("FL", "L", "L"), ("FR", "R", "R"), ("RL", "R", "L"), ("RR", "L", "R")):
+            self.assertEqual(installed_audit.fabrication_id(unit, "yoke_in"), f"yoke_in_{yoke}")
+            self.assertEqual(installed_audit.fabrication_id(unit, "shank"), f"shank_{shank}")
+        self.assertEqual(installed_audit.fabrication_id("frame", "rear_1_HAA_shoe"), "M01")
+        self.assertEqual(installed_audit.fabrication_id("RL", "HFE_shoe"), "M01")
+
+    def test_incomplete_build_or_audit_never_reuses_a_previous_pass(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            report = out / "audit.json"
+            for task in (build, installed_audit.audit):
+                with self.subTest(task=task.__name__):
+                    report.write_text('{"status":"FILES_CHECKED"}')
+                    # An older, complete-looking purchase ledger with one wrong quantity.
+                    rows = list(bill.purchase_rows())
+                    next(row for row in rows if row["id"] == "join_fix")["qty"] = 3
+                    files.write_csv(out / "bom/purchases.csv", rows)
+                    with (
+                        patch("tokoguma.onboard.export.build_cad", side_effect=ValueError("interrupted")),
+                        self.assertRaisesRegex(ValueError, "interrupted|join_fix"),
+                    ):
+                        task(out)
+                    self.assertEqual(
+                        json.loads(report.read_text()), {"status": "INCOMPLETE", "hardware": "UNTESTED"}
+                    )
+
+    def test_control_footprints_and_frame_match_pdb1(self):
+        model = pdb1.model()
+        board = model.location * model.children[0]
+        self.assertAlmostEqual(board.bounding_box().min.Z, pdb1.BOTTOM)
+        self.assertTrue(board.is_valid)
+        self.assertEqual(len(pdb1.CTRL_BOSSES), 2)
+        self.assertEqual([p[1] for p in pdb1.CTRL_THT["J1"]], [24.98, 21.02])
+        for point in pdb1.CTRL_BOSSES + pdb1.CTRL_TESTS:
+            x, y = pdb1.control(*point)
+            self.assertFalse(board.is_inside((x, y, pdb1.BOTTOM + 0.8)))
+            self.assertTrue(board.is_inside((x + 1, y, pdb1.BOTTOM + 0.8)))
+        self.assertEqual(pdb1.control(*pdb1.CTRL_THT["J1"][0]), (-20.5, -10.98))
+        self.assertEqual(set(chassis.middle()), {"PDB1", "XT1_M", "XT2_M", "XT3_M", "XT4_M"})
+        self.assertEqual(len(list(pdb1.bores())), 76)
+        self.assertAlmostEqual(radiator.LID_Z, 137.6)
+        self.assertAlmostEqual(radiator.LID_Z + 23 - cassette.RUNNER_Z, 276.6)
+        self.assertEqual(set(chassis.COVER), set(pdb1.MOUNTS))
+        pads = [p for k, p in assembly.units()["frame"].items() if k.startswith("pdb_insert")]
+        self.assertEqual(len(pads), 4)
+        for x, y in chassis.COVER:
+            self.assertFalse(any(p.is_inside((x + 1.15, y, 55)) for p in pads))
+            self.assertEqual(sum(p.is_inside((x + 1.5, y, 55)) for p in pads), 1)
+
+    def test_pwr1_relay_bores_and_retained_mounts(self):
+        unit = assembly.units()["power"]
+        pcb = unit["PWR1"]
+        board = pcb.children[0].moved(pcb.location)
+        self.assertEqual(board.label, "PWR1_FR4")
+        self.assertAlmostEqual(board.bounding_box().min.Z, -40)
+        self.assertAlmostEqual(board.bounding_box().max.Z, -38)
+        holes = list(pwr1.bores())
+        self.assertEqual(len(holes), 100)
+        for ref in ("K1", "K2", "K3"):
+            points = {(x, y) for key, _, x, y, d in holes if key == ref and d == 2.1}
+            self.assertEqual(len(points), 10)
+            for x, y in points:
+                self.assertFalse(board.is_inside((x, y, -39)))
+        for j, (x, y) in enumerate(pwr1.MOUNTS):
+            self.assertIn(f"pwr_post{j}", unit)
+            self.assertFalse(board.is_inside((x, y, -39)))
+        self.assertAlmostEqual(pcb.bounding_box().min.Z + 46, 1, places=4)
+        self.assertAlmostEqual(loads.component("PWR1", pcb)[0].kg, 0.564)
+
+    def test_a1_mini_including_coupons_and_both_diagonals(self):
+        prints = {p.name: p for p in assembly.parts() + fixture.parts() if p.bed is not None}
+        self.assertEqual(len(prints), 13)
+        self.assertEqual({k for k in prints if k.startswith("J")}, {"J03", "J04", "J05", "J06"})
+        for name, part in prints.items():
+            with self.subTest(name=name):
+                shape = part.print_shape()
+                bounds = shape.bounding_box()
+                files.check_bed(name, bounds.size)
+                self.assertAlmostEqual(bounds.min.Z, 0, places=5)
+                self.assertLessEqual(max(bounds.size.X, bounds.size.Y), 172.00001)
+                self.assertLessEqual(bounds.size.Z, 180)
+                self.assertTrue(shape.is_valid)
+                self.assertEqual(len(shape.solids()), 1)
+                if name.startswith("shank_"):
+                    self.assertAlmostEqual(bounds.size.X, 168.965, delta=0.01)
+                    self.assertAlmostEqual(bounds.size.Y, 168.965, delta=0.01)
+                    self.assertAlmostEqual(bounds.size.Z, 29)
+        for size in ((179, 158, 29), (135, 219, 27), (100, 100, 181)):
+            with self.assertRaises(ValueError):
+                files.check_bed("too large", size)
+
+    def test_shell_clears_folded_rear_shanks_and_board(self):
+        frame = assembly.units()["frame"]
+        shell = {k: v for k, v in frame.items() if k.endswith(("_body", "_rail"))}
+        self.assertAlmostEqual(shell["front_body"].bounding_box().max.Z, radiator.SPREADER - 3.6)
+        self.assertEqual(clash.clashes(clash.envelopes(shell), clash.envelopes(chassis.columns())), [])
+        for dz in (0, 5, 27):
+            pcb = Pos(0, 0, dz) * pdb1.model()
+            self.assertEqual(clash.clashes(clash.envelopes(shell), clash.envelopes({"PDB1": pcb})), [])
+        for name in ("RL", "RR"):
+            for q, hit in (
+                ((10, -50, 65), "rear_body"),
+                ((10, -50, 80), "front_body"),
+                ((-10, -25, 65), "rear_body"),
+                ((-10, -26, 71), "rear_body"),
+                ((-10, -30, 76), "rear_body"),
+                ((-10, -45, 105), "front_body"),
+                ((-10, -50, 113), "front_body"),
+                ((-10, -50, 110), "front_body"),
+            ):
+                part = leg.placed(name, *q)["shank"]
+                self.assertGreater(part.distance_to(shell[hit]), 2.4, (name, q))
+
+    def test_lower_panel_clears_shank_over_roll_interval(self):
+        shell = assembly.units()["frame"]["front_body"]
+        panel = shell & box(0, 126, 48, 90, -46, -33)
+        self.assertAlmostEqual(panel.bounding_box().min.Z, P.body.z_floor)
+        limits = clearance.lower_panel_limits(panel)
+        self.assertAlmostEqual(min(limits.values()), 2.505932, places=5)
+        skirt = box(1, 117, 77.5, 80.5, P.body.z_bot, P.body.z_floor)
+        self.assertLess(clearance.lower_panel_limits(panel + skirt)["inward_tip"], 2)
+
+    def test_cassette_clearances_and_joint(self):
+        pack = clash.envelopes(cassette.moving() | cassette.fixed())
+        self.assertEqual(clash.clashes(pack), [])
+        pan = cassette.battery_tray()
+        self.assertEqual(tuple(round(d, 4) for d in pan.bounding_box().size), (166, 135, 50.25))
+        self.assertAlmostEqual(pan.bounding_box().min.Z, -116)
+        self.assertEqual(set(cassette.fixed()), {"dock"})
+        self.assertAlmostEqual(pan.distance_to(pack["liner"].model), 0)
+        self.assertAlmostEqual(loads.component("battery_tray", pan)[0].kg, 0.805 * pan.volume / 1e6)
+        for j, x in enumerate(cassette.BELTS, 1):
+            strap = pack[f"belt{j}"].model
+            self.assertEqual(tuple(strap.bounding_box().size), (18, 125, 63))
+            self.assertAlmostEqual(pan.distance_to(strap), 0)
+            self.assertFalse(pan.is_inside((x, 0, -115)))
+            self.assertTrue(pan.is_inside((x + 12, 0, -115)))
+        # Check the axle and rear shank at high flexion.
+        for name, theta, gamma in (("FL", 50, 65), ("RL", -25, 80), ("RL", 0, 65)):
+            limb = clash.envelopes(leg.placed(name, -10, theta, gamma))
+            self.assertEqual(clash.clashes(limb, pack), [])
+        for x in cassette.BELTS:
+            self.assertTrue(pan.is_inside((x, 0, -113.9)))
+            self.assertFalse(pan.is_inside((x, 62, -112)))
+        self.assertGreater(min(r["lower_mm"] for r in clearance.projection_limits()), 1.0)
+
+    def test_harness_and_sweep(self):
+        rows = list(wiring.stock())
+        self.assertEqual(len(rows), 46)
+        self.assertTrue(all(r["stock_mm"] >= r["max_mm"] + r["extra_mm"] for r in rows))
+        self.assertNotIn("W13_PD", {r["route"] for r in rows})
+        for name in a.LEGS:
+            row = next(r for r in rows if r["route"] == "W1_" + name)
+            self.assertGreater(row["max_mm"], row["min_mm"])
+        self.assertEqual(len(list(loads.poses())), 29)
+        for label, pose in list(loads.poses())[5:]:
+            for name in a.LEGS:
+                q = pose.leg(name)
+                self.assertTrue(motion.GAMMA[0] <= q[2] <= motion.GAMMA[1])
+                if name != label[:2]:
+                    self.assertAlmostEqual(motion.foot(name, q)[2], -assembly.HEIGHT)
+
+    def test_discharge_island_overload_and_units(self):
+        rows = {row["case"]: row for row, _ in power.regen(12)}
+        self.assertAlmostEqual(rows["PDB1_concentrated"]["return_j"], 11.772)
+        self.assertEqual(rows["PDB1_400W_10ms"]["status"], "MODEL_ONLY")
+        self.assertEqual(rows["PDB1_quarter"]["return_j"], rows["PDB1_concentrated"]["return_j"] / 4)
+        self.assertEqual(rows["PDB1_concentrated"]["status"], "MODEL_ONLY")
+        self.assertEqual(rows["PDB1_400W_250us"]["status"], "MODEL_ONLY")
+        self.assertEqual(rows["open_no_shunt"]["status"], "STOP_60V")
+        for key in ("PDB1_onboard_C_only", "PDB1_10ms"):
+            self.assertEqual(rows[key]["status"], "STOP_60V")
+        self.assertEqual(rows["PDB1_lag"]["status"], "MODEL_ONLY")
+        self.assertEqual(rows["PDB1_lag_derated"]["status"], "OVER_55V")
+        for invalid in (-1, 0, math.nan):
+            with self.assertRaises(ValueError):
+                power.pulse_j(invalid)
+
+    def test_loaded_supply_and_drop(self):
+        row = next(r for r in power.sag() if (r["ocv_V"], r["source_ohm"], r["drive_W"]) == (30, 0.2, 400))
+        self.assertLess(row["loaded_V"], power.LOW_V)
+        self.assertIn("OVER_16A", row["status"])
+        self.assertAlmostEqual(row["loaded_V"] * row["input_A"], 400 + 25 / 0.9 + 10 / 0.82 + power.PDB_IDLE_W + power.BLEED_W)
+        for r in power.supply():
+            if not r["within_16A"]:
+                self.assertIsNone(r["minutes_80pct_Wh"])
+        pairs = list(power.voltage_drop(135))
+        self.assertGreater(pairs[1]["pi_V"], pairs[0]["pi_V"])
+        self.assertLess(pairs[1]["pi_V"], 4.95)
+
+    def test_main_datum_and_captive_screens(self):
+        self.assertEqual(a.Pose.stand(), a.Pose.stand(assembly.HEIGHT))
+        self.assertEqual(a.stand_pose(), a.stand_pose(assembly.HEIGHT))
+        partial = a.Pose({"FL": (5, 25, 90)})
+        self.assertEqual(partial.leg("FL"), (5, 25, 90))
+        self.assertEqual(partial.leg("RR"), a.Pose.stand(assembly.HEIGHT).leg("RR"))
+        self.assertEqual(partial.leg("RR", default_height=280.0), a.Pose.stand(280.0).leg("RR"))
+        walls = dict(radiator.screens())
+        self.assertEqual(len(walls), 4)
+        surrounding = {"base": radiator.plate(), "cover": radiator.guard()}
+        for shift in (0.0, 0.25, 0.5):
+            moved = {k: Pos(0, 0, shift) * s for k, s in walls.items()}
+            self.assertEqual(clash.clashes(clash.envelopes(moved | surrounding)), [])
+        bad = Pos(0, 0, 0.7) * walls["screen_end0"]
+        self.assertGreater(clash.common_volume(bad, surrounding["cover"]), 0)
+        self.assertEqual(sum(p.qty for p in radiator.parts()), 6)
+
+    def test_voltage_and_thermal_budgets(self):
+        kg = loads.system(a.Pose.stand(assembly.HEIGHT)).kg
+        cases = {(r["path"], r["cap_mf"], r["pulse_ms"]): r for r in power.discharge_budget(kg)}
+        d = cases["PDB1", 1, 20]
+        self.assertAlmostEqual(d["to_target_if_off_us"], 0.134375e6 / (kg * 9.81 * 0.1 / 0.020))
+        self.assertEqual({k[0] for k in cases}, {"PDB1"})
+        # Even with positive static headroom, the 250 us case can exceed the target.
+        self.assertAlmostEqual(d["power_margin_W"], 8.0854, delta=0.02)
+        self.assertGreater(d["input_W"], d["max_input_at_250us_W"])
+        pulses = {row["case"]: row for row, _ in power.regen(kg)}
+        concentrated = pulses["PDB1_concentrated"]
+        self.assertAlmostEqual(concentrated["input_w"], d["input_W"])
+        self.assertAlmostEqual(concentrated["peak_v"], 54.63, delta=0.01)
+        self.assertEqual(concentrated["status"], "MODEL_ONLY")
+        self.assertEqual(pulses["PDB1_lag_derated"]["status"], "OVER_55V")
+        self.assertEqual(pulses["PDB1_quarter"]["status"], "MODEL_ONLY")
+        self.assertAlmostEqual(cases["PDB1", 1, 20]["trigger_to_target_J"], 0.134375)
+        self.assertLess(cases["PDB1", 1, 10]["power_margin_W"], 0)
+        heat = list(power.thermal_budget(kg))
+        for r in heat:
+            self.assertAlmostEqual(
+                r["average_W"] * r["case_to_air_max_K_per_W"] + r["local_air_C"], r["case_budget_C"]
+            )
+        self.assertEqual(len(heat), 15)
+
+    def test_regen_table_rejects_stale_one_leg_result(self):
+        kg = loads.system(a.Pose.stand(assembly.HEIGHT)).kg
+        pulses = [r for r, _ in power.regen(kg)]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "regen.csv"
+            files.write_csv(path, pulses)
+            installed_audit.check_table(path, pulses, "case")
+            # The open-circuit row is unchanged. Only the concentrated
+            # return has stale data, as after a mass update.
+            stale = [dict(r, peak_v=54.65) if r["case"] == "PDB1_concentrated" else r for r in pulses]
+            files.write_csv(path, stale)
+            with self.assertRaisesRegex(ValueError, "PDB1_concentrated.*peak_v"):
+                installed_audit.check_table(path, pulses, "case")
+
+    def test_all_four_leg_mass_ledgers(self):
+        from tokoguma.linkage import shank
+        from tokoguma.statics import leg_budget, solid_volume
+
+        # A nested compound after two mirrors used to read as zero on RL.
+        nested = group("parent", [group("child", [box(0, 1, 0, 2, 0, 3)])])
+        self.assertAlmostEqual(solid_volume(nested), 6)
+        rows = leg_budget()[1]
+        masses = {leg_id: {r["part"]: r["mass_g"] for r in rows if r["scope"] == leg_id} for leg_id in a.LEGS}
+        for leg_id, parts in masses.items():
+            self.assertEqual(parts.keys(), masses["FL"].keys())
+            self.assertAlmostEqual(parts["shank"], shank().volume * 0.805 / 1000)
+            for k, v in parts.items():
+                self.assertGreater(v, 0)
+                self.assertAlmostEqual(v, masses["FL"][k], msg=f"{leg_id} {k}")
+            item = leg.placed(leg_id, *a.Pose.stand().leg(leg_id))["shank"]
+            self.assertAlmostEqual(item.volume, shank().volume)

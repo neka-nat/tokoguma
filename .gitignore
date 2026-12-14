@@ -5,6 +5,14 @@ build/
 dist/
 wheels/
 *.egg-info
+.ruff_cache/
+.pytest_cache/
 
 # Virtual environments
 .venv
+
+# Local CAD exports, analysis runs, measurement logs and review packages
+/out/
+
+# Local design studies, trial data, vendor quotes and working notes
+/.internal/

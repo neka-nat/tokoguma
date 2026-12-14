@@ -1,0 +1,4 @@
+(fp_lib_table
+ (version 7)
+ (lib (name "Tokoguma")(type "KiCad")(uri "${KIPRJMOD}/Tokoguma.pretty")(options "")(descr "Tokoguma PDB1"))
+)

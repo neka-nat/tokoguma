@@ -6,12 +6,9 @@ from dataclasses import dataclass, field
 
 from build123d import Compound, Location, Plane, Pos, Rot, mirror
 
-from . import parts_body as pb
-from . import parts_leg as pl
-from . import vendor as v
-from .geom import COL, TO_Y, frame, group, named
-from .kin import leg_points, stand_pose
-from .params import P
+from .geom import frame
+from .kin import stand_pose
+from .params import STAND_HEIGHT, P
 
 LEGS = ("FL", "FR", "RL", "RR")
 # side: +1 = left-type module, -1 = right-type (mirror image);  yaw: module rotated about z
@@ -30,12 +27,15 @@ class Pose:
     q: dict = field(default_factory=dict)
 
     @staticmethod
-    def stand(height: float = 280.0, haa: float = 0.0, x: float = 0.0) -> "Pose":
+    def stand(height: float = STAND_HEIGHT, haa: float = 0.0, x: float = 0.0) -> Pose:
         th, g = stand_pose(height, x)
         return Pose({leg: (haa, th, g) for leg in LEGS})
 
-    def leg(self, name: str) -> tuple[float, float, float]:
-        return self.q.get(name, (0.0, 38.9, 102.1))
+    def leg(self, name: str, *, default_height: float = STAND_HEIGHT) -> tuple[float, float, float]:
+        """Unspecified legs in a partial pose stand at this design's nominal height."""
+        if name in self.q:
+            return self.q[name]
+        return 0.0, *stand_pose(default_height)
 
 
 def map_tree(shape, fn):
@@ -85,53 +85,6 @@ def connector_ports(side: int = 1) -> dict:
     return out
 
 
-def leg_children(theta: float, gamma: float, knee_sign: int = 1, side: int = 1) -> dict:
-    """All bodies of one leg module in its hip frame (before the HAA rotation).
-
-    theta / knee_sign are module-local (see leg_local_angles)."""
-    lg = P.leg
-    mf = motor_frames(side)
-    kp = leg_points(theta, gamma, knee_sign)
-    psi = kp["psi"]
-    Kx, Kz = kp["K"]
-    Cx, Cz = kp["C"]
-    Sx, Sz = kp["S"]
-    knee = Pos(Kx, 0, Kz)
-    d, D, B = lg.knee_bearing
-    z_mount = -(lg.l_shank - (lg.foot_len - lg.foot_r))
-    s = side
-
-    def yb(y):                       # bolt along +y (left) / -y (right) starting at y
-        return Pos(0, s * y, 0)
-
-    bolt = lambda model: _m(TO_Y * model, s)  # noqa: E731
-    # The shank fork is open toward the side the thigh folds to; a module used
-    # with the opposite knee direction (rear legs) takes the fore/aft mirror
-    # image, which is physically the shank of the other body side.
-    shank_model = _m(pl.shank(), s)
-    foot_model = v.rubber_foot()
-    if knee_sign < 0:
-        shank_model = map_tree(shank_model, lambda q: mirror(q, about=Plane.YZ))
-    out = {
-        "yoke_in": named(_m(pl.yoke_in(), s), "yoke_in", COL["frame"]),
-        "yoke_out": named(_m(pl.yoke_out(), s), "yoke_out", COL["frame"]),
-        "M_HAA": named(mf["HAA"] * v.rs02(), "RS02_HAA"),
-        "M_HFE": named(mf["HFE"] * v.rs02(), "RS02_HFE"),
-        "M_KFE": named(mf["KFE"] * v.rs02(), "RS02_KFE"),
-        "thigh": named(Rot(0, theta, 0) * _m(pl.thigh(), s), "thigh", COL["frame"]),
-        "crank": named(Rot(0, psi + 180.0, 0) * _m(pl.crank(), s), "crank", COL["frame2"]),
-        "shank": named(knee * Rot(0, psi, 0) * shank_model, "shank", COL["frame"]),
-        "rod": named(Pos(Cx, s * lg.y_rod, Cz) * Rot(0, 90.0 + theta, 0) * v.push_rod(lg.l_thigh), "push_rod"),
-        "knee_brg_1": named(knee * yb(lg.thigh_y0 + B / 2) * (TO_Y * v.bearing(d, D, B)), "knee_bearing_608ZZ"),
-        "knee_brg_2": named(knee * yb(lg.y_thigh1 - B / 2) * (TO_Y * v.bearing(d, D, B)), "knee_bearing_608ZZ"),
-        "knee_bolt": named(knee * yb(lg.y_cheek_in0) * bolt(v.hex_bolt(8, 50, 13, 5.3)), "knee_bolt_M8x50"),
-        "crank_pin": named(Pos(Cx, s * lg.y_pin_head, Cz) * bolt(v.hex_bolt(6, 20, 10, 4.0)), "crank_pin_M6x20"),
-        "lever_pin": named(Pos(Sx, s * lg.y_pin_head, Sz) * bolt(v.hex_bolt(6, 20, 10, 4.0)), "lever_pin_M6x20"),
-        "foot": named(knee * Rot(0, psi, 0) * Pos(0, s * lg.y_leg, z_mount) * v.rubber_foot(), "rubber_foot"),
-    }
-    return out
-
-
 def leg_local_angles(name: str, theta: float, gamma: float) -> tuple[float, float, int]:
     """Robot convention -> module-local (theta, gamma, knee_sign)."""
     _, yaw = LEG_CFG[name]
@@ -145,28 +98,25 @@ def leg_transform(name: str, haa: float) -> Location:
     side, yaw = LEG_CFG[name]
     hx, hy = P.hip_x, P.body.hip_y
     sx = 1.0 if yaw == 0.0 else -1.0
-    y_sign = side if yaw == 0.0 else -side       # world side of the leg
+    y_sign = side if yaw == 0.0 else -side  # world side of the leg
     return Pos(sx * hx, y_sign * hy, 0) * Rot(0, 0, yaw) * Rot(side * haa, 0, 0)
 
 
-def placed_leg(name: str, haa: float, theta: float, gamma: float) -> dict:
-    """Bodies of leg `name` in the body frame."""
-    side, _ = LEG_CFG[name]
-    lt, lg_, ks = leg_local_angles(name, theta, gamma)
-    T = leg_transform(name, haa)
-    return {k: T * c for k, c in leg_children(lt, lg_, ks, side).items()}
+def robot(
+    pose: Pose | None = None, with_body: bool = True, with_electronics: bool = True, with_lids: bool = True
+) -> Compound:
+    """Complete battery-powered assembly."""
+    from .files import unique_occurrences
+    from .onboard.assembly import robot as installed
 
-
-def robot(pose: Pose | None = None, with_body: bool = True, with_electronics: bool = True, with_lids: bool = True) -> Compound:
-    pose = pose or Pose.stand()
-    children = []
-    for name in LEGS:
-        haa, th, g = pose.leg(name)
-        children.append(group(f"leg_{name}", list(placed_leg(name, haa, th, g).values())))
-    if with_body:
-        children.append(pb.body_assembly(with_electronics=with_electronics, with_lids=with_lids))
-    return group("tokoguma", children)
+    return unique_occurrences(
+        installed(pose, with_body=with_body, with_electronics=with_electronics, with_lids=with_lids)
+    )
 
 
 def leg_module(theta: float, gamma: float, knee_sign: int = 1, side: int = 1) -> Compound:
-    return group("leg_module", list(leg_children(theta, gamma, knee_sign, side).values()))
+    from .files import unique_occurrences
+    from .leg import local
+    from .onboard.assembly import subassembly
+
+    return unique_occurrences(subassembly("leg_module", local(theta, gamma, knee_sign, side)))

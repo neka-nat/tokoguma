@@ -1,67 +1,62 @@
-# tokoguma — 3Dプリント4脚ロボット (RobStride RS02 × 12 / Raspberry Pi 5)
+# tokoguma
 
-フレームをすべて FDM 3D プリントで作り、それ以外は市販品で構成した 12 自由度 4 脚ロボットのパラメトリック CAD ([build123d](https://github.com/gumyr/build123d))。
+tokoguma は、RobStride RS02 を各脚に3台、合計12台使う四脚ロボットです。家庭用3Dプリンターで造形できる機構部品と、長さ指定で購入できるミスミのアルミフレームを組み合わせます。機体のCAD、専用基板2枚のKiCadデータ、部品表、組立図を公開しています。
 
-![overview](docs/img/robot_iso.png)
+[![tokoguma の全体図。4本の脚と胴体下の電池トレー](docs/main/img/robot_iso3.png)](docs/main/shell.html)
 
-| | |
+**現在の製作範囲は無通電の仮組みです。** 機体を支持台で支え、電池にはダミーを使ってください。基板の実機動作、停止性能、耐荷重、発熱、歩行は未検証です。歩行制御ソフトは含みません。[安全上の注意と確認項目](docs/main/safety.md)
+
+## 最初に試す
+
+CAD入りの配布ZIPを使う場合は、展開後に `tokoguma/index.html` を開くと、組立ガイドとCAD一覧をまとめて参照できます。ソース一式から始める場合は次の手順を使ってください。
+
+1. リポジトリを **Code → Download ZIP** で取得し、展開したフォルダーの [`docs/main/shell.html`](docs/main/shell.html#figure) をブラウザーで開きます。胴体を回転・分解し、造形範囲を選んで所要時間を確認できます。HTMLは同じフォルダーの画像とJavaScriptを使います。
+2. [必要な部品を確認](docs/main/parts.md)し、[継ぎ目の試験片 J05＋J06](docs/main/tokoguma-J05-J06.3mf) を Bambu Studio で開きます。A1 mini の1面で約24 g、約1時間25分の見積もりです。
+3. [上下2本のフレームに試験片を通し](docs/main/frame.md)、ガイド、段の重なり、穴の位置を確認します。脚から試す場合は [13面の3MF](docs/main/tokoguma-a1-mini.3mf) の01・02と[左前脚の組立図](docs/main/leg-assembly.pdf)を使います。
+
+## 製作ガイド
+
+| 目的 | 手順とデータ |
 |---|---|
-| アクチュエータ | RobStride RS02 × 12 (ドライバ内蔵 QDD, 17 N·m peak) |
-| 電源 | マキタ 40Vmax BL4040 → RobStride Power Board (4 分岐・プリチャージ・非常停止) |
-| 制御 | Raspberry Pi 5 + RobStride USB-CAN HUB (脚ごとに 1 バス) + BNO085 |
-| サイズ / 質量 | 立位で約 645 × 346 × 370 mm (胴体+股部の長さ 543 mm) / 約 9.7 kg |
-| 脚 | 大腿 180 + 下腿 180 mm、HFE/KFE 同軸配置 + 平行リンク膝 |
-| 造形品 | 15 種 32 個、ベッド 220×220×250 mm 以上 |
+| 部材をそろえる | [調達方法](docs/main/parts.md) ・ [購入品](docs/main/purchases.csv) ・ [製作部品](docs/main/parts.csv) ・ [金属加工の寸法](docs/main/machining.csv) |
+| 3Dプリントする | [プレート番号・数量・造形方向](docs/main/printing.md) ・ [A1 mini用3MF](docs/main/tokoguma-a1-mini.3mf) ・ [スライス見積表](docs/main/a1-mini.csv) |
+| 胴体と脚を組む | [胴体の組み方](docs/main/frame.md) ・ [機体全体の組立手順](docs/main/assembly.md) ・ [脚の組立図 7枚](docs/main/leg-assembly.pdf) ・ [原寸照合図 14枚](docs/main/fit.pdf) |
+| 電装を確認する | [電源と回生](docs/main/power.md) ・ [電装図](docs/main/wiring.pdf) ・ [端子表](docs/main/terminations.csv) ・ [線材表](docs/main/wire_stock.csv) ・ [電池の仕様照会](docs/main/rfq.md) |
+| 現物を測る | [検査票](docs/main/inspection.pdf) ・ [記入用CSV](docs/main/inspection.csv) |
+| 設計を変更する | [プロジェクト構成と再生成手順](docs/development.md) ・ [機体パラメーター](src/tokoguma/params.py) ・ [PWR1](electronics/PWR1/README.md) ・ [PDB1](electronics/PDB1/README.md) |
 
-## ドキュメント
+## 胴体の構造
 
-- [docs/design.md](docs/design.md) — 設計書 (部品選定理由、機構、負荷見積り、造形条件、検証、既知の制約)
-- [docs/assembly.md](docs/assembly.md) — **図解の組立手順書**(工程ごとの分解図 + 部品表 + 確認項目) ※図も本文も自動生成
-- [docs/harness.md](docs/harness.md) — 配線系統と経路
-- [docs/bom.md](docs/bom.md) — BOM (造形品 / 購入品 / ねじ類 / **ハーネス切断長**) ※自動生成
+[![共通のボディを前後に配置した胴体の分解図](docs/main/img/chassis_exploded_frame.png)](docs/main/frame.md)
 
-## 生成物 (`out/`)
+アルミフレームは `HFS5-2020-236-TPW` を4本使います。股関節の取付面、側面、床を一体で造形し、同じボディを前後に1個ずつ配置します。制御デッキと電池トレーを合わせて、**胴体の造形部品は3種類、4個**です。放熱板と耐熱ガード類には別途、金属と耐熱絶縁板を使います。
 
-| パス | 内容 |
+| 項目 | 設計値 |
 |---|---|
-| `out/step/tokoguma_assembly.step` | 全体アセンブリ (購入品の簡易モデルとハーネス込み、色・名前付き) |
-| `out/step/leg_module_left.step` | 脚モジュール単体 |
-| `out/step/parts/*.step` | 造形部品 15 種 (設計座標) |
-| `out/stl/*.stl` | 造形部品 (**造形姿勢**、ベッド面 z=0) |
-| `out/bom/*.csv` | BOM 4 種 (造形品 / 購入品 / ねじ / ハーネス) |
-| `out/check_report.txt` | 干渉チェックの記録 |
+| 駆動・機構 | 12自由度、各脚の大腿と下腿のリンク長は各180 mm |
+| 基準姿勢 | 前後の股軸間437 mm、左右の足先中心間211 mm、足先球中心から股軸まで310 mm |
+| 造形品 | 脚16個と胴体4個。PETGで約1.94 kg、約87時間20分。試験片を除くスライサーの見積もり |
+| 制御 | Raspberry Pi 5、USB-CAN Hub、BNO085 |
+| 電源 | 10S電池の搭載を想定。PWR1が主電源・停止監視、PDB1が脚別分配・回生放電と5 V電源を担当 |
+| 機体質量 | 電池を700 gと仮定した推定約12.08 kg |
 
-## 使い方
+## CADを生成する
 
-```bash
-uv sync
-uv run tokoguma info     # 主要寸法と質量見積り
-uv run tokoguma build    # STEP / STL / GLB / BOM / docs/bom.md を再生成 (約1分)
-uv run tokoguma check    # 関節可動範囲での干渉チェック (約5分)
-uv run tokoguma guide    # 図解の組立手順書 docs/assembly.md と docs/img/assembly を再生成 (Blender 4 以降、約7分)
-./tools/render_all.sh    # docs/img の外観レンダリング (Blender 4 以降)
+[uv](https://docs.astral.sh/uv/) を導入し、リポジトリのルートで実行します。組立図や3MFを見るだけならこの作業は不要です。
+
+```sh
+uv run --locked tokoguma build
+uv run --locked tokoguma audit
 ```
 
-寸法を変えるときは `src/tokoguma/params.py` を編集して `build` → `check` を実行する。BOM・ハーネス長・STL はすべて追従する。
+全体のSTEPは `out/main/step/tokoguma_assembly.step`、胴体は `out/main/step/body.step`、個別の造形用STLは `out/main/stl/` に出力されます。[設計変更・検査・配布用ZIPの作り方](docs/development.md)
 
-## コード構成 (`src/tokoguma/`)
+## ライセンス
 
-| ファイル | 役割 |
+| 対象 | ライセンス |
 |---|---|
-| `params.py` | 全寸法の定義 (RS02 の取付寸法は公式 STEP から実測) |
-| `vendor.py` | 購入品の簡易モデル (RS02, 電源ボード, CAN ハブ, Pi 5, バッテリ ほか) |
-| `parts_leg.py` | 脚の造形部品 (yoke_in / yoke_out / thigh / crank / shank) |
-| `parts_body.py` | 胴体の造形部品 (bulkhead / tub / deck / cable_tray / lid / seat_spacer) |
-| `layout.py` | 電装品の配置、取付穴・コネクタ位置 |
-| `kin.py` | 脚の運動学 (平行リンク)、IK |
-| `assembly.py` | 脚モジュールと全体のアセンブリ |
-| `harness.py` | ハーネス経路の定義、長さ算出、3D モデル |
-| `bom.py` | BOM 生成 |
-| `checks.py` | 干渉チェック |
-| `guide.py` | 組立図の基盤 (分解シーン → Blender レンダリング → バルーン・矢印の合成) |
-| `guide_steps.py` | 組立手順の定義 (工程ごとのシーンと本文) |
-| `guide_doc.py` | `docs/assembly.md` の生成 |
+| 機構・回路設計、CAD、製作用データ | [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt) |
+| コード、ファームウェア、ツール | [MIT](LICENSES/MIT.txt) |
+| 文書・説明図 | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
 
-## 出典
-
-RS02 / Power Board / USB-CAN HUB の寸法は RobStride 公式リポジトリ [RobStride/Product_Information](https://github.com/RobStride/Product_Information) の STEP・マニュアルに基づく。Raspberry Pi 5、Pololu D36V50F5、AMASS XT30(2+2) は各社の公式図面による。バッテリアダプタ・ロッドエンド・ゴム足は汎用品の想定寸法 (design.md §6)。
+対象が混在するファイルの扱いと第三者の権利については [LICENSE](LICENSE) を参照してください。文書のクレジット例は「[tokoguma](https://github.com/neka-nat/tokoguma) / neka-nat and tokoguma contributors / [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)」です。変更した場合はその旨も明記してください。

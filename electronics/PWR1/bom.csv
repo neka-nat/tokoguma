@@ -1,0 +1,67 @@
+refs,qty,type,value,manufacturer,mpn,footprint,notes,reference
+C1 C2 C3,3,SMD,100n 100V,TDK,C2012X7R2A104K125AA,Capacitor_SMD:C_0805_2012Metric,X7R 100 V,
+C4 C25 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43,16,SMD,100n 50V,TDK,C2012X7R1H104K125AA,Capacitor_SMD:C_0805_2012Metric,X7R 50 V,
+C5,1,SMD,1u 100V,TDK,C3225X7R2A105K250AB,Capacitor_SMD:C_1210_3225Metric,X7R 100 V,
+C6 C9,2,SMD,10u 25V,TDK,C3225X7R1E106K250AB,Capacitor_SMD:C_1210_3225Metric,X7R 25 V,
+C7 C8,2,SMD,1u 25V,TDK,C2012X7R1E105K125AB,Capacitor_SMD:C_0805_2012Metric,X7R 25 V,
+C11 C12 C13 C14,4,THT,1500u 80V,Nippon Chemi-Con,EKZN800ELL152MMP1S,Capacitor_THT:CP_Radial_D18.0mm_P7.50mm,"KZN. Branch side of fuse. Check ripple, vent and life.",https://www.chemi-con.co.jp/en/products/detail-condenser.php?part_number=EKZN800ELL152MMP1S
+C20 C21 C22 C23 C24,5,SMD,10n 50V,TDK,C2012X7R1H103K125AA,Capacitor_SMD:C_0805_2012Metric,X7R 50 V,
+D1,1,SMD,SMCJ43CA,Littelfuse,SMCJ43CA,Diode_SMD:D_SMC,Transient candidate. Verify pulse and residual voltage.,
+D2,1,SMD,SMCJ51A,Littelfuse,SMCJ51A,Diode_SMD:D_SMC,Transient candidate. Verify pulse and residual voltage.,
+D3,1,SMD,BAS21,Nexperia,"BAS21,215",Package_TO_SOT_SMD:SOT-23,MID test. Isolate +12 V when main closes.,https://assets.nexperia.com/documents/data-sheet/BAS21.pdf
+D4,1,SMD,AMBER,Lite-On,LTST-C170KSKT,LED_SMD:LED_0805_2012Metric,ARMED indicator,
+D5,1,SMD,GREEN,Lite-On,LTST-C170KGKT,LED_SMD:LED_0805_2012Metric,RUN indicator,
+D6,1,SMD,RED,Lite-On,LTST-C170KRKT,LED_SMD:LED_0805_2012Metric,AUX12 indicator,
+D7,1,SMD,12V VGS,Nexperia,"BZT52H-B12,115",Diode_SMD:D_SOD-123F,Q6 VGS limiter. Verify actual bias.,https://assets.nexperia.com/documents/data-sheet/BZT52H_SER.pdf
+F1 F2 F3 F4,4,SMD,5A DC,Littelfuse,0885005.DR,TokogumaPower:NANO2_885,885 series. Candidate only. Check I2t and source fault current,https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_885_datasheet.pdf.pdf
+F5 F7,2,SMD,2A DC,Littelfuse,0885002.DR,TokogumaPower:NANO2_885,885 series. Candidate only. Check I2t and source fault current,https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_885_datasheet.pdf.pdf
+F6,1,SMD,1A DC,Littelfuse,0885001.DR,TokogumaPower:NANO2_885,885 series. Candidate only. Check I2t and source fault current,https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_885_datasheet.pdf.pdf
+H1 H2 H3 H4 H5 H6,6,NPTH,M3,-,-,TokogumaPower:M3,NPTH 3.4,
+J1,1,WIRE,W10 BAT,Harness,-,TokogumaPower:LeadPair,From protected pack and service disconnect. 3.2 mm PTH,
+J2,1,WIRE,W11 PRE,Harness,-,TokogumaPower:LeadPair,Series precharge resistor only. 4R7 on spreader.,
+J3,1,WIRE,FL J101,Harness,-,TokogumaPower:LeadPair,FL feed to PDB1 J101. 3.2 mm PTH.,
+J4,1,WIRE,FR J201,Harness,-,TokogumaPower:LeadPair,FR feed to PDB1 J201. 3.2 mm PTH.,
+J5,1,WIRE,RR J301,Harness,-,TokogumaPower:LeadPair,RR feed to PDB1 J301. 3.2 mm PTH.,
+J6,1,WIRE,RL J401,Harness,-,TokogumaPower:LeadPair,RL feed to PDB1 J401. 3.2 mm PTH.,
+J7,1,THT,W12 CTRL,JST,B2P-VH-FB-B(LF)(SN),Connector_JST:JST_VH_B2P-VH-FB-B_1x02_P3.96mm_Vertical,"PDB1 J1 input, survives drive stop.",
+J8,1,THT,W16 STOP,JST,B4B-XH-A(LF)(SN),Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,Two independent NC contacts in coil feeds,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
+J9,1,THT,W18 PANEL,JST,B5B-XH-A(LF)(SN),Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical,"NO reset, NO start and NTC on spreader.",https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
+J10,1,THT,W19 PI,JST,B6B-XH-A(LF)(SN),Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,Two optocouplers. 1/2 heartbeat. 3/4 empty. 5/6 ready return. Pi side only.,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
+J11,1,THT,ISP 2x3,Samtec,TSW-103-07-G-D,Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical,"ISP, VTREF is a sense connection.",
+K1 K2 K3,3,THT,HEV2aN 12V,Panasonic Industry,AHEV2291,TokogumaPower:HEV2aN-P,HEV2aN-P-DC12V. Both contacts in series. 2 legs per contact.,https://industry.panasonic.com/ac/cdn/e/control/relay/interception/catalog/mech_eng_hev.pdf
+Q1,1,SMD,STB100N10F7,STMicroelectronics,STB100N10F7,Package_TO_SOT_SMD:TO-263-3_TabPin2,Reverse-polarity and reverse-current MOSFET,https://www.st.com/resource/en/datasheet/stb100n10f7.pdf
+Q2 Q3 Q4 Q7 Q8,5,SMD,IRLML0100,Infineon,IRLML0100TRPBF,Package_TO_SOT_SMD:SOT-23,"100 V N-MOS, coil switch",https://www.infineon.com/part/IRLML0100
+Q5,1,SMD,2N7002,Nexperia,"2N7002,215",Package_TO_SOT_SMD:SOT-23,"Boot default, fault clear sink.",
+Q6,1,SMD,IRF5210S,Infineon,IRF5210STRLPBF,Package_TO_SOT_SMD:TO-263-3_TabPin2,P-channel. Second precharge stage in parallel with W11 only.,https://www.infineon.com/part/IRF5210S
+R1 R3 R5,3,SMD,100R,YAGEO,RC0805FR-07100RL,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R2 R4 R6 R34 R35 R36 R37 R38 R39 R61 R62 R71,12,SMD,47k,YAGEO,RC0805FR-0747KL,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R7,1,SMD,22k,YAGEO,RC0805FR-0722KL,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R8,1,SMD,22k,YAGEO,RC2010FR-0722KL,Resistor_SMD:R_2010_5025Metric,2010 1%,
+R11 R12 R13 R14,4,SMD,10k,YAGEO,RC2010FR-0710KL,Resistor_SMD:R_2010_5025Metric,2010 1%,
+R20 R22 R24 R63 R64 R66 R67,7,SMD,120k,YAGEO,RT0805BRD07120KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,
+R21 R23 R25 R31 R65 R68,6,SMD,10k,YAGEO,RT0805BRD0710KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,
+R26 R28,2,SMD,39k,YAGEO,RC0805FR-0739KL,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R27 R29 R33 R43 R44 R45 R46 R47 R49,9,SMD,10k,YAGEO,RC0805FR-0710KL,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R30,1,SMD,17.4k,YAGEO,RT0805BRD0717K4L,Resistor_SMD:R_0805_2012Metric,0805 0.1%,
+R32 R57 R72,3,SMD,4.7k,YAGEO,RC0805FR-074K7L,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R40 R41 R42 R70 R73,5,SMD,1k,YAGEO,RC0805FR-071KL,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R48,1,SMD,390R,YAGEO,RC0805FR-07390RL,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R50 R51 R60,3,SMD,2.2k,YAGEO,RC0805FR-072K2L,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R52,1,SMD,6.8k,YAGEO,RC0805FR-076K8L,Resistor_SMD:R_0805_2012Metric,0805 1%,
+R53 R54 R55 R56,4,SMD,1.8R HP,Vishay,CRCW25121R80FKEGHP,Resistor_SMD:R_2512_6332Metric,HP 2512 1%. 4 in parallel. Qualify pulse load on board.,https://www.vishay.com/docs/20043/crcwhpe3.pdf
+R58 R59,2,SMD,2.2k,YAGEO,RC2010FR-072K2L,Resistor_SMD:R_2010_5025Metric,2010 1%,
+R69,1,SMD,680R,YAGEO,RC0805FR-07680RL,Resistor_SMD:R_0805_2012Metric,0805 1%,
+RS1,1,SMD,2m 5W 1%,Vishay,WSLP39212L000FEA,TokogumaPower:WSLP3921,2 mOhm. Separate differential pickup at inner lands.,https://www.vishay.com/docs/30176/wslp3921-wslp5931.pdf
+RT1,1,SMD,10k B3435,Eaton,NT08104F3435B1F,Resistor_SMD:R_0805_2012Metric,PCB NTC. B25/50 3435 K.,https://www.eaton.com/content/dam/eaton/products/electronic-components/resources/data-sheet/eaton-nt-surface-mount-ntc-thermistor-data-sheet-elx1110-en.pdf
+RV1 RV2 RV3,3,THT,27V MOV,TDK Electronics,B72207S0170K101,TokogumaPower:S07K17,Coil clamp. 5.0 x 1.4 mm stagger,https://www.tdk-electronics.tdk.com/inf/70/db/var/SIOV_Leaded_StandarD.pdf
+U1,1,SMD,LM74700D-Q1,Texas Instruments,LM74700QDRQ1,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,Ideal diode. D package only,https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf
+U2,1,SMD,INA240A2,Texas Instruments,INA240A2DR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SOIC 50 V/V. 100 mV/A unidirectional,https://www.ti.com/lit/ds/symlink/ina240.pdf
+U3,1,THT,TEL10-4812WI,TRACO Power,TEL 10-4812WI,TokogumaPower:TEL10WI,18..75 V to 12 V. Both returns tied.,https://www.tracopower.com/products/tel10wi.pdf
+U4,1,SMD,LM78M05,Texas Instruments,LM78M05CDTX/NOPB,Package_TO_SOT_SMD:TO-252-3_TabPin2,Positive 5 V for local interlocks. Separate from Pi 5 V.,https://www.ti.com/lit/ds/symlink/lm78m.pdf
+U5,1,SMD,MCP6549,Microchip,MCP6549T-I/SL,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"Open-drain veto. Two NC returns, current, under-voltage.",https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP6546-Open-Drain-Output-Sub-Microamp-Comparators-DS20001714.pdf
+U6,1,SMD,STWD100NX,STMicroelectronics,STWD100NXWY3F,Package_TO_SOT_SMD:SOT-23-5,Active-low enable. External watchdog 71..142 ms.,https://www.st.com/resource/en/datasheet/stwd100.pdf
+U7,1,SMD,SN74HC74,Texas Instruments,SN74HC74DR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"Manual re-arm, separate start. Asynchronous clear.",https://www.ti.com/lit/ds/symlink/sn74hc74.pdf
+U8,1,SMD,SN74HC08,Texas Instruments,SN74HC08DR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,RUN qualifies all relay commands.,https://www.ti.com/lit/ds/symlink/sn74hc08.pdf
+U9,1,SMD,ATmega328P,Microchip,ATMEGA328P-AU,Package_QFP:TQFP-32_7x7mm_P0.8mm,Independent supervisor. Internal RC. ISP.,https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf
+U10 U12,2,THT,LTV-817,Lite-On,LTV-817-C,Package_DIP:DIP-4_W7.62mm,"Opto-coupled Pi heartbeat, active-low logic.",
+U11,1,SMD,TLV1701,Texas Instruments,TLV1701AIDBVR,Package_TO_SOT_SMD:SOT-23-5,Open collector. Veto Q7 when PRE - BUS exceeds VCC nominally.,https://www.ti.com/lit/ds/symlink/tlv1701.pdf

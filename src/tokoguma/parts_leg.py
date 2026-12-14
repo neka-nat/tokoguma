@@ -1,16 +1,11 @@
-"""3D-printed parts of one leg module (left type, hip frame H).
-
-yoke_in / yoke_out are returned in the hip frame.  thigh / crank are built
-with their hub axis on the origin (axis = y) and the arm pointing to -z;
-shank is built with the knee axis on the origin and the foot toward -z.
-"""
+"""RS02 yokes and load-bearing blanks in the left hip frame."""
 
 from __future__ import annotations
 
 import math
-from functools import lru_cache
+from functools import cache
 
-from build123d import Polygon, Pos, chamfer, Axis
+from build123d import Axis, Polygon, Pos, RectangleRounded, fillet
 
 from .geom import (
     TO_Y,
@@ -24,6 +19,7 @@ from .geom import (
     hexagon,
     hull,
     pol,
+    prism_xy,
     prism_xz,
     prism_yz,
     rect,
@@ -40,11 +36,16 @@ def _mount_xy(k: int) -> tuple[float, float]:
     return r * math.sin(a), r * math.cos(a)
 
 
+def _tie_slot():
+    """Retain the 4 x 2.2 opening and round the four corners for the strap."""
+    return RectangleRounded(4, 2.2, 0.7)
+
+
 # ---------------------------------------------------------------------------
 # Hip yoke, inboard half: carries the HAA motor (plate R) and the HFE motor
 # (plate P_in), tied together by roof and floor strips.
 # ---------------------------------------------------------------------------
-@lru_cache(maxsize=None)
+@cache
 def yoke_in():
     lg, m, f = P.leg, P.m, P.f
     y0, y1 = lg.y_min_flange, lg.y_pin_out
@@ -60,11 +61,13 @@ def yoke_in():
     roof = box(xr0, xf, lg.roof_y0, y1, lg.roof_z, zt)
     floor = box(xr0, xf, lg.roof_y0, y1, -zt, -lg.roof_z)
     # corner gussets between R and the strips (stiffen the HAA joint)
-    g = 14.0
+    g = 19.0
     gus = []
     for sz in (1, -1):
-        prof = Polygon((xr1, sz * lg.roof_z), (xr1 + g, sz * lg.roof_z), (xr1, sz * (lg.roof_z - g)), align=None)
-        gus.append(prism_xz(prof, y0 - 3.0, y0))
+        prof = Polygon(
+            (xr1, sz * lg.roof_z), (xr1 + g, sz * lg.roof_z), (xr1, sz * (lg.roof_z - g)), align=None
+        )
+        gus.append(prism_xz(prof, y0 - 6.0, y0))
     body = fuse([p_in, r_plate, roof, floor] + gus)
 
     holes = [cyl_y(m.boss_d + 0.4, y0 - 5, y1 + 1), cyl_x(m.boss_d + 0.4, xr0 - 1, xr1 + 1)]
@@ -78,26 +81,37 @@ def yoke_in():
         holes.append(cyl_x(6.2, xr0 - 0.1, xr0 + 1.9, a, b))
     for ang in lg.bridge_bolt_angles:
         x, z = pol(lg.bridge_bolt_r, ang)
-        if ang in lg.bridge_insert_angles:      # heat-set insert pressed in from the outboard face
+        if ang in lg.bridge_insert_angles:  # heat-set insert pressed in from the outboard face
             holes.append(cyl_y(f.insert_m3[0], y1 - 9.0, y1 + 0.1, x, z))
         else:
             holes.append(cyl_y(f.clear_m3, y0 - 1, y1 + 1, x, z))
-    holes.append(box(-5.5, 5.5, y0 - 1, y1 + 1, lg.shell_or - 0.5, ra + 1))   # harness channel passes the plate
+    holes.append(
+        box(-5.5, 5.5, y0 - 1, y1 + 1, lg.shell_or - 0.5, ra + 1)
+    )  # harness channel passes the plate
     # cable-tie slots (roof: HAA->HFE->KFE harness, floor: HAA->HFE harness)
     for x in (-70.0, -30.0, 30.0):
         for z0, z1 in ((lg.roof_z - 1, zt + 1), (-zt - 1, -lg.roof_z + 1)):
-            holes.append(box(x - 2.0, x + 2.0, lg.roof_y0 + 3.0, lg.roof_y0 + 5.2, z0, z1))
-            holes.append(box(x - 2.0, x + 2.0, lg.roof_y0 + 11.0, lg.roof_y0 + 13.2, z0, z1))
-    return cut(body, holes)
+            for offset in (4.1, 12.1):
+                holes.append(prism_xy(Pos(x, lg.roof_y0 + offset) * _tie_slot(), z0, z1))
+    # Full 9 mm bore wall for the M3 inserts at the ends of the bridge.
+    bosses = []
+    drills = []
+    for angle in lg.bridge_insert_angles:
+        x, z = pol(lg.bridge_bolt_r, angle)
+        bosses.append(cyl_y(9, y0 - 5, y0, x, z))
+        drills.append(cyl_y(f.insert_m3[0], y1 - 9, y1 + 0.5, x, z))
+    return cut(fuse([cut(body, holes), *bosses]), drills)
 
 
 # ---------------------------------------------------------------------------
 # Hip yoke, outboard half: KFE motor plate P_out + bridge shell over the crank
 # ---------------------------------------------------------------------------
-@lru_cache(maxsize=None)
+@cache
 def yoke_out():
     lg, m, f = P.leg, P.m, P.f
-    y0, y1 = lg.y_pout0, lg.y_mout_flange
+    # The complete KFE side prints on the bed. M04 provides the last mm
+    # under both the case and the bridge heads, keeping every screw stack.
+    y0, y1 = lg.y_pout0, lg.y_mout_flange - 1
     ya = lg.y_pin_out
     ra = lg.bridge_bolt_r + 4.5
     p_out = prism_xz(disc(lg.ring_or) + sector(0.0, ra, lg.shell_a0 - 8.0, 188.0 - lg.shell_a0), y0, y1)
@@ -106,7 +120,9 @@ def yoke_out():
         prof += disc(4.5, *pol(lg.bridge_bolt_r, ang))
     shell = prism_xz(prof, ya, y0)
     # U-channel on top for the HFE -> KFE harness
-    chan = box(-8.0, -5.5, ya, y1, lg.shell_or - 1.0, lg.shell_or + 7.5) + box(5.5, 8.0, ya, y1, lg.shell_or - 1.0, lg.shell_or + 7.5)
+    chan = box(-8.0, -5.5, ya, y1, lg.shell_or - 1.0, lg.shell_or + 7.5) + box(
+        5.5, 8.0, ya, y1, lg.shell_or - 1.0, lg.shell_or + 7.5
+    )
     body = p_out + shell + chan
 
     holes = [cyl_y(m.boss_d + 0.4, y0 - 1, y1 + 1)]
@@ -117,88 +133,70 @@ def yoke_out():
     for ang in lg.bridge_bolt_angles:
         x, z = pol(lg.bridge_bolt_r, ang)
         holes.append(cyl_y(f.clear_m3, ya - 1, y1 + 1, x, z))
-    holes.append(box(-5.5, 5.5, y0 - 1, y1 + 1, lg.shell_or - 0.5, ra + 1))    # harness channel passes the plate
+    holes.append(
+        box(-5.5, 5.5, y0 - 1, y1 + 1, lg.shell_or - 0.5, ra + 1)
+    )  # harness channel passes the plate
     # tie slots through the channel walls
     for y in (ya + 8.0, y0 - 6.0):
-        holes.append(box(-9.0, 9.0, y - 2.0, y + 2.0, lg.shell_or + 1.0, lg.shell_or + 3.2))
+        holes.append(prism_yz(Pos(y, lg.shell_or + 2.1) * _tie_slot(), -9, 9))
     return cut(body, holes)
 
 
-# ---------------------------------------------------------------------------
-# Output-flange interface shared by thigh / crank / body bulkhead
-# ---------------------------------------------------------------------------
-def _output_pattern(y_face: float, y_far: float, y_cbore: float | None, toward_plus: bool = True):
-    """Holes for the RS02 output flange whose face lies in the plane y=y_face.
-
-    Screws are M4 on PCD 24 (30 deg + k*60 from the arm axis, arm = -z),
-    3 dowel pins Ø4 between them.  Returns a list of cutters.
-    """
-    m, f, lg = P.m, P.f, P.leg
-    cutters = []
-    lo, hi = min(y_face, y_far) - 0.1, max(y_face, y_far) + 0.1
-    for k in range(m.out_n):
-        x, z = pol(m.out_pcd / 2, -90.0 + m.out_hole_phase + 60.0 * k)
-        cutters.append(cyl_y(f.snug_m4, lo, hi, x, z))
-        if y_cbore is not None:
-            cutters.append(cyl_y(lg.cbore_d, y_cbore, y_far + (0.1 if y_far > y_cbore else -0.1), x, z))
-    for k in range(3):
-        x, z = pol(m.out_pcd / 2, -90.0 + m.out_pin_phase + 120.0 * k)
-        d = 6.0 if y_far > y_face else -6.0
-        cutters.append(cyl_y(m.out_pin_d, y_face - (0.1 if d > 0 else -0.1), y_face + d, x, z))
-    cutters.append(cyl_y(10.0, lo, hi))
-    return cutters
+def _spread_blank():
+    lg = P.leg
+    crown = disc(lg.bridge_bolt_r + 4) & Polygon((0, 0), (70, 50), (70, 70), (-70, 70), (-70, 50), align=None)
+    profile = disc(42.5) + rect(-15, 15, -50, -36) + crown
+    profile -= rect(-6.5, 6.5, lg.shell_or - 1, 65)
+    blank = prism_xz(profile, lg.y_mout_flange - 1, lg.y_mout_flange)
+    return fillet(blank.edges().filter_by(Axis.Y), 1)
 
 
-# ---------------------------------------------------------------------------
-# Thigh
-# ---------------------------------------------------------------------------
-@lru_cache(maxsize=None)
-def thigh():
-    lg, m = P.leg, P.m
+@cache
+def spreader():
+    m = P.m
+    holes = [cyl_y(43.6, 81, 85)]
+    for k in range(m.mount_n):
+        x, z = _mount_xy(k)
+        holes.append(cyl_y(3.4, 81, 85, -x, z))
+    for angle in P.leg.bridge_bolt_angles:
+        holes.append(cyl_y(P.f.clear_m3, 81, 85, *pol(P.leg.bridge_bolt_r, angle)))
+    return cut(_spread_blank(), holes)
+
+
+@cache
+def thigh_blank():
+    """Closed section, including the ten millimetre deep internal cavity."""
+    lg = P.leg
     L = lg.l_thigh
     ya, yb = lg.thigh_y0, lg.y_thigh1
-    yo = lg.y_min_flange + m.out_h           # output face of the HFE motor
     w = lg.thigh_w / 2
     prof = disc(lg.hub_top_r) + rect(-w, w, -L, 0) + disc(lg.knee_lug_r, 0, -L)
     body = prism_xz(prof, ya, yb)
-    body += prism_xz(disc(lg.hub_disc_r), ya, lg.hub_disc_y1)
-    body += cyl_y(lg.hub_boss_d, yo, ya)
-    holes = _output_pattern(yo, yb, yo + lg.hub_under_head)
-    d, D, B = lg.knee_bearing
+    pocket = hull(disc(5.5, 0, -42), disc(5.5, 0, -(L - 34)))
+    # Printed from +Y towards -Y. The two 45 degree haunches leave a 3 mm
+    # bridge at the crown. Keep both 4 mm skins and the rounded pocket ends.
+    y = lg.y_leg - 5
+    section = Polygon(
+        (-1.5, y),
+        (1.5, y),
+        (6, y + 4.5),
+        (6, y + 11),
+        (-6, y + 11),
+        (-6, y + 4.5),
+        align=None,
+    )
+    holes = [prism_xz(pocket, y, y + 10) & prism_xy(section, -L, 0)]
+    _, D, B = lg.knee_bearing
     holes.append(cyl_y(D + 0.05, ya - 0.1, ya + B, 0, -L))
     holes.append(cyl_y(D + 0.05, yb - B, yb + 0.1, 0, -L))
     holes.append(cyl_y(D - 2.5, ya, yb, 0, -L))
-    # weight-saving pockets on both faces of the arm (I-beam section)
-    for y0_, y1_ in ((ya - 0.1, ya + 5.0), (yb - 5.0, yb + 0.1)):
-        holes.append(prism_xz(hull(disc(5.5, 0, -42.0), disc(5.5, 0, -(L - 34.0))), y0_, y1_))
     return cut(body, holes)
 
 
-# ---------------------------------------------------------------------------
-# Crank (on the KFE motor output)
-# ---------------------------------------------------------------------------
-@lru_cache(maxsize=None)
-def crank():
-    lg, m, f = P.leg, P.m, P.f
-    ya, yb = lg.crank_y0, lg.y_crank1
-    yo = lg.y_mout_flange - m.out_h          # output face of the KFE motor
-    r = lg.crank_r
-    body = prism_xz(hull(disc(lg.hub_top_r), disc(9.0, 0, -r)), ya, yb)
-    body += cyl_y(lg.hub_boss_d, yb, yo)
-    holes = _output_pattern(yo, ya, yo - lg.crank_under_head)
-    holes.append(cyl_y(f.clear_m6, ya - 1, yb + 1, 0, -r))
-    af, hk = f.nut_m6_thin
-    holes.append(Pos(0, yb - hk - 0.2, -r) * (TO_Y * hexagon(af + 0.3, hk + 0.3)))
-    return cut(body, holes)
-
-
-# ---------------------------------------------------------------------------
-# Shank (fork + lever + foot mount)
-# ---------------------------------------------------------------------------
-@lru_cache(maxsize=None)
-def shank():
+@cache
+def shank_blank(seat_z):
+    """Fork, lever, hollowed side faces and foot seat before filleting."""
     lg, f = P.leg, P.f
-    L2 = lg.l_shank
     yi0, yi1 = lg.y_cheek_in0, lg.y_lug0 - lg.fork_shim
     yo0, yo1 = lg.y_cheek_out0, lg.y_cheek_out1
     yb0, yb1 = lg.y_leg - lg.shank_t / 2, lg.y_leg + lg.shank_t / 2
@@ -206,7 +204,6 @@ def shank():
     rc = lg.cheek_r
     zf = -lg.fork_depth
     r = lg.crank_r
-    z_mount = -(L2 - (lg.foot_len - lg.foot_r))
 
     # cheeks: D-shaped around the knee (flat rear face x=-hw for printing)
     cheek = (disc(rc) & rect(-hw, rc, -rc, rc)) + rect(-hw, hw, zf - 12.0, 0)
@@ -216,18 +213,21 @@ def shank():
     lev = prism_xz(lever, yo0, yo1)
     web = box(-hw, -hw + 4.5, yi0, yo1, zf - 12.0, -(lg.knee_lug_r + 3.5))
     block = box(-hw, hw, yi0, yo1, zf - 12.0, zf)
-    taper = prism_yz(Polygon((yi0, zf - 12.0), (yo1, zf - 12.0), (yb1, zf - 34.0), (yb0, zf - 34.0), align=None), -hw, hw)
-    beam = box(-hw, hw, yb0, yb1, z_mount, zf - 34.0)
-    flange = cyl_z(30.0, z_mount, z_mount + 5.0, 0, lg.y_leg) & box(-hw, 15.0, lg.y_leg - 15.0, lg.y_leg + 15.0, z_mount, z_mount + 5.0)
+    taper = prism_yz(
+        Polygon((yi0, zf - 12.0), (yo1, zf - 12.0), (yb1, zf - 34.0), (yb0, zf - 34.0), align=None), -hw, hw
+    )
+    beam = box(-hw, hw, yb0, yb1, seat_z, zf - 34.0)
+    flange = cyl_z(30, seat_z, seat_z + 5, 0, lg.y_leg) & box(-hw, 16, 40, 75, seat_z - 1, seat_z + 6)
     body = fuse([cheeks, lev, web, block, taper, beam, flange])
-
-    holes = [cyl_y(f.clear_m8, yi0 - 1, yo1 + 1)]
-    holes.append(cyl_y(f.clear_m6, yo0 - 1, yo1 + 1, 0, r))
-    af, hk = f.nut_m6_thin
-    holes.append(Pos(0, yo1 - hk - 0.2, r) * (TO_Y * hexagon(af + 0.3, hk + 0.3)))
-    d_ins, l_ins = 8.0, 13.0                                                   # M6 heat-set insert for the rubber foot
-    holes.append(cyl_z(d_ins, z_mount - 0.1, z_mount + l_ins + 1.0, 0, lg.y_leg))
+    holes = [
+        cyl_y(f.clear_m8, yi0 - 1, yo1 + 1),
+        cyl_z(8, seat_z - 1, seat_z + 14, 0, lg.y_leg),
+        cyl_y(10.2, yo0 - 1, yo1 + 1, 0, r),
+        # The M03 seat has a short relief immediately below its 14.3 mm flats.
+        Pos(0, yo1 - 3.8, r) * TO_Y * hexagon(10.3, 1),
+        Pos(0, yo1 - 3, r) * TO_Y * hexagon(14.3, 4),
+    ]
     # I-beam pockets on the beam (inboard / outboard faces)
     for y0_, y1_ in ((yb0 - 0.1, yb0 + 5.0), (yb1 - 5.0, yb1 + 0.1)):
-        holes.append(prism_xz(hull(disc(6.0, 0, zf - 46.0), disc(6.0, 0, z_mount + 28.0)), y0_, y1_))
+        holes.append(prism_xz(hull(disc(6.0, 0, zf - 46.0), disc(6.0, 0, -lg.l_shank + 34.0)), y0_, y1_))
     return cut(body, holes)

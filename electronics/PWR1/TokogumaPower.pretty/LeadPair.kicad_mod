@@ -1,0 +1,14 @@
+(footprint "LeadPair" (version 20241229)(generator "pcbnew")(layer "F.Cu")
+ (descr "Direct pair. Square pad is pin 1. Install strain relief off board.")
+ (property "Reference" "U**" (at 0 -4.5 0) (layer "F.SilkS")(effects (font (size 1 1)(thickness 0.15))))
+ (property "Value" "LeadPair" (at 0 4.5 0) (layer "F.Fab")(effects (font (size 1 1)(thickness 0.15))))
+ (attr exclude_from_pos_files exclude_from_bom)
+ (fp_rect (start -7.5 -3.5)(end 7.5 3.5)(stroke(width 0.14)(type default))(fill none)(layer "F.Fab"))
+
+ (fp_rect (start -7.8 -3.8)(end 7.8 3.8)(stroke(width 0.05)(type default))(fill none)(layer "F.CrtYd"))
+
+ (fp_rect (start -7.6 -3.6)(end 7.6 3.6)(stroke(width 0.14)(type default))(fill none)(layer "F.SilkS"))
+
+ (pad "1" thru_hole rect (at -4 0)(size 6 6)(drill 3.2)(layers "*.Cu" "*.Mask"))
+(pad "2" thru_hole circle (at 4 0)(size 6 6)(drill 3.2)(layers "*.Cu" "*.Mask"))
+)

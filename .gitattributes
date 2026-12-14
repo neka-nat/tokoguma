@@ -1,0 +1,10 @@
+/.internal export-ignore
+/out export-ignore
+
+# Keep exported documents and print projects byte-for-byte intact.
+*.pdf binary
+*.png binary
+*.3mf binary
+/docs/main/body.js -diff -merge -text
+*.sh text eol=lf
+*.csv text eol=lf

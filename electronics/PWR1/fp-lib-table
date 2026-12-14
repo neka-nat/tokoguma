@@ -1,0 +1,1 @@
+(fp_lib_table (version 7) (lib (name "TokogumaPower")(type "KiCad")(uri "${KIPRJMOD}/TokogumaPower.pretty")(options "")(descr "PWR1")))
