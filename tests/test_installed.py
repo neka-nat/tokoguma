@@ -16,6 +16,7 @@ from tokoguma.geom import box, group
 from tokoguma.params import P
 from tokoguma.onboard import (
     assembly,
+    battery,
     bill,
     cassette,
     chassis,
@@ -284,7 +285,7 @@ class InstalledTests(unittest.TestCase):
         row = next(r for r in power.sag() if (r["ocv_V"], r["source_ohm"], r["drive_W"]) == (30, 0.2, 400))
         self.assertLess(row["loaded_V"], power.LOW_V)
         self.assertIn("OVER_16A", row["status"])
-        self.assertAlmostEqual(row["loaded_V"] * row["input_A"], 400 + 25 / 0.9 + 10 / 0.82 + power.PDB_IDLE_W + power.BLEED_W)
+        self.assertAlmostEqual(row["loaded_V"] * row["input_A"], 400 + 25 / 0.9 + 10 / 0.82 + power.PDB_IDLE_W + power.BLEED_W + battery.IDLE_W)
         for r in power.supply():
             if not r["within_16A"]:
                 self.assertIsNone(r["minutes_80pct_Wh"])
@@ -312,8 +313,8 @@ class InstalledTests(unittest.TestCase):
     def test_voltage_and_thermal_budgets(self):
         kg = loads.system(a.Pose.stand(assembly.HEIGHT)).kg
         cases = {(r["path"], r["cap_mf"], r["pulse_ms"]): r for r in power.discharge_budget(kg)}
-        d = cases["PDB1", 1, 20]
-        self.assertAlmostEqual(d["to_target_if_off_us"], 0.287375e6 / (kg * 9.81 * 0.1 / 0.020))
+        d = cases["PDB1", 1.2, 20]
+        self.assertAlmostEqual(d["to_target_if_off_us"], 0.4896e6 / (kg * 9.81 * 0.1 / 0.020))
         self.assertEqual({k[0] for k in cases}, {"PDB1"})
         # The isolated 10 ms pulse has a smaller delay budget than the connected 20 ms case.
         self.assertAlmostEqual(d["power_margin_W"], 1375 - kg * 9.81 * 5, delta=0.02)
@@ -321,12 +322,13 @@ class InstalledTests(unittest.TestCase):
         pulses = {row["case"]: row for row, _ in power.regen(kg)}
         concentrated = pulses["PDB1_concentrated"]
         self.assertAlmostEqual(concentrated["input_w"], d["input_W"])
-        self.assertAlmostEqual(concentrated["peak_v"], 49.80, delta=0.01)
+        self.assertAlmostEqual(concentrated["peak_v"], 47.30, delta=0.01)
         self.assertEqual(concentrated["status"], "MODEL_ONLY")
-        self.assertEqual(pulses["XT_open_250us"]["status"], "OVER_55V")
+        self.assertEqual(pulses["XT_open_250us"]["status"], "MODEL_ONLY")
+        self.assertEqual(pulses["XT_open_derated_250us"]["status"], "OVER_55V")
         self.assertEqual(pulses["PDB1_quarter"]["status"], "MODEL_ONLY")
-        self.assertAlmostEqual(cases["PDB1", 1, 20]["trigger_to_target_J"], 0.287375)
-        self.assertGreater(cases["PDB1", 1, 10]["power_margin_W"], 0)
+        self.assertAlmostEqual(cases["PDB1", 1.2, 20]["trigger_to_target_J"], 0.4896)
+        self.assertGreater(cases["PDB1", 1.2, 10]["power_margin_W"], 0)
         heat = list(power.thermal_budget(kg))
         for r in heat:
             self.assertAlmostEqual(
@@ -352,7 +354,7 @@ class InstalledTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)
             plate = loads.component("spreader", radiator.plate())[0].kg
-            kg = 12.27
+            kg = 12.47
             power.save(folder, kg)
             checks = installed_audit.check_calculations(folder, power.tables(kg, plate))
             self.assertEqual(set(checks), {p.name for p in folder.glob("*.csv")})

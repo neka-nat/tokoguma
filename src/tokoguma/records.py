@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .bus import BRANCH_FUSE_A, PLAN_A, V_START, V_TARGET
 from .files import write_csv
+from .onboard.battery import DRIVE_V, window
 
 POWER = (
     "t_us",
@@ -116,14 +117,23 @@ def inspect_power(path, *, voltage_error, max_gap, stop_limit=None):
     stopped_at = release = reset = None
     latched = armed = False
     delays = []
+    # Flag a definite excursion beyond the entire modelled U13 rising range.
+    # A lower peak can still trigger a particular unit. Review all excursions
+    # above the pack's 42 V ceiling separately.
+    ov = max(r["pack_max_V"] for r in window() if r["input"] == "OV" and r["assert_clear"])
     n = 0
     i2t = {"battery": 0, "branch": 0, "assist": 0, "rd": 0}
     for n, row in enumerate(samples(path, POWER), 1):
         t = row["t_us"]
         if any(row[k] not in (0, 1) for k in POWER[-5:]):
             raise ValueError("flags must be 0 or 1")
-        # A single open TS switch acts as a stop even with the button released.
-        row["stop_request"] = row["stop"] or row["ts_open"]
+        # Require fresh button edges after an observed fault at J1 even if
+        # regenerated voltage remains downstream. Use a separate uncertainty
+        # review for marginal samples. This is not a reconstructed U13 trip.
+        outside = row["bat_v"] + voltage_error < DRIVE_V or row["bat_v"] - voltage_error > ov
+        if row["drive"] and row["bat_v"] - voltage_error < DRIVE_V:
+            issues.add("pack_undervoltage_review")
+        row["stop_request"] = row["stop"] or row["ts_open"] or outside
         row["q1_vds_v"] = row["block_v"] - row["bat_v"]
         row["u1_diff_v"] = row["ks_v"] - row["bat_v"]
         row["r76_v"] = row["block_v"] - row["ks_v"]
@@ -205,7 +215,7 @@ def inspect_power(path, *, voltage_error, max_gap, stop_limit=None):
     # and repetition. The feed current probe must be on the fused lead.
     if high["bat_a"] > PLAN_A:
         issues.add("pack_budget_review")
-    if high["bat_v"] - voltage_error > V_START:
+    if high["bat_v"] + voltage_error > V_START:
         issues.add("charge_limit_review")
     if max(abs(low["branch_a"]), high["branch_a"]) >= BRANCH_FUSE_A:
         issues.add("branch_current_review")

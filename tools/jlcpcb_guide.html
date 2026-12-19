@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tokoguma｜JLCPCB 実装データ 0.3</title>
+<title>Tokoguma｜JLCPCB 実装データ 0.4</title>
 <style>
 :root{color-scheme:light;--ink:#173347;--green:#006556;--muted:#4f6371;--line:#c9d9dc;--warn:#903c09}
 *{box-sizing:border-box}body{background:#f1f5f5;margin:0;font:15px/1.7 system-ui,"Noto Sans JP",sans-serif;color:var(--ink)}
@@ -31,26 +31,26 @@ ol{padding-left:1.5em;margin:0}li+li{margin-top:8px}footer{margin:20px 0;font-si
 <body>
 <main>
 <header>
-<div class="eyebrow">TOKOGUMA &nbsp; / &nbsp; ELECTRONICS &nbsp; / &nbsp; REV 0.3</div>
+<div class="eyebrow">TOKOGUMA &nbsp; / &nbsp; ELECTRONICS &nbsp; / &nbsp; REV 0.4</div>
 <h1>JLCPCB 実装データ</h1>
 <p>1台分は各1枚。基板ごとに見積もりを分け、Gerber ZIP、BOM、CPL の順に指定します。配布用の一括ZIPは先に展開してください。</p>
 <div class="alert"><strong>試作・未通電　｜　調達確認が必要です</strong><br>
-全260点のうち244点に部品番号を指定しました。残る8品種16点も実装対象です。未選択や代替品を残したまま決済すると、必要な部品が揃わないおそれがあります。</div>
+全267点のうち251点に部品番号を指定しました。残る8品種16点も実装対象です。未選択や代替品を残したまま決済すると、必要な部品が揃わないおそれがあります。</div>
 </header>
 <div class="cards">
 <article>
 <div class="eyebrow">01 &nbsp; / &nbsp; 主電源・駆動遮断</div>
 <h3>PWR1　両面実装</h3>
-<p>174 × 112 mm　4層　板厚 2.0 mm<br>外層 2 oz・内層 1 oz　表24＋裏118＋挿入18点</p>
-<div class="files"><a download href="PWR1/PWR1-r03-Gerber.zip">① Gerber ZIP</a><a download href="PWR1/PWR1-r03-BOM.csv">② BOM</a><a download href="PWR1/PWR1-r03-CPL.csv">③ CPL</a></div>
-<p class="sub">Basic 71点・Extended 78点・調達確認 11点</p>
+<p>174 × 112 mm　4層　板厚 2.0 mm<br>外層 2 oz・内層 1 oz　表24＋裏125＋挿入18点</p>
+<div class="files"><a download href="PWR1/PWR1-r04-Gerber.zip">① Gerber ZIP</a><a download href="PWR1/PWR1-r04-BOM.csv">② BOM</a><a download href="PWR1/PWR1-r04-CPL.csv">③ CPL</a></div>
+<p class="sub">Basic 72点・Extended 84点・調達確認 11点</p>
 <a href="PWR1-assembly.html">実装図</a>　<a href="PWR1.pdf">回路図 PDF</a>
 </article>
 <article>
 <div class="eyebrow">02 &nbsp; / &nbsp; 回生・制御電源</div>
 <h3>PDB1　表側のみ</h3>
 <p>183 × 164 mm　2層　板厚 1.6 mm<br>両面 2 oz　表93＋挿入7点</p>
-<div class="files"><a download href="PDB1/PDB1-r03-Gerber.zip">① Gerber ZIP</a><a download href="PDB1/PDB1-r03-BOM.csv">② BOM</a><a download href="PDB1/PDB1-r03-CPL.csv">③ CPL</a></div>
+<div class="files"><a download href="PDB1/PDB1-r04-Gerber.zip">① Gerber ZIP</a><a download href="PDB1/PDB1-r04-BOM.csv">② BOM</a><a download href="PDB1/PDB1-r04-CPL.csv">③ CPL</a></div>
 <p class="sub">Basic 20点・Extended 75点・調達確認 5点</p>
 <a href="PDB1-assembly.html">実装図</a>　<a href="PDB1.pdf">回路図 PDF</a>
 </article>
@@ -96,7 +96,7 @@ ol{padding-left:1.5em;margin:0}li+li{margin-top:8px}footer{margin:20px 0;font-si
 <li>PCB Assemblyを有効にしてPWR1は <b>Standard / Both Sides</b>、PDB1は <b>Top Side</b> を選びます。PDB1は銅厚・挿入部品・仕上げに対応する場合にEconomicも比較できます。製品外のレールに認識マークと治具穴を追加し、出荷前にレールを除去する条件を確認します。</li>
 <li><a href="https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype">通常の最低数</a>は各種類とも製造5枚、実装2枚です。裸基板の受取を避けるには、全枚数実装にするか、余剰分を納品しない選択肢を確認します。数量を増やすと部品の必要数も増えます。</li>
 <li>未掲載品は <a href="https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service">Global Sourcing</a> でメーカー型番を検索します。組立対応と必要数量を確認してから部品を別決済で調達し、JLCPCBの倉庫に入荷後、実装注文で選べることを確認します。</li>
-<li>基板ごとにBOMとCPLを1組ずつ指定し、<b>160点 / 100点</b>の調達と実装を確認します。番号指定済みの部品も在庫と実装可否を確認します。挿入部品はリレー、大形電解、DC-DC、コネクタなどを含みます。背の高い部品、重量物、追加の手はんだ、部品の納期を確認してください。</li>
+<li>基板ごとにBOMとCPLを1組ずつ指定し、<b>167点 / 100点</b>の調達と実装を確認します。番号指定済みの部品も在庫と実装可否を確認します。挿入部品はリレー、大形電解、DC-DC、コネクタなどを含みます。背の高い部品、重量物、追加の手はんだ、部品の納期を確認してください。</li>
 <li>部品中心と回転はKiCadを基準にした初期値です。実装プレビューでSMDの向き・タブ・1番端子、挿入部品の極性・ピン位置を実装図と照合します。位置や角度の不一致は確定前に修正します。PWR1では<a href="https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht">挿入部品のはんだ付け時</a>の裏面保護も確認します。</li>
 <li>PWR1のJ1～J6、PDB1の各脚Jx01～Jx03は直付け線用の穴です。はんだで塞がず納品するよう指定してください。外部ハーネス、放熱板上の抵抗、電池とU9の書き込みは別工程です。受入・単体試験を終えるまで電池を接続しないでください。</li>
 </ol>
@@ -104,7 +104,7 @@ ol{padding-left:1.5em;margin:0}li+li{margin-top:8px}footer{margin:20px 0;font-si
 <h2>製造備考の記入例</h2>
 <section>
 <h3>PWR1</h3>
-<p lang="en">Fit all 160 parts including 18 through-hole parts. No substitutions. Keep J1 to J6 open for wires. Protect bottom SMT during through-hole soldering. No programming. Remove rails before shipment.</p>
+<p lang="en">Fit all 167 parts including 18 through-hole parts. No substitutions. Keep J1 to J6 open for wires. Protect bottom SMT during through-hole soldering. No programming. Remove rails before shipment.</p>
 <h3>PDB1</h3>
 <p lang="en">Fit all 100 parts including 7 through-hole parts. No substitutions. Keep J101-J103, J201-J203, J301-J303 and J401-J403 open for wires. H9 and H10 are 13 mm non-plated cutouts. Remove rails before shipment.</p>
 </section>

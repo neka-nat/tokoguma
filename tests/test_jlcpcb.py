@@ -15,9 +15,29 @@ class JlcpcbTest(unittest.TestCase):
     def entries(self, name):
         return jlc.rows(jlc.ROOT / "electronics" / name / "bom.csv")
 
+    def test_input_tvs_lead_tab_and_split_stencil(self):
+        fp = dict(center=[87.25, -147.05], package="DO-218AC_XFD11K", layer="Top", rotation=180)
+        lead = (79.625, -147.05, 2.15, 2.60)
+        tab = (88.95, -147.05, 9.80, 10.70)
+        copper = [("1", "/PACK", *lead), ("2", "/GND", *tab)]
+        mask = [lead, tab]
+        grid = [(x, y, 2.70, 2.95) for x in (85.75, 88.95, 92.15) for y in (-150.55, -147.05, -143.55)]
+        paste = [*grid, lead]
+        jlc.check_tvs_land_pattern(fp, copper, mask, paste)
+        for changes in (
+            dict(fp=dict(fp, rotation=0)),
+            dict(copper=[copper[0], ("2", "/PACK", *tab)]),
+            dict(copper=[copper[0], (*copper[1][:-1], 10.6)]),
+            dict(mask=[tab]), dict(paste=grid), dict(paste=mask),
+            dict(paste=paste[1:]), dict(paste=[grid[1], *paste[1:]]),
+            dict(paste=[(85.80, *grid[0][1:]), *paste[1:]]),
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                jlc.check_tvs_land_pattern(**(dict(fp=fp, copper=copper, mask=mask, paste=paste) | changes))
+
     def test_buy_every_placement_including_parts_without_a_number(self):
         codes, products = {}, set()
-        for name, counts in [("PWR1", (71, 78, 11)), ("PDB1", (20, 75, 5))]:
+        for name, counts in [("PWR1", (72, 84, 11)), ("PDB1", (20, 75, 5))]:
             parts = jlc.load_bom(name, self.entries(name))
             self.assertEqual(Counter(r["jlc_class"] for r in parts.values()),
                              dict(zip(("Basic", "Extended", "Check"), counts)))
@@ -32,9 +52,9 @@ class JlcpcbTest(unittest.TestCase):
             if name == "PWR1":
                 self.assertEqual(parts["C1"]["jlcpcb"], parts["C4"]["jlcpcb"])
                 self.assertEqual(parts["C4"]["value"], "100n 100V")
-                self.assertEqual(parts["D1"]["manufacturer"], "Littelfuse")
+                self.assertEqual(parts["D1"]["manufacturer"], "Vishay")
                 self.assertEqual(parts["D1"]["jlcpcb"], "")
-        self.assertEqual((len(codes), len(products)), (71, 79))
+        self.assertEqual((len(codes), len(products)), (74, 82))
 
     def test_wrong_qty_duplicate_omitted_and_fabricated_matches_fail(self):
         for ref, field, value in [("C1", "qty", "1"), ("D1", "refs", "F7"),
@@ -77,7 +97,7 @@ class JlcpcbTest(unittest.TestCase):
                 header, d1, d79 = csv.reader(f)
             self.assertEqual(tuple(header), jlc.BOM_HEADER)
             self.assertEqual(d79[:2], ["BZT52H-B12,115", "D7,D9"])
-            self.assertEqual((d1[0], d1[-1]), ("Littelfuse 5.0SMDJ43CA", ""))
+            self.assertEqual((d1[0], d1[-1]), ("Vishay XFD11K45CA-M3/I", ""))
             self.assertEqual(cpl[0], ["D1", "101.200000", "-116.900000", "270.000000", "Bottom"])
 
     def test_bottom_centroid_uses_top_view_and_matches_the_reviewed_origin(self):

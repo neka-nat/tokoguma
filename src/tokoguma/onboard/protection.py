@@ -4,7 +4,7 @@ from itertools import product
 from math import exp, log, sqrt
 from typing import NamedTuple
 
-from . import power, shunt
+from . import battery, power, shunt
 
 
 class Fuse(NamedTuple):
@@ -62,23 +62,28 @@ def current_limits():
         yield {
             "VCC_V": vcc, "nominal_A": vcc * 10 / (power.LIMIT_TOP_K + 10) / power.SENSE_V_PER_A,
             "min_A": min(points), "max_A": max(points),
-            "planning_A": power.PLAN_A, "margin_to_pack_A": power.CONTINUOUS_A - max(points),
+            "planning_A": power.PLAN_A, "monitor_outside_RS1_A": battery.UNSENSED_A,
+            "margin_to_pack_A": power.CONTINUOUS_A - max(points) - battery.UNSENSED_A,
         }
 
 
 def input_stress():
     """D1/D2 test points are independent. Only Q1 sees the entire difference.
 
-    The 10/1000 µs specified peaks are different for each TVS. They do not
-    establish what either device will see on an actual cable or battery.
+    D1: Vishay 98838, 45 V bidirectional part, two specified waveforms.
+    D2: Littelfuse TPSMB64A-L. The test currents for these clamps differ.
+    No credit for the snapback device turning off at a given source current.
+    The specified points do not bound overshoot on an actual cable or pack.
     Use an ideal 62 V D8 to illustrate the topology only. A zener specified
     at 6 mA has no guaranteed 62 V ceiling at a different current.
     """
     for name, pack, block, peak in (
         ("full", 42, 42, None), ("discharged_reverse", -42, 0, None),
         ("residual_reverse", -42, 42, None), ("regen_reverse", -42, 55, None),
-        ("D1_positive", 69.4, 69.4, 72.1), ("D1_negative", -69.4, 0, 72.1),
-        ("D1_negative_held", -69.4, 42, 72.1), ("D2_source_open", 0, 75, 7),
+        ("D1_positive", 55.3, 55.3, 151.6), ("D1_negative", -55.3, 0, 151.6),
+        ("D1_negative_held", -55.3, 42, 151.6),
+        ("D1_fast_positive", 78.9, 78.9, 1773), ("D1_fast_negative", -78.9, 0, 1773),
+        ("D1_fast_negative_held", -78.9, 42, 1773), ("D2_source_open", 0, 75, 7),
         ("D2_source_present", 42, 75, 7),
     ):
         raw = block - pack
@@ -88,6 +93,7 @@ def input_stress():
         margin = min(pack + 65, 70 - pack, differential + 5, 75 - differential, Q1_VDS - raw)
         yield {
             "case": name, "pack_V": pack, "block_V": block, "test_pulse_A": peak,
+            "pulse_us": "8/20" if "fast" in name else "10/1000" if peak else None,
             "Q1_VDS_V": raw, "Q1_VDS_margin_V": Q1_VDS - raw, "D8_open_U1_margin_V": 75 - raw,
             "ideal_KS_V": ks, "ideal_U1_differential_V": differential, "ideal_D8_mA": current * 1000,
             "ideal_D8_W": differential * current, "ideal_R76_W": R76_OHM * current**2,
@@ -129,7 +135,7 @@ def assist_short():
         ("Q6_short", None), ("Q10_short", None),
         ("both_short", 0.04), ("premature_common_enable", power.ASSIST_EXTRA[0]),
     )
-    for (fault, extra), voltage, mf, common in product(cases, (32, 36, 42), (8, 12, 20, 32), (0, 0.05, 0.20)):
+    for (fault, extra), voltage, mf, common in product(cases, (32, 36, 42), (4 * power.MIN_MF, 4 * power.MAX_MF, 20, 32), (0, 0.05, 0.20)):
         g = 0 if extra is None else 1 / (array + extra)
         parallel = 1 / (1 / w11 + g)
         r = parallel + common
@@ -263,11 +269,18 @@ def capacitor_pulse(row, events):
 
 
 def ripple(kg):
-    """Ideal pulse train. Excludes reset to 42 V, current sharing, ESR and ringing."""
+    """Ideal pulses, excluding reset to 42 V. Evaluate ESR separately for one local can.
+
+    At an RD edge with approximately constant source current, the change in
+    capacitor current is the RD step. The peak is a conservative proxy for
+    that step within the ideal trace. No ESR/ESL or ringing in the simulation.
+    """
+    narrowest = min(r["band_v"] for r in shunt.corners())
     for row, events in power.regen(kg):
         if row["status"] == "STOP_60V" or not row["ohm"]:
             continue
         cap_peak, cap_integral = capacitor_pulse(row, events)
+        single = row["case"].startswith("XT_open") or row["case"] == "PDB1_onboard_C_only"
         for hz in (0.5, 1, 2, 5):
             i2t = row["dump_j"] / row["ohm"]
             yield {
@@ -276,6 +289,9 @@ def ripple(kg):
                 "RD_path_W": row["dump_j"] * hz, "MOSFET_16m_conduction_W": i2t * hz * 0.016,
                 "bank_peak_A": cap_peak, "bank_pulse_A2s": cap_integral,
                 "bank_pulse_rms_A": sqrt(cap_integral * hz),
+                "single_30m_step_V": row["peak_a"] * 0.030 if single else None,
+                "single_30m_pulse_loss_W": cap_integral * hz * 0.030 if single else None,
+                "single_band_over_peak_mohm": narrowest * 1000 / row["peak_a"] if single else None,
             }
 
 

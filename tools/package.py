@@ -57,7 +57,7 @@ BOARD_VIEWS = {
     "PWR1 各層図": "PWR1/layers.pdf",
     "PDB1 実装照合図": "PDB1/PDB1-assembly.html",
 }
-PAGES = {"fit": 14, "inspection": 6, "wiring": 8, "leg-assembly": 7, "battery-rfq": 2}
+PAGES = {"fit": 14, "inspection": 6, "wiring": 8, "leg-assembly": 7, "battery-rfq": 2, "battery-rfq-en": 2}
 
 
 def require(ok, label):

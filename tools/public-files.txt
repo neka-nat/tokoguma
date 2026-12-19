@@ -10,6 +10,7 @@ README.md
 docs/development.md
 docs/main/a1-mini.csv
 docs/main/assembly.md
+docs/main/battery-rfq-en.pdf
 docs/main/battery-rfq.pdf
 docs/main/body.js
 docs/main/fit.pdf
@@ -86,6 +87,7 @@ electronics/PWR1/PWR1.kicad_sch
 electronics/PWR1/PWR1.pdf
 electronics/PWR1/README.md
 electronics/PWR1/TokogumaPower.kicad_sym
+electronics/PWR1/TokogumaPower.pretty/DO-218AC_XFD11K.kicad_mod
 electronics/PWR1/TokogumaPower.pretty/HEV2aN-P.kicad_mod
 electronics/PWR1/TokogumaPower.pretty/LeadPair.kicad_mod
 electronics/PWR1/TokogumaPower.pretty/M3.kicad_mod
@@ -122,6 +124,7 @@ src/tokoguma/motion.py
 src/tokoguma/onboard/__init__.py
 src/tokoguma/onboard/assembly.py
 src/tokoguma/onboard/audit.py
+src/tokoguma/onboard/battery.py
 src/tokoguma/onboard/bill.py
 src/tokoguma/onboard/cassette.py
 src/tokoguma/onboard/chassis.py
@@ -145,6 +148,7 @@ src/tokoguma/records.py
 src/tokoguma/statics.py
 src/tokoguma/vendor.py
 tests/test_a1mini.py
+tests/test_battery.py
 tests/test_frame.py
 tests/test_installed.py
 tests/test_jlcpcb.py
@@ -191,6 +195,9 @@ out/main/analysis/input_limits.csv
 out/main/analysis/input_stress.csv
 out/main/analysis/mass.csv
 out/main/analysis/ntc.csv
+out/main/analysis/pack_hold_up.csv
+out/main/analysis/pack_load_line.csv
+out/main/analysis/pack_window.csv
 out/main/analysis/pdb1_bias.csv
 out/main/analysis/pdb1_cold.csv
 out/main/analysis/pdb1_gate.csv

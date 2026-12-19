@@ -20,15 +20,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
+from tokoguma.onboard import battery
 from tokoguma.onboard import pwr1 as m
 from tools import pwr1_assembly
 
 SOURCE = ROOT / "electronics/PWR1"
 PCB, SCH = "PWR1.kicad_pcb", "PWR1.kicad_sch"
-POWER = set("PACK BLOCK KS IGATE VCP VB LINK1 LINK2 LINK3 MID BUS PRE L1 L2 L3 L4 FCTRL FAUX BIAS COIL1 COIL2 COIL3 BOOSTD EQR PG PM PULL SW2 PG2 PM2 PULL2".split())
+POWER = set("PACK PACK_D BLOCK KS IGATE VCP VB LINK1 LINK2 LINK3 MID BUS PRE L1 L2 L3 L4 FCTRL FAUX BIAS COIL1 COIL2 COIL3 BOOSTD EQR PG PM PULL SW2 PG2 PM2 PULL2".split())
 # Independent pin contracts. In particular, LM74700D-Q1 SOIC pin 8 is
 # CATHODE and the MCP6549 uses the quad op-amp pin arrangement.
 PINOUT = {
+    "U13": "CLEAR_N GND S_UV S_OV VCC CLEAR_N", "C46": "VCC GND",
+    "R81": "PACK_D S_UV", "R82": "S_UV S_OV", "R83": "S_OV GND",
+    "D10": "PACK NC PACK_D", "R84": "PACK GND",
     "U1": "GND PACK NC VCP PACK IGATE NC KS",
     "U2": "VB GND GND GND ISENSE VCC GND BLOCK",
     "U3": "GND NC NC AUX12 GND FAUX",  # 1 7 8 9 10 16
@@ -109,6 +113,8 @@ def check_pins(layout):
 
 
 def read_bom(path):
+    if (battery.TOP, battery.MID, battery.LOW, battery.BLEED) != (120_000, 560, 1130, 10_000):
+        raise ValueError("PACK window model and R81–R84 BOM contract disagree")
     parts = {}
     with path.open(encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f, strict=True):
@@ -122,7 +128,7 @@ def read_bom(path):
                     raise ValueError(f"assembly status: {ref}")
                 parts[ref] = row
     if parts.keys() != m.LAYOUT.keys() or Counter(r["type"] for r in parts.values()) != {
-        "SMD": 142, "THT": 18, "WIRE": 6, "NPTH": 6
+        "SMD": 149, "THT": 18, "WIRE": 6, "NPTH": 6
     }:
         raise ValueError("placement inventory")
     # A schematic and a BOM copied together can still belong to an older
@@ -130,19 +136,22 @@ def read_bom(path):
     for group, value, mpn in (
         ("RS1", "2.5m 5W 1%", "WSLP39212L500FEA"),
         ("R30", "17.8k", "RT0805BRD0717K8L"),
-        ("R11 R12 R13 R14", "10k", "CRCW201010K0FKEFHP"),
+        ("U13", "TPS3700DDCR", "TPS3700DDCR"), ("D10", "BAS21", "BAS21,215"),
+        ("R81", "120k", "RT0805BRD07120KL"),
+        ("R82", "560R", "RT0805BRD07560RL"), ("R83", "1.13k", "RT0805BRD071K13L"),
+        ("R11 R12 R13 R14 R84", "10k", "CRCW201010K0FKEFHP"),
         ("R53 R54 R55 R56", "1.5R HP", "CRCW25121R50FKEGHP"),
         ("Q6 Q10", "IRF5210S", "IRF5210STRLPBF"), ("Q7 Q11", "IRLML0100", "IRLML0100TRPBF"),
         ("R58 R59 R78 R79", "2.2k", "FRP2010F2201TS"), ("D7 D9", "12V VGS", "BZT52H-B12,115"),
         ("R64 R67", "100k", "RT0805BRD07100KL"),
         ("F1 F2 F3 F4", "5A DC", "0885005.DR"), ("F5", "3.15A DC", "08853.15DR"),
         ("F6", "1A DC", "0885001.DR"), ("F7", "2A DC", "0885002.DR"),
-        ("D1", "5.0SMDJ43CA", "5.0SMDJ43CA"), ("D2", "TPSMB64A-L", "TPSMB64A-L"),
+        ("D1", "XFD11K45CA", "XFD11K45CA-M3/I"), ("D2", "TPSMB64A-L", "TPSMB64A-L"),
         ("K1 K2 K3", "HEV2aN 12V", "AHEV2291"), ("J9", "W18 PANEL", "B7B-XH-A(LF)(SN)"),
         ("D8", "62V Zener", "1SMB5944BT3G"), ("R76", "1.5k 3W", "35221K5FT"),
         ("Q1", "IPB048N15N5LF", "IPB048N15N5LFATMA1"),
         ("Q9", "2N7002", "2N7002,215"), ("R74", "2.2k", "0805W8F2201T5E"),
-        ("R75", "1k", "0805W8F1001T5E"), ("C1 C2 C3 C4 C44", "100n 100V", "CL21B104KCFNNNE"),
+        ("R75", "1k", "0805W8F1001T5E"), ("C1 C2 C3 C4 C44 C46", "100n 100V", "CL21B104KCFNNNE"),
     ):
         for ref in group.split():
             if (parts[ref]["value"], parts[ref]["mpn"]) != (value, mpn):
@@ -236,11 +245,13 @@ def check_ipc(path):
 def check_markings(data, parts):
     # Free text does not participate in KiCad's schematic parity test.
     labels = re.findall(r'\(gr_text "([^"]+)"\s+\(at ([-.\d]+) ([-.\d]+) [-.\d]+\)\s+\(layer "([FB])\.SilkS"\)', data)
-    for ref, expected, x, y in (
-        ("J9", "0   R   S   T   0   H   0", 196.5, 142.6),
-        ("RS1", "RS1  2m5", 102, 128.5),
+    for ref, expected, x, y, face in (
+        ("revision", "r0.4  /  10S", 155.5, 149.5, "F"),
+        ("revision", "10S    42V MAX     0.4", 160, 71.4, "B"),
+        ("J9", "0   R   S   T   0   H   0", 196.5, 142.6, "F"),
+        ("RS1", "RS1  2m5", 102, 128.5, "F"),
     ):
-        if not any(s == expected and side == "F" and (float(px), float(py)) == (x, y)
+        if not any(s == expected and side == face and (float(px), float(py)) == (x, y)
                    for s, px, py, side in labels):
             raise ValueError(f"silkscreen {ref}: expected {expected}")
     for ref in [*(f"C{i}" for i in range(11, 15)), *(f"F{i}" for i in range(1, 8))]:

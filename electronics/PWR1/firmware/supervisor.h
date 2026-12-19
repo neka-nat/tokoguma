@@ -1,4 +1,4 @@
-/* PWR1 r0.3 — prototype, no hardware qualification. */
+/* PWR1 r0.4 — prototype, no hardware qualification. */
 #ifndef TOKOGUMA_SUPERVISOR_H
 #define TOKOGUMA_SUPERVISOR_H
 
@@ -21,6 +21,9 @@ enum {
     FIRST_RISE_MS = 80, HALF_RISE_MS = 160,
     ASSIST_LIMIT_MS = 100,     /* additional deadline from Q6 request */
     SECOND_STAGE_BAND = 72,     /* 4.57 V. U11 veto near 1.2 * VCC. */
+    /* VB after Q1. U13 monitors J1 independently through CLEAR_N. */
+    VB_START_MIN = 489, VB_DRIVE_MIN = 473,
+    VB_START_MAX = 685, VB_RUN_MAX = 842,
     CURRENT_TRIP = 358,        /* 125 mV/A, approx. 14 A at AVCC = 5 V */
     PLATE_TRIP = 265, PLATE_REARM = 320,
     BOARD_TRIP = 313, BOARD_REARM = 365,

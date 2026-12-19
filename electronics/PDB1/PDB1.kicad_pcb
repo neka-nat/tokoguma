@@ -9,7 +9,7 @@
 	(paper "A4")
 	(title_block
 		(title "Tokoguma PDB1 | Four shunts and control power")
-		(rev "0.3")
+		(rev "0.4")
 	)
 	(layers
 		(0 "F.Cu" signal)
@@ -3100,7 +3100,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10.5k"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -3136,7 +3136,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C110775"
+		(property "LCSC Part #" "C865136"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3903,7 +3903,7 @@
 				)
 			)
 		)
-		(property "Value" "750k"
+		(property "Value" "1.5M"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -3939,7 +3939,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C865642"
+		(property "LCSC Part #" "C865285"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7868,7 +7868,7 @@
 				)
 			)
 		)
-		(property "Value" "750k"
+		(property "Value" "1.5M"
 			(at 0 1.65 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -7904,7 +7904,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C865642"
+		(property "LCSC Part #" "C865285"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -8638,7 +8638,7 @@
 				)
 			)
 		)
-		(property "Value" "1000u 80V"
+		(property "Value" "1200u 80V"
 			(at 3.75 10.25 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13554,7 +13554,7 @@
 				)
 			)
 		)
-		(property "Value" "1000u 80V"
+		(property "Value" "1200u 80V"
 			(at 3.75 10.25 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -21356,7 +21356,7 @@
 				)
 			)
 		)
-		(property "Value" "1000u 80V"
+		(property "Value" "1200u 80V"
 			(at 3.75 10.25 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -24646,7 +24646,7 @@
 				)
 			)
 		)
-		(property "Value" "750k"
+		(property "Value" "1.5M"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -24682,7 +24682,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C865642"
+		(property "LCSC Part #" "C865285"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -24904,7 +24904,7 @@
 				)
 			)
 		)
-		(property "Value" "750k"
+		(property "Value" "1.5M"
 			(at 0 1.65 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -24940,7 +24940,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C865642"
+		(property "LCSC Part #" "C865285"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -26273,7 +26273,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10.5k"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -26309,7 +26309,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C110775"
+		(property "LCSC Part #" "C865136"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -26931,7 +26931,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10.5k"
 			(at 0 1.65 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -26967,7 +26967,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C110775"
+		(property "LCSC Part #" "C865136"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -30085,7 +30085,7 @@
 				)
 			)
 		)
-		(property "Value" "1000u 80V"
+		(property "Value" "1200u 80V"
 			(at 3.75 10.25 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -33987,7 +33987,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10.5k"
 			(at 0 1.65 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -34023,7 +34023,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C110775"
+		(property "LCSC Part #" "C865136"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -39052,7 +39052,7 @@
 			)
 		)
 	)
-	(gr_text "PDB1     /     0.3"
+	(gr_text "PDB1     /     0.4"
 		(at 150 89.8 0)
 		(layer "F.SilkS")
 		(uuid "c357085a-04c5-4756-9a4f-4165db5018f4")

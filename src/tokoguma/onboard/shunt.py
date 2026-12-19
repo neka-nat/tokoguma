@@ -9,21 +9,21 @@ from math import expm1, sqrt
 
 from ..bus import V_LIMIT, V_TARGET
 
-RH, RL, RF = 180_000, 10_000, 750_000
+RH, RL, RF = 180_000, 10_500, 1_500_000
 BIAS_R = 2 * 1500
 REF_R, SHDN_R, PULL_R = 68_000, 22_000, 22_000
-UV_R = 261_000
-UV_RATIO = 1 + UV_R / RL
+UV_R, UV_LOW_R = 261_000, 10_000
+UV_RATIO = 1 + UV_R / UV_LOW_R
 BIAS_V = 12
 REF_V = 2.5
 # Rounded high-end assumptions used for the installed shunts.
-ON_V, OFF_V = 49.5, 47.0
+ON_V, OFF_V = 47.0, 45.5
 # One PWR1 and one PDB1 capacitor per island, 20 °C / 120 Hz / ±20%.
 # Only the second one remains on the motor side when XT is removed.
-PWR_MF, LOCAL_MF = 1.5, 1.0
-LOCAL_MIN_MF, LOCAL_MAX_MF = 0.8, 1.2
+PWR_MF, LOCAL_MF = 1.5, 1.2
+LOCAL_MIN_MF, LOCAL_MAX_MF = round(LOCAL_MF * 0.8, 3), round(LOCAL_MF * 1.2, 3)
 CAP_MF = PWR_MF + LOCAL_MF
-MIN_MF, MAX_MF = CAP_MF * 0.8, CAP_MF * 1.2
+MIN_MF, MAX_MF = round(CAP_MF * 0.8, 3), round(CAP_MF * 1.2, 3)
 R_SPREAD = 0.001 + 65 * 25e-6  # initial tolerance plus 65 K at 25 ppm/K
 
 
@@ -61,7 +61,7 @@ def uvlo():
     for a, b, v, i in product(
         (-R_SPREAD, R_SPREAD), (-R_SPREAD, R_SPREAD), (0.387, 0.396, 0.4, 0.404), (-15e-9, 15e-9)
     ):
-        upper, lower = UV_R * (1 + a), RL * (1 + b)
+        upper, lower = UV_R * (1 + a), UV_LOW_R * (1 + b)
         bias = v * (1 + upper / lower) + i * upper
         yield {"upper_ohm": upper, "lower_ohm": lower, "threshold_v": v, "bias_na": i * 1e9, "rail_v": bias}
 
@@ -79,7 +79,7 @@ def bias():
         # 80 nC illustrative gate charge at 12 V. Assume 100% high for the
         # bleeder budget even though a switching gate has lower mean duty.
         gate = 80e-9 * hz + (BIAS_V / (PULL_R + 47) if hz else 0)
-        used = 0.0004 + 13e-6 + BIAS_V / (UV_R + RL) + gate + BIAS_V / RF
+        used = 0.0004 + 13e-6 + BIAS_V / (UV_R + UV_LOW_R) + gate + BIAS_V / RF
         # When OUTB pulls SD low, R11 draws from the shunt reference.
         ref = (v - REF_V) / REF_R - REF_V / SHDN_R
         yield {

@@ -4,7 +4,7 @@ from .. import assembly as a
 from .. import body
 from ..files import write_csv
 from ..params import P
-from . import assembly, wiring
+from . import assembly, battery, wiring
 
 
 def purchases():
@@ -15,7 +15,7 @@ def purchases():
     yield from [
         ("motor", "RobStride RS02", 12, "HAA・HFE・KFE。現物のねじ深さと許容複合荷重確認"),
         ("rod_end", "THK PHS6 右ねじ", 8, "給脂部・首元Ø13・回転角を照合"),
-        ("tie_rod", "M6×1 寸切り L140＋M6ナット2個", 4, "J02で芯間180。ねじ込み各10目安"),
+        ("tie_rod", "M6×1 寸切り L140＋M6ナット2個", 4, "大阪魂 42198003。切断不要。J02で芯間180。ねじ込み各10目安"),
         ("shoulder", "NBK SBSM-M5-6-10", 8, "Ø6平滑部10、M5×0.8ねじ部9.5。強度・緩み評価"),
         ("spacer", "6.4×12×1.6 平座金", 8, "球の外側、首振りと段部逃げ確認"),
         ("608", "NTN 608ZZ 8×22×7", 8, "座と内輪の出代を測定"),
@@ -57,11 +57,17 @@ def purchases():
         ("pdb_insert", "M3インサート L3.5", inserts, "上部のPDB1受け。座厚3.55、下穴Ø4は仮寸法。保持力・温度・絶縁を確認"),
         (
             "pack",
-            "10S1P 36 V 4 Ah 保護付き完成品",
+            (
+                f"{battery.MODEL} 10S1P {battery.AH:g} Ah {battery.LISTED_A} A "
+                f"{battery.LISTED_SIZE}仕様で保護付き完成品を照会"
+            ),
             1,
-            "150×120×50以内。BMS・主ヒューズFMAIN（0463020.ER 20 A候補）・出力停止機能を含む。メーカーで保護協調を確認",
+            f"発注保留。{battery.LIMIT_SIZE}以内。BMS・主ヒューズFMAIN（0463020.ER 20 A候補）・出力停止機能を含む。メーカーで保護協調を確認",
         ),
-        ("charger", "パックメーカー指定充電器", 1, "機体から外して扱う。機上充電回路なし"),
+        (
+            "charger", "パックメーカー指定10S Li-ion CC/CV充電器", 1,
+            f"上限{battery.FULL_V:.1f} V・{battery.CHARGE_A} Aで照会。機体から外して扱う。機上充電回路なし",
+        ),
         ("belt", "幅18×厚1.5 長さ調整ベルト＋バックル", 2, "電池とトレーを床下で支持。緩み・摩耗・片側脱落はダミーで評価"),
         ("edge", "18×50×1 側面保護パッド", 4, "電池に合わせて調整"),
         (
@@ -74,8 +80,8 @@ def purchases():
             1, "W10_inは端末処理前にボディの床へ通す。挿抜は電池出力停止・残電圧確認後のみ",
         ),
         (
-            "PWR1", "PWR1 Rev 0.3 主回路・保護・監視一式",
-            1, "基板1枚・部品160点はelectronics/PWR1/bom.csv。K1～K3、F1～7、12 V・5 V、監視、ISP込み",
+            "PWR1", "PWR1 Rev 0.4 主回路・保護・監視一式",
+            1, "基板1枚・部品167点はelectronics/PWR1/bom.csv。K1～K3、F1～7、12 V・5 V、監視、ISP込み",
         ),
         ("pwr_post", "絶縁M3両メスL6＋上M3×4", 6, "PWR1。両端のねじ先間隔・基板絶縁と衝撃強度確認"),
         ("pwr_floor", "M3×6", 6, "ボディの床t4からPWR1支柱へ。X=−78、+22、+82"),
@@ -101,7 +107,7 @@ def purchases():
         ("Hub", "RobStride USB-CAN HUB V03", 1, "OS側物理ポートとコネクタを照合"),
         (
             "PDB1",
-            "PDB1 Rev 0.3 4分岐・放電制御・5 V 一式",
+            "PDB1 Rev 0.4 4分岐・放電制御・5 V 一式",
             1,
             "専用基板・実装品・W12/W13はelectronics/PDB1/bom.csv。電装設計を参照",
         ),

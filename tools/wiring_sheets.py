@@ -80,7 +80,7 @@ class Drawing:
         self.c.addOutlineEntry(title, str(self.number))
         self.rect(0, 0, 297, 210, WHITE)
         self.rect(12, 10, 2, 12, TEAL)
-        self.text(18, 12, "TOKOGUMA   /   PWR1  +  PDB1     REV 0.3", 3.1, TEAL)
+        self.text(18, 12, "TOKOGUMA   /   PWR1  +  PDB1     REV 0.4", 3.1, TEAL)
         self.text(18, 21.8, title, 6)
         self.text(242, 13, f"電装図   {self.number:02} / {PAGES:02}", 3.5, DIM)
         self.text(242, 21, "無通電の組立照合用", 3.5, RUST)
@@ -110,8 +110,8 @@ def overview(d):
 
     d.text(12, 44, "01  駆動電源", 3.9, BLUE)
     d.text(211, 44, "脚別ヒューズの下流で回生を消費", 3.25, RUST)
-    unit(12, 49, 39, "10S 電池", "BMS ＋ FMAIN候補20 A")
-    unit(61, 49, 45, "PWR1  J1", "逆流対策・電流検出")
+    unit(12, 49, 39, "10S1P  4.5 Ah", "BMS ＋ FMAIN候補20 A")
+    unit(61, 49, 45, "PWR1  J1", "逆流対策・電流・U13監視")
     unit(121, 49, 23, "K1", "主接点 A", MINT, TEAL)
     unit(159, 49, 23, "K2", "主接点 B", MINT, TEAL)
     unit(198, 49, 36, "F1～4", "各5 A・J3～6")
@@ -131,7 +131,7 @@ def overview(d):
     unit(198, 80, 36, "C11～14", "1.5 mF ＋ 10 kΩ")
     d.path([(265, 67), (265, 80)], RUST, 0.65)
     unit(246, 80, 39, "Jx03 → RDx", "回生抵抗 2 Ω", AMBER, RUST)
-    d.text(242, 104, "XTの脚側にも各1 mFと10 kΩ。x は1～4。", 2.9, DIM, center=True)
+    d.text(242, 104, "XTの脚側にも各1.2 mFと10 kΩ。x は1～4。", 2.9, DIM, center=True)
 
     d.dot(113, 58, 1, BLUE)
     d.path([(113, 58), (113, 75), (16, 75), (16, 120), (22, 120)], BLUE)
@@ -147,13 +147,13 @@ def overview(d):
     d.path([(61, 120), (68, 120)], BLUE)
     arrow(68, 120, BLUE)
     d.text(121, 117, "駆動を切ってもPiとPWR1の監視回路には電圧が残る。", 3.5, RUST)
-    d.text(121, 125, "W10の着脱はパック出力停止と無電流を確認してから行う。", 3.2, DIM)
+    d.text(121, 125, "W10の着脱条件はパック出力停止、両側の無電圧・無電流。実電池の接続は保留。", 3.2, DIM)
 
     d.text(12, 142, "03  停止・復帰と始動", 3.9, BLUE)
     unit(12, 147, 79, "J8  W16   /   停止ボタン 2NC", "接点AでK1、接点BでK2・K3のコイル給電を遮断", AMBER, RUST)
     unit(97, 147, 74, "J9  W18   /   RESET → START", "NTCと常閉TS×5を別々に監視。")
     unit(178, 147, 49, "J10  W19   /   Pi", "監視信号と準備完了の返信")
-    unit(233, 147, 52, "U5～9  /  監視・保持", "独立タイマ・許可の消去", MINT, TEAL)
+    unit(233, 147, 52, "U5～9・13  /  監視・保持", "独立タイマ・許可の消去", MINT, TEAL)
     d.text(12, 176, "停止を解除しただけでは再始動しない。駆動電源の準備完了とモータの動作指令は別。", 3.9, TEAL)
     d.text(12, 186, "K1～3は各2接点を直列。接点の溶着、分岐の残留電圧、遮断中の発電、応答時間と安全性能は実機で未確認。", 3.2, DIM)
     d.c.showPage()
@@ -304,7 +304,7 @@ def middle(d):
         d.rect(185, y-6.8, 100, 9, GRAY if i % 2 else MINT)
         d.text(188, y-1, f"{leg}   XT{i} → J{i}01 → J{i}02     RD{i}    {harness.BRANCH[leg][1]}", 3.4)
     notes(d, 186, 158, [
-        "Cx06は1 mF・80 V。外側の端子が＋。",
+        "Cx06は1.2 mF・80 V。外側の端子が＋。",
         "XTの両側で残電圧を確認する。",
         "Jx02とハブのCANを脚の線束に合わせる。",
         "W2はHAA-B → HFE-B。",
@@ -403,7 +403,8 @@ def schedule(d):
     d.page("結線表  /  主電源・操作・監視", "ピン番号は基板の表示に従う。Piは40極の物理番号。USBは完成ケーブル。NTCとSMの分岐は4枚目の図と照合する。")
     table(12, "主電源・制御電源・停止", ("W10_pack", "W10_in", "W11", "W12", "W13", "W14_USB", "W16", "W16_stop"))
     table(151, "IMU・操作部・監視", ("W17_IMU", "W18", "W18_ntc", "W18_reset", "W18_start", "W19"))
-    d.text(12, 186, "FP-AとFP-Bは電池側と機体側。SM3.1~splice.C は共通線の途中で分岐。J10の3・4は空き。各列の長さは仮予長込み。", 3.25, DIM)
+    d.text(12, 184, "FP-Aは電池側、FP-Bは機体側。長さは仮予長込み。W10_packはメーカーで端末処理し、切断しない。照会図2枚目を参照。", 3.2, DIM)
+    d.text(12, 190, "SM3.1~splice.C は共通線の途中で分岐。J10の3・4は空き。", 3.2, DIM)
     d.c.showPage()
     d.page("放熱板  /  温度スイッチと結線表", "機体上面から透視した取付位置。右が前。TSは板の下面、抵抗とNTCは上面。A・Bは照合用の端子名。")
     table(151, "W18から分かれる常閉回路　24 AWG", tuple(wiring.TAILS))

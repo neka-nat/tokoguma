@@ -1,13 +1,13 @@
 refs,qty,type,value,manufacturer,mpn,footprint,notes,reference,jlcpcb,jlc_class
-C1 C2 C3 C4 C25 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45,21,SMD,100n 100V,Samsung Electro-Mechanics,CL21B104KCFNNNE,Capacitor_SMD:C_0805_2012Metric,X7R 100 V,https://jlcpcb.com/partdetail/C28233,C28233,Basic
+C1 C2 C3 C4 C25 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46,22,SMD,100n 100V,Samsung Electro-Mechanics,CL21B104KCFNNNE,Capacitor_SMD:C_0805_2012Metric,X7R 100 V,https://jlcpcb.com/partdetail/C28233,C28233,Basic
 C5,1,SMD,1u 100V,Samsung Electro-Mechanics,CL32B105KCJNNNE,Capacitor_SMD:C_1210_3225Metric,X7R 100 V,https://jlcpcb.com/partdetail/C444847,C444847,Extended
 C6 C9,2,SMD,10u 25V,Samsung Electro-Mechanics,CL32B106KAJNNNE,Capacitor_SMD:C_1210_3225Metric,X7R 25 V,https://jlcpcb.com/partdetail/C39232,C39232,Extended
 C7 C8,2,SMD,1u 50V,Samsung Electro-Mechanics,CL21B105KBFNNNE,Capacitor_SMD:C_0805_2012Metric,X7R 50 V,https://jlcpcb.com/partdetail/C28323,C28323,Basic
 C11 C12 C13 C14,4,THT,1500u 80V,Nippon Chemi-Con,EKZN800ELL152MMP1S,Capacitor_THT:CP_Radial_D18.0mm_P7.50mm,"KZN. Branch side of fuse. Check ripple, vent and life.",https://www.chemi-con.co.jp/en/products/detail-condenser.php?part_number=EKZN800ELL152MMP1S,,Check
 C20 C21 C22 C23 C24,5,SMD,10n 50V,Samsung Electro-Mechanics,CL21B103KBANNNC,Capacitor_SMD:C_0805_2012Metric,X7R 50 V,https://jlcpcb.com/partdetail/C1710,C1710,Basic
-D1,1,SMD,5.0SMDJ43CA,Littelfuse,5.0SMDJ43CA,Diode_SMD:D_SMC,Bi-directional. 43 V standoff. Limit negative transients and verify U1 differential.,https://www.littelfuse.com/assetdocs/littelfuse_tvs_diode_5_0smdj_datasheet.pdf?assetguid=2b2f4a8c-2e81-4894-8d41-3d748bb79e68,,Check
+D1,1,SMD,XFD11K45CA,Vishay,XFD11K45CA-M3/I,TokogumaPower:DO-218AC_XFD11K,Bidirectional snapback TVS. 45 V standoff. Verify turnoff at 42 V and fast transients at U1.,https://www.vishay.com/docs/98838/xfd11k33ca_thru_xfd11k85ca.pdf,,Check
 D2,1,SMD,TPSMB64A-L,Littelfuse,TPSMB64A-L,Diode_SMD:D_SMB,Unidirectional TVS. 54.4 V standoff. Measure current and residual at U1.,https://www.littelfuse.com/assetdocs/tvs-diode-tpsmb-l-datasheet?assetguid=6984ae93-366c-4ab6-8b8a-967c2d463e54,,Check
-D3,1,SMD,BAS21,Nexperia,"BAS21,215",Package_TO_SOT_SMD:SOT-23,MID test. Isolate +12 V when main closes.,https://assets.nexperia.com/documents/data-sheet/BAS21.pdf,C8661,Extended
+D3 D10,2,SMD,BAS21,Nexperia,"BAS21,215",Package_TO_SOT_SMD:SOT-23,D3 MID bias. D10 reverse protection of PACK divider.,https://assets.nexperia.com/documents/data-sheet/BAS21.pdf,C8661,Extended
 D4,1,SMD,AMBER,Lite-On,LTST-C170KSKT,LED_SMD:LED_0805_2012Metric,ARMED indicator,,C125091,Extended
 D5,1,SMD,GREEN,Lite-On,LTST-C170KGKT,LED_SMD:LED_0805_2012Metric,RUN indicator,,C98221,Extended
 D6,1,SMD,RED,Lite-On,LTST-C170KRKT,LED_SMD:LED_0805_2012Metric,AUX12 indicator,,C94868,Extended
@@ -38,8 +38,8 @@ R1 R3 R5,3,SMD,100R,UNI-ROYAL,0805W8F1000T5E,Resistor_SMD:R_0805_2012Metric,0805
 R2 R4 R6 R34 R35 R36 R37 R38 R39 R61 R62 R71 R80,13,SMD,47k,UNI-ROYAL,0805W8F4702T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17713,C17713,Basic
 R7,1,SMD,22k,UNI-ROYAL,0805W8F2202T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17560,C17560,Basic
 R8,1,SMD,22k,UNI-ROYAL,201007F2202T4E,Resistor_SMD:R_2010_5025Metric,2010 1%,https://jlcpcb.com/partdetail/C407068,C407068,Extended
-R11 R12 R13 R14,4,SMD,10k,Vishay,CRCW201010K0FKEFHP,Resistor_SMD:R_2010_5025Metric,2010 1% 1 W,https://www.digikey.jp/en/products/detail/vishay-dale/CRCW201010K0FKEFHP/2222706,C2081198,Extended
-R20 R22 R24 R63 R66,5,SMD,120k,YAGEO,RT0805BRD07120KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C865161,Extended
+R11 R12 R13 R14 R84,5,SMD,10k,Vishay,CRCW201010K0FKEFHP,Resistor_SMD:R_2010_5025Metric,2010 1% 1 W,https://www.digikey.jp/en/products/detail/vishay-dale/CRCW201010K0FKEFHP/2222706,C2081198,Extended
+R20 R22 R24 R63 R66 R81,6,SMD,120k,YAGEO,RT0805BRD07120KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C865161,Extended
 R21 R23 R25 R31 R65 R68,6,SMD,10k,YAGEO,RT0805BRD0710KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C110775,Extended
 R26 R28,2,SMD,39k,UNI-ROYAL,0805W8F3902T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C25826,C25826,Extended
 R27 R29 R33 R43 R44 R45 R46 R47 R49,9,SMD,10k,UNI-ROYAL,0805W8F1002T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17414,C17414,Basic
@@ -68,3 +68,6 @@ U8,1,SMD,SN74HC08,Texas Instruments,SN74HC08DR,Package_SO:SOIC-14_3.9x8.7mm_P1.2
 U9,1,SMD,ATmega328P,Microchip,ATMEGA328P-AU,Package_QFP:TQFP-32_7x7mm_P0.8mm,Independent supervisor. Internal RC. ISP.,https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf,C14877,Extended
 U10 U12,2,THT,LTV-817,Lite-On,LTV-817-C,Package_DIP:DIP-4_W7.62mm,"Opto-coupled Pi heartbeat, active-low logic.",,C109225,Extended
 U11,1,SMD,TLV1701,Texas Instruments,TLV1701AIDBVR,Package_TO_SOT_SMD:SOT-23-5,Open collector veto. Check fanout to Q7 and Q11. Nominal PRE minus BUS threshold is 1.2 times VCC.,https://www.ti.com/lit/ds/symlink/tlv1701.pdf,C130035,Extended
+R82,1,SMD,560R,YAGEO,RT0805BRD07560RL,Resistor_SMD:R_0805_2012Metric,0805 0.1% 25 ppm/K J1 window,https://www.lcsc.com/product-detail/C865558.html,C865558,Extended
+R83,1,SMD,1.13k,YAGEO,RT0805BRD071K13L,Resistor_SMD:R_0805_2012Metric,0805 0.1% 25 ppm/K J1 window,https://www.lcsc.com/product-detail/C865250.html,C865250,Extended
+U13,1,SMD,TPS3700DDCR,Texas Instruments,TPS3700DDCR,Package_TO_SOT_SMD:TSOT-23-6,OUTA and OUTB both clear U7 on a PACK fault,https://www.ti.com/lit/ds/symlink/tps3700.pdf,C33002,Extended

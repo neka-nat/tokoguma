@@ -295,6 +295,10 @@
     "netclass_patterns": [
       {
         "netclass": "Power",
+        "pattern": "/PACK_D"
+      },
+      {
+        "netclass": "Power",
         "pattern": "/PACK"
       },
       {

@@ -2,15 +2,16 @@
 
 from functools import cache
 
-from build123d import Pos, Polygon
+from build123d import Polygon, Pos
 
 from ..body import SIGNS, rounded
 from ..files import PRINT_MATERIAL, Part
 from ..geom import COL, box, cut, fuse, group, named, prism_xz, prism_yz
+from . import battery
 
 # Maximum shell includes BMS and output fuse. W10 leads and the service plug are external.
-SIZE = (150, 120, 50)
-MASS_KG = 0.700
+SIZE = battery.LIMIT_MM
+MASS_KG = battery.BUDGET_KG
 BELTS = (-42, 42)
 RUNNER_Z = -116
 PASSAGE = (102, 32)
@@ -97,10 +98,14 @@ def moving():
     # Partition the RFQ envelope without adding a protrusion or a second battery part.
     shape = box(-a / 2, a / 2, -b / 2, b / 2, -108, -108 + h)
     panel = Pos(*CONTROL) * box(-14, 14, 0, 1, -8, 8)
+    x, y, z = (v / 2 for v in battery.INSTALLED_MM)
+    # The listing describes an envelope, not the internal layout or retention.
+    core = Pos(0, 0, -108 + h / 2) * box(-x, x, -y, y, -z, z)
     pack = group(
         "10S_max_body",
         [
-            named(shape - panel, "pack_limit", COL["batt"]),
+            named(shape - panel - core, "pack_limit", COL["batt"]),
+            named(core, "P45B_10S1P_20A_envelope", COL["batt"]),
             named(panel, "output_control_area", COL["conn_black"]),
         ],
     )

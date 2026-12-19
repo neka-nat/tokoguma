@@ -56,7 +56,8 @@ class BusTests(unittest.TestCase):
         self.assertEqual(results["PDB1_lag"]["status"], "MODEL_ONLY")
         for key in ("PDB1_10ms", "PDB1_onboard_C_only", "PDB1_lag_derated", "PDB1_lag_500us"):
             self.assertEqual(results[key]["status"], "MODEL_ONLY")
-        self.assertEqual(results["XT_open_250us"]["status"], "OVER_55V")
+        self.assertEqual(results["XT_open_250us"]["status"], "MODEL_ONLY")
+        self.assertEqual(results["XT_open_derated_250us"]["status"], "OVER_55V")
         self.assertEqual(results["PDB1_concentrated"]["status"], "MODEL_ONLY")
 
     def test_zero_delay_and_early_pulse_end(self):
@@ -107,7 +108,7 @@ class CaptureTests(unittest.TestCase):
             r = dict.fromkeys(records.POWER, 0)
             r.update(
                 t_us=5 * i,
-                bat_v=42,
+                bat_v=41.5,
                 block_v=42,
                 ks_v=42,
                 bus_v=47,
@@ -138,12 +139,39 @@ class CaptureTests(unittest.TestCase):
 
     def test_pack_and_fused_branch_screen(self):
         rows = self.trace()
-        rows[0].update(bat_a=12, bat_v=42, branch_a=4.9)
+        rows[0].update(bat_a=12, bat_v=41.5, branch_a=4.9)
         self.assertEqual(self.capture(rows)["issues"], [])
         for a in (-5, 5):
             rows[0].update(bat_a=12.1, bat_v=42.6, branch_a=a)
             self.assertEqual(set(self.capture(rows)["issues"]),
                              {"pack_budget_review", "charge_limit_review", "branch_current_review"})
+
+    def test_pack_loss_with_regenerated_bus_and_measurement_error(self):
+        rows = self.trace()
+        rows[0]["bat_v"] = 41.51
+        self.assertIn("charge_limit_review", self.capture(rows)["issues"])
+        rows[0]["bat_v"] = 30.4
+        self.assertIn("pack_undervoltage_review", self.capture(rows)["issues"])
+        rows = self.trace()
+        for r in rows:
+            r.update(bat_v=0 if r["stop"] else 40, stop=0, reset=0, block_v=47, ks_v=47)
+        report = self.capture(rows)
+        self.assertEqual(report["stop_delays_us"], [5])
+        self.assertIn("pack_undervoltage_review", report["issues"])
+        self.assertIn("unexpected_restart", report["issues"])
+        rows[6]["reset"] = 1
+        self.assertNotIn("unexpected_restart", self.capture(rows)["issues"])
+
+    def test_external_overvoltage_requires_fresh_edges(self):
+        rows = self.trace()
+        for r in rows:
+            r.update(bat_v=46 if r["stop"] else 40, stop=0, start=0, block_v=47, ks_v=47)
+        report = self.capture(rows)
+        self.assertEqual(report["stop_delays_us"], [5])
+        self.assertIn("charge_limit_review", report["issues"])
+        self.assertIn("unexpected_restart", report["issues"])
+        rows[8]["start"] = 1
+        self.assertNotIn("unexpected_restart", self.capture(rows)["issues"])
 
     def test_faults_and_missing_edges(self):
         rows = self.trace()

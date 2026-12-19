@@ -10,7 +10,7 @@
 |---|---|
 | `docs/main/` | [構造とプレートの表示](main/shell.html)、組立・調達手順、3MF、図面、CSV |
 | `src/tokoguma/` | [寸法と座標系](../src/tokoguma/params.py)、[共通ボディ](../src/tokoguma/parts_body.py)、[制御デッキ](../src/tokoguma/body.py)、[脚](../src/tokoguma/parts_leg.py)、[治具](../src/tokoguma/fixture.py) |
-| `src/tokoguma/onboard/` | [全体組立](../src/tokoguma/onboard/assembly.py)、[フレーム](../src/tokoguma/onboard/profiles.py)、[電池トレー](../src/tokoguma/onboard/cassette.py)、[部品表](../src/tokoguma/onboard/bill.py)、[ハーネス](../src/tokoguma/onboard/wiring.py) |
+| `src/tokoguma/onboard/` | [全体組立](../src/tokoguma/onboard/assembly.py)、[フレーム](../src/tokoguma/onboard/profiles.py)、[電池候補とJ1監視](../src/tokoguma/onboard/battery.py)、[電池トレー](../src/tokoguma/onboard/cassette.py)、[部品表](../src/tokoguma/onboard/bill.py)、[ハーネス](../src/tokoguma/onboard/wiring.py) |
 | `electronics/PWR1/` | [主電源・監視基板](../electronics/PWR1/README.md)、専用ライブラリ、BOM、`firmware/` の停止監視コードとホスト側サンプル |
 | `electronics/PDB1/` | [分配・放電基板](../electronics/PDB1/README.md)、専用ライブラリ、BOM |
 | `tools/` ・ `tests/` | 資料・基板データの出力ツールと自動テスト |
@@ -48,9 +48,12 @@ uv run --locked python -m unittest discover -s tests -v
 
 ## 電源と熱の計測記録
 
+`analysis/pack_load_line.csv` は電池の開放電圧からJ1までの電圧降下、`pack_window.csv` はU13の上昇・下降しきい値、`pack_hold_up.csv` は孤立したJ1側の放電時間を示します。条件は[電池の仕様照会](main/rfq.md)と[PWR1の監視回路](../electronics/PWR1/README.md#pack-window)を参照してください。いずれも計算例です。
+
 `build` が `out/main/templates/` に列名だけのCSVを作ります。記録は別のディレクトリにコピーして使い、計測器の帯域、同期間隔、精度、プローブの位置、基板の版と試験条件を[検査票](main/inspection.csv)に記入します。既存ファイルは上書きされません。列を更新したときは別の出力先で空欄CSVを再生成します。
 
 - `power.csv` は時刻をµsで記録します。`bat_v` はJ1のPACK、`block_v` はQ1のドレイン、`ks_v` はR76を介したU1のCATHODE端子、`mid_v` はK1とK2の間、`pre_v` はK3の下流です。`bus_v`、`branch_v`、`kfe_v` は共通バス、分岐、脚の遠端です。Q1の両端は `block_v - bat_v`、U1の検出差は `ks_v - bat_v` で求めます。区間ごとに戻り線を識別します。
+- PACKの測定上限（誤差込み）が42.0 Vを超える場合と、駆動中の測定下限が30.02 Vを下回る場合は要確認です。測定上限が駆動下限を割るか、測定下限がU13の過電圧判定の試算上限（約44.74 V）を超えた区間では、停止と再投入の操作順も点検します。この範囲内でもU13は作動し得ます。実際の判定、CLEAR_N、U7の出力は同期波形で確認します。
 - `bat_a` と `branch_a` は電源から負荷を正とし、枝電流はヒューズを通る導体で記録します。`assist_a` はF7を通る電流、W11とRDの電圧・電流は抵抗で消費するときに積が正となる向きです。積算値は測定区間ごとに扱い、同じエネルギーを重複して足しません。
 - 末尾5列は0か1です。`ts_open` はTS直列回路の開放、`stop` は停止要求、`drive` は実測した駆動給電状態、`reset`、`start` は各操作を表します。給電の解除から機械的な停止までは別に測ります。
 - `thermal.csv` は時刻を秒、各温度を°Cで記録します。抵抗5個、温度スイッチ5個、板と基板、リレー、変換器、端子、電解コンデンサ、周囲を区別します。`leg.csv` は荷重、変位、関節の温度などを扱います。
@@ -80,8 +83,9 @@ uv run --locked python tools/export_pdb1.py
 uv run --no-project tools/export_jlcpcb.py
 ```
 
-- `out/JLCPCB/r03/index.html` で[見積条件と調達状況](main/parts.md#jlcpcb)を確認できます。基板ごとの3ファイルが入力用です。保管用の一括ZIP、回路図、実装図、調達表、検査値、SHA-256も出力します。実行してもメーカーへの送信は行いません。
+- `out/JLCPCB/r04/index.html` で[見積条件と調達状況](main/parts.md#jlcpcb)を確認できます。基板ごとの3ファイルが入力用です。保管用の一括ZIP、回路図、実装図、調達表、検査値、SHA-256も出力します。実行してもメーカーへの送信は行いません。
 - BOMの `jlcpcb` と回路図・基板の `LCSC Part #` を照合します。CPLは表裏ともGerberと同じ絶対座標のmm表記です。部品の外形図の中心を使い、回転角を0°以上360°未満に変換します。銅箔GerberのX2属性を読み、1番端子の位置と面を照合します。挿入部品を含め、直付け線、測定点、取付穴を除きます。実装機のライブラリとの角度差はプレビューで確認してください。
+- PWR1のD1は、[専用フットプリント](../electronics/PWR1/TokogumaPower.pretty/DO-218AC_XFD11K.kicad_mod)の銅箔2か所と接続先、レジスト開口、端子1と放熱面の3×3分割ペーストを出力済みGerberで照合します。ステンシルの厚さと印刷量、ボイドの許容範囲は実装先と調整してください。
 - KiCadの原本は保持します。PDB1のH9・H10は加工用の複製でØ13の非めっき内周に変換し、外形と非めっきドリルだけを差し替えます。両基板のシルク出力では標準フットプリントの線幅0.12、0.14 mmを0.15 mmにします。生成後に外形、穴、レジスト幅、パッド開口と印字の間隔、部品と基板端の距離、[SMD部品間隔表](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components)の該当組合せを検査します。表にない組合せの0.2 mmはプロジェクトの検査下限です。
 - [混載実装時の噴流はんだ付け](https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht)を想定し、表側のSMDと挿入部品の本体間隔、表裏でSMD本体とランドを囲む矩形から挿入部品のランド開口までを各2.5 mm以上とします。`review.json` の `print_mm` に面ごとの最小値と該当する部品を記録します。後付けの配線、取付穴、テストポイントは挿入部品の集計から除きます。治具の成立性やはんだ上がりは工場での確認が必要です。
 
@@ -105,6 +109,8 @@ do
   uv run --locked --with reportlab==5.1.3 python "tools/$name.py" || exit 1
 done
 ```
+
+電池パックの照会票は `battery_rfq.py` で日本語版と英語版を生成します。片方だけ出力する場合は `--out`（日本語）または `--en-out`（英語）で保存先を指定します。
 
 5. 更新後の数値、図中の向きと穴位置、3MFの各面、PDFの縮尺を確認します。SVGや画像の位置は設計寸法の変更に応じて調整してください。
 

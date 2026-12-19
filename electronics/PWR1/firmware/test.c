@@ -372,9 +372,32 @@ static int exchange(void) {
     return feof(stdin) ? 0 : 1;
 }
 
+static void pack_loss(void) {
+    /* Regeneration holds every downstream ADC near 48 V after J1 drops.
+       U13 can clear U7 between samples. Exercise both observations. */
+    for (unsigned recovered = 0; recovered <= 1; ++recovered) {
+        Bench b = reach(RUN);
+        b.in.vb = b.in.mid = b.in.bus = 756;
+        wait_for(&b, 16);
+        assert(b.s.phase == RUN);
+        b.in.clear_n = recovered != 0;
+        b.in.armed = b.in.run = false;
+        step(&b);
+        stopped(&b);
+        b.in.vb = 567;
+        b.in.mid = 80;
+        b.in.bus = 0;
+        wait_for(&b, 14000);
+        assert(b.s.phase == WAIT_RESET && !b.in.armed && !b.in.run && !b.out.relays);
+        press(&b, false);
+        assert(!b.in.run && !b.out.relays);
+    }
+}
+
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "--exchange"))
         return exchange();
+    pack_loss();
     reference();
     faults();
     panel();

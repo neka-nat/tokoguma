@@ -1,4 +1,4 @@
-# PWR1 Rev 0.3　10S主電源・駆動遮断・停止監視
+# PWR1 Rev 0.4　10S主電源・駆動遮断・停止監視
 
 [機体](../../README.md) ・ [回路図](PWR1.pdf) ・ [KiCad 9](PWR1.kicad_pro) ・ [部品表](bom.csv) ・ [電装と結線](../../docs/main/wiring.pdf#page=2) ・ [原寸照合図](../../docs/main/fit.pdf#page=3) ・ [検査票E](../../docs/main/inspection.pdf#page=3)
 
@@ -8,11 +8,12 @@
 
 ## 全数実装の指定
 
-[JLCPCBの指定方法](../../docs/main/parts.md#jlcpcb)と[入稿ファイルの生成](../../docs/development.md#jlcpcb-export)を参照してください。表24点、裏118点、挿入18点です。J1～6はハーネスを直付けする穴です。
+[JLCPCBの指定方法](../../docs/main/parts.md#jlcpcb)と[入稿ファイルの生成](../../docs/development.md#jlcpcb-export)を参照してください。表24点、裏125点、挿入18点です。J1～6はハーネスを直付けする穴です。
 
 - 制御電源用のJ7とF5を内側に寄せました。W12はJ7の1番と2番を確認し、[原寸図](../../docs/main/fit.pdf#page=3)で外形と穴位置を照合します。
 - 裏面のF7、Q6、Q10と周辺部品を移動し、挿入部品のリードをはんだ付けする空間を確保しました。最も近いのはR79とC13のランドで、設計上の間隔は約2.55 mmです。リレーの重複端子を含む全極と、裏面部品に対するはんだブリッジの有無を検査します。
 - 0805の100 nFは[100 V品](https://jlcpcb.com/partdetail/C28233)に統一しています。MLCCの実効容量は使用電圧・温度で確認します。R58・59・78・79は[2010、2.2 kΩ、1 W](https://jlcpcb.com/partdetail/C51048234)、R76は[2512、1.5 kΩ、3 W](https://www.te.com/en/product-5-2176231-3.html)です。基板上での許容損失とパルス耐量は別に評価します。
+- D1は[DO-218ACの寸法図](https://www.vishay.com/docs/98838/xfd11k33ca_thru_xfd11k85ca.pdf#page=4)から作成した[専用フットプリント](TokogumaPower.pretty/DO-218AC_XFD11K.kicad_mod)です。部品面でJ1に近い端子1をPACK、放熱面2をGNDに接続。パッドは2.15 × 2.60 mmと9.80 × 10.70 mm、間隔3.35 mmです。放熱面のペースト開口は9分割、面積率約68%の案です。ランドとリードの位置、印刷量、ボイド、温度プロファイルは実装先と照合します。旧版のSMC品は実装できません。
 - 調達確認が必要なC11～14、D1・2、F7、K1～3、RS1は全て実装します。保護素子はメーカー、末尾記号、パッケージを照合し、リレーと電解は端子のはんだ付け、重量物の保持と高さを確認してください。
 
 ## 取付と基板仕様
@@ -20,7 +21,7 @@
 - 174 × 112 mm、角C3、FR-4 t2.0、4層。銅厚は部品面から70 / 35 / 35 / 70 µmを想定。In1はGND。主回路の幹に5.4 mm幅の区間を設けています。J1や半導体の端子付近には狭い区間があります。最小線幅・信号の間隔は0.20 mm、Powerクラスの間隔は0.45 mm。電流・温度・絶縁の適合は別に審査します。
 - KiCadの表面から180°回転した向きで機体に装着します。機体座標は `X = 150 − Xpcb`、`Y = Ypcb − 100`。下面Z=−40、部品面Z=−38。ボディの[床にある6か所](../../docs/main/fit.pdf#page=13)に絶縁M3支柱L6を立てます。対称位置の予備穴は空けます。[組立手順](../../docs/main/assembly.md)と[搭載図](../../docs/main/img/lower_plan.png)で前後を確認します。
 - 搭載質量は基板83 g、リレー3個で360 g、電解4個で58 g、ほか66 gを仮置きし、合計567 g。重量部品の衝撃による抜け・はんだ疲労、固定方法、圧力弁側の空間、底面の突出と絶縁を照合します。簡略形状は干渉検査用です。
-- 172参照のうち実装160点はSMD 142点と挿入18点。J1～6は直付け線、H1～6は非めっき穴。両面実装後に挿入、検査、線材の取付と引留めが必要です。実装座標はフットプリント原点です。大型端子のはんだ充填、吸着中心、回転角、ペースト、銅厚と穴径の製造公差を実装先と確認します。
+- 179参照のうち実装167点はSMD 149点と挿入18点。J1～6は直付け線、H1～6は非めっき穴。両面実装後に挿入、検査、線材の取付と引留めが必要です。実装座標はフットプリント原点です。大型端子のはんだ充填、吸着中心、回転角、ペースト、銅厚と穴径の製造公差を実装先と確認します。
 
 [![裏面を下から見る。上側が機体右。左上の予備充電補助回路、中央の監視ICと論理回路](../../docs/main/img/pwr1_bottom.png)](PWR1.pdf)
 
@@ -29,20 +30,51 @@
 | 部位 | 実装と接続 | 残る確認 |
 |---|---|---|
 | 電池側 | [保護付きパックの照会条件](../../docs/main/rfq.md)。BMS、FMAIN 20 A候補（0463020.ER）、出力停止をパック内に含める | [463シリーズ](https://www.littelfuse.com/assetdocs/littelfuse_fuse_463_datasheet?assetguid=88712508-4e84-47b4-8b7a-48de59683a3a)等のDC遮断容量、推定短絡電流、ケーブル、BMSと枝の時間電流特性を供給元と照合 |
-| J1とVB | W10、1＝PACK＋、2＝GND。[U1](https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf)＋[Q1](https://www.infineon.com/part/IPB048N15N5LF)（150 V）で逆接・逆流を抑制。RS1 2.5 mΩ、[U2](https://www.ti.com/lit/ds/symlink/ina240.pdf) 50倍、125 mV/Aで補機込みの放電電流を監視 | 逆流量は別の双方向計で測定。Q1の両端とU1の検出端子を別々に測る。D1・D2とD8の限界は下記を参照。TVSに回生を負担させない |
+| J1とVB | W10、1＝PACK＋、2＝GND。[U1](https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf)＋[Q1](https://www.infineon.com/part/IPB048N15N5LF)（150 V）で逆接・逆流を抑制。RS1 2.5 mΩ、[U2](https://www.ti.com/lit/ds/symlink/ina240.pdf) 50倍、125 mV/Aで補機込みの放電電流を監視。J1直結のR84と監視分圧はRS1の手前 | 逆流量は別の双方向計で測定。Q1の両端とU1の検出端子を別々に測る。D1・D2とD8の限界は下記を参照。TVSに回生を負担させない |
 | 制御・監視 | VB → F5 3.15 A候補 → J7・W12でPDB1へ。VB → F6 1 A → [U3](https://www.tracopower.com/products/tel10wi.pdf)でAUX12、[U4](https://www.ti.com/lit/ds/symlink/lm78m.pdf)でU9用5 V。U3の一次・二次の戻りは共通 | F5・F6の突入と保護協調、K1～3の同時動作、U4発熱と電源降下。12 Vを失っても脚側の発電に備える |
 | 主接点 | VB → K1 → MID → K2 → BUS。MID → K3 → PRE → J2.1 → W11 → J2.2 → BUS。各リレーは1 → 2、3 → 4の接点を直列化し、2と3を銅箔で接続。5は駆動FET、6は停止接点経由の12 V | [HE-Vの底面図と使用上の注意](https://industry.panasonic.com/ac/cdn/e/control/relay/interception/catalog/mech_eng_hev.pdf#page=5)。1・3が順方向の電源側。各接点端子2穴、コイル各1穴。逆向きの開閉、遮断失敗、相互加熱、絶縁を評価 |
 | 予備充電 | K3が有効な間、直列の[Q6とQ10](https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf5210s-datasheet-en.pdf#page=2)、F7 2 Aと[1.5 Ω ×4並列](https://www.vishay.com/docs/20043/crcwhpe3.pdf)でW11の最終段を補助。Q7・Q11が各ゲートを引き下げ、D7・D9が各VGSを制限。[U11](https://www.ti.com/lit/ds/symlink/tlv1701.pdf)はPRE−BUSが公称1.2 × VCCを超えると補助を禁止 | ADCとは別の差電圧判定。開放・短絡、両MOSFETの過渡動作領域、F7のI²t、抵抗のパルス耐量、実負荷の突入を要確認 |
-| J3～6 | 各[F1～4 5 A](https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_885_datasheet.pdf.pdf)の負荷側にC11～14と10 kΩを各1本。1＝脚＋、2＝GND。順にXT1～4を介してFL、FR、RR、RL | XTを切るとPWR1側に1500 µFと10 kΩ、PDB1側に1000 µFと10 kΩが残る。1脚ずつ両側の電圧を確認。電解コンデンサと中継を含む配線の許容電流・リップル・温度を確認 |
+| J3～6 | 各[F1～4 5 A](https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_885_datasheet.pdf.pdf)の負荷側にC11～14と10 kΩを各1本。1＝脚＋、2＝GND。順にXT1～4を介してFL、FR、RR、RL | XTを切るとPWR1側に1500 µFと10 kΩ、PDB1側に1200 µFと10 kΩが残る。1脚ずつ両側の電圧を確認。電解コンデンサと中継を含む配線の許容電流・リップル・温度を確認 |
 
 [電源経路と回生の計算](../../docs/main/power.md)には機体へ搭載する際の条件と注意点を記載しています。
 
+<a id="pack-window"></a>
+
+### J1の電圧監視と再始動の防止
+
+逆流防止用Q1より後のVBは、電池の出力が切れても回生で高いままになることがあります。Rev 0.4ではJ1.1のPACKを[U13（TPS3700DDCR）](https://www.ti.com/lit/ds/symlink/tps3700.pdf#page=6)で別に測ります。OUTAとOUTBのどちらもCLEAR_Nを下げられるようにし、U7のARMEDとRUNを非同期に消去します。U9はCLEAR_Nと両ラッチの戻りを確認します。復電のみでは再始動しません。
+
+- PACK → [D10](https://assets.nexperia.com/documents/data-sheet/BAS21.pdf) → R81（120 kΩ）→ S_UV → R82（560 Ω）→ S_OV → R83（1.13 kΩ）→ GND。C46はU13の5 Vバイパスです。R84（10 kΩ、1 W）はPACKからGNDへの放電用で、42 V時の損失は公称0.176 Wです。
+- 42 VでR84と監視分圧に流れる電流は、抵抗の下振れとD10の順電圧ゼロを仮定すると合計約4.59 mAです。U5の検出電流が試算最大15.792 Aなら、この2経路を含めて16 Aまでの差は約0.20 Aです。U1などの電流や過渡応答、測定誤差は別に見込みます。出力を切らずに保管すると待機時も電池を消耗します。
+- U9が見るVBの下限はK1指令前が489カウント（31.04 V）、指令後は473（30.02 V）。上限はRUN前が685（43.48 V）、RUN中は回生を考慮し842（53.45 V）。いずれも公称換算です。**電池の充電上限は42.0 V**です。U13は充電制御やセル単位の保護を担いません。
+
+| PACKの変化 | U13の動作 | D10を0.6 Vとした公称値 | 感度計算の範囲 |
+|---|---|---:|---:|
+| 低下 | OUTAが許可を消去 | 29.01 V | 27.72～29.96 V |
+| 上昇 | OUTAが開放 | 29.40 V | 28.36～30.25 V |
+| 上昇 | OUTBが許可を消去 | 43.68 V | 42.42～44.74 V |
+| 低下 | OUTBが開放 | 43.08 V | 41.46～44.31 V |
+
+[計算](../../src/tokoguma/onboard/battery.py)は抵抗±0.1%と25 ppm/K × 65 K、入力上昇396～404 mV・下降387～400 mV、入力電流±25 / ±15 nA、D10順電圧0～1 Vの組合せです。D10の実電流・温度での降下や漏れ、基板汚染、遅延やノイズは実測が必要です。過電圧後は42 Vに戻っても再許可できない条件があります。起動時はVDDが1.8 Vに達してから最大450 µsの確定時間も見込みます。
+
+U13の[入力推奨範囲は0～6.5 V、絶対最大定格は−0.3～7 V](https://www.ti.com/lit/ds/symlink/tps3700.pdf#page=5)です。逆接時にD10の逆漏れを仮に100 µAと置くと、S_UVは約−0.17 Vで推奨範囲外です。この漏れは[D10の200 V・接合温度150 °Cでの試験値](https://assets.nexperia.com/documents/data-sheet/BAS21.pdf#page=4)を感度計算に使ったものです。R82やR83の開放時も入力が過電圧になり得ます。逆接時、単一故障時、5 V消失時にこの監視回路だけで安全を確保する設計ではありません。
+
+J1側が開放され、逆流も漏れによる給電もないとき、R84を＋1%として42 Vから27.72 Vまで下がる時間はC1だけの0.1 µFで約0.42 ms、出力側合計10 µFで約42 msです。これは遮断時間の保証値ではありません。**出力容量、逆給電やBMSの自動復帰によって電池断を検出できない場合があります。** PACK・VB・VCC・CLEAR_N・ARMED・RUN・各接点の同期波形と停止時間を確認します。U13とU9はVCCとGNDを共有し、U13だけで入力を隔離したりU1のサージを抑えたりはできません。
+
 ### 入力保護の限界
 
-- PACKに[双方向D1](https://www.littelfuse.com/assetdocs/littelfuse_tvs_diode_5_0smdj_datasheet.pdf?assetguid=2b2f4a8c-2e81-4894-8d41-3d748bb79e68#page=2)、BLOCKに[単方向D2](https://www.littelfuse.com/assetdocs/tvs-diode-tpsmb-l-datasheet?assetguid=6984ae93-366c-4ab6-8b8a-967c2d463e54#page=2)を置きます。個別の10/1000 µs試験のクランプ値はそれぞれ69.4 V（72.1 A）、75 V（7 A）。実機のピークは線束、電流、温度で変わります。
+- PACKのD1は[Vishay XFD11K45CA-M3/I](https://www.vishay.com/docs/98838/xfd11k33ca_thru_xfd11k85ca.pdf#page=2)です。双方向、スタンドオフ45 V。BLOCKのD2は[単方向TPSMB64A-L](https://www.littelfuse.com/assetdocs/tvs-diode-tpsmb-l-datasheet?assetguid=6984ae93-366c-4ab6-8b8a-967c2d463e54#page=2)です。データシートの個別試験点を下表に示します。パルスの電流・幅は機体の想定値ではありません。
+
+  | 位置 | 波形（µs） | 試験電流 | クランプ電圧の上限 | 確認項目 |
+  |---|---:|---:|---:|---|
+  | D1 | 10/1000 | 151.6 A | 55.3 V | 25 °C。負側でU1のANODE絶対最大まで9.7 V |
+  | D1 | 8/20 | 1773 A | 78.9 V | この試験点では正負ともU1の定格を超え得る |
+  | D2 | 10/1000 | 7 A | 75 V | PACK＝42 VではKSがU1の推奨動作上限を超え得る |
+
+  D1は[スナップバック型](https://www.vishay.com/docs/98386/xclampr_tvs_applicationnote.pdf#page=4)です。満充電パックのような低インピーダンス電源では、サージ後も電流が流れ続けないかを確認します。メーカーに温度別の保持電圧・保持電流と復帰条件を照会し、電源の負荷線、遮断条件、繰返し、発熱を評価します。電圧だけを見て復帰を仮定しません。
 - [TIの回路例（図5）](https://www.ti.com/lit/an/slyt872/slyt872.pdf#page=3)を参考に、U1のCATHODE端子（KS）をR76（1.5 kΩ）経由でBLOCKに接続し、[D8](https://www.onsemi.com/pdf/datasheet/1smb5913bt3-d.pdf#page=3)のカソードをKS、アノードをPACKに接続します。PACKが−42 V、BLOCKに＋42 Vが残る場合、Q1には84 Vかかります。D8を理想的な62 Vと仮定するとKSは＋20 V、電流14.7 mA、D8に0.91 W、R76に0.32 W。D8の58.9～65.1 Vは6 mAでの値です。実電流での電圧と過渡発熱を確認し、D8開放時にはU1にも84 Vがかかることを考慮します。
 - [U1のCATHODE電流](https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf#page=6)を3.5 µAと置くと、R76によってKSはBLOCKより5.25 mV低くなります。逆流検出の遅れと逆電流は、D8の漏れ・容量、配線容量と温度を含めて評価します。
-- [U1の絶対最大定格](https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf#page=4)はANODE対GNDが−65～70 V、CATHODE対ANODEが−5～75 Vです。D1の負側試験点に相当する−69.4 Vでは前者を超えます。PACKが42 V、BLOCKが75 VならKSも約75 Vとなり、推奨動作上限65 Vを超えます。**極性を機械的に制限し、出力停止と残電圧の確認が必要です。サージ対策が確定するまで電池接続は保留です。**
+- [U1の絶対最大定格](https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf#page=4)はANODE対GNDが−65～70 V、CATHODE対ANODEが−5～75 Vです。従来の[5.0SMDJ43CA](https://www.littelfuse.com/assetdocs/littelfuse_tvs_diode_5_0smdj_datasheet.pdf?assetguid=2b2f4a8c-2e81-4894-8d41-3d748bb79e68#page=2)の10/1000 µs・72.1 A試験点（69.4 V）では負側が範囲外でした。今回のD1でも、速い過渡現象や配線の寄生インダクタンスによるピークは別に確認が必要です。PACKが42 V、BLOCKが75 VならKSも約75 Vとなり、推奨動作上限65 Vを超えます。**極性を機械的に制限し、出力停止と残電圧の確認が必要です。サージ対策が確定するまで電池接続は保留です。**
 - [F1～7の885シリーズ](https://www.littelfuse.com/assetdocs/littelfuse-fuse-885-datasheet?assetguid=f4426cf6-2a53-41b3-b8da-211f7a44fad1)は電線、銅箔、端子の許容値、温度低減、BMSとの選択遮断、突入と反復パルスで選定します。[THNの推奨](https://www.tracopower.com/products/thn30wi.pdf#page=2)は3 A遅延形です。F5候補の3.15 A品との同等性は未確認です。[454シリーズ](https://www.littelfuse.com/assetdocs/fuse-452-and-454-datasheet?assetguid=8c87aa93-80a7-4ea8-8749-a19ba03901c2)の3 A遅延形は、ランド寸法と遮断能力が異なるためそのまま置換できません。FMAINも16 A連続で定格の80%となるため、パック内の温度で再評価します。
 - K1～3はAHEV2291を各2極直列で使います。抵抗負荷25 Aと逆向きの遮断条件を区別します。逆方向の20 A、400 V DC、L/Rが1 ms以下という資料の条件、容量性負荷の突入上限、開放時の逆起電力を実負荷に照らして評価します。
 
@@ -86,7 +118,7 @@ R30＝17.8 kΩ、R31＝10 kΩの共通基準で、VCC＝5 VならU5の過電流�
 
 TH_LOOPはR74（2.2 kΩ）でプルアップし、常閉時約2.27 mA。過熱または断線で開くとR75・C44を介してQ9がCLEAR_Nを下げます。U9を介さず許可を外しますが、接点短絡、接着の剥離、熱遅れは検出できません。STOPの2接点は温度監視と別にコイル給電を切ります。
 
-1. STOPの戻り2回路、低電圧、過電流をU5で判定。U5、[U6](https://www.st.com/resource/en/datasheet/stwd100.pdf)、Q5、Q9が共通のCLEAR_Nを落とし、U7のARMEDとRUNを非同期に解除します。U8はRUNと個別指令の両方が揃ったコイルだけを駆動します。U6は71～142 ms品。U9のWDIは監視周期が完了したときだけ反転します。周期超過は出力を止め、内蔵ウォッチドッグも更新しません。
+1. STOPの戻り2回路、低電圧、過電流をU5で判定。U5、[U6](https://www.st.com/resource/en/datasheet/stwd100.pdf)、U13、Q5、Q9が共通のCLEAR_Nを落とし、U7のARMEDとRUNを非同期に解除します。U8はRUNと個別指令の両方が揃ったコイルだけを駆動します。U6は71～142 ms品。U9のWDIは監視周期が完了したときだけ反転します。周期超過は出力を止め、内蔵ウォッチドッグも更新しません。
 2. 起動後と駆動を試みた後の10秒間は再投入を禁止。HBの遷移間隔が12～56 msで6回続き、電源・停止・温度・電流が範囲内、両ボタンが解放、ラッチが解除、MIDが公称3.55～6.98 V、BUSが公称1.46 V以下の状態が200 ms続くことを要求します。MIDの小さい電圧はD3、R7、R8による診断用です。
 3. RESET → STARTの順に押下と解放を確認。各受付状態に入って160 ms以上経過後、80 ms以上2秒未満の押下と40 ms以上の解放が必要です。RESET解放の確定から10秒以内にSTARTを完了。ラッチ出力は次の周期で照合します。同時押し、貼り付き、駆動時の再押下は許可を取り消します。
 4. K1を指令し、60 ms後にMIDの上昇とBUSの低電位を確認。K3とW11（4.7 Ω）で充電を始めます。K3指令から80 msでBUSがMIDの20%未満、160 msで50%未満、または合計600 msに達すると中止します。

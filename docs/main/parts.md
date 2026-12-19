@@ -40,7 +40,7 @@
 | 部位 | 左前脚 / 機体全体 | 共通化と照合項目 |
 |---|---|---|
 | 駆動 | RS02 3 / 12台 | 摩擦・ガタ、出力PCD、ピン出代、ねじ有効深さ、端子、FWと定格条件を記録 |
-| リンク | [THK PHS6](https://tech.thk.com/en/products/pdf/en_a23_006.pdf) 2 / 8個、M6×1右ねじL140を1 / 4本 | 180 mmの芯間は治具J02で合わせる。両端を外して長さを調整。首振り範囲と潤滑、ナット高さを照合 |
+| リンク | [THK PHS6](https://tech.thk.com/en/products/pdf/en_a23_006.pdf) 2 / 8個、[大阪魂 平先全ねじ M6×1 L140（42198003）](https://www.monotaro.com/p/4219/8003/) 1 / 4本 | 既成長をそのまま使用。右ねじを両端各10 mmねじ込み、治具J02で芯間180 mmとロックを確認。首振り範囲と潤滑、ナット高さを照合 |
 | 膝クランクの締結 | [東工舎 SSS ボタンM4×14](https://www.tsurugacorp.co.jp/shop/g/gA000100T0040014000/) 6 / 24本 | M02座ぐり深さ3.3と一組。外径8、厚さ0.8の座金、首下R、許容軸力、工具を照合 |
 | リンクピン | [NBK SBSM-M5-6-10](https://www.nbk1560.com/products/machine_element/adjustbolt/SBSM/SBSM-M5-6-10/) 2 / 8本 | 平滑部Ø6×10、ねじ部M5。球幅9と厚さ1.6の座金を組み、肩の当たり、掛かり長、緩みを確認 |
 | 膝軸 | [NTN 608ZZ](https://www.ntn.co.jp/japan/products/catalog/pdf/8701.pdf#page=17) 2 / 8個、内輪用8×12×4カラー1 / 4個 | 外側シムを[0.5](https://www.iwata-fa.jp/products/shim_spacer/detail?code=RF008012050&ids=020101)＋[1.0](https://www.iwata-fa.jp/products/shim_spacer/detail?code=RF008012100&ids=020101)に統一。内側も0.5。厚さは実測で選別 |
@@ -98,10 +98,10 @@
 
 | 取付位置 | 基板と実装範囲 | 受入と分担 |
 |---|---|---|
-| 下段 | [PWR1 Rev 0.3](../../electronics/PWR1/README.md) 4層、表面実装142点、挿入18点、別に直付け線6組 | [原寸3枚目](fit.pdf#page=3)。K1～3、F1～7、補助電源、逆流抑制、予備充電、監視と書込み用ヘッダ。リレー端子・ヒューズ・引留め・裏面の突き出し・重量のある部品の振動対策を確認 |
-| 中段 | [PDB1 Rev 0.3](../../electronics/PDB1/README.md) 2層、表面実装93点、挿入7点、別に直付け線12組 | [原寸1・2枚目](fit.pdf)。脚別放電と5 V。C106～406の極性、THN単出力版の向き、JSTの1番、D²PAKの実装を照合。部分実装なら `PDB1-population.csv` の `M1_only` が左前24点、`5V_only` が制御4点 |
+| 下段 | [PWR1 Rev 0.4](../../electronics/PWR1/README.md) 4層、表面実装149点、挿入18点、別に直付け線6組 | [原寸3枚目](fit.pdf#page=3)。K1～3、F1～7、補助電源、逆流抑制、予備充電、監視と書込み用ヘッダ。リレー端子・ヒューズ・引留め・裏面の突き出し・重量のある部品の振動対策を確認 |
+| 中段 | [PDB1 Rev 0.4](../../electronics/PDB1/README.md) 2層、表面実装93点、挿入7点、別に直付け線12組 | [原寸1・2枚目](fit.pdf)。脚別放電と5 V。C106～406の極性、THN単出力版の向き、JSTの1番、D²PAKの実装を照合。部分実装なら `PDB1-population.csv` の `M1_only` が左前24点、`5V_only` が制御4点 |
 
-- パックは[技術照会票](rfq.md)に沿ってBMS、主ヒューズFMAIN、出力停止、W10の電池側ハーネス、指定充電器を含めて照会します。設計時点でメーカーの適合回答はありません。
+- 電池は `DNK-LTB10S1PC21P45B` の **20 A・110×30×143 mm** 仕様が第一候補です。[技術照会票](rfq.md)に沿ってBMS、主ヒューズFMAIN、出力停止、W10の電池側ハーネス、指定充電器を含めて照会します。設計時点でメーカーの適合回答はありません。
 - 予備充電用W11は [LPS0300H4R70JB](https://www.vishay.com/docs/50052/lps300.pdf) 4.7 Ωを1個、各脚の回生用RD1～4は [LPS0300H2R00FB](https://www.digikey.jp/ja/products/detail/vishay-sfernice/LPS0300H2R00FB/10719698) 2 Ωを4個。外形が同じなので抵抗値で識別します。M4丸端子はW11用16 AWGが2個、RD用14 AWGが8個です。端子ねじ・ブーツと固定ねじ・接触材の付属範囲を確認します。
 - 放熱板の表に103JT-025を1個、裏に常閉の [67L060](https://www.digikey.com/en/products/detail/sensata-airpax/67L060/1631971) を5個使います。**温度上昇で開く型**を指定し、絶縁性の熱伝導接着材とリード用の絶縁スリーブを用意します。
 - 圧着相手はPDB1側のW12・W13だけを[PDB1部品表](../../electronics/PDB1/bom.csv)に記載。PWR1側のW12、W16・W18・W19、Piの共用ハウジングと端子は[本体購入表](purchases.csv)に含めます。J9はXHP-7。J10の3・4番は空けます。SM3の共通線はハウジングから25 mm離して絶縁分岐します。
@@ -114,19 +114,19 @@
 
 組立図と3Dモデルでは、下段のPWR1を青、中段のPDB1を緑で描き分けています。発注時のレジスト色は両方とも緑を想定しています。
 
-[ファイルを生成](../development.md#jlcpcb-export)し、`out/JLCPCB/r03/index.html` を開きます。配布用の `Tokoguma-r03-JLCPCB.zip` は展開してから使います。**2種類を別々に見積もり、各フォルダのGerber ZIP、BOM、CPLを指定**してください。機体1台に各1枚が必要です。製造数と実装数は別に設定するため、裸基板の受取を避けたい場合は全枚数実装か余剰分の扱いを確認します。
+[ファイルを生成](../development.md#jlcpcb-export)し、`out/JLCPCB/r04/index.html` を開きます。配布用の `Tokoguma-r04-JLCPCB.zip` は展開してから使います。**2種類を別々に見積もり、各フォルダのGerber ZIP、BOM、CPLを指定**してください。機体1台に各1枚が必要です。製造数と実装数は別に設定するため、裸基板の受取を避けたい場合は全枚数実装か余剰分の扱いを確認します。
 
 | 基板 | [実装条件](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) | Basic | Extended | 品番の照合待ち |
 |---|---|---:|---:|---:|
-| PWR1 | Standard、両面、4層、t2.0、外層2 oz・内層1 oz | 71 | 78 | 11 |
+| PWR1 | Standard、両面、4層、t2.0、外層2 oz・内層1 oz | 72 | 84 | 11 |
 | PDB1 | 表側のみ、2層、t1.6、両面2 oz。仕様が合えばEconomicも比較 | 20 | 75 | 5 |
 
 点数は各1枚あたりです。[JLCPCBの公表条件](https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype)では通常、製造は各5枚から、実装は各2枚からです。全枚数を実装する場合は各5枚分の見積額になります。BasicとExtendedは部品の区分で、StandardとEconomicは実装サービスの区分です。StandardではBasicも部品供給機の段取り費の対象です。部品番号は在庫や受注を保証しません。
 
 1. [見積画面](https://cart.jlcpcb.com/quote)で外形、板厚、層数、銅厚を確認します。緑レジスト、白印字、ENIG、ビア両面テント、鉛フリー実装を想定。Standardの工程用レール、認識マーク、治具穴は製品外に工場側で追加し、[出荷前にレールを除去](https://jlcpcb.com/capabilities/pcb-assembly-capabilities)する条件を確認してください。PDB1のØ13の開口は内周加工2か所です。
-2. **空欄の部品も実装します。** `sourcing.csv` の `Check` はPWR1のC11～14、D1、D2、F7、K1～3、RS1と、PDB1のU1、C106・206・306・406です。メーカーと型番が完全一致するものを選び、[個別調達](https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service)の可否、数量、納期を確認します。D1は同じ型番の別メーカー品に注意。D2の末尾 `-L`、U1の出力電圧とピン配置も照合します。
+2. **空欄の部品も実装します。** `sourcing.csv` の `Check` はPWR1のC11～14、D1、D2、F7、K1～3、RS1と、PDB1のU1、C106・206・306・406です。メーカーと型番が完全一致するものを選び、[個別調達](https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service)の可否、数量、納期を確認します。D1はVishay XFD11K45CA-M3/I（DO-218AC）。放熱面の分割開口と向きを確認します。D2の末尾 `-L`、PDB1のCx06（1200 µF、80 V）、U1の出力電圧とピン配置も照合します。
 3. Global Sourcingを使う場合、部品は別決済で、JLCPCBの倉庫に入荷してから実装注文に使えます。ガイドにある1・2・5枚分の数量は基板に載る個数です。`sourcing.csv` の表裏別の個数と実装枚数を基に、最低購入数、実装ロス分、背の高い電解とリレーの挿入実装への対応を購入前に確認します。
-4. 挿入部品の調達・実装を含め、PWR1が160点、PDB1が100点になることを確認します。未選択、在庫不足、無断代替があれば決済を保留してください。SMDは2D、挿入部品は3Dの実装プレビューで、回転、極性、タブ、1番端子を照合します。直付け線の穴は空けておき、ハーネス加工とU9への書き込みは別に行います。
+4. 挿入部品の調達・実装を含め、PWR1が167点、PDB1が100点になることを確認します。未選択、在庫不足、無断代替があれば決済を保留してください。SMDは2D、挿入部品は3Dの実装プレビューで、回転、極性、タブ、1番端子を照合します。直付け線の穴は空けておき、ハーネス加工とU9への書き込みは別に行います。
 
 [基板端から部品本体まで](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service)と、[噴流はんだ付け時のSMDと挿入部品の間隔](https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht)には、それぞれ2.5 mm以上を確保しています。PWR1は裏にもSMDがあります。工場の製造用データで裏面部品の保護方法と、直付け配線用の穴を塞がない処理を確認してください。入稿ガイド末尾の英文は製造備考の記入例です。
 
@@ -147,7 +147,9 @@
 
 電源はJx02からW1P、CANはハブからW1C、分岐点からHAAのA側までがW1です。W2はHAAのB側からHFEのB側、W3はHFEのA側からKFEのA側。給電線はRLが最長、CAN引出しはFRが最長です。XT1～4とモータの両側の発電・残留電圧に注意します。
 
-W10はパック側85、機体側170。W11は510、W12は285、W13は135、W14は180。W16は460＋上蓋140、W17は80、W18は7芯390＋NTC 50・RESET 105・START 140、W19は230です。W15とCAN3は使いません。
+W10の機体側は170です。**電池側の `W10_pack` はメーカーで端末処理した完成品を使い、切断しません。** 85は端末用の仮予長を含む材料の見積もりです。[照会図の2枚目](battery-rfq.pdf#page=2)に示す出口とコネクタの中心位置に合わせ、引留めと曲げを含む仕上がりを納入図で確認します。
+
+W11は510、W12は285、W13は135、W14は180。W16は460＋上蓋140、W17は80、W18は7芯390＋NTC 50・RESET 105・START 140、W19は230です。W15とCAN3は使いません。
 
 放熱板裏は24 AWGを1本ずつ使う区間で、TS_A～Fの順に115、65、100、100、65、85です。[電装図8枚目](wiring.pdf#page=8)で結線を照合します。
 

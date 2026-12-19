@@ -29,7 +29,7 @@ for n, leg in enumerate(("FL", "FR", "RR", "RL"), 1):
 def section(ref):
     family, num = re.fullmatch(r"([A-Z]+)(\d+)", ref).groups()
     n = int(num)
-    if ref in "J1 Q1 U1 RS1 D1 D2 D8 R76 U2 C1 C2 C3 C4".split():
+    if ref in "J1 D10 R81 R82 R83 R84 C46 U13 Q1 U1 RS1 D1 D2 D8 R76 U2 C1 C2 C3 C4".split():
         return 0
     if ref in "J2 K3 F7 Q4 Q6 Q7 Q10 Q11 R5 R6 R77 R78 R79 R80 U11 D7 D9 C42 C43 C45 RV3".split() or family == "R" and 53 <= n <= 68:
         return 2

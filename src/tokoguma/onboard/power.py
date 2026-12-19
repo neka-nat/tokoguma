@@ -5,10 +5,10 @@ from math import exp, isfinite, log, pi
 
 from ..bus import BRANCH_FUSE_A, PLAN_A, V_TARGET, Case, Path, simulate
 from ..files import write_csv
-from . import shunt, wiring
+from . import battery, shunt, wiring
 
-NOMINAL_V, LOW_V, FULL_V = 36.0, 30.0, 42.0
-AH, CONTINUOUS_A = 4.0, 16.0  # pack RFQ only
+NOMINAL_V, LOW_V, FULL_V = battery.NOMINAL_V, battery.LOW_V, battery.FULL_V
+AH, CONTINUOUS_A = battery.AH, battery.REQUIRED_A  # pack RFQ only
 DESIGN_A = PLAN_A * 0.85  # retain 15% for transients in motion estimates
 BRANCH_PLAN_A = BRANCH_FUSE_A * 0.75  # provisional 25 °C planning fraction
 RS02_KT, RS02_R_LL, RS02_RATED_NM = 1.22, 0.58, 6.0
@@ -31,7 +31,7 @@ CLOSE_TIMEOUT_MS = 600
 CTRL_OUT_W, EFF, AUX_W = 25.0, 0.90, 10 / 0.82  # allocate all 10 W of U3
 PDB_IDLE_W = shunt.idle_w(FULL_V)
 BLEED_W = 8 * FULL_V**2 / BLEED
-OVERHEAD_W = CTRL_OUT_W / EFF + AUX_W + PDB_IDLE_W + BLEED_W
+OVERHEAD_W = CTRL_OUT_W / EFF + AUX_W + PDB_IDLE_W + BLEED_W + battery.IDLE_W
 
 
 def pulse_j(kg):
@@ -58,6 +58,7 @@ def regen(kg):
         ("PDB1_onboard_C_only", 20, board, shunt.LOCAL_MIN_MF, energy),
         ("XT_open_10ms", 10, board, shunt.LOCAL_MIN_MF, energy),
         ("XT_open_250us", 10, Path(board.on_v, board.off_v, board.ohm, 250), shunt.LOCAL_MIN_MF, energy),
+        ("XT_open_derated_250us", 10, Path(board.on_v, board.off_v, board.ohm, 250), 0.72, energy),
         ("XT_open_no_shunt", 20, None, shunt.LOCAL_MIN_MF, energy),
         ("local_cap_open", 20, board, 0.001, energy),
         ("PDB1_overload", 5, board, MIN_MF, energy),
@@ -144,7 +145,7 @@ def charge_case(mf, tol, load, assist, source=FULL_V, extra=None):
         "initial_A": source / r, "initial_W": source**2 / r, "assist_extra_ohm": extra if assist else None,
         "assist_request_ms": request, "assist_R_ohm": rq if assist else None, "assist_step_V": step,
         "assist_peak_A": gap / rq if active else 0, "peak_total_A": peak,
-        "peak_with_aux_A": peak + (CTRL_OUT_W / EFF + AUX_W) / source,
+        "peak_with_aux_A": peak + (CTRL_OUT_W / EFF + AUX_W + battery.IDLE_W) / source,
         "F7_A2s": i2t, "per_2512_J": i2t * array / 4, "assist_path_extra_J": i2t * extra,
         "delta_at_end_V": final, "close_band_V": CLOSE_DELTA,
         "K2_request_ms": closed, "K3_release_ms": closed + 60 if closed else ms,
@@ -193,22 +194,23 @@ def supply():
             "drive_bus_W": drive_w,
             "pdb1_idle_budget_W": PDB_IDLE_W,
             "bleed_budget_W": BLEED_W,
+            "pack_monitor_budget_W": battery.IDLE_W,
             "aux_total_W": fixed,
             "input_A": watts / v,
             "max_drive_with_reserve_W": v * DESIGN_A - fixed,
             "max_drive_at_12A_W": v * PLAN_A - fixed,
-            "within_12A": watts <= v * PLAN_A and v >= LOW_V,
-            "trip_nominal": watts >= v * TRIP_A or v < LOW_V,
+            "within_12A": watts <= v * PLAN_A and v >= battery.DRIVE_V,
+            "trip_nominal": watts >= v * TRIP_A or v < battery.DRIVE_V,
             "max_drive_at_16A_W": v * CONTINUOUS_A - fixed,
             "within_16A": watts <= v * CONTINUOUS_A,
-            "minutes_80pct_Wh": 60 * NOMINAL_V * AH * 0.8 / watts if watts <= v * PLAN_A and v >= LOW_V else None,
+            "minutes_80pct_Wh": 60 * NOMINAL_V * AH * 0.8 / watts if watts <= v * PLAN_A and v >= battery.DRIVE_V else None,
         }
 
 
 def sag():
     """Constant-power Thevenin sensitivity. Pack AC impedance is not DCIR."""
     fixed = OVERHEAD_W
-    for ocv, r, drive_w in product((30.0, 33.0, 36.0, 42.0), (0.05, 0.10, 0.20), (100, 200, 400, 600, 800)):
+    for ocv, r, drive_w in product((LOW_V, 33.0, NOMINAL_V, FULL_V), battery.SOURCE_OHM, (100, 200, 400, 600, 800)):
         demand = drive_w + fixed
         discriminant = ocv**2 - 4 * r * demand
         if discriminant < 0:
@@ -225,7 +227,7 @@ def sag():
         v = (ocv + discriminant**0.5) / 2
         current = demand / v
         status = []
-        if v < LOW_V:
+        if v < battery.DRIVE_V:
             status.append("BELOW_DRIVE_THRESHOLD")
         if current > PLAN_A:
             status.append("OVER_12A")
@@ -280,8 +282,9 @@ def drive():
             "one_branch_A": branch_a, "pack_input_A": total_a,
             "within_rated_torque": tau <= RS02_RATED_NM,
             "within_branch_plan": branch_a <= BRANCH_PLAN_A,
-            "within_reserve": total_a <= DESIGN_A and branch_a <= BRANCH_PLAN_A,
-            "within_12A": total_a <= PLAN_A, "trip_nominal": total_a >= TRIP_A,
+            "within_reserve": total_a <= DESIGN_A and branch_a <= BRANCH_PLAN_A and v >= battery.DRIVE_V,
+            "within_12A": total_a <= PLAN_A and v >= battery.DRIVE_V,
+            "trip_nominal": total_a >= TRIP_A or v < battery.DRIVE_V,
             "within_16A": total_a <= CONTINUOUS_A,
         }
 
@@ -306,7 +309,7 @@ def holding(rows):
                 "peak_Nm": peak, "peak_phase_rms_A": peak / RS02_KT,
                 "max_branch_A": branch, "pack_A": total,
                 "within_rated_torque": peak <= RS02_RATED_NM,
-                "within_reserve": total <= DESIGN_A and branch <= BRANCH_PLAN_A,
+                "within_reserve": total <= DESIGN_A and branch <= BRANCH_PLAN_A and v >= battery.DRIVE_V,
             }
 
 
@@ -443,6 +446,7 @@ def tables(kg, plate_kg):
     yield "thermal_budget", thermal_budget(kg)
     yield "supply", supply()
     yield "sag", sag()
+    yield from battery.tables()
     yield "drive", drive()
     length = next(r["stock_mm"] for r in wiring.stock() if r["route"] == "W13")
     yield "W13_drop", voltage_drop(length)

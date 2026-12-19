@@ -1,4 +1,4 @@
-"""PDB1 Rev 0.3. Common mechanical datums for KiCad, harness, fit sheet and assembly.
+"""PDB1 Rev 0.4. Common mechanical datums for KiCad, harness, fit sheet and assembly.
 
 All coordinates below are mm in the robot frame, looking down from +Z. The
 KiCad board centre is (150, 100) and KiCad +Y points towards robot -Y.

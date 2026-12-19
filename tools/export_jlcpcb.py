@@ -24,18 +24,18 @@ from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REV = "r03"
+REV = "r04"
 BOM_HEADER = ("Comment", "Designator", "Footprint", "JLCPCB Part #")
 CPL_HEADER = ("Designator", "Mid X", "Mid Y", "Rotation", "Layer")
 # Expected counts are independent of the input files. Wire pads and test
 # points are never placements. A blank match still needs procurement and fit.
 SPECS = {
-    "PWR1": dict(size=(174, 112), layers=4, thickness=2.0, top=24, bottom=118, tht=18, pth=298, npth=7),
+    "PWR1": dict(size=(174, 112), layers=4, thickness=2.0, top=24, bottom=125, tht=18, pth=303, npth=7),
     "PDB1": dict(size=(183, 164), layers=2, thickness=1.6, top=93, bottom=0, tht=7, pth=156, npth=34),
 }
 # The printed order guide states these per-board quantities even without JS.
 POPULATION = {
-    "PWR1": {"Basic": 71, "Extended": 78, "Check": 11},
+    "PWR1": {"Basic": 72, "Extended": 84, "Check": 11},
     "PDB1": {"Basic": 20, "Extended": 75, "Check": 5},
 }
 UNMATCHED = {
@@ -44,13 +44,13 @@ UNMATCHED = {
 }
 SOURCING_NOTES = {
     "EKZN800ELL152MMP1S": "80 V、1500 µF。圧力弁の上部空間",
-    "5.0SMDJ43CA": "同じ型番の他社製に注意。双方向、43 V",
+    "XFD11K45CA-M3/I": "双方向、45 V、DO-218AC。端子1はPACK側、放熱面2はGND。印刷量を確認",
     "TPSMB64A-L": "単方向。末尾 -L、逆スタンドオフ電圧54.4 V",
     "0885002.DR": "885シリーズ、2 A。DC遮断定格",
     "AHEV2291": "12 Vコイル、端子配列と重量物の実装",
     "WSLP39212L500FEA": "2.5 mΩ、5 W。検出用配線と端子形状",
     "THN 30-4811WI": "5 V単出力。底面図、4・6番は開放",
-    "EKZN800ELL102MM25S": "80 V、1000 µF。直径18、高さ25、ピッチ7.5 mm",
+    "EKYC800ELL122MM25S": "80 V、1200 µF。直径18、高さ25、ピッチ7.5 mm",
 }
 
 
@@ -439,6 +439,40 @@ def check_pin1(parts, side, flashes):
     return actual.total()
 
 
+def check_tvs_land_pattern(fp, copper, mask, paste):
+    """PWR1 D1 in top-view coordinates. Vishay 98838 p.4 and our split stencil."""
+    require(fp["package"] == "DO-218AC_XFD11K" and fp["layer"] == "Top" and fp["rotation"] == 180,
+            "Recheck D1 land pattern after package or orientation change")
+    x, y = fp["center"]
+
+    def rect(dx, dy, w, h):
+        return round(x + dx, 6), round(y + dy, 6), w, h
+
+    lead = rect(-7.625, 0, 2.15, 2.60)
+    tab = rect(1.70, 0, 9.80, 10.70)
+    windows = [rect(dx, dy, 2.70, 2.95) for dx in (-1.50, 1.70, 4.90) for dy in (-3.5, 0, 3.5)]
+    require(Counter(copper) == Counter([("1", "/PACK", *lead), ("2", "/GND", *tab)]),
+            "D1 copper size, position or connection mismatch")
+    require(Counter(mask) == Counter([lead, tab]), "D1 solder mask mismatch")
+    require(Counter(paste) == Counter([lead, *windows]), "D1 lead or 3 x 3 tab stencil mismatch")
+
+
+def tvs_flashes(layer, copper=False):
+    from gerbonara.apertures import RectangleAperture
+    from gerbonara.graphic_objects import Flash
+    from gerbonara.utils import MM
+
+    for item in layer.objects:
+        attr = item.attrs.get(".P" if copper else ".C")
+        if not attr or attr[0] != "D1":
+            continue
+        require(isinstance(item, Flash) and item.polarity_dark and item.unit == MM
+                and isinstance(item.aperture, RectangleAperture) and not item.aperture.hole_dia,
+                "Unexpected D1 aperture")
+        pin = (attr[1], item.attrs[".N"][0]) if copper else ()
+        yield (*pin, round(item.x, 6), round(item.y, 6), item.aperture.w, item.aperture.h)
+
+
 def check_upload(folder, name, geometry, bom_rows, cpl_rows):
     import gerbonara as ger
     from gerbonara.graphic_objects import Flash
@@ -455,12 +489,17 @@ def check_upload(folder, name, geometry, bom_rows, cpl_rows):
         def layer(suffix):
             return ger.GerberFile.from_string(archive.read(f"{name}-{suffix}.gbr").decode())
         shape = check_edges(name, geometry, layer("Edge_Cuts"))
-        checks = {side: check_print(layer(side + "_Mask"), layer(side + "_Silkscreen"),
-                                   layer(side + "_Paste") if side == "F" or name == "PWR1" else None,
-                                   geometry, side) for side in "FB"}
+        checks = {}
         for side, face in (("F", "Top"), ("B", "Bottom")):
+            mask = layer(side + "_Mask")
+            paste = layer(side + "_Paste") if side == "F" or name == "PWR1" else None
+            copper = layer(side + "_Cu")
+            checks[side] = check_print(mask, layer(side + "_Silkscreen"), paste, geometry, side)
+            if name == "PWR1" and side == "F":
+                check_tvs_land_pattern(geometry["parts"]["D1"], tvs_flashes(copper, copper=True),
+                                       tvs_flashes(mask), tvs_flashes(paste))
             pads = []
-            for item in layer(side + "_Cu").objects:
+            for item in copper.objects:
                 if isinstance(item, Flash) and ".P" in item.attrs:
                     require(item.unit == MM and item.polarity_dark, "Check copper flash units and polarity")
                     pads.append((*item.attrs[".P"][:2], item.x, item.y))

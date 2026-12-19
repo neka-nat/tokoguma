@@ -105,7 +105,8 @@ Outputs supervisor_tick(Supervisor *s, const Inputs *raw) {
     scaled.current = normalized(raw->current, bg);
     const Inputs *i = &scaled;
     bool driving = s->phase >= VERIFY_MAIN;
-    if (i->vb < (driving ? 473 : 489) || i->vb > (s->phase == RUN ? 842 : 685))
+    if (i->vb < (driving ? VB_DRIVE_MIN : VB_START_MIN) ||
+        i->vb > (s->phase == RUN ? VB_RUN_MAX : VB_START_MAX))
         return stop(s, BAD_SUPPLY);
     if (i->stop_a < 418 || i->stop_a > 551 || i->stop_b < 418 || i->stop_b > 551)
         return stop(s, STOP_LOOP);

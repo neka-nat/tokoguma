@@ -59,15 +59,15 @@ CHANNEL = {
     "R02": ("1k5", "TE Connectivity", "35221K5FT", "B_MID BIAS"),
     "R03": ("68k", Y, "RC1206FR-0768KL", "BUS REF"),
     "R04": ("180k", Y, "RT0805BRD07180KL", "BUS VS"),
-    "R05": ("10k", Y, "RT0805BRD0710KL", "VS RTN"),
-    "R06": ("750k", Y, "RT0805BRD07750KL", "VS OUT"),
+    "R05": ("10.5k", Y, "RT0805BRD0710K5L", "VS RTN"),
+    "R06": ("1.5M", Y, "RT0805BRD071M5L", "VS OUT"),
     "R07": ("47R", "UNI-ROYAL", "0805W8F470JT5E", "OUT G"),
     "R08": ("22k", "UNI-ROYAL", "0805W8F2202T5E", "G RTN"),
     "R09": ("261k", Y, "RT0805BRD07261KL", "BIAS UV"),
     "R10": ("10k", Y, "RT0805BRD0710KL", "UV RTN"),
     "R11": ("22k", "UNI-ROYAL", "0805W8F2202T5E", "REF SD"),
     "R12": ("10k", "Vishay", "CRCW201010K0FKEFHP", "BUS RTN"),
-    "C06": ("1000u 80V", "Nippon Chemi-Con", "EKZN800ELL102MM25S", "BUS RTN"),
+    "C06": ("1200u 80V", "Nippon Chemi-Con", "EKYC800ELL122MM25S", "BUS RTN"),
     "C01": ("470n 100V", Y, "CC1210KKX7R0BB474", "BIAS RTN"),
     "C02": ("100n 50V", Y, "CC0805KRX7R9BB104", "BIAS RTN"),
     "C03": ("220p C0G", Y, "CC0805JRNPO9BN221", "VS RTN"),
@@ -104,7 +104,7 @@ def check_bom(path):
     pending = {k: ("fit", 1, maker, mpn) for k, (_, maker, mpn) in FITTED.items()}
     pending.update(
         {
-            "PCB": ("board", 1, "custom", "PDB1-r03"),
+            "PCB": ("board", 1, "custom", "PDB1-r04"),
             "W12": ("harness", 1, "JST", "VHR-2N"),
             "W13": ("harness", 1, "JST", "VHR-4N"),
             "W12+W13": ("harness", 6, "JST", "SVH-21T-P1.1"),
@@ -176,11 +176,14 @@ def check_rules(project):
         or not {"/M*_BUS", "/M*_SW", "/M*_B_MID", "/BAT_F", "/BAT_RTN"} <= patterns
     ):
         raise ValueError("PDB1 layout rules missing or relaxed")
-    if (shunt.RH, shunt.RL, shunt.RF, shunt.UV_R, shunt.BIAS_R, shunt.REF_R, shunt.SHDN_R, shunt.PULL_R) != (
+    if shunt.LOCAL_MF != 1.2:
+        raise ValueError("PDB1 capacitance no longer agrees with the analysis")
+    if (shunt.RH, shunt.RL, shunt.RF, shunt.UV_R, shunt.UV_LOW_R, shunt.BIAS_R, shunt.REF_R, shunt.SHDN_R, shunt.PULL_R) != (
         180000,
-        10000,
-        750000,
+        10500,
+        1500000,
         261000,
+        10000,
         3000,
         68000,
         22000,
@@ -616,7 +619,7 @@ def run_checks(src, tmp):
         raise ValueError(f"Unexpected fabrication files: {actual}")
     check_paste((tmp / "PDB1-F_Paste.gbr").read_text())
     check_stack(json.loads((tmp / "PDB1-job.gbrjob").read_text()))
-    archive = tmp / "PDB1-r03-bare-review.zip"
+    archive = tmp / "PDB1-r04-bare-review.zip"
     with ZipFile(archive, "w", ZIP_DEFLATED) as z:
         for name in sorted(BARE):
             z.write(tmp / name, name)

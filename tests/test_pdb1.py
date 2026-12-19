@@ -106,7 +106,8 @@ class PdbTests(unittest.TestCase):
                 ('ref="J2" pin="2"', 'ref="J2" pin="3"'),
                 ("Trim", "RC"),
                 ("THN30-4811WI", "THN30-4812WI"),
-                ("750k", "768k"),
+                ("1.5M", "750k"),
+                ("10.5k", "10k"),
                 ("W1P RL", "W1P RR"),
             ]:
                 file.write_text(original.replace(before, after))
@@ -122,9 +123,9 @@ class PdbTests(unittest.TestCase):
             file = Path(folder) / "bad.csv"
             for before, after in [
                 ("STB100N10F7", "STD100N10F7"),
-                ("R410,8", "R410,4"),
+                ("R410,4", "R410,8"),
                 ("THN 30-4811WI", "THN 30-4812WI"),
-                ("EKZN800ELL102MM25S", "EKZN800ELL152MMP1S"),
+                ("EKYC800ELL122MM25S", "EKZN800ELL152MMP1S"),
                 ("STPS41H100CG-TR", "STPS20H100CG-TR"),
                 ("J2,1,JST", "J2,2,JST"),
                 ("TPS3700DDCR", "TPS3700DSET"),
@@ -275,14 +276,14 @@ M02*"""
 
     def test_threshold_envelope_and_feedback(self):
         on, off = shunt.thresholds()
-        self.assertAlmostEqual(on, 48.23468, places=4)
-        self.assertAlmostEqual(off, 45.08532, places=4)
+        self.assertAlmostEqual(on, 45.78498, places=4)
+        self.assertAlmostEqual(off, 44.08930, places=4)
         rows = list(shunt.corners())
         self.assertEqual(len(rows), 256)
         for row in rows:
             self.assertLessEqual(row["on_v"], shunt.ON_V)
             self.assertLessEqual(row["off_v"], shunt.OFF_V)
-            self.assertGreater(row["band_v"], 2)
+            self.assertGreater(row["band_v"], 1.15)
             self.assertGreater(row["off_v"], 42)
         self.assertAlmostEqual(0.4 * shunt.UV_RATIO, 10.84)
         self.assertTrue(all(10 < r["rail_v"] < 11.1 for r in shunt.uvlo()))
@@ -292,11 +293,11 @@ M02*"""
         cases = {(r["bus_mf"], r["bias_uf"], r["pulse_ms"]): r for r in shunt.cold_start(11.58)}
         self.assertEqual(cases[0.001, 0.67, 100]["status"], "NO_CREDIT")
         self.assertEqual(cases[0.25, 0.67, 20]["status"], "NO_CREDIT")
-        self.assertEqual(cases[0.8, 2.4, 10]["status"], "NO_CREDIT")
-        self.assertEqual(cases[0.8, 0.67, 20]["status"], "CHECK_TIMING")
-        case = cases[1, 0.67, 20]
+        self.assertEqual(cases[shunt.LOCAL_MIN_MF, 2.4, 10]["status"], "NO_CREDIT")
+        self.assertEqual(cases[shunt.LOCAL_MIN_MF, 0.67, 20]["status"], "CHECK_TIMING")
+        case = cases[shunt.LOCAL_MF, 0.67, 20]
         self.assertLess(case["bias_ready_us"], case["open_55_us"])
-        self.assertAlmostEqual(case["open_60_us"], 1.8 / 579 * 1e6)
+        self.assertAlmostEqual(case["open_60_us"], 1.8 * shunt.LOCAL_MF / 579 * 1e6)
         self.assertIn("CHECK_TIMING", {r["status"] for r in cases.values()})
         # Less reservoir charge can cost the complete typical UVLO band.
         self.assertTrue(any(r["nominal_margin_at_release_v"] < 0 for r in shunt.gate_charge()))
