@@ -133,16 +133,16 @@ def read_bom(path):
         ("R11 R12 R13 R14", "10k", "CRCW201010K0FKEFHP"),
         ("R53 R54 R55 R56", "1.5R HP", "CRCW25121R50FKEGHP"),
         ("Q6 Q10", "IRF5210S", "IRF5210STRLPBF"), ("Q7 Q11", "IRLML0100", "IRLML0100TRPBF"),
-        ("R58 R59 R78 R79", "2.2k", "CRCW20102K20FKEFHP"), ("D7 D9", "12V VGS", "BZT52H-B12,115"),
+        ("R58 R59 R78 R79", "2.2k", "FRP2010F2201TS"), ("D7 D9", "12V VGS", "BZT52H-B12,115"),
         ("R64 R67", "100k", "RT0805BRD07100KL"),
         ("F1 F2 F3 F4", "5A DC", "0885005.DR"), ("F5", "3.15A DC", "08853.15DR"),
         ("F6", "1A DC", "0885001.DR"), ("F7", "2A DC", "0885002.DR"),
         ("D1", "5.0SMDJ43CA", "5.0SMDJ43CA"), ("D2", "TPSMB64A-L", "TPSMB64A-L"),
         ("K1 K2 K3", "HEV2aN 12V", "AHEV2291"), ("J9", "W18 PANEL", "B7B-XH-A(LF)(SN)"),
-        ("D8", "62V Zener", "1SMB5944BT3G"), ("R76", "1.5k HP", "CRCW20101K50FKEFHP"),
+        ("D8", "62V Zener", "1SMB5944BT3G"), ("R76", "1.5k 3W", "35221K5FT"),
         ("Q1", "IPB048N15N5LF", "IPB048N15N5LFATMA1"),
-        ("Q9", "2N7002", "2N7002,215"), ("R74", "2.2k", "RC0805FR-072K2L"),
-        ("R75", "1k", "RC0805FR-071KL"), ("C44", "100n 50V", "C2012X7R1H104K125AA"),
+        ("Q9", "2N7002", "2N7002,215"), ("R74", "2.2k", "0805W8F2201T5E"),
+        ("R75", "1k", "0805W8F1001T5E"), ("C1 C2 C3 C4 C44", "100n 100V", "CL21B104KCFNNNE"),
     ):
         for ref in group.split():
             if (parts[ref]["value"], parts[ref]["mpn"]) != (value, mpn):
@@ -161,6 +161,8 @@ def check_schematic(path, parts):
             ("fields/field[@name='Manufacturer']", "manufacturer")
         )):
             raise ValueError(f"schematic part: {ref}")
+        if item.findtext("fields/field[@name='LCSC Part #']", "") != info["jlcpcb"]:
+            raise ValueError(f"JLCPCB part: {ref}")
         seen.add(ref)
     if seen != parts.keys():
         raise ValueError("schematic inventory")
@@ -261,7 +263,9 @@ def check_board(source):
     rules = cfg["rules"]
     classes = {c["name"]: c["clearance"] for c in project["net_settings"]["classes"]}
     if (cfg["drc_exclusions"] or classes["Power"] < 0.45 or classes["Default"] < 0.2
-            or rules["min_track_width"] < 0.2 or rules["min_hole_clearance"] < 0.3):
+            or rules["min_track_width"] < 0.2 or rules["min_hole_clearance"] < 0.3
+            or rules["min_silk_clearance"] < 0.17 or rules["min_text_height"] < 1.0
+            or rules["min_text_thickness"] < 0.15):
         raise ValueError("relaxed fabrication rules")
     data = (source / PCB).read_text()
     check_markings(data, read_bom(source / "bom.csv"))

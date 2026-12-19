@@ -1,4 +1,4 @@
-"""PDB1 Rev 0.2. Common mechanical datums for KiCad, harness, fit sheet and assembly.
+"""PDB1 Rev 0.3. Common mechanical datums for KiCad, harness, fit sheet and assembly.
 
 All coordinates below are mm in the robot frame, looking down from +Z. The
 KiCad board centre is (150, 100) and KiCad +Y points towards robot -Y.
@@ -47,7 +47,7 @@ CTRL_THT = {
     "J2": ((47.5, 28.94), (47.5, 24.98), (47.5, 21.02), (47.5, 17.06)),
 }
 CTRL_DRILL = {"U1": 1.6, "J1": 1.7, "J2": 1.7}
-CTRL_C1 = (41.5, 38.75)
+CTRL_C1 = (41.5, 39.75)
 
 
 def control(x, y):
@@ -75,7 +75,8 @@ def exit_point(n, index):
 def reservoir(n):
     """C x06 pin 1 (+), pin 2 and R x12 centre. Pin 1 towards the leg."""
     sx, sy = (1 if n < 3 else -1), (1 if n in (1, 4) else -1)
-    return (sx * 48, sy * 64), (sx * 40.5, sy * 64), (sx * 30, sy * 55)
+    # The lead tails must also clear the printed ledge below the board.
+    return (sx * 48.5, sy * 61.25), (sx * 41, sy * 61.25), (sx * 30, sy * 55)
 
 
 def bores():
@@ -110,13 +111,13 @@ LANDS = {
     "U01": (10, 11.01, 180, "SOT23"),
     "U02": (14, 7, 0, "SOT23"),
     "U03": (4, 34, 0, "SOT23"),
-    "R01": (13, 45, 180, "2010"),
-    "R02": (13, 39, 0, "2010"),
+    "R01": (12.35, 45, 180, "2512"),
+    "R02": (12.35, 39, 0, "2512"),
     "R09": (6.7, 38, -90, "0805"),
     "R10": (4, 42, -90, "0805"),
     "R11": (9.45, 4.1, 180, "0805"),
     "C05": (8.2, 34, 0, "0805"),
-    "R03": (14, 3.2, 180, "1206"),
+    "R03": (14, 4.1, 180, "1206"),
     "R04": (4, 5.5, -90, "0805"),
     "R05": (4, 10, -90, "0805"),
     "R06": (4, 15, -90, "0805"),
@@ -135,6 +136,7 @@ SIZES = {
     "1206": (4.05, 1.8, 1.2),
     "1210": (4.1, 2.7, 3.2),
     "2010": (5.85, 2.65, 1.1),
+    "2512": (6.8, 3.6, 1.4),
 }
 
 

@@ -72,6 +72,8 @@ electronics/PDB1/Tokoguma.pretty/D2PAK_ST.kicad_mod
 electronics/PDB1/Tokoguma.pretty/Feedthrough_13.kicad_mod
 electronics/PDB1/Tokoguma.pretty/LeadPair_8.kicad_mod
 electronics/PDB1/Tokoguma.pretty/M3_Clearance.kicad_mod
+electronics/PDB1/Tokoguma.pretty/Probe_D15.kicad_mod
+electronics/PDB1/Tokoguma.pretty/Probe_TH2.kicad_mod
 electronics/PDB1/Tokoguma.pretty/THN30-4811WI.kicad_mod
 electronics/PDB1/Tokoguma.pretty/Ties.kicad_mod
 electronics/PDB1/bom.csv
@@ -145,6 +147,7 @@ src/tokoguma/vendor.py
 tests/test_a1mini.py
 tests/test_frame.py
 tests/test_installed.py
+tests/test_jlcpcb.py
 tests/test_mechanics.py
 tests/test_pdb1.py
 tests/test_power.py
@@ -152,10 +155,13 @@ tests/test_public.py
 tests/test_pwr1.py
 tools/a1mini.py
 tools/battery_rfq.py
+tools/export_jlcpcb.py
 tools/export_pdb1.py
 tools/export_pwr1.py
 tools/fit_sheets.py
 tools/inspection.py
+tools/jlcpcb_board.py
+tools/jlcpcb_guide.html
 tools/leg_guide.py
 tools/package.py
 tools/pdb1_assembly.html

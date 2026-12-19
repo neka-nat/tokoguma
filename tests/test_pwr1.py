@@ -29,7 +29,7 @@ class BoardTests(unittest.TestCase):
             ("U10 U12", "LTV-817-C"), ("U11", "TLV1701AIDBVR"),
             ("RS1", "WSLP39212L500FEA"), ("R30", "RT0805BRD0717K8L"),
             ("J9", "B7B-XH-A(LF)(SN)"), ("Q9", "2N7002,215"), ("R64 R67", "RT0805BRD07100KL"),
-            ("D8", "1SMB5944BT3G"), ("R76", "CRCW20101K50FKEFHP"), ("Q1", "IPB048N15N5LFATMA1"),
+            ("D8", "1SMB5944BT3G"), ("R76", "35221K5FT"), ("Q1", "IPB048N15N5LFATMA1"),
             ("D1", "5.0SMDJ43CA"), ("D2", "TPSMB64A-L"),
             ("R53 R54 R55 R56", "CRCW25121R50FKEGHP"), ("Q6 Q10", "IRF5210STRLPBF"),
         ]:

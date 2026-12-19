@@ -547,6 +547,7 @@ def check(directory):
     pdb = chassis["PDB1"].model
     upper_parts = {q.label: Envelope.of(q.moved(pdb.location)) for q in pdb.children}
     upper_fixed = {k: v for k, v in chassis.items() if k != "PDB1"}
+    ledges = {k: chassis[k] for k in ("front_body", "rear_body")}
     for n in range(1, 5):
         ref = f"C{n}06"
         vent = upper_parts[f"{ref}_vent"]
@@ -557,6 +558,10 @@ def check(directory):
         can = upper_parts[ref]
         neighbours = {k: v for k, v in upper_parts.items() if k != "PDB1_FR4" and not k.startswith(ref)}
         gap("can_clearance", ref, _closest({ref: can}, neighbours), 0.5)
+        # A can can clear the angled PCB edge while a trimmed lead below it
+        # lands on the printed support. Check both pins of every reservoir.
+        tails = {k: upper_parts[k] for k in (f"{ref}_1", f"{ref}_2")}
+        gap("lead_to_ledge", ref, _closest(tails, ledges), 1.0)
     # Exclude PWR1 mounting hardware, which intentionally touches the PCB.
     base = {
         k: v for k, v in chassis.items() if k in frame_parts(assembly.units()["frame"])

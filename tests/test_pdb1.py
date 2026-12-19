@@ -81,8 +81,15 @@ class PdbTests(unittest.TestCase):
             for p in pins:
                 ref, pin = p.split(".")
                 ET.SubElement(net, "node", ref=ref, pin=pin)
-        for name, (value, _, _) in fab.FITTED.items():
-            ET.SubElement(ET.SubElement(comps, "comp", ref=name), "value").text = value
+        numbers = fab.part_numbers(fab.SOURCE / "bom.csv")
+        for name, (value, maker, mpn) in fab.FITTED.items():
+            component = ET.SubElement(comps, "comp", ref=name)
+            ET.SubElement(component, "value").text = value
+            fields = ET.SubElement(component, "fields")
+            ET.SubElement(fields, "field", name="Manufacturer").text = maker
+            ET.SubElement(fields, "field", name="MPN").text = mpn
+            if numbers[name]:
+                ET.SubElement(fields, "field", name="LCSC Part #").text = numbers[name]
         for n, leg in enumerate(pdb1.LEGS, 1):
             for key, val in enumerate((f"PB M{n}", f"W1P {leg}", f"RD{n} 2R0 EXT"), 1):
                 ET.SubElement(ET.SubElement(comps, "comp", ref=f"J{n}0{key}"), "value").text = val
@@ -181,6 +188,44 @@ M02*"""
             for bad in (mask.replace("D10*", "D11*"), mask.replace("216000000", "217000000")):
                 with self.assertRaises(ValueError):
                     fab.check_mask(bad, True)
+
+    def test_via_must_clear_the_entire_mask_opening(self):
+        # R112.2 on the top Gerber. The old drill just clipped the straight
+        # edge of the rounded pad despite having no mask opening of its own.
+        mask = """%TF.FileFunction,Soldermask,Top*%
+%MOMM*%
+%FSLAX46Y46*%
+%ADD10RoundRect,0.25X0.3625X1.075X-0.3625X1.075X-0.3625X-1.075X0.3625X-1.075X0*%
+%TO.C,R112*%
+D10*
+X177687500Y-45000000D03*
+M02*"""
+        with (
+            patch.object(fab, "pad_centres", return_value={"R112.2": (27.6875, 55.0)}),
+            patch.object(pdb1, "bores", return_value=[]),
+        ):
+            with self.assertRaisesRegex(ValueError, r"R112 top mask opening .*?-0\.0750 mm"):
+                fab.check_mask(mask, True, {(27.688, 53.5): 0.5})
+            self.assertEqual(fab.check_mask(mask, True, {(27.688, 52.75): 0.5}), 1)
+            # The bounding boxes overlap, but the two rounded corners clear.
+            self.assertEqual(fab.check_mask(mask, True, {(28.5, 53.5): 0.5}), 1)
+
+    def test_bottom_mask_rejects_drill_contact(self):
+        mask = """%TF.FileFunction,Soldermask,Bot*%
+%MOMM*%
+%FSLAX46Y46*%
+%ADD10C,2*%
+%TO.C,TP1*%
+D10*
+X150000000Y-100000000D03*
+M02*"""
+        with (
+            patch.object(fab, "pad_centres", return_value={"TP1.1": (0, 0)}),
+            patch.object(pdb1, "bores", return_value=[]),
+        ):
+            with self.assertRaisesRegex(ValueError, "TP1 bottom mask opening"):
+                fab.check_mask(mask, False, {(0.75, 1): 0.5})
+            self.assertEqual(fab.check_mask(mask, False, {(0.75, 1.1): 0.5}), 1)
 
     def test_tab_stencil_registration(self):
         stencil = """%TF.FileFunction,Paste,Top*%

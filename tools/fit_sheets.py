@@ -744,7 +744,7 @@ def draw(out, dxf):
         label(c, 12, 69 - 9 * j, txt)
     c.showPage()
 
-    sheet(c, 2, "PDB1 Rev 0.2　取付と端子")
+    sheet(c, 2, "PDB1 Rev 0.3　取付と端子")
     label(c, 12, 265, "部品面。右が前、上が機体左。外接183 × 164、板厚1.6。四角は各端子の1番。")
     c.saveState()
     c.translate(105, 162)
@@ -793,7 +793,7 @@ def draw(out, dxf):
         label(c, 12, 66 - 8 * j, txt)
     c.showPage()
 
-    sheet(c, 3, "PWR1 Rev 0.2　下段基板と支柱")
+    sheet(c, 3, "PWR1 Rev 0.3　下段基板と支柱")
     label(c, 12, 265, "部品面。右が前、上が機体左。KiCadの部品面から180°回転。外接174 × 112、板厚2。")
     c.saveState()
     c.translate(105, 194)

@@ -8,6 +8,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -32,7 +33,7 @@ CONTROL_PARTS = {
     "U1": ("THN30-4811WI", "TRACO Power", "THN 30-4811WI"),
     "J1": ("B2P-VH-FB-B", "JST", "B2P-VH-FB-B(LF)(SN)"),
     "J2": ("B4P-VH-FB-B", "JST", "B4P-VH-FB-B(LF)(SN)"),
-    "C1": ("22u 25V X7R", "TDK", "C3225X7R1E226M250AB"),
+    "C1": ("22u 25V X7R", "Samsung Electro-Mechanics", "CL32B226KAJNNNE"),
 }
 CONTROL_NETS = {
     "/BAT_F": {"J1.1", "U1.1", "TP1.1"},
@@ -54,23 +55,23 @@ CHANNEL = {
     "U01": ("TLV1805DBVR", TI, "TLV1805DBVR", "OUT RTN REF VS SD BIAS"),
     "U02": ("LM4040A25", TI, "LM4040A25IDBZR", "REF RTN RTN"),
     "U03": ("TPS3700DDCR", TI, "TPS3700DDCR", "NC RTN RTN UV BIAS SD"),
-    "R01": ("1k5", "Vishay", "CRCW20101K50FKEFHP", "BUS B_MID"),
-    "R02": ("1k5", "Vishay", "CRCW20101K50FKEFHP", "B_MID BIAS"),
+    "R01": ("1k5", "TE Connectivity", "35221K5FT", "BUS B_MID"),
+    "R02": ("1k5", "TE Connectivity", "35221K5FT", "B_MID BIAS"),
     "R03": ("68k", Y, "RC1206FR-0768KL", "BUS REF"),
     "R04": ("180k", Y, "RT0805BRD07180KL", "BUS VS"),
     "R05": ("10k", Y, "RT0805BRD0710KL", "VS RTN"),
     "R06": ("750k", Y, "RT0805BRD07750KL", "VS OUT"),
-    "R07": ("47R", Y, "RC0805FR-0747RL", "OUT G"),
-    "R08": ("22k", Y, "RC0805FR-0722KL", "G RTN"),
+    "R07": ("47R", "UNI-ROYAL", "0805W8F470JT5E", "OUT G"),
+    "R08": ("22k", "UNI-ROYAL", "0805W8F2202T5E", "G RTN"),
     "R09": ("261k", Y, "RT0805BRD07261KL", "BIAS UV"),
     "R10": ("10k", Y, "RT0805BRD0710KL", "UV RTN"),
-    "R11": ("22k", Y, "RC0805FR-0722KL", "REF SD"),
+    "R11": ("22k", "UNI-ROYAL", "0805W8F2202T5E", "REF SD"),
     "R12": ("10k", "Vishay", "CRCW201010K0FKEFHP", "BUS RTN"),
     "C06": ("1000u 80V", "Nippon Chemi-Con", "EKZN800ELL102MM25S", "BUS RTN"),
-    "C01": ("470n 100V", "Murata", "GRM32MR72A474KA01L", "BIAS RTN"),
+    "C01": ("470n 100V", Y, "CC1210KKX7R0BB474", "BIAS RTN"),
     "C02": ("100n 50V", Y, "CC0805KRX7R9BB104", "BIAS RTN"),
     "C03": ("220p C0G", Y, "CC0805JRNPO9BN221", "VS RTN"),
-    "C04": ("1u 100V", "TDK", "C3225X7R2A105K200AE", "BUS RTN"),
+    "C04": ("1u 100V", "Samsung Electro-Mechanics", "CL32B105KCJNNNE", "BUS RTN"),
     "C05": ("100n 50V", Y, "CC0805KRX7R9BB104", "BIAS RTN"),
 }
 
@@ -103,7 +104,7 @@ def check_bom(path):
     pending = {k: ("fit", 1, maker, mpn) for k, (_, maker, mpn) in FITTED.items()}
     pending.update(
         {
-            "PCB": ("board", 1, "custom", "PDB1-r02"),
+            "PCB": ("board", 1, "custom", "PDB1-r03"),
             "W12": ("harness", 1, "JST", "VHR-2N"),
             "W13": ("harness", 1, "JST", "VHR-4N"),
             "W12+W13": ("harness", 6, "JST", "SVH-21T-P1.1"),
@@ -126,14 +127,25 @@ def check_bom(path):
         raise ValueError(f"Incomplete BOM {sorted(pending)}")
 
 
+def part_numbers(path):
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        return {ref: row["jlcpcb"] for row in csv.DictReader(f, strict=True)
+                if row["scope"] == "fit" for ref in row["ref"].split()}
+
+
 def check_nets(path):
     tree = ET.parse(path)
+    numbers = part_numbers(SOURCE / "bom.csv")
     conns = tree.findall(".//nets/net")
     nets = {n.get("name"): {f"{p.get('ref')}.{p.get('pin')}" for p in n.findall("node")} for n in conns}
     if nets != NETS or len(conns) != len(NETS) or sum(len(n.findall("node")) for n in conns) != len(PIN_NET):
         raise ValueError("PDB1 connections changed, including separate returns and switched outputs")
-    for key, (value, _, _) in FITTED.items():
-        if tree.findtext(f".//comp[@ref='{key}']/value") != value:
+    for key, (value, maker, mpn) in FITTED.items():
+        part = tree.find(f".//comp[@ref='{key}']")
+        if part is None or any(part.findtext(k, "") != v for k, v in (
+            ("value", value), ("fields/field[@name='Manufacturer']", maker), ("fields/field[@name='MPN']", mpn),
+            ("fields/field[@name='LCSC Part #']", numbers[key]),
+        )):
             raise ValueError(f"Wrong component {key}")
     for n, leg in enumerate(pdb1.LEGS, 1):
         for j, value in enumerate((f"PB M{n}", f"W1P {leg}", f"RD{n} 2R0 EXT"), 1):
@@ -149,7 +161,9 @@ def check_rules(project):
         "min_copper_edge_clearance": 0.6,
         "min_hole_clearance": 0.35,
         "min_hole_to_hole": 0.5,
-        "min_silk_clearance": 0.14,
+        "min_silk_clearance": 0.17,
+        "min_text_height": 1.0,
+        "min_text_thickness": 0.15,
     }
     settings = project["net_settings"]
     classes = {x["name"]: x["clearance"] for x in settings["classes"]}
@@ -194,6 +208,7 @@ def offsets(key, kind):
         return tuple([(-1.1375, y) for y in (-0.95, 0, 0.95)] + [(1.1375, y) for y in (0.95, 0, -0.95)])
     half = {
         "2010": 2.3125,
+        "2512": 2.9625,
         "1206": 1.4625,
         "0805": 0.95 if key.startswith("C") else 0.9125,
         "1210": 1.475,
@@ -364,11 +379,14 @@ def check_fab(files):
         outline[tuple(sorted((here, start)))] -= 1
     if any(outline.values()):
         raise ValueError("PDB1 outline does not agree with installed CAD")
-    check_mask(files["PDB1-F_Mask.gbr"], True)
-    check_mask(files["PDB1-B_Mask.gbr"], False)
     vias = check_copper(files["PDB1-F_Cu.gbr"], True)
     if check_copper(files["PDB1-B_Cu.gbr"], False) != vias:
         raise ValueError("Inconsistent vias")
+    # This board uses drills half the via diameter. The PTH check below
+    # independently verifies the sizes and positions against Excellon.
+    drills = {xy: width / 2 for xy, (_, width) in vias.items()}
+    check_mask(files["PDB1-F_Mask.gbr"], True, drills)
+    check_mask(files["PDB1-B_Mask.gbr"], False, drills)
     counts = Counter(vias.values())
     if counts != Counter(
         {
@@ -422,7 +440,22 @@ def openings(data, layer):
     return result
 
 
-def check_mask(data, top):
+def mask_core(shape):
+    """Axis-aligned core half-extents and corner radius of a KiCad mask flash."""
+    if shape[0] == "C":
+        return 0, 0, shape[1] / 2
+    if shape[0] == "R":
+        return shape[1] / 2, shape[2] / 2, 0
+    if shape[0] == "RoundRect" and len(shape) == 11 and shape[-1] == 0:
+        # The macro encodes the four arc centres, already rotated by KiCad.
+        corners = set(zip(shape[2:10:2], shape[3:10:2]))
+        x, y = abs(shape[2]), abs(shape[3])
+        if corners == {(i, j) for i in (-x, x) for j in (-y, y)}:
+            return x, y, shape[1]
+    raise ValueError(f"Unsupported mask aperture {shape}")
+
+
+def check_mask(data, top, via_drills=None):
     pads = pad_centres(top)
     holes = {(round(x, 5), round(y, 5)): d for x, y, d, plated in pdb1.bores() if not plated}
     actual = openings(data, "Soldermask,Top" if top else "Soldermask,Bot")
@@ -438,6 +471,17 @@ def check_mask(data, top):
             raise ValueError(f"Mask registration changed for {pin}")
         if re.fullmatch(r"J[1-4]0[123]", part) and shape != (("R", 6.0, 6.0) if num == "1" else ("C", 6.0)):
             raise ValueError(f"Wire pad polarity marker or opening changed on {part}")
+    # A drill can clip an adjacent opening even with no flash at the via
+    # centre. Same-net routing DRC does not catch solder wicking there.
+    for (x, y), (part, shape) in actual.items():
+        half_x, half_y, radius = mask_core(shape)
+        for (vx, vy), drill in (via_drills or {}).items():
+            dx = max(abs(vx - x) - half_x, 0)
+            dy = max(abs(vy - y) - half_y, 0)
+            gap = math.hypot(dx, dy) - radius - drill / 2
+            if gap <= 1e-9:
+                face = "top" if top else "bottom"
+                raise ValueError(f"Via {(vx, vy)} intersects {part} {face} mask opening (gap {gap:.4f} mm)")
     return len(actual)
 
 
@@ -572,7 +616,7 @@ def run_checks(src, tmp):
         raise ValueError(f"Unexpected fabrication files: {actual}")
     check_paste((tmp / "PDB1-F_Paste.gbr").read_text())
     check_stack(json.loads((tmp / "PDB1-job.gbrjob").read_text()))
-    archive = tmp / "PDB1-r02-bare-review.zip"
+    archive = tmp / "PDB1-r03-bare-review.zip"
     with ZipFile(archive, "w", ZIP_DEFLATED) as z:
         for name in sorted(BARE):
             z.write(tmp / name, name)

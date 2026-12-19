@@ -98,8 +98,8 @@
 
 | 取付位置 | 基板と実装範囲 | 受入と分担 |
 |---|---|---|
-| 下段 | [PWR1 Rev 0.2](../../electronics/PWR1/README.md) 4層、表面実装142点、挿入18点、別に直付け線6組 | [原寸3枚目](fit.pdf#page=3)。K1～3、F1～7、補助電源、逆流抑制、予備充電、監視と書込み用ヘッダ。リレー端子・ヒューズ・引留め・裏面の突き出し・重量のある部品の振動対策を確認 |
-| 中段 | [PDB1 Rev 0.2](../../electronics/PDB1/README.md) 2層、表面実装93点、挿入7点、別に直付け線12組 | [原寸1・2枚目](fit.pdf)。脚別放電と5 V。C106～406の極性、THN単出力版の向き、JSTの1番、D²PAKの実装を照合。部分実装なら `PDB1-population.csv` の `M1_only` が左前24点、`5V_only` が制御4点 |
+| 下段 | [PWR1 Rev 0.3](../../electronics/PWR1/README.md) 4層、表面実装142点、挿入18点、別に直付け線6組 | [原寸3枚目](fit.pdf#page=3)。K1～3、F1～7、補助電源、逆流抑制、予備充電、監視と書込み用ヘッダ。リレー端子・ヒューズ・引留め・裏面の突き出し・重量のある部品の振動対策を確認 |
+| 中段 | [PDB1 Rev 0.3](../../electronics/PDB1/README.md) 2層、表面実装93点、挿入7点、別に直付け線12組 | [原寸1・2枚目](fit.pdf)。脚別放電と5 V。C106～406の極性、THN単出力版の向き、JSTの1番、D²PAKの実装を照合。部分実装なら `PDB1-population.csv` の `M1_only` が左前24点、`5V_only` が制御4点 |
 
 - パックは[技術照会票](rfq.md)に沿ってBMS、主ヒューズFMAIN、出力停止、W10の電池側ハーネス、指定充電器を含めて照会します。設計時点でメーカーの適合回答はありません。
 - 予備充電用W11は [LPS0300H4R70JB](https://www.vishay.com/docs/50052/lps300.pdf) 4.7 Ωを1個、各脚の回生用RD1～4は [LPS0300H2R00FB](https://www.digikey.jp/ja/products/detail/vishay-sfernice/LPS0300H2R00FB/10719698) 2 Ωを4個。外形が同じなので抵抗値で識別します。M4丸端子はW11用16 AWGが2個、RD用14 AWGが8個です。端子ねじ・ブーツと固定ねじ・接触材の付属範囲を確認します。
@@ -107,6 +107,28 @@
 - 圧着相手はPDB1側のW12・W13だけを[PDB1部品表](../../electronics/PDB1/bom.csv)に記載。PWR1側のW12、W16・W18・W19、Piの共用ハウジングと端子は[本体購入表](purchases.csv)に含めます。J9はXHP-7。J10の3・4番は空けます。SM3の共通線はハウジングから25 mm離して絶縁分岐します。
 
 見積先には両面の表面実装、挿入部品、直付け線、支給品、書き込み、検査をどこまで含めるか伝えてください。代替部品には型式、外形、定格と変更箇所の提示を求め、コネクタの相手側とケーブル加工を別項目にすると照合しやすくなります。
+
+<a id="jlcpcb"></a>
+
+### JLCPCBで全数実装を見積もる
+
+組立図と3Dモデルでは、下段のPWR1を青、中段のPDB1を緑で描き分けています。発注時のレジスト色は両方とも緑を想定しています。
+
+[ファイルを生成](../development.md#jlcpcb-export)し、`out/JLCPCB/r03/index.html` を開きます。配布用の `Tokoguma-r03-JLCPCB.zip` は展開してから使います。**2種類を別々に見積もり、各フォルダのGerber ZIP、BOM、CPLを指定**してください。機体1台に各1枚が必要です。製造数と実装数は別に設定するため、裸基板の受取を避けたい場合は全枚数実装か余剰分の扱いを確認します。
+
+| 基板 | [実装条件](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) | Basic | Extended | 品番の照合待ち |
+|---|---|---:|---:|---:|
+| PWR1 | Standard、両面、4層、t2.0、外層2 oz・内層1 oz | 71 | 78 | 11 |
+| PDB1 | 表側のみ、2層、t1.6、両面2 oz。仕様が合えばEconomicも比較 | 20 | 75 | 5 |
+
+点数は各1枚あたりです。[JLCPCBの公表条件](https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype)では通常、製造は各5枚から、実装は各2枚からです。全枚数を実装する場合は各5枚分の見積額になります。BasicとExtendedは部品の区分で、StandardとEconomicは実装サービスの区分です。StandardではBasicも部品供給機の段取り費の対象です。部品番号は在庫や受注を保証しません。
+
+1. [見積画面](https://cart.jlcpcb.com/quote)で外形、板厚、層数、銅厚を確認します。緑レジスト、白印字、ENIG、ビア両面テント、鉛フリー実装を想定。Standardの工程用レール、認識マーク、治具穴は製品外に工場側で追加し、[出荷前にレールを除去](https://jlcpcb.com/capabilities/pcb-assembly-capabilities)する条件を確認してください。PDB1のØ13の開口は内周加工2か所です。
+2. **空欄の部品も実装します。** `sourcing.csv` の `Check` はPWR1のC11～14、D1、D2、F7、K1～3、RS1と、PDB1のU1、C106・206・306・406です。メーカーと型番が完全一致するものを選び、[個別調達](https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service)の可否、数量、納期を確認します。D1は同じ型番の別メーカー品に注意。D2の末尾 `-L`、U1の出力電圧とピン配置も照合します。
+3. Global Sourcingを使う場合、部品は別決済で、JLCPCBの倉庫に入荷してから実装注文に使えます。ガイドにある1・2・5枚分の数量は基板に載る個数です。`sourcing.csv` の表裏別の個数と実装枚数を基に、最低購入数、実装ロス分、背の高い電解とリレーの挿入実装への対応を購入前に確認します。
+4. 挿入部品の調達・実装を含め、PWR1が160点、PDB1が100点になることを確認します。未選択、在庫不足、無断代替があれば決済を保留してください。SMDは2D、挿入部品は3Dの実装プレビューで、回転、極性、タブ、1番端子を照合します。直付け線の穴は空けておき、ハーネス加工とU9への書き込みは別に行います。
+
+[基板端から部品本体まで](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service)と、[噴流はんだ付け時のSMDと挿入部品の間隔](https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht)には、それぞれ2.5 mm以上を確保しています。PWR1は裏にもSMDがあります。工場の製造用データで裏面部品の保護方法と、直付け配線用の穴を塞がない処理を確認してください。入稿ガイド末尾の英文は製造備考の記入例です。
 
 <a id="wire"></a>
 

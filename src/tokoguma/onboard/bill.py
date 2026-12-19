@@ -74,7 +74,7 @@ def purchases():
             1, "W10_inは端末処理前にボディの床へ通す。挿抜は電池出力停止・残電圧確認後のみ",
         ),
         (
-            "PWR1", "PWR1 Rev 0.2 主回路・保護・監視一式",
+            "PWR1", "PWR1 Rev 0.3 主回路・保護・監視一式",
             1, "基板1枚・部品160点はelectronics/PWR1/bom.csv。K1～K3、F1～7、12 V・5 V、監視、ISP込み",
         ),
         ("pwr_post", "絶縁M3両メスL6＋上M3×4", 6, "PWR1。両端のねじ先間隔・基板絶縁と衝撃強度確認"),
@@ -101,7 +101,7 @@ def purchases():
         ("Hub", "RobStride USB-CAN HUB V03", 1, "OS側物理ポートとコネクタを照合"),
         (
             "PDB1",
-            "PDB1 Rev 0.2 4分岐・放電制御・5 V 一式",
+            "PDB1 Rev 0.3 4分岐・放電制御・5 V 一式",
             1,
             "専用基板・実装品・W12/W13はelectronics/PDB1/bom.csv。電装設計を参照",
         ),

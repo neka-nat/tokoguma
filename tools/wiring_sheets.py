@@ -80,7 +80,7 @@ class Drawing:
         self.c.addOutlineEntry(title, str(self.number))
         self.rect(0, 0, 297, 210, WHITE)
         self.rect(12, 10, 2, 12, TEAL)
-        self.text(18, 12, "TOKOGUMA   /   PWR1  +  PDB1     REV 0.2", 3.1, TEAL)
+        self.text(18, 12, "TOKOGUMA   /   PWR1  +  PDB1     REV 0.3", 3.1, TEAL)
         self.text(18, 21.8, title, 6)
         self.text(242, 13, f"電装図   {self.number:02} / {PAGES:02}", 3.5, DIM)
         self.text(242, 21, "無通電の組立照合用", 3.5, RUST)
@@ -260,6 +260,14 @@ def middle(d):
                 d.dot(x, y, 1, DIM)
         d.text(x, 128, tag, 3.4, BLUE, center=True)
     d.text(94, 118, "5 V", 4.5, TEAL, center=True)
+    routes = {r.name: r for r in wiring.fixed()}
+    for name, lx, ly in (("W11", 81, 165), ("W16", 110, 75), ("W18", 78, 75)):
+        pts = [pos(x, y) for x, y, z in routes[name].points if pdb1.TOP < z < radiator.SPREADER]
+        d.c.saveState()
+        d.c.setDash(1.7, 1.0)
+        d.path(pts, BLUE, 0.65)
+        d.c.restoreState()
+        d.text(lx, ly, name, 3.4, BLUE, center=True)
     for n, leg in enumerate(pdb1.LEGS, 1):
         sx, sy = (1 if n <= 2 else -1), (1 if n in (1, 4) else -1)
         plus, minus, _ = pdb1.reservoir(n)
@@ -274,10 +282,12 @@ def middle(d):
             x, y = pos(*pdb1.channel(n, *pair[0]))
             d.rect(x-1.5, y-1.5, 3, 3, RUST)
             d.dot(*pos(*pdb1.channel(n, *pair[1])), 1.5, DIM)
-            d.text(x-(10 if j != 3 else 14.5)*sx, y+1.1, f"J{n}0{j}", 3.15, INK, center=True)
+            label_y = y + 1.1 + (3.3*sy if j == 2 else 0)
+            d.text(x-(10 if j != 3 else 14.5)*sx, label_y, f"J{n}0{j}", 3.15, INK, center=True)
         x, y = pos(*body.FEEDS[n])
         d.rect(x-3, y-5, 6, 10, AMBER, 0.6)
         d.text(x, y+1, f"{n}", 3.35, RUST, center=True)
+    d.text(16, 179, "青の破線は放熱板下の線束中心。電解コンデンサの上は空ける。", 3.2, BLUE)
     d.text(16, 185, "基板外側の橙は中継XT1～4。M側が上。", 3.2, DIM)
     heading(d, 186, 46, "端子の読み方")
     notes(d, 186, 54, [

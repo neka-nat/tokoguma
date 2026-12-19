@@ -70,6 +70,21 @@ uv run --locked python tools/export_pdb1.py
 
 各基板の `out/main/PWR1/` または `out/main/PDB1/` に検査結果と実装照合図ができます。回路図の変更時は出力されたPDFも確認して `electronics/` の該当基板のPDFを更新します。PDB1で生成されるGerberとドリルのZIPは裸基板の照合用です。部品調達、実装、書き込みや検査の指示は別に必要です。
 
+<a id="jlcpcb-export"></a>
+
+### JLCPCB用の実装データを生成する
+
+上の2つの検査に続き、KiCad 9.0のPythonモジュール `pcbnew` が使える環境で実行します。Linuxでは既定で `/usr/bin/python3` を使います。別環境では `--kicad-python` にそのPythonのパスを指定します。Gerberの読み取りと図形計算用の依存関係はuvが個別に用意します。
+
+```sh
+uv run --no-project tools/export_jlcpcb.py
+```
+
+- `out/JLCPCB/r03/index.html` で[見積条件と調達状況](main/parts.md#jlcpcb)を確認できます。基板ごとの3ファイルが入力用です。保管用の一括ZIP、回路図、実装図、調達表、検査値、SHA-256も出力します。実行してもメーカーへの送信は行いません。
+- BOMの `jlcpcb` と回路図・基板の `LCSC Part #` を照合します。CPLは表裏ともGerberと同じ絶対座標のmm表記です。部品の外形図の中心を使い、回転角を0°以上360°未満に変換します。銅箔GerberのX2属性を読み、1番端子の位置と面を照合します。挿入部品を含め、直付け線、測定点、取付穴を除きます。実装機のライブラリとの角度差はプレビューで確認してください。
+- KiCadの原本は保持します。PDB1のH9・H10は加工用の複製でØ13の非めっき内周に変換し、外形と非めっきドリルだけを差し替えます。両基板のシルク出力では標準フットプリントの線幅0.12、0.14 mmを0.15 mmにします。生成後に外形、穴、レジスト幅、パッド開口と印字の間隔、部品と基板端の距離、[SMD部品間隔表](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components)の該当組合せを検査します。表にない組合せの0.2 mmはプロジェクトの検査下限です。
+- [混載実装時の噴流はんだ付け](https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht)を想定し、表側のSMDと挿入部品の本体間隔、表裏でSMD本体とランドを囲む矩形から挿入部品のランド開口までを各2.5 mm以上とします。`review.json` の `print_mm` に面ごとの最小値と該当する部品を記録します。後付けの配線、取付穴、テストポイントは挿入部品の集計から除きます。治具の成立性やはんだ上がりは工場での確認が必要です。
+
 ## 公開資料を更新する
 
 以下の手順では標準出力先 `out/main/` を使います。

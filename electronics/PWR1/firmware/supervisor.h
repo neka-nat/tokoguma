@@ -1,4 +1,4 @@
-/* PWR1 r0.2 — prototype, no hardware qualification. */
+/* PWR1 r0.3 — prototype, no hardware qualification. */
 #ifndef TOKOGUMA_SUPERVISOR_H
 #define TOKOGUMA_SUPERVISOR_H
 

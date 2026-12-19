@@ -19,6 +19,7 @@ CAD入りの配布ZIPを使う場合は、展開後に `tokoguma/index.html` を
 | 目的 | 手順とデータ |
 |---|---|
 | 部材をそろえる | [調達方法](docs/main/parts.md) ・ [購入品](docs/main/purchases.csv) ・ [製作部品](docs/main/parts.csv) ・ [金属加工の寸法](docs/main/machining.csv) |
+| 基板の実装を依頼する | [JLCPCBでの指定と調達確認](docs/main/parts.md#jlcpcb) ・ [入稿ファイルの作り方](docs/development.md#jlcpcb-export) |
 | 3Dプリントする | [プレート番号・数量・造形方向](docs/main/printing.md) ・ [A1 mini用3MF](docs/main/tokoguma-a1-mini.3mf) ・ [スライス見積表](docs/main/a1-mini.csv) |
 | 胴体と脚を組む | [胴体の組み方](docs/main/frame.md) ・ [機体全体の組立手順](docs/main/assembly.md) ・ [脚の組立図 7枚](docs/main/leg-assembly.pdf) ・ [原寸照合図 14枚](docs/main/fit.pdf) |
 | 電装を確認する | [電源と回生](docs/main/power.md) ・ [電装図 8枚](docs/main/wiring.pdf) ・ [端子表](docs/main/terminations.csv) ・ [線材表](docs/main/wire_stock.csv) ・ [電池の仕様照会](docs/main/rfq.md) |
