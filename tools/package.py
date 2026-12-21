@@ -18,10 +18,6 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from bs4 import BeautifulSoup
-from markdown_it import MarkdownIt
-from pypdf import PdfReader
-
 ROOT = Path(__file__).resolve().parents[1]
 DOC = Path("docs/main")
 CAD = Path("out/main")
@@ -35,7 +31,7 @@ GUIDES = {
     DOC / "assembly.md": ("assembly", "全体の組立"),
     DOC / "power.md": ("power", "電源と回生"),
     DOC / "simulation.md": ("simulation", "回路シミュレーション"),
-    DOC / "rfq.md": ("battery", "電池"),
+    DOC / "battery.md": ("battery", "電池"),
     Path("electronics/PWR1/README.md"): ("pwr1", "PWR1"),
     Path("electronics/PDB1/README.md"): ("pdb1", "PDB1"),
     Path("docs/development.md"): ("development", "設計と再生成"),
@@ -58,7 +54,9 @@ BOARD_VIEWS = {
     "PWR1 各層図": "PWR1/layers.pdf",
     "PDB1 実装照合図": "PDB1/PDB1-assembly.html",
 }
-PAGES = {"fit": 14, "inspection": 6, "wiring": 8, "leg-assembly": 7, "battery-rfq": 2, "battery-rfq-en": 2}
+PAGES = {"fit": 14, "inspection": 6, "wiring": 8, "leg-assembly": 7}
+LOCAL_PATH = re.compile(rb"(?:/(?:home|Users|tmp)/|[A-Za-z]:[\\/]Users[\\/]|\.internal[/\\])")
+LOCAL_SUFFIXES = (".zip", ".log", ".pyc", ".kicad_prl", ".gcode", ".bak", "-bak", "~")
 
 
 def require(ok, label):
@@ -73,10 +71,31 @@ def sha(path):
 
 def schematic_pages(path):
     """KiCad can change PDF creation metadata without changing the drawing."""
+    from pypdf import PdfReader
+
     return [
         (tuple(page.mediabox), page.rotation, hashlib.sha256(page.get_contents().get_data()).digest())
         for page in PdfReader(path).pages
     ]
+
+
+def public_path(name):
+    """Reject private directories and local editing files, even if listed explicitly."""
+    path = Path(name)
+    return (
+        bool(path.parts)
+        and not path.is_absolute()
+        and path.as_posix() == name
+        and "\\" not in name
+        and ":" not in name
+        and (path.parts[0].casefold() != "out" or path.is_relative_to(CAD))
+        and all(
+            not p.startswith((".", "~")) and not p.casefold().endswith("-backups") and p != "__pycache__"
+            for p in path.parts[:-1]
+        )
+        and (not path.name.startswith((".", "~")) or path.name in {".gitignore", ".gitattributes", ".python-version"})
+        and not name.casefold().endswith(LOCAL_SUFFIXES)
+    )
 
 
 def inventory(*, source_only=False):
@@ -85,28 +104,20 @@ def inventory(*, source_only=False):
     for line in (ROOT / "tools/public-files.txt").read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
+        require(public_path(line) and line.casefold() not in seen, line)
+        seen.add(line.casefold())
         path = Path(line)
         if source_only and path.is_relative_to(CAD):
             continue
         source = ROOT / path
-        require(
-            not path.is_absolute()
-            and path.as_posix() == line
-            and "\\" not in line
-            and not set(path.parts) & {".internal", ".git", ".venv", "..", "__pycache__"}
-            and source.is_file()
-            and source.resolve() == source
-            and source.is_relative_to(ROOT)
-            and path.suffix.lower() not in {".zip", ".log", ".pyc", ".kicad_prl", ".gcode", ".bak"}
-            and line.casefold() not in seen,
-            line,
-        )
-        seen.add(line.casefold())
+        require(source.is_file() and source.resolve() == source and source.is_relative_to(ROOT), line)
         yield path
 
 
 def validate():
     """Check the current outputs, including reports that are never copied to the ZIP."""
+    from pypdf import PdfReader
+
     cad = ROOT / CAD
     docs = ROOT / DOC
     audit = json.loads((cad / "audit.json").read_text())
@@ -203,25 +214,28 @@ def check_cad_files(files, audit):
 
 
 def check_inventory(files):
+    from pypdf import PdfReader
+
     require(set(GUIDES) == {p for p in files if p.suffix == ".md"}, "guide inventory")
     for name in ["LICENSE", "LICENSES/CERN-OHL-P-2.0.txt", "LICENSES/MIT.txt", "LICENSES/CC-BY-4.0.txt"]:
         require(Path(name) in files, name)
     for path in files:
         if path.suffix == ".3mf":
             with ZipFile(ROOT / path) as archive:
-                for item in archive.namelist():
-                    require(not item.lower().endswith(".gcode"), item)
-                    if item.endswith((".config", ".xml", ".model")):
-                        require(
-                            not re.search(rb"(?:/home/|/Users/|[A-Za-z]:\\Users\\)", archive.read(item)), item
-                        )
-        if path.suffix in (".md", ".html", ".csv", ".kicad_pro", ".kicad_sch", ".kicad_pcb"):
-            require(
-                not re.search(
-                    rb"(?:/home/|/Users/|[A-Za-z]:\\Users\\|/tmp/|\.internal/)", (ROOT / path).read_bytes()
-                ),
-                path,
-            )
+                for item in archive.infolist():
+                    name = item.filename.removesuffix("/")
+                    # The Open Packaging Conventions root relationships file is part of 3MF.
+                    require(name == "_rels/.rels" or public_path(name), name)
+                    if name.lower().endswith((".config", ".xml", ".model", ".rels")):
+                        require(not LOCAL_PATH.search(archive.read(item)), name)
+        elif path.suffix == ".pdf":
+            pdf = PdfReader(ROOT / path)
+            require(not pdf.attachments, path)
+            require(not LOCAL_PATH.search(str(pdf.metadata).encode()), path)
+        elif path.name not in {".gitignore", ".gitattributes"} and path.suffix not in {
+            ".glb", ".png", ".stl", ".step", ".dxf"
+        }:
+            require(not LOCAL_PATH.search((ROOT / path).read_bytes()), path)
 
 
 MIME = {
@@ -343,6 +357,10 @@ def resolve(origin, url):
 
 def manual(root, files, *, standalone):
     """Compose the guide without rewriting a single source file in the distribution."""
+    from bs4 import BeautifulSoup
+    from markdown_it import MarkdownIt
+    from pypdf import PdfReader
+
     source = (root / SHELL).read_text(encoding="utf-8")
     soup = BeautifulSoup(source, "html.parser")
     assets = {}

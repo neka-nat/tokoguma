@@ -668,7 +668,8 @@ def export(out):
         tmp = Path(work)
         # Protect the authoritative project from .prl churn and plugin defaults.
         src = tmp / "source"
-        shutil.copytree(SOURCE, src, ignore=shutil.ignore_patterns("*.kicad_prl", "*-backups", "~*"))
+        shutil.copytree(SOURCE, src, ignore=shutil.ignore_patterns(
+            ".history", "*-backups", "*.kicad_prl", "*.kicad_*-bak", "~*"))
         archive, vias = run_checks(src, tmp)
         for p in tmp.iterdir():
             if p.is_file() and p.name not in BARE:

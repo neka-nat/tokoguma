@@ -59,14 +59,14 @@ def purchases():
             "pack",
             (
                 f"{battery.MODEL} 10S1P {battery.AH:g} Ah {battery.LISTED_A} A "
-                f"{battery.LISTED_SIZE}仕様で保護付き完成品を照会"
+                f"{battery.LISTED_SIZE}仕様の保護付き完成品候補"
             ),
             1,
             f"発注保留。{battery.LIMIT_SIZE}以内。BMS・主ヒューズFMAIN（0463020.ER 20 A候補）・出力停止機能を含む。メーカーで保護協調を確認",
         ),
         (
             "charger", "パックメーカー指定10S Li-ion CC/CV充電器", 1,
-            f"上限{battery.FULL_V:.1f} V・{battery.CHARGE_A} Aで照会。機体から外して扱う。機上充電回路なし",
+            f"上限{battery.FULL_V:.1f} V・{battery.CHARGE_A} Aを想定。機体から外して扱う。機上充電回路なし",
         ),
         ("belt", "幅18×厚1.5 長さ調整ベルト＋バックル", 2, "電池とトレーを床下で支持。緩み・摩耗・片側脱落はダミーで評価"),
         ("edge", "18×50×1 側面保護パッド", 4, "電池に合わせて調整"),

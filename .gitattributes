@@ -1,5 +1,11 @@
 /.internal export-ignore
 /out export-ignore
+.history export-ignore
+*.kicad_prl export-ignore
+*.kicad_sch-bak export-ignore
+*.kicad_pcb-bak export-ignore
+*-backups export-ignore
+~* export-ignore
 
 # Keep exported documents and print projects byte-for-byte intact.
 *.pdf binary

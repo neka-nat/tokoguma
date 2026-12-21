@@ -79,18 +79,18 @@ loss:'回生でBLOCKが48 Vに保たれ、電池出力が開放された想定�
 enable:'K1開放。D1・D2のクランプ作用、BMSの電流制限、DC-DCコンバータの制御を除いた要求波形です。45 VはD1のスタンドオフ、50 Vはデータシートの降伏電圧下限（5 mA）。実装時の電圧や許容電流は別途評価が必要です。'
 }
 const status={LOST_AFTER_READY:'準備完了後に開放',MODEL_ONLY:'モデル値',STOP_60V:'60 V到達',OVER_55V:'55 V超過',FALSE_READY:'誤って準備完了',TRIP:'監視停止',MISSED:'遮断を検出せず',CLEAR_LOW:'CLEAR_N低下',D1_RANGE:'D1降伏域の検討',ABOVE_45V:'45 V超過'}
-const faults={'':'故障なし',rd_open:'RD断線',extra_open:'追加1の放電抵抗経路が断線（電解あり）',kfe_lost:'KFEの2組目は引出し線が断線',hfe_lost:'HFEの2組目は引出し線が断線',hfe_open:'HFEの放電抵抗1本断線',stub_open:'追加配線1本が外れた状態',
+const faults={'':'故障なし',rd_open:'RD断線',
 k2_left:'K2の1極目が開放',k2_right:'K2の2極目が開放',rs2_short:'RS2短絡',rs2_open:'RS2断線',
 load_open:'Q12不導通',load_short:'Q12短絡',leg_open:'R98断線',leg_short:'R98短絡',
 fb_low:'電流信号Low固定',fb_high:'電流信号High固定',fb_open:'R94断線',k2_open:'K2不導通',k3_open:'K3不導通',k2_open_k3_stuck:'K2不導通＋K3溶着',f7_open:'F7断線',short:'BUS短絡'}
 const trip={2:'供給電圧',4:'過電流',6:'ラッチ',10:'予備充電600 ms',11:'電圧差・駆動電圧',12:'上昇不足',13:'補助100 ms',15:'電圧差の変化',16:'K2電流の確認',17:'試験負荷の応答'}
 const plots={
 regen:[
- ['電源電圧','V',['v(kfe)','KFE'],['v(bus)','PDB1'],['v(main)','PWR1'],['v(haa)','HAA'],['v(endpad)','HAA追加容量内部'],['v(hfe)','HFE'],['v(extra)','追加1'],['v(spare)','追加2'],['v(hip)','追加3'],['v(kfe2)','追加3 KFE'],['v(hfe2)','追加4 HFE'],['v(x4.store)','PDB1電解内部']],
- ['回生・放電電流','A',['i(vregen)','回生合計'],['i(l.x4.lrd)','RD4'],['i(lfeed4)','脚の給電線'],['i(vpack)','電池'],['i(l.xextra.lrd)','追加1'],['i(l.xspare.lrd)','追加2'],['i(l.xhip.lrd)','追加3'],['i(l.xkfe2.lrd)','追加3 KFE'],['i(l.xhfe2.lrd)','追加4 HFE']],
- ['ゲートとバイアス','V',['v(x4.gate)','ゲート'],['v(x4.bias)','バイアス'],['v(xextra.gate)','追加1'],['v(xspare.gate)','追加2'],['v(xhip.gate)','追加3'],['v(xextra.bias)','追加1バイアス'],['v(xspare.bias)','追加2バイアス'],['v(xhip.bias)','追加3バイアス'],['v(xkfe2.gate)','追加3 KFE'],['v(xhfe2.gate)','追加4 HFE'],['v(xkfe2.bias)','追加3バイアス'],['v(xhfe2.bias)','追加4バイアス']],
- ['モーター配線','A',['i(lmotor)','KFEから給電側'],['i(lpad)','HAA追加容量'],['i(lmotorhaa)','HAAからPDB1'],['i(lmotorhfe)','HFEからHAA'],['i(lstub)','追加1へ（共通線では合計）'],['i(lstub2)','追加2へ'],['i(lstub3)','追加3へ'],['i(lstub4)','追加4へ']],
- ['電解コンデンサ電流','A',['i(l.x4.lcap)','PDB1'],['i(l.xextra.lcap)','追加1'],['i(l.xspare.lcap)','追加2'],['i(l.xhip.lcap)','追加3'],['i(l.xkfe2.lcap)','追加3 KFE'],['i(l.xhfe2.lcap)','追加4 HFE']]],
+ ['電源電圧','V',['v(kfe)','KFE'],['v(bus)','PDB1'],['v(main)','PWR1'],['v(haa)','HAA'],['v(hfe)','HFE']],
+ ['回生・放電電流','A',['i(vregen)','回生合計'],['i(l.x4.lrd)','RD4'],['i(lfeed4)','脚の給電線'],['i(vpack)','電池']],
+ ['ゲートとバイアス','V',['v(x4.gate)','ゲート'],['v(x4.bias)','バイアス']],
+ ['モーター配線','A',['i(lmotor)','KFEから給電側'],['i(lmotorhaa)','HAAからPDB1'],['i(lmotorhfe)','HFEからHAA']],
+ ['電解コンデンサ電流','A',['i(l.x4.lcap)','PDB1']]],
 charge:[
  ['電源電圧','V',['v(vb)','VB'],['v(mid)','MID'],['v(bus)','BUS'],['v(link2b)','K2中点']],
  ['電流','A',['i(vmeter)','RS1'],['adc_A','RS1のADC換算'],['i(vf7)','F7'],['i(vk2)','K2出力'],['i(vs2)','RS2'],['i(vtest)','試験負荷']],
@@ -105,7 +105,7 @@ loss:[['PACK・解除線','V',['v(pack)','PACK'],['v(clear_n)','CLEAR_N']],['監
 enable:[['電圧','V',['v(src)','電源'],['v(pack)','PACK'],['v(block)','BLOCK']],['入力電流','A',['i(lw10)','W10'],['i(lw12)','F5']]]
 }
 const cols={
-regen:[['max_V','全端子最大 V'],['kfe_V','KFE V'],['haa_V','HAA V'],['pad_A','HAA追加容量 A'],['pad_V_us','HAA追加容量 V/µs'],['pad_A2s','HAA追加容量 A²s'],['pad_k0_V2_us','HAAのk₀ V²/µs'],['hfe_V','HFE V'],['bus_V','PDB1 V'],['rd_A','RD4 A'],['limit_ms','到達 ms'],['switches','オン回数'],['min_period_us','最短周期 µs'],['fuse_peak_A','分岐最大 A'],['fuse_A2s','分岐 A²s'],['input_J','回生 J'],['rd_J','RD4 J'],['cap_loss_J','電解損失 J'],['mos_J','MOS損失 J'],['line_A','KFE配線 A'],['harness_A','給電配線最大 A'],['tap_A','同じ軸の分岐合計最大 A'],['extra_J','追加1 J'],['spare_J','追加2 J'],['hip_J','追加3 J'],['kfe2_J','追加3 KFE J'],['hfe2_J','追加4 HFE J'],['all_rd_J','全RD J'],['extra_each_J','追加1の抵抗1本 J'],['spare_each_J','追加2の抵抗1本 J'],['kfe2_each_J','追加3の抵抗1本 J'],['hfe2_each_J','追加4の抵抗1本 J'],['extra_each_peak_W','追加1の抵抗1本の最大 W'],['spare_each_peak_W','追加2の抵抗1本の最大 W'],['kfe2_each_peak_W','追加3の抵抗1本の最大 W'],['hfe2_each_peak_W','追加4の抵抗1本の最大 W'],['extra_A','追加RD A'],['stub_A','追加配線最大 A'],['stub_A2s','追加配線 A²s'],['extra_mos_J','追加MOS最大損失 J'],['extra_cap_A2s','追加電解の組全体 最大 A²s'],['min_after_V','オン後PDB1最低 V'],['min_store_V','オン後電解内部最低 V'],['supply_peak_A','回生後の電池 A'],['tail_A','末尾のRD4 A']],
+regen:[['max_V','全端子最大 V'],['kfe_V','KFE V'],['haa_V','HAA V'],['hfe_V','HFE V'],['bus_V','PDB1 V'],['rd_A','RD4 A'],['limit_ms','到達 ms'],['switches','オン回数'],['min_period_us','最短周期 µs'],['fuse_peak_A','分岐最大 A'],['fuse_A2s','分岐 A²s'],['input_J','回生 J'],['rd_J','RD4 J'],['cap_loss_J','電解損失 J'],['mos_J','MOS損失 J'],['line_A','KFE配線 A'],['harness_A','給電配線最大 A'],['all_rd_J','全RD J'],['min_after_V','オン後PDB1最低 V'],['min_store_V','オン後電解内部最低 V'],['supply_peak_A','回生後の電池 A'],['tail_A','末尾のRD4 A']],
 charge:[['k2_ms','K2指令 ms'],['release_ms','K3解除 ms'],['u17_ms','RUN解除 ms'],['u17_delay_us','中点検出遅れ µs'],['rdy_cut_ms','RDY遮断 ms'],['trip_ms','U9停止 ms'],['guard_peak_V','U17＋最大 V'],['mask_margin_V','重複時の最小差 V'],['rdy_ms','RDY ms'],['probe_end_ms','試験終了 ms'],['pi_ms','Pi準備完了 ms'],['pi_drop_ms','Pi取消 ms'],['poll_false','誤判定数'],['poll_count','位相数'],['poll_max_ms','開放中の準備完了最長 ms'],['poll_censored','観測終了時に継続中'],['peak_A','入力 A'],['w11_J','W11 J'],['f7_A2s','F7 A²s'],['gap_rise_counts','解除前後の変化（カウント）'],['gap_close_counts','投入時の減少（カウント）'],['min_vb_V','最低VB V'],['k2_peak_A','K2 A'],['k2_gap_V','K2閉成直前の差 V'],['probes','試験回数'],['rechecks','PB3再確認回数'],['vetoes','再確認で停止した回数'],['proof_A','確認時RS2最低 A'],['proof_V','確認時PB3最低 V'],['proof_filter_V','フィルター後最低 V'],['load_min_counts','RS1変化最小（カウント）'],['load_max_counts','RS1変化最大（カウント）'],['test_A','負荷最大 A'],['test_J','試験負荷 J'],['rs2_J','RS2損失 J'],['r99_W','R99最大 W']],
 loss:[['min_pack_V','PACK最小 V'],['clear_ms','検出 ms'],['low_ms','Low幅 ms'],['hold_mA','境界 mA']],
 enable:[['open_peak_V','PACK要求 V'],['peak_A','入力 A'],['f5_A','F5 A'],['f6_A','F6 A'],['main_A2s','入力 A²s'],['f5_A2s','F5 A²s'],['f6_A2s','F6 A²s']]
@@ -114,20 +114,16 @@ const fmt=(v,n=3)=>v==null?'—':Number(Number(v).toFixed(n)).toString()
 function params(r){
  switch(group){
  case 'regen':return [
- r.haa_uf?'HAA追加 '+r.haa_uf+' µF・'+r.haa_nh+' nH・'+fmt(r.haa_esr*1000)+' mΩ':'',
- r.extra?'比較案・未実装　'+({bus:'PDB1に1組',kfe:'KFEに1組',pair:'KFEに独立2組',shared:'KFEに共通線で2組',spread:'KFEに2組＋HAAに1組',split:'KFEに1組＋HFEに1組',twin:'KFE・HFEに各2組'})[r.extra]:'',
- r.secondary_low?'各軸の2組目だけオフしきい値が低い側':'',
- r.stub_mm?'分岐長 '+r.stub_mm+' mm':'',
- r.extra?(r.extra_parallel>1?'追加電解'+r.extra_parallel+'本並列・1組合計 ':'追加電解各 ')+fmt((r.extra_mf||r.cap)*1000)+' µF・'+fmt((r.extra_esr||r.esr)*1000)+' mΩ':'',
- r.parallel_rd?'追加抵抗 '+fmt(r.parallel_rd,4)+' Ω×'+r.rd_count+'並列':'', r.extra?'追加バイアス給電 '+fmt(r.extra_feed)+' Ω':'', r.cut?r.cut+'開放':'', r.peak_node?'最大電圧 '+r.peak_node:'',
+
+ r.cut?r.cut+'開放':'', r.peak_node?'最大電圧 '+r.peak_node:'',
  ({lumped:'KFE集中・配線一括',all:'3軸均等'})[r.injection]||r.injection.toUpperCase()+'に集中',
  r.source_ohm?'逆流しない電源 '+r.initial+' V・'+r.source_ohm+' Ω':'',
- r.branches===0?'XT開放':r.branches===1?'XT4のみ接続':'4組接続',r.banks?'PWR1電解 '+r.banks+' 本':'',r.fault==='leg_open'?'KFEの放電抵抗1本断線':faults[r.fault||''],r.initial+' V開始',fmt(r.joules)+' J換算',fmt(r.joules*1000/r.ms,1)+' W設定',fmt(r.ms,5)+' ms',r.edge_us+' µs立上り',(r.parallel_rd?'PDB1 ':'')+r.rd+' Ω',r.cap+' mF',fmt(r.esr*1000)+' mΩ',r.motor_uf+' µFモーター側',r.bias_uf+' µFバイアス',r.loop_uh_m+' µH/m',r.c_filter_pf+' pF',r.corner||'標準分圧',r.vendor?'TIモデル':'近似比較器']
+ r.branches===0?'XT開放':r.branches===1?'XT4のみ接続':'4組接続',r.banks?'PWR1電解 '+r.banks+' 本':'',faults[r.fault||''],r.initial+' V開始',fmt(r.joules)+' J換算',fmt(r.joules*1000/r.ms,1)+' W設定',fmt(r.ms,5)+' ms',r.edge_us+' µs立上り',r.rd+' Ω',r.cap+' mF',fmt(r.esr*1000)+' mΩ',r.motor_uf+' µFモーター側',r.bias_uf+' µFバイアス',r.loop_uh_m+' µH/m',r.c_filter_pf+' pF',r.corner||'標準分圧',r.vendor?'TIモデル':'近似比較器']
  case 'charge':return [r.bounce_us?'K2瞬断 '+r.bounce_us+' µs':r.late_open_ms==null?faults[r.fault||'']:{both:'K2両極を開放',left:'K2先段を開放',right:'K2後段を開放'}[r.late_pole],
  r.guard?'U17有効':'比較用にU17出力を切離し','C51 '+fmt(r.guard_nf)+' nF','CLEAR_N '+r.clear_pf+' pF','R85 '+fmt(r.link_k)+' kΩ',r.link_ua?'中点流入 '+r.link_ua+' µA':'','U14入力あたり '+r.input_ua+' µA','RUNからRDY遮断 '+r.feedback_us+' µs',r.guard_corner?'U17 '+(r.guard_corner<0?'検出が遅い側':'検出が早い側'):'',
- r.case.startsWith('alt_')?'不採用の比較案':'',r.case.startsWith('cap470_w11_')||r.case.startsWith('bound_w11_')||r.case.startsWith('bound_low_')||/^cap_twin_(slow|peak|load_\d+_4\.3)_/.test(r.case)?'W11の比較条件':'',r.connected+'脚接続',r.volts+' V',fmt(r.total_mf)+' mF合計',
- r.local?'各脚に追加 '+r.local+'組・'+(r.case.startsWith('cap_pair_')?'平均':'各')+fmt(r.local_mf*1000)+' µF、給電 '+fmt(r.extra_feed)+' Ω':'',r.late_open_ms!=null?'解除指令から '+fmt(r.late_open_ms,6)+' ms後にK2開放':'',
- r.parallel_load?'470 Ωを2本直列、4並列':'30 Ωを8本直列', 'C50 '+r.filter_nf+' nF'+(r.filter_nf===2.2?'（公称）':[2.09,2.31].includes(r.filter_nf)?'（公差）':'（比較案）'),r.notch_us?'U14外乱 −1 mV・'+r.notch_us+' µs':'',r.pickup+' ms動作遅れ',r.sense_corner?'電流判定 '+(r.sense_corner>0?'下限を通りやすい側':'下限を通りにくい側'):'',
+ r.connected+'脚接続',r.volts+' V',fmt(r.total_mf)+' mF合計',
+ r.late_open_ms!=null?'解除指令から '+fmt(r.late_open_ms,6)+' ms後にK2開放':'',
+ '30 Ωを8本直列', 'C50 '+r.filter_nf+' nF'+(r.filter_nf===2.2?'（公称）':[2.09,2.31].includes(r.filter_nf)?'（公差）':'（比較案）'),r.notch_us?'U14外乱 −1 mV・'+r.notch_us+' µs':'',r.pickup+' ms動作遅れ',r.sense_corner?'電流判定 '+(r.sense_corner>0?'下限を通りやすい側':'下限を通りにくい側'):'',
  r.current_error?'試験時RS1補正 '+r.current_error+'カウント':'',r.motor_w?'起動負荷 '+r.motor_w+' W':'負荷 '+r.motor_a+' A',r.source_ohm+' Ω電源','W11 '+fmt(r.w11)+' Ω','R11〜14 各'+r.bleed/1000+' kΩ',r.assist_ohm+' Ω補助付加',r.release+' ms釈放遅れ',r.contact_ohm*1000+' mΩ接点対','Q6・Q10の出力容量 各'+r.coss_pf+' pF',r.backfeed_ma?r.backfeed_ma+' mA外部給電':'','BUS補正 '+r.adc_error+'カウント',trip[r.fault_code]||'',r.trip_ms!=null&&r.fault_code?'停止理由 '+r.fault_code:'']
  case 'loss':return [r.total_uf+' µF',r.leak_ma+' mA給電',r.open_ms+' ms開放','R84 '+r.bleed/1000+' kΩ']
  default:return [r.rise_us+' µs立上り',r.source_ohm+' Ω電源',r.loop_uh+' µH',r.control_uf+' µF制御',r.aux_uf+' µF補助',r.body_drop+' V順降下']
@@ -144,23 +140,15 @@ function hint(r){
  if(r.status==='LOST_AFTER_READY')return 'Piが準備完了を判定してから接点が開きました。起動時の試験では、運転中の導通を保証できません。'
  if(r.status==='FALSE_READY')return 'K2開放中にPiが準備完了と判定。'+(r.pi_drop_ms!=null?'Piが準備完了を返してから取り消すまで '+fmt(r.pi_drop_ms-r.pi_ms)+' ms。':'観測終了まで準備完了が続きました。')+' 「接点・判定」で試験終了後の挙動を確認してください。'
  if(r.status==='STOP_60V')return '最初に60 Vへ達した時点で集計を終了。表示した電流とエネルギーはそこまでの値です。'
- if(r.extra==='twin')return (r.status==='OVER_55V'?'55 Vを超えます。':'')+'追加1と3はKFE、追加2と4はHFE。各軸に別々の引出し線と検出回路を置く比較です。'+(r.secondary_low?'各軸の2組目のしきい値を下げ、放電の偏りを比較します。':'各軸の2組は同じ回路定数です。')+' 電流の分担、発熱、パルス耐量は未確認です。'
- if(r.haa_uf){
-  const cap=r.pad_over_b32522_slope||r.pad_over_b32522_k0?'TDKの比較値を超えます。':r.pad_over_mks2_slope?'MKS 2の10 V/µsを超えます。':''
-  const broken=r.fault==='leg_open'?'KFE':r.fault==='hfe_open'?'HFE':''
-  return (r.status==='OVER_55V'?'55 Vを超えます。':'')+(broken?broken+'の放電抵抗が1本断線。':'')+cap+' HAAの内部電圧の変化率とパルス全体のk₀をTDK B32522C1225K000の50 V/µs、10,000 V²/µsと比較。端子電圧の判定とは別です。配線・抵抗のパルス許容値と放熱は未確認です。'
- }
- if(r.extra==='pair'&&r.parallel_rd)return (r.status==='OVER_55V'?'55 Vを超えます。':'')+'W3開放。膝に放電回路を2組置き、別々の引出し線で5 msの集中回生を比較します。'
- if(r.parallel_rd&&['leg_open','hfe_open'].includes(r.fault))return (r.status==='OVER_55V'?'55 Vを超えます。':'')+(r.fault==='leg_open'?'KFE':'HFE')+'側に残る抵抗'+(r.rd_count-1)+'本で放電します。電圧と1本あたりのエネルギーを通常時と比較してください。'
+
  if(r.status==='OVER_55V')return '設計目標55 Vを超えます。基板とモーター端の電圧差に注意してください。'
- if(r.extra==='split')return '追加1はKFE、追加2はHFEに置きます。分岐ごとに電流を確認してください。比較案の部品は現行のPDB1に含めません。'
- if(r.extra)return '追加放電回路の比較案です。電圧に加えて配線のピーク電流と各抵抗のエネルギーを確認してください。現行のPDB1には追加していません。'
+
  if(r.case.startsWith('tail_'))return '最初のオン付近で回生を終了。基板端子と電解コンデンサ内部の電圧を分けて表示します。末尾の電流は最後の100 µsの最大絶対値です。'
  if(r.case.startsWith('filter_'))return '220 pFと2.2 nFで、オン回数と電解コンデンサの損失を比較します。MOS損失は簡略化した素子の概算です。'
  if(r.case==='four5')return '4組で回生を分担する例です。分岐ヒューズを流れる電流のピークと積分も確認してください。'
  if(r.case.startsWith('release_'))return '放電終了が低めになる条件。オン後の最低電圧は '+fmt(r.min_after_V)+' Vです。'
  if(r.fault==='leg_short'&&r.status!=='TRIP')return 'R98短絡でも試験は通過します。R99の瞬時電力を確認してください。単一抵抗の故障をすべて検出できる構成ではありません。'
- if(r.parallel_load&&r.fault==='leg_open'&&r.status!=='TRIP')return '残り3本の経路に試験電流が流れ、R98の断線は検出できません。'
+
  if(r.case.startsWith('standby')&&r.status!=='TRIP')return 'RS02の待機時の記載から設定した感度比較です。実際の起動ピーク、電圧依存性、モーターの容量は未確認です。'
  if(r.status==='TRIP')return '監視が停止を指令しました。判定理由は'+(trip[r.fault_code]||r.fault_code)+'です。実際の接点の開放時間は含みません。'
  if(group==='charge')return '試験負荷を3回指令し、K2に流れた電流と入力電流の増加を確認します。接点の機械的な位置や、試験後の導通は保証できません。'
@@ -170,9 +158,9 @@ function hint(r){
 }
 const colors=['#00766a','#bb4319','#3657a7','#8c4897','#945d04','#006ca1','#99164a','#40464e','#678419','#915446','#524dde','#367372','#a32e61']
 const examples={
- regen:{xt5:'現行・5 ms',width_fast_5:'急峻な回生',pair_fast:'KFEに2組','twin_kfe_1_32.5_all_W1_0':'各軸2組・膝の1組断線',twin_skew_kfe_ok_42:'膝の分担の偏り',axis_upstream_cut:'W3開放',spread_hfe_W2:'3組・W2開放',work_cut_250:'250 W・W3開放',split_all_W1_0:'HFEとKFE・0 V開始',split_bias_492_737:'バイアス容量＋10 %',split_pair_470:'追加電解2本並列',split_220_all_W1_0:'220 µF×4・3軸同時',split_220_kfe_W3_42:'膝側・抵抗2本',split_220_fault_500:'抵抗1本断線・500 W',split_220_fault_700:'抵抗1本断線・700 W',split_220_bias:'バイアス0.8 µF',split_quad_standard_feed:'10 Ω×4・給電3 kΩ',split_quad_all_W1_0:'10 Ω×4・給電変更',split_quad_fault_kfe_W3_42:'10 Ω×4・1本断線',split_quad_open:'膝側の放電経路断線',split_quad_fault_all_W1_0:'10 Ω×4・3軸同時・1本断線',split_mpt_all_W1_0:'8.2 Ω×4・3軸同時',split_mpt_lost_kfe_all_W1_0:'8.2 Ω×4・1本断線',split_mpt_five_hfe_1u_0:'HFE抵抗1本断線・端子1 µF',split_mpt_stress:'8.2 Ω×4・1軸に集中',split_mpt_esr_hfe_0:'低ESR・HFE抵抗1本断線',split_pad_hfe_0_10:'同条件・HAAに追加容量','split_edge_0.1':'0.1 µsで立上り','split_edge_1.98_5_40_0':'HAAの電圧変化率','split_edge_2.42_5_40_0':'追加配線の電流','split_route_hfe_1_6.5_all_W2_0':'W2開放・HFE抵抗1本断線','split_route_kfe_1_6.5_kfe_W3_42':'W3開放・膝側1本断線',split_terminal_all_1:'端子容量1 µF',split_stress:'1軸に集中'},
+ regen:{xt5:'5 ms回生',xt10:'10 ms回生',four5:'4組接続',width_fast_5:'急峻な回生',work_kfe_250:'膝250 W',work_cut_250:'250 W・W3開放',work_cut_700:'700 W・W3開放',rd_open:'放電抵抗の断線',filter_90_2200:'2.2 nFの波形'},
  charge:{nominal:'通常起動',return_55:'外部給電と不導通',return_55_healthy:'外部給電・正常',weld_0:'K3溶着＋K2不導通',test_load_open_4:'試験負荷断線',test_leg_short_4:'R98短絡',pickup_23:'突入とADC', 'edge_2.2_300':'再確認で検出','edge_2.2_2':'中点電圧で検出',end_edge_2:'試験末尾・両極開放',bypass_end_edge_2:'同条件・U17切離し',end_load_216_5:'216 mA負荷',
- mid_left_1321:'片極・試験中',mid_left_1337:'片極・試験後','feed_-1_75':'外部給電と検出誤差',mid_leak_39_300:'300 µA流入',mid_leak_39_330:'330 µA流入','mid_bounce_2.2_5':'5 µs瞬断','mid_bounce_2.2_10':'10 µs瞬断',mid_after_1373:'準備完了後の開放',mid_delay_100_125:'Pi判定125 µs前',cap470_42_25:'470 µF並列・起動',cap470_42_26:'470 µF並列・時間超過',cap220_42_25:'220 µF×4・起動',cap220_42_26:'220 µF×4・時間超過',cap_quad_42_25:'給電変更・25 mF',cap_quad_42_26:'給電変更・26 mF',cap_mpt_42_23:'220 µF×5・23 mF',cap_mpt_42_24:'220 µF×5・24 mF',cap_pad_42_23:'HAAに追加・23 mF',cap_pad_42_24:'HAAに追加・24 mF',pi_load_670_5:'Piの取消まで','load_edge_670_2.31_10':'670 mA負荷','notch_2.09_2':'外乱で誤停止',standby_32_20_984:'12台の待機負荷',bound_42_26:'追加前26 mF',bound_42_27:'追加前27 mF'},
+ mid_left_1321:'片極・試験中',mid_left_1337:'片極・試験後','feed_-1_75':'外部給電と検出誤差',mid_leak_39_300:'300 µA流入',mid_leak_39_330:'330 µA流入','mid_bounce_2.2_5':'5 µs瞬断','mid_bounce_2.2_10':'10 µs瞬断',mid_after_1373:'準備完了後の開放',mid_delay_100_125:'Pi判定125 µs前',pi_load_670_5:'Piの取消まで','load_edge_670_2.31_10':'670 mA負荷','notch_2.09_2':'外乱で誤停止',standby_32_20_0:'12台の待機負荷'},
  loss:{loss_10_3:'3 mA流入',long:'長い遮断'},enable:{start_stiff_1:'急な投入',start_large_1000:'遅い投入'}
 }
 const defaults={regen:'xt5',charge:'k2_32_32',loss:'loss_10_3',enable:'start_stiff_1'}
@@ -258,7 +246,7 @@ function prepare(){
   signals.push({k,label,box,t:channel.ms,y,color:colors[i],step:channel===w.logic||selection[1]==='0/1'})
  })
  $('guard').hidden=!w.logic||r.release_ms==null||(r.late_open_ms==null&&!r.bounce_us&&r.u17_ms==null&&!r.fault?.startsWith('k2_open'))
- $('rise').hidden=$('fall').hidden=!r.haa_uf
+ $('rise').hidden=$('fall').hidden=group!=='regen'
  $('last').hidden=!w.logic||!w.logic.probe.includes(1)
  if(w.logic)$('last').textContent=focusPoint()[1]+'を拡大'
  time0=w.ms[0];time1=w.ms.at(-1)
@@ -270,7 +258,7 @@ function pulseEdge(start){
  const edge=start?0:r.ms
  lo=Math.max(time0,edge-.002)
  hi=Math.min(time1,edge+(r.edge_us+5)*.001)
- const key=start?'i(lpad)':'v(haa)'
+ const key=start?'i(lmotor)':'v(kfe)'
  let peak=0
  for(let i=0;i<w.ms.length;i++){
   if(w.ms[i]<lo||w.ms[i]>hi)continue

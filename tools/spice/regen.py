@@ -17,12 +17,6 @@ from .engine import Deck, edges, truncate
 MASS_KG = 12.4711  # zero payload in analysis/tripod.csv, rounded to 0.1 g
 PULSE_J = power.pulse_j(MASS_KG)
 START = 100e-6
-# Single-pulse comparisons for 2.2 uF / 100 V film capacitors. See the
-# manufacturer tables and cooling assumption in simulation.md#sim-pad.
-MKS2_SLOPE = 10
-B32522_SLOPE = 50
-B32522_K0 = 10000
-
 # One volt on these behavioral control nodes means "asserted".
 MODELS = """
 .model sw_cmp sw(ron=1 roff=1e10 vt=0 vh=7m)
@@ -56,19 +50,6 @@ class Regen:
     branches: int = 0  # 0 = XT open, 1 = only the local pair, 4 = four intact feeds
     banks: int | None = None  # F1..4 intact on PWR1, even when downstream XTs are open
     source_ohm: float | None = None  # optional one-way supply on PWR1 main
-    extra: str = ""  # bus/kfe, pair/shared at KFE, split or twin at KFE and HFE
-    stub_mm: float = 0
-    extra_mf: float | None = None
-    extra_esr: float | None = None
-    extra_parallel: int = 1  # extra_mf, extra_esr already describe the combined bank
-    # Matched parallel elements on each extra board. PDB1's dump and
-    # supply remain independent. extra_feed includes both bias resistors.
-    # With twin, each axis has its own two complete discharge circuits.
-    # Optionally change the second comparator on each axis to the low corner.
-    secondary_low: bool = False
-    parallel_rd: float | None = None  # ohms per element
-    rd_count: int = 0
-    extra_feed: float = shunt.BIAS_R
     injection: str = "lumped"  # or haa/hfe/kfe/all in three-drive RL model
     cut: str = ""  # W1 (including W1P), W2 or W3 open before the pulse
     initial: float = V_START
@@ -76,9 +57,6 @@ class Regen:
     esr: float = 0.030
     cap: float = shunt.LOCAL_MIN_MF
     motor_uf: float = 47
-    haa_uf: float = 0  # optional local bypass on HAA only, not in the harness
-    haa_nh: float = 10
-    haa_esr: float = 0.02
     loop_uh_m: float = 0.8
     edge_us: float = 10
     bias_uf: float = 0.67
@@ -94,81 +72,8 @@ class Regen:
         return self.branches if self.banks is None else self.banks
 
     @property
-    def compact(self):
-        return self.extra in ("pair", "shared", "spread", "split", "twin")
-
-    @property
     def cut_current(self):
         return {"W1": "i(lmotorhaa)", "W2": "i(lmotorhfe)", "W3": "i(lmotor)"}[self.cut]
-
-    @property
-    def added(self):
-        if self.extra == "twin":
-            lost = {"kfe_lost": "kfe2", "hfe_lost": "hfe2"}.get(self.fault)
-            return tuple(n for n in ("extra", "spare", "kfe2", "hfe2") if n != lost)
-        if self.extra == "spread":
-            return ("extra", "spare", "hip")
-        if self.compact and self.fault != "stub_open":
-            return ("extra", "spare")
-        return ("extra",) if self.extra else ()
-
-    @property
-    def stubs(self):
-        if self.extra == "shared":
-            return ("extra",)
-        return self.added if self.stub_mm else ()
-
-    @property
-    def stub_suffixes(self):
-        # Preserve the link to the same branch even if an earlier one is missing.
-        names = (
-            ("extra", "spare", "kfe2", "hfe2") if self.extra == "twin" else self.stubs
-        )
-        return tuple(
-            str(names.index(n) + 1) if i else "" for i, n in enumerate(self.stubs)
-        )
-
-    def tap(self, node):
-        if node == "hip":
-            return "haa"
-        if node in ("spare", "hfe2") and self.extra in ("split", "twin"):
-            return "hfe"
-        return "kfe"
-
-    def parallel_count(self, name):
-        """Conducting RD elements in each proposed parallel group."""
-        if self.parallel_rd is None or name not in self.added:
-            return 0
-        if name == "extra" and self.fault == "extra_open":
-            return 0
-        missing = {"leg_open": "extra", "hfe_open": "spare"}.get(self.fault)
-        return self.rd_count - int(name == missing)
-
-    def valid_group(self):
-        if self.extra == "twin":
-            if self.parallel_rd is None or self.fault == "stub_open":
-                return False
-        elif self.fault in ("kfe_lost", "hfe_lost") or self.secondary_low:
-            return False
-        if self.secondary_low and (self.corner != "high" or self.vendor):
-            return False
-        if self.fault == "hfe_open" and self.extra not in ("split", "twin"):
-            return False
-        if self.extra not in ("split", "twin") and self.extra_feed != shunt.BIAS_R:
-            return False
-        if not 0 < self.extra_feed < np.inf:
-            return False
-        if self.parallel_rd is None:
-            return self.rd_count == 0 and self.fault not in ("leg_open", "hfe_open")
-        return (
-            self.extra in ("pair", "split", "twin")
-            and self.rd_count in (2, 4)
-            and 0 < self.parallel_rd < np.inf
-        )
-
-    def dump_ohm(self, name):
-        count = self.parallel_count(name)
-        return self.parallel_rd / count if count else self.rd
 
     @property
     def drives(self):
@@ -231,38 +136,15 @@ Cgate gate 0 6.1n
     )
 
 
-def capacitor(mf, esr, suffix="", parallel=1):
-    # For the identical-branch equivalent only the inductance still needs scaling.
-    return f"""Rcap{suffix} bus el{suffix} {esr}
-Lcap{suffix} el{suffix} store{suffix} {12 / parallel:g}n
-C106{suffix} store{suffix} 0 {mf}m"""
-
-
-def channel(p, *, name="4", others=()):
+def channel(p):
     # A high-impedance OUT when SD is high leaves only R108 pulling G low.
     # TPS3700 B: delay rail qualification by an estimated 29 us, and allow
     # 450 us from 1.8 V after a true cold start. U102 current is not ideal
     # until R103 can source both the reference and the SHDN pull-up.
     r = values(p.corner)
-    # Equal sharing among intact identical R/L branches. A local group
-    # has a 40 mm common loop. RD4 and its supply remain independent.
-    compact = name in p.added and p.compact
-    feed = (p.extra_feed if compact else shunt.BIAS_R) / 2
-    count = p.parallel_count(name)
-    dump = p.dump_ohm(name)
-    if (name, p.fault) in (("4", "rd_open"), ("extra", "extra_open")):
-        dump = 1e9
-    if compact:
-        # The original series group has two elements. Keep the original
-        # parallel inductance in a high-resistance open-circuit surrogate.
-        n = count or p.rd_count
-        element = 0.1 / n if n else 0.2
-        lrd = element + 0.04 * p.loop_uh_m
-    else:
-        lrd = 0.1 + length("RD4") * p.loop_uh_m
-    cans = capacitor(p.cap, p.esr, parallel=p.extra_parallel if compact else 1)
-    for suffix, part in zip("bcde"[: len(others)], others, strict=True):
-        cans += "\n" + capacitor(*part, suffix=suffix)
+    feed = shunt.BIAS_R / 2
+    dump = 1e9 if p.fault == "rd_open" else p.rd
+    lrd = 0.1 + length("RD4") * p.loop_uh_m
     return f"""
 R101 bus b_mid {feed:g}
 R102 b_mid bias {feed:g}
@@ -286,7 +168,9 @@ Ssd sd 0 good 0 sw_en
 {sense(p.c_filter_pf, p.vendor, p.corner)}
 R112 bus 0 10k
 * Capacitor loss and inductance, including the local MLCC in parallel.
-{cans}
+Rcap bus el {p.esr}
+Lcap el store 12n
+C106 store 0 {p.cap}m
 Rmlcc bus bypass 0.01
 C104 bypass 0 1u
 Rds sw drain 0.001
@@ -339,10 +223,6 @@ def nodeset(p):
         if j != 4:
             result.append(f".nodeset v(x{j})=42")
         result.extend(brake_guesses(f"x{j}"))
-    for name in p.added:
-        result.extend(brake_guesses("x" + name))
-    for name in p.stubs:
-        result.append(f".nodeset v({name})=42 v(stub_{name})=42")
     return "\n".join(result)
 
 
@@ -407,49 +287,10 @@ Rmotor{suffix} {drive} line{suffix} {resistance}
 Lmotor{suffix} line{suffix} {upstream} {meters * p.loop_uh_m}u
 """)
         probes.extend([f"v({drive})", f"v(drive{suffix})", f"i(lmotor{suffix})"])
-    if p.haa_uf:
-        lines.append(f"""
-Rpad haa pad {p.haa_esr}
-Lpad pad endpad {p.haa_nh}n
-Cpad endpad 0 {p.haa_uf}u
-""")
-        probes.extend(["v(endpad)", "i(lpad)"])
     for n, node in enumerate(p.sources):
         suffix = n or ""
         lines.append(f"\n{generator(p, duration, node, suffix)}\n")
         probes.append(f"i(vregen{suffix})")
-    return "\n".join(lines), " ".join(probes)
-
-
-def stub(p, node, suffix=""):
-    return f"""Rstub{suffix} {p.tap(node)} stub_{node} {0.010 + 0.027 * p.stub_mm / 1000}
-Lstub{suffix} stub_{node} {node} {p.loop_uh_m * p.stub_mm / 1000}u"""
-
-
-def additional(p):
-    lines, probes = [], []
-    for node, suffix in zip(p.stubs, p.stub_suffixes, strict=True):
-        lines.append(f"\n{stub(p, node, suffix)}\n")
-        probes.extend([f"v({node})", f"i(lstub{suffix})"])
-    for name in p.added:
-        terminal = ("extra" if p.extra == "shared" else name) if p.stub_mm else p.extra
-        other = replace(p, cap=p.extra_mf or p.cap, esr=p.extra_esr or p.esr)
-        if p.secondary_low and name in ("kfe2", "hfe2"):
-            # Both grid extremes have the same internal hysteresis. The
-            # switches share a global model, the divider and reference do not.
-            if values("low")["hyst"] != values(p.corner)["hyst"]:
-                raise ValueError("mixed comparator hysteresis")
-            other = replace(other, corner="low")
-        lines.append(f"""
-.subckt added_{name} bus high
-{channel(other, name=name)}
-.ends added_{name}
-X{name} {terminal} high added_{name}
-""")
-        probes.extend([f"i(l.x{name}.lrd)", f"i(l.x{name}.lcap)"])
-        probes.extend(
-            f"v(x{name}.{s})" for s in ("gate", "store", "sw", "drain", "bias")
-        )
     return "\n".join(lines), " ".join(probes)
 
 
@@ -484,43 +325,8 @@ def deck(p: Regen):
         or (p.intact != p.branches and (p.intact, p.branches) != (4, 1))
         or p.injection not in ("lumped", "haa", "hfe", "kfe", "all")
         or p.cut not in ("", "W1", "W2", "W3")
-        or (
-            p.injection == "lumped"
-            and (p.cut in ("W1", "W2") or p.extra in ("spread", "split", "twin"))
-        )
-        or p.fault
-        not in (
-            "",
-            "rd_open",
-            "extra_open",
-            "stub_open",
-            "leg_open",
-            "hfe_open",
-            "kfe_lost",
-            "hfe_lost",
-        )
-        or p.extra
-        not in ("", "bus", "kfe", "pair", "shared", "spread", "split", "twin")
-        or (
-            not p.extra
-            and (
-                p.fault == "extra_open"
-                or p.extra_mf is not None
-                or p.extra_esr is not None
-            )
-        )
-        or (p.fault == "stub_open" and p.extra != "pair")
-        or (p.stub_mm and ((p.extra != "kfe" and not p.compact) or p.stub_mm < 0))
-        or (p.compact and (not p.stub_mm or not p.extra_mf or not p.extra_esr))
-        or (p.extra_mf is not None and p.extra_mf <= 0)
-        or (p.extra_esr is not None and p.extra_esr <= 0)
-        or p.extra_parallel not in (1, 2, 3, 4, 5)
-        or (p.extra_parallel != 1 and p.extra not in ("pair", "split", "twin"))
-        or not p.valid_group()
-        or not (
-            0 <= p.haa_uf < np.inf and 0 < p.haa_nh < np.inf and 0 < p.haa_esr < np.inf
-        )
-        or (p.haa_uf and "haa" not in p.drives)
+        or (p.injection == "lumped" and p.cut in ("W1", "W2"))
+        or p.fault not in ("", "rd_open")
         or min(p.cap, p.rd, p.esr, p.motor_uf, p.bias_uf, p.loop_uh_m, p.step_us) <= 0
         or (p.vendor and p.corner)
         or (
@@ -531,7 +337,7 @@ def deck(p: Regen):
     ):
         raise ValueError("invalid transient")
     paths, currents = drive_path(p, duration)
-    options, extra = additional(p)
+    options = ""
     if p.branches == 4 and p.fault == "rd_open":
         options += f"""
 .subckt other bus high
@@ -556,8 +362,6 @@ X4 bus high brake
         "v(bus) v(x4.store) v(x4.sw) v(x4.vs) v(x4.out) v(x4.ref) v(x4.bias) v(x4.sd) v(x4.gate) i(l.x4.lrd) i(l.x4.lcap) v(x4.drain) "
         + currents
     )
-    if extra:
-        probes += " " + extra
     if p.branches:
         probes += " v(main) v(leg4) i(lfeed4)"
     if p.source_ohm is not None:
@@ -587,74 +391,21 @@ def ramp_metrics(w):
     }
 
 
-def pad_metrics(t, current, uf):
-    """Internal dV/dt = i/C. Integrate the whole record as one event.
-
-    TDK k0 = 2 * integral((dV/dt)**2 dt). With current in A, C in uF,
-    the slope is V/us. Convert the time integral from seconds to us.
-    """
-    keys = (
-        "pad_A",
-        "pad_V_us",
-        "pad_A2s",
-        "pad_k0_V2_us",
-        "pad_over_mks2_slope",
-        "pad_over_b32522_slope",
-        "pad_over_b32522_k0",
-    )
-    if uf == 0 and current is None:
-        return dict.fromkeys(keys)
-    if (
-        current is None
-        or not 0 < uf < np.inf
-        or len(t) != len(current)
-        or len(t) < 2
-        or not np.isfinite(current).all()
-        or not np.isfinite(t).all()
-        or not (np.diff(t) > 0).all()
-    ):
-        raise ValueError("invalid HAA capacitor waveform")
-    peak = np.max(abs(current))
-    integral = np.trapezoid(current**2, t)
-    slope = peak / uf
-    k0 = 2e6 * integral / uf**2
-    if not np.isfinite([slope, k0]).all():
-        raise ValueError("invalid HAA pulse metrics")
-    return dict(
-        zip(
-            keys,
-            (
-                peak,
-                slope,
-                integral,
-                k0,
-                bool(slope > MKS2_SLOPE),
-                bool(slope > B32522_SLOPE),
-                bool(k0 > B32522_K0),
-            ),
-            strict=True,
-        )
-    )
-
-
 def analyze(p, w):
-    nodes = ["v(bus)", *(f"v({n})" for n in p.drives + p.stubs)]
+    nodes = ["v(bus)", *(f"v({n})" for n in p.drives)]
     if p.branches:
         nodes.extend(["v(main)", "v(leg4)"])
     if p.intact == 4:
         nodes.extend(f"v(leg{i})" for i in (1, 2, 3))
     if p.branches == 4:
         nodes.extend(f"v(x{i})" for i in (1, 2, 3))
-    brake_names = ("4", *p.added)
-    start = [*nodes, "v(drive)", *(f"v(x{n}.store)" for n in brake_names)]
+    start = [*nodes, "v(drive)", "v(x4.store)"]
     if "haa" in p.drives:
         start.extend(["v(drivehaa)", "v(drivehfe)"])
-    if p.haa_uf:
-        start.append("v(endpad)")
     before = w["time"] < START
     if any(max(abs(w[k][before] - p.initial)) > 0.03 for k in start):
         raise ValueError(f"{p.name}: inconsistent initial energy")
-    if any(max(abs(w[f"v(x{n}.gate)"][before])) > 0.2 for n in brake_names):
+    if max(abs(w["v(x4.gate)"][before])) > 0.2:
         raise ValueError(f"{p.name}: unexpected initial drive")
     w, stopped = truncate(w, nodes, V_LIMIT)
     t = w["time"]
@@ -669,28 +420,10 @@ def analyze(p, w):
     )
     if p.cut and np.max(abs(w[p.cut_current])) > 1e-6:
         raise ValueError(f"{p.name}: current across open {p.cut}")
-    names = (*brake_names, *(("1", "2", "3") if p.branches == 4 else ()))
-    work = {n: np.trapezoid(w[f"i(l.x{n}.lrd)"] ** 2 * p.dump_ohm(n), t) for n in names}
-    if p.fault in ("rd_open", "extra_open"):
-        work["4" if p.fault == "rd_open" else "extra"] = 0
-    stubs = [w[f"i(lstub{s})"] for s in p.stub_suffixes]
-    taps = {}
-    for name, amps in zip(p.stubs, stubs, strict=True):
-        key = p.tap(name)
-        taps[key] = taps.get(key, 0) + amps
-
-    def worst(values):
-        return max(values, default=None)
-
-    def per_resistor(name):
-        count = p.parallel_count(name)
-        return work[name] / count if count else None
-
-    def peak_resistor_power(name):
-        count = p.parallel_count(name)
-        if not count:
-            return None
-        return p.parallel_rd * (np.max(abs(w[f"i(l.x{name}.lrd)"])) / count) ** 2
+    names = ("4", "1", "2", "3") if p.branches == 4 else ("4",)
+    work = {n: np.trapezoid(w[f"i(l.x{n}.lrd)"] ** 2 * p.rd, t) for n in names}
+    if p.fault == "rd_open":
+        work["4"] = 0
 
     def switch_loss(n):
         v = w[f"v(x{n}.sw)"]
@@ -717,7 +450,6 @@ def analyze(p, w):
         "kfe_V": kfe.max(),
         "haa_V": w["v(haa)"].max() if "haa" in p.drives else None,
         "hfe_V": w["v(hfe)"].max() if "hfe" in p.drives else None,
-        **pad_metrics(t, w.get("i(lpad)"), p.haa_uf),
         "peak_node": max(nodes, key=lambda n: w[n].max()),
         "switch_V": w["v(x4.sw)"].max(),
         "rd_A": rd.max(),
@@ -726,34 +458,10 @@ def analyze(p, w):
         "input_J": energy,
         "rd_J": work["4"],
         "all_rd_J": sum(work.values()),
-        "extra_J": work.get("extra"),
-        "extra_each_J": per_resistor("extra"),
-        "spare_each_J": per_resistor("spare"),
-        "extra_each_peak_W": peak_resistor_power("extra"),
-        "spare_each_peak_W": peak_resistor_power("spare"),
-        "spare_J": work.get("spare"),
-        "hip_J": work.get("hip"),
-        "kfe2_J": work.get("kfe2"),
-        "hfe2_J": work.get("hfe2"),
-        "kfe2_each_J": per_resistor("kfe2"),
-        "hfe2_each_J": per_resistor("hfe2"),
-        "kfe2_each_peak_W": peak_resistor_power("kfe2"),
-        "hfe2_each_peak_W": peak_resistor_power("hfe2"),
-        "extra_A": worst(w[f"i(l.x{n}.lrd)"].max() for n in p.added),
-        "extra_peak_V": worst(w[f"v(x{n}.sw)"].max() for n in p.added),
-        "extra_mos_J": worst(switch_loss(n) for n in p.added),
-        "extra_cap_A2s": worst(
-            np.trapezoid(w[f"i(l.x{n}.lcap)"] ** 2, t) for n in p.added
-        ),
-        "extra_bias_V": min((w[f"v(x{n}.bias)"].min() for n in p.added), default=None),
-        "extra_on": worst(len(edges(t, w[f"v(x{n}.gate)"], 6)) for n in p.added),
         "line_A": np.max(abs(w["i(lmotor)"])),
         "harness_A": max(
             np.max(abs(w[f"i(lmotor{n.replace('kfe', '')})"])) for n in p.drives
         ),
-        "stub_A": worst(np.max(abs(i)) for i in stubs),
-        "stub_A2s": worst(np.trapezoid(i * i, t) for i in stubs),
-        "tap_A": worst(np.max(abs(i)) for i in taps.values()),
         "cap_A2s": np.trapezoid(local**2, t),
         "main_V": w["v(main)"].max() if p.branches else None,
         "first_us": (up[0] - START) * 1e6 if len(up) else None,

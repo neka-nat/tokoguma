@@ -5,7 +5,7 @@ import json
 import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, replace
+from dataclasses import asdict
 from hashlib import sha256
 from itertools import pairwise
 from pathlib import Path
@@ -14,7 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 
 from . import board, charge, midpoint, pack, regen, timing
-from .cases import CHECKS, ROUTES, finer, matrix
+from .cases import CHECKS, matrix
 from .engine import ROOT, TI_SHA256, Engine
 
 # Thresholds for numerical agreement only. An expected failure of an
@@ -69,44 +69,8 @@ TOLERANCES = {
     "vetoes": 0,
     "rs2_J": 0.001,
     "haa_V": 0.1,
-    "pad_A": 0.25,
-    "pad_V_us": 0.1,
-    "pad_k0_V2_us": 10,
-    "pad_A2s": 0.005,
     "hfe_V": 0.1,
-    "extra_J": 0.005,
-    "extra_each_J": 0.005,
-    "spare_each_J": 0.005,
-    "extra_each_peak_W": 2,
-    "spare_each_peak_W": 2,
-    "spare_J": 0.005,
-    "hip_J": 0.005,
-    "kfe2_J": 0.005,
-    "hfe2_J": 0.005,
-    "kfe2_each_J": 0.005,
-    "hfe2_each_J": 0.005,
-    "kfe2_each_peak_W": 2,
-    "hfe2_each_peak_W": 2,
-    "extra_A": 0.25,
-    "extra_mos_J": 0.005,
-    "extra_cap_A2s": 0.005,
-    "extra_on": 5,
-    "stub_A": 0.25,
-    "tap_A": 0.25,
-    "stub_A2s": 0.025,
 }
-
-
-DECISIONS = (
-    "status",
-    "pad_over_mks2_slope",
-    "pad_over_b32522_slope",
-    "pad_over_b32522_k0",
-)
-
-
-class NotConverged(ValueError):
-    """Only finite numerical differences may trigger another timestep."""
 
 
 def compare(results, keys=None):
@@ -116,25 +80,13 @@ def compare(results, keys=None):
         a, b = results[key], results[key + "_fine"]
         if not a.get("status") or not b.get("status"):
             raise ValueError(f"{key}: missing status")
-        for flag in DECISIONS:
-            if a.get(flag) != b.get(flag):
-                raise ValueError(f"{key}: time step changes {flag}")
+        if a["status"] != b["status"]:
+            raise ValueError(f"{key}: time step changes status")
         count = len(output)
         tolerances = TOLERANCES.copy()
         if key.startswith("tail_"):
             tolerances.update(min_after_V=0.1, min_store_V=0.1)
-        if key.startswith(
-            (
-                "compare_",
-                "pair_",
-                "shared_",
-                "axis_",
-                "spread_",
-                "split_",
-                "twin_",
-                "work_",
-            )
-        ):
+        if key.startswith(("axis_", "work_")):
             tolerances.update(line_A=0.25, harness_A=0.25)
         for name, tol in tolerances.items():
             if a.get(name) is None and b.get(name) is None:
@@ -165,69 +117,8 @@ def compare(results, keys=None):
         if count == len(output):
             raise ValueError(f"{key}: no numerical checks")
     if failed:
-        raise NotConverged("check convergence of " + ", ".join(failed))
+        raise ValueError("check convergence of " + ", ".join(failed))
     return output
-
-
-def refine_routes(results, circuits, simulate):
-    """Repeat *both* sides of a comparison at identical, finer timesteps."""
-    pairs = []
-    for after, before in ROUTES.items():
-        if after in circuits or before in circuits:
-            if after not in circuits or before not in circuits:
-                raise ValueError(f"{after}: missing route or control")
-            pairs.append((after, before))
-    return refine(results, circuits, simulate, pairs)
-
-
-def refine(results, circuits, simulate, groups):
-    """Retry a single topology or an inseparable matched comparison."""
-    retries = []
-    while groups:
-        rerun = []
-        pending = []
-        for keys in groups:
-            step = results[keys[0]]["step_us"]
-            for key in keys:
-                if (
-                    not 0 < step < np.inf
-                    or results[key]["step_us"] != step
-                    or results[key + "_fine"]["step_us"] != step / 2
-                ):
-                    raise ValueError(f"{key}: unmatched timestep")
-            try:
-                compare(results, keys)
-            except NotConverged as exc:
-                if step <= 0.025:
-                    raise
-                labels = ("case",) if len(keys) == 1 else ("with_pad", "without_pad")
-                retries.append(
-                    {
-                        **dict(zip(labels, keys, strict=True)),
-                        "base_us": step,
-                        "fine_us": step / 2,
-                        "reason": str(exc),
-                    }
-                )
-                print(
-                    f"{exc}, refining to {step / 2:g} and {step / 4:g} us",
-                    flush=True,
-                )
-                for key in keys:
-                    p = replace(circuits[key], step_us=step / 2)
-                    rerun.extend((p, finer(p)))
-                pending.append(keys)
-        if rerun:
-            for p, row in zip(rerun, simulate(rerun), strict=True):
-                if (
-                    row["case"] != p.name
-                    or row["step_us"] != p.step_us
-                    or any(row.get(k) != results[p.name].get(k) for k in DECISIONS)
-                ):
-                    raise ValueError(f"{p.name}: inconsistent retry result")
-                results[p.name] = row
-        groups = pending
-    return retries
 
 
 def write_table(path, rows):
@@ -305,21 +196,10 @@ def traces(p, w, logic):
             keys += ["v(main)", "i(lfeed4)"]
         if p.source_ohm is not None:
             keys.append("i(vpack)")
-        if p.haa_uf:
-            keys += ["v(endpad)", "i(lpad)"]
         if "haa" in p.drives:
             keys += ["v(haa)", "v(hfe)", "i(lmotorhaa)", "i(lmotorhfe)"]
         if p.injection == "all":
             w = {**w, "i(vregen)": w["i(vregen)"] + w["i(vregen1)"] + w["i(vregen2)"]}
-        for n in p.added:
-            keys += [
-                f"i(l.x{n}.lrd)",
-                f"v(x{n}.gate)",
-                f"i(l.x{n}.lcap)",
-                f"v(x{n}.bias)",
-            ]
-        for node, suffix in zip(p.stubs, p.stub_suffixes, strict=True):
-            keys += [f"v({node})", f"i(lstub{suffix})"]
     elif isinstance(p, charge.Charge):
         origin = 0
         keys = [
@@ -370,10 +250,8 @@ def traces(p, w, logic):
             elif p.notch_us:
                 event = charge.EDGE_MS
             detail = (logic["ms"][released[0]] + event) / 1000
-    # Preserve both pulse edges at full resolution when comparing
-    # capacitor current with the HAA terminal voltage.
     windows = ()
-    if isinstance(p, regen.Regen) and p.haa_uf:
+    if isinstance(p, regen.Regen):
         windows = tuple(
             (edge - 2e-6, edge + (p.edge_us + 5) * 1e-6)
             for edge in (origin, origin + p.ms * 1e-3)
@@ -501,17 +379,6 @@ def run(folder, executable, model, jobs):
                 if n % 25 == 0 or n == len(cases):
                     print(f"{n}/{len(cases)} transients", flush=True)
 
-            def repeat(records):
-                return pool.map(task, records)
-
-            circuits = {p.name: p for p in cases}
-            retries = refine_routes(results, circuits, repeat)
-            twins = [
-                (p.name,)
-                for p in cases
-                if p.name in CHECKS and isinstance(p, regen.Regen) and p.extra == "twin"
-            ]
-            twin_retries = refine(results, circuits, repeat, twins)
     checks = compare(results)
     write_table(folder / "steps.csv", checks)
     # The phase sweep only changes observation of the same RDY train.
@@ -559,9 +426,7 @@ def run(folder, executable, model, jobs):
         "pulse_J": regen.PULSE_J,
         "cases": len(cases) - len(CHECKS),
         "half_step_repeats": len(CHECKS),
-        "route_refinements": retries,
-        "twin_refinements": twin_retries,
-        "transient_runs": len(cases) + 4 * len(retries) + 2 * len(twin_retries),
+        "transient_runs": len(cases),
         "polling_replays": len(polling),
         "timing_replays": len(clocks),
         "timing": {

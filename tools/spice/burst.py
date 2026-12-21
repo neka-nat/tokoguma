@@ -1,8 +1,7 @@
 """Repeated braking with continuous capacitor state. Offline comparison only.
 
-Use the same one-leg shunt and generator as regen. An open W3 allows the
-isolated KFE circuit to be solved alone. Do not drive this calculation with
-the downsampled plots. Everything here uses the full transient.
+The isolated XT branch retains the original PDB1 reservoir between pulses.
+Use the full transient for ripple and energy calculations.
 """
 
 import argparse
@@ -13,8 +12,6 @@ from pathlib import Path
 
 import numpy as np
 
-from tokoguma.onboard import shunt
-
 from . import board, regen, run
 from .cases import regen_cases
 from .engine import Deck, Engine, edges, truncate
@@ -24,10 +21,6 @@ from .engine import Deck, Engine, edges, truncate
 FREQ = (120, 1000, 10000, 100000)
 KYC = {
     1200: (3.35, (0.60, 0.87, 0.95, 1.00)),
-    820: (2.70, (0.60, 0.87, 0.95, 1.00)),
-    470: (2.82, (0.50, 0.85, 0.94, 1.00)),
-    330: (2.15, (0.50, 0.85, 0.94, 1.00)),
-    220: (1.94, (0.40, 0.82, 0.93, 1.00)),
 }
 COUNT = 3
 STEP_US = 0.8
@@ -39,25 +32,6 @@ class Trial:
     circuit: regen.Regen
     hz: int
     uf: int
-    # Each additional (mF, ESR) element has its own 12 nH and current probe.
-    others: tuple[tuple[float, float], ...] = ()
-    # Optional independent KFE bank with the same passives. Only the
-    # comparator corner may differ. The motor and pulse source stay common.
-    second: str = ""
-
-    @property
-    def bank(self):
-        p = self.circuit
-        first = (p.extra_mf, p.extra_esr) if self.local else (p.cap, p.esr)
-        return (first, *self.others)
-
-    @property
-    def suffixes(self):
-        return ("", "b", "c", "d", "e")[: len(self.bank)]
-
-    @property
-    def local(self):
-        return self.circuit.cut == "W3"
 
     @property
     def period(self):
@@ -81,156 +55,6 @@ def comparisons():
     ]:
         key = f"low_{ms}_{round(rd * 100)}_{hz}"
         yield Trial(replace(low, name=key, ms=ms, rd=rd), hz, 1200)
-    for ms in (20, 40, 60):
-        for mismatch in (False, True):
-            # Compare the current PDB1 reservoir with two 470 uF cans.
-            # +/-20% C, same ESL. ESR imbalance is a sensitivity assumption.
-            key = f"two_{ms}_" + ("skew" if mismatch else "equal")
-            a = replace(low, name=key, ms=ms, rd=2, cap=0.376, esr=0.037)
-            b = (0.376, 0.037)
-            if mismatch:
-                a = replace(a, cap=0.564, esr=0.0185)
-            yield Trial(a, 5, 470, (b,))
-            if ms == 60 and mismatch:
-                yield Trial(replace(a, name="two_60_skew_2"), 2, 470, (b,))
-    # Only this added shunt can absorb energy on the KFE side of W3.
-    local = base["split_kfe_W3_42"]
-    yield Trial(local, 5, 820)
-    # Same isolated KFE, now split the reservoir. Keep a separate
-    # inductance and current probe for each can. For 700 W use the
-    # reduced capacitance and raised ESR of split_pair_470 (per can).
-    pair = base["split_pair_470"]
-    equal = replace(
-        local,
-        name="kfe_700_equal",
-        extra_mf=pair.extra_mf / 2,
-        extra_esr=2 * pair.extra_esr,
-    )
-    b = (equal.extra_mf, equal.extra_esr)
-    yield Trial(equal, 5, 470, (b,))
-    yield Trial(
-        replace(equal, name="kfe_700_skew", extra_mf=0.564, extra_esr=0.037),
-        5,
-        470,
-        (b,),
-    )
-    # Long pulse with the lower release threshold. Compare the *same*
-    # extra board and stimulus at two rates, with and without imbalance.
-    slow = replace(local, ms=60, corner="low", rd=2.0, extra_mf=0.656, extra_esr=0.037)
-    for hz in (5, 2):
-        yield Trial(replace(slow, name=f"kfe_60_single_{hz}"), hz, 820)
-        pair = replace(slow, name=f"kfe_60_equal_{hz}", extra_mf=0.376)
-        b = (0.376, 0.037)
-        yield Trial(pair, hz, 470, (b,))
-        skew = replace(pair, name=f"kfe_60_skew_{hz}", extra_mf=0.564, extra_esr=0.0185)
-        yield Trial(skew, hz, 470, (b,))
-
-    # Keep the same isolated KFE, 12.234 J and 5 Hz. Compare only
-    # the bank, then change the two local dump resistors. Per-can ESR
-    # and capacitance are deliberately skewed in opposite directions.
-    for uf, n, esr in ((470, 2, 0.037), (330, 3, 0.050), (220, 4, 0.065)):
-        rest = ((round(uf * 0.0008, 6), esr),) * (n - 1)
-        bank = replace(slow, extra_mf=round(uf * 0.0012, 6), extra_esr=esr / 2)
-        if uf != 470:
-            yield Trial(replace(bank, name=f"kfe_{uf}_series"), 5, uf, rest)
-        # Each of the two 4.7 ohm resistors at -5%. Ignore additional
-        # temperature drift here. The single-pulse deck also uses +5%.
-        pair = replace(bank, name=f"kfe_{uf}_parallel", parallel_rd=4.465, rd_count=2)
-        yield Trial(pair, 5, uf, rest)
-        if uf == 220:
-            yield from compact_banks(pair, rest, local.ms)
-
-
-def compact_banks(pair, rest, fast_ms):
-    """220 uF parts. Keep identical stimuli when comparing dump groups."""
-    for width in (20, 40):
-        yield Trial(
-            replace(pair, name=f"kfe_220_parallel_{width}", ms=width), 5, 220, rest
-        )
-    yield Trial(
-        replace(pair, name="kfe_220_equal", extra_mf=rest[0][0], extra_esr=rest[0][1]),
-        5,
-        220,
-        rest,
-    )
-    yield Trial(replace(pair, name="kfe_220_low_r", parallel_rd=4.3), 5, 220, rest)
-    yield Trial(replace(pair, name="kfe_220_2hz"), 2, 220, rest)
-
-    # W3 open and one of the two KFE paths disconnected. The remaining
-    # 20 mm branch sees the entire pulse. It has its own 3 kohm supply.
-    for code, low, high in (("6r8", 6.6, 7.0), ("8r2", 8.0, 8.5)):
-        for width in (20, 40, 60, 700):
-            name = f"kfe_twin_{code}_{width}"
-            if width == 700:
-                active = replace(
-                    pair,
-                    name=name,
-                    ms=fast_ms,
-                    parallel_rd=high,
-                    corner="high",
-                    extra_mf=0.264,
-                    extra_esr=0.065,
-                )
-                parts = ((0.132, 0.195),) * 2
-            else:
-                active = replace(pair, name=name, ms=width, parallel_rd=low)
-                parts = rest[:2]
-            yield Trial(active, 5, 220, parts)
-            if code == "6r8":
-                opposite = "low" if active.corner == "high" else "high"
-                for suffix, corner in (
-                    ("matched", active.corner),
-                    ("offset", opposite),
-                ):
-                    yield Trial(
-                        replace(active, name=f"{name}_{suffix}"), 5, 220, parts, corner
-                    )
-
-    # Single-pulse matrix uses the high resistance point for overvoltage.
-    # Also check the lower resistance point here for charging current.
-    for label, n, count, low, high, feed in (
-        ("220", 4, 2, 4.465, 4.935, 3000),
-        ("quad", 4, 4, 9.5, 10.5, 2626),
-        ("mpt_4", 4, 4, 8.0, 8.5, 2626),
-        ("mpt_5", 5, 4, 8.0, 8.5, 3000),
-    ):
-        prefix = f"kfe_{label}_"
-        other = (rest[0],) * (n - 1)
-        slow = replace(pair, rd_count=count, parallel_rd=low, extra_feed=feed)
-        if label == "quad":
-            yield Trial(
-                replace(slow, name=prefix + "low_r", parallel_rd=9), 5, 220, other
-            )
-        # Cross the two bias feeds so we can isolate the effect of
-        # the fifth capacitor at the same 60 ms / 5 Hz stimulus.
-        if label.startswith("mpt_"):
-            alternate = 3000 if n == 4 else 2626
-            yield Trial(
-                replace(slow, name=f"{prefix}60_{alternate}", extra_feed=alternate),
-                5,
-                220,
-                other,
-            )
-        if count == 4:
-            for width in (20, 40, 60):
-                yield Trial(
-                    replace(slow, name=prefix + str(width), ms=width), 5, 220, other
-                )
-            yield Trial(
-                replace(slow, name=prefix + "fault", fault="leg_open"), 5, 220, other
-            )
-        for fault in ("", "leg_open") if count == 4 else ("",):
-            fast = replace(
-                slow,
-                name=prefix + "700" + ("_fault" if fault else ""),
-                ms=fast_ms,
-                fault=fault,
-                corner="high",
-                parallel_rd=high,
-                extra_mf=0.264,
-                extra_esr=0.065,
-            )
-            yield Trial(fast, 5, 220, ((0.132, 0.195),) * (n - 1))
 
 
 def deck(trial):
@@ -239,108 +63,36 @@ def deck(trial):
         p.branches
         or p.intact
         or p.source_ohm is not None
-        or p.fault not in ("", "leg_open")
+        or p.fault
         or p.initial != 42
         or p.vendor
-        or p.sources != ("kfe",)
-        or p.extra_parallel != 1
-        or p.haa_uf
+        or p.injection != "lumped"
+        or p.cut
         or not 0 < p.edge_us * 1e-3 < p.ms
-        or trial.hz <= 0
+        or not trial.hz > 0
         or not 0 < p.step_us <= 2
-        or len(trial.bank)
-        not in {1200: (1,), 820: (1,), 470: (2,), 330: (3,), 220: (3, 4, 5)}.get(
-            trial.uf, ()
-        )
-        or any(
-            len(part) != 2 or not all(0 < x < np.inf for x in part)
-            for part in trial.others
-        )
-        or not p.valid_group()
-        or (
-            trial.second
-            and (
-                not trial.local
-                or trial.uf != 220
-                or len(trial.bank) != 3
-                or p.rd_count != 2
-                or p.fault
-                or trial.second not in ("low", "high")
-                or regen.values(trial.second)["hyst"] != regen.values(p.corner)["hyst"]
-            )
-        )
-        or (p.parallel_rd is not None and not trial.local)
-        or (trial.uf in (330, 220) and not trial.local)
         or min(p.rd, p.cap, p.esr, p.joules) <= 0
-        or (trial.uf == 820 and not trial.local)
-        or (trial.uf == 1200 and trial.local)
         or trial.uf not in KYC
     ):
         raise ValueError(f"{p.name}: invalid burst topology")
-    duration = p.ms * 1e-3
-    if trial.local:
-        if (
-            p.extra != "split"
-            or p.tap("extra") != "kfe"
-            or not p.extra_mf
-            or p.extra_mf <= 0
-            or not p.extra_esr
-            or p.extra_esr <= 0
-            or not p.stub_mm
-            or p.stub_mm <= 0
-        ):
-            raise ValueError("missing KFE shunt")
-        # W3 is an ideal open. Only the local 20 mm stubs remain.
-        # Keep a single motor terminal C and its ESR.
-        p = replace(p, cap=p.extra_mf, esr=p.extra_esr)
-        path = "\n".join(
-            [
-                regen.motor_cap(p, "kfe", ""),
-                regen.generator(p, duration, "kfe"),
-                regen.stub(p, "extra"),
-            ]
-        )
-        bus = "extra"
-        init = "kfe"
-    else:
-        if p.injection != "lumped" or p.extra or p.cut:
-            raise ValueError("expected an isolated XT")
-        path, _ = regen.drive_path(p, duration)
-        bus = init = "bus"
-
-    def branch(circuit, node, index):
-        other = "\n".join(
-            f".nodeset v(x{index}.store{x})=42" for x in trial.suffixes[1:]
-        )
-        guesses = "\n".join(regen.brake_guesses(f"x{index}"))
-        sub = f"""
-.subckt brake{index} bus high
-{regen.channel(circuit, name=node if trial.local else "4", others=trial.others)}
-.ends brake{index}
-X{index} {node} high brake{index}
-{guesses}
-{other}
-.nodeset v({node})=42
-"""
-        probes = f" v({node}) v(x{index}.gate) i(l.x{index}.lrd)"
-        for x in trial.suffixes:
-            probes += f" v(x{index}.store{x}) i(l.x{index}.lcap{x})"
-        return sub, probes
-
-    first, probes = branch(p, bus, 4)
+    path, _ = regen.drive_path(p, p.ms * 1e-3)
+    guesses = "\n".join(regen.brake_guesses("x4"))
     body = f"""
 {regen.models(p)}
-{first}
+
+.subckt brake4 bus high
+{regen.channel(p)}
+.ends brake4
+X4 bus high brake4
+{guesses}
+
+.nodeset v(bus)=42
+
 .nodeset v(kfe)=42 v(drive)=42
-{regen.excitation(p, COUNT, trial.period, init)}
+{regen.excitation(p, COUNT, trial.period)}
 {path}
 """
-    probes = "v(kfe) i(vregen)" + probes
-    if trial.second:
-        other = replace(p, extra="twin", corner=trial.second)
-        second, extra = branch(other, "kfe2", 5)
-        body += second + regen.stub(other, "kfe2", 2) + "\n"
-        probes += extra
+    probes = "v(kfe) i(vregen) v(bus) v(x4.gate) i(l.x4.lrd) v(x4.store) i(l.x4.lcap)"
     return Deck(p.name, body, probes, COUNT * trial.period, p.step_us * 1e-6)
 
 
@@ -395,17 +147,17 @@ def ripple(t, current, uf):
     }
 
 
-def _branch(trial, w, bus, index):
+def analyze(trial, w):
     p = trial.circuit
-    nodes = [bus, "v(kfe)"]
+    nodes = ["v(bus)", "v(kfe)"]
     before = w["time"] < regen.START
-    stores = [f"v(x{index}.store{x})" for x in trial.suffixes]
     if (
         not before.any()
         or any(
-            np.max(abs(w[node][before] - p.initial)) > 0.03 for node in nodes + stores
+            np.max(abs(w[node][before] - p.initial)) > 0.03
+            for node in nodes + ["v(x4.store)"]
         )
-        or np.max(abs(w[f"v(x{index}.gate)"][before])) > 0.2
+        or np.max(abs(w["v(x4.gate)"][before])) > 0.2
     ):
         raise ValueError(f"{p.name}: initial energy")
     w, stopped = truncate(w, nodes, regen.V_LIMIT)
@@ -416,9 +168,7 @@ def _branch(trial, w, bus, index):
         raise ValueError(f"{p.name}: incomplete burst")
     pulses = []
     power = w["i(vregen)"] * motor
-    rd = p.dump_ohm("extra") if trial.local else p.rd
-    load = w[f"i(l.x{index}.lrd)"] ** 2 * rd
-    count = p.parallel_count("extra")
+    load = w["i(l.x4.lrd)"] ** 2 * p.rd
 
     def energy(x, start, end, section):
         return np.trapezoid(
@@ -448,96 +198,37 @@ def _branch(trial, w, bus, index):
     total = sum(x["rd_J"] for x in pulses)
     if abs(total - np.trapezoid(load, t)) > 1e-6:
         raise ValueError(f"{p.name}: resistor energy mismatch")
-    caps = []
-    for suffix, (mf, esr) in zip(trial.suffixes, trial.bank, strict=True):
-        side = ("" if index == 4 else "2") + (suffix or "a")
-        amps = w[f"i(l.x{index}.lcap{suffix})"]
-        item = ripple(t, amps, trial.uf)
-        caps.append(
-            dict(
-                case=p.name,
-                side=side,
-                nominal_uF=trial.uf,
-                effective_mF=mf,
-                esr_mohm=esr * 1000,
-                **item,
-                esr_W=esr * item["rms_A"] ** 2,
-            )
-        )
+    item = ripple(t, w["i(l.x4.lcap)"], trial.uf)
+    cap = dict(
+        case=p.name,
+        side="a",
+        nominal_uF=trial.uf,
+        effective_mF=p.cap,
+        esr_mohm=p.esr * 1000,
+        **item,
+        esr_W=p.esr * item["rms_A"] ** 2,
+    )
     peak = max(x["max_V"] for x in pulses)
-    ratio = max(x["ratio"] for x in caps)
     row = {
         "case": p.name,
         "hz": trial.hz,
         "ms": p.ms,
         "step_us": p.step_us,
-        "rd_ohm": rd,
-        "parallel_rd_each_ohm": p.parallel_rd,
-        "active_rd_count": count,
-        "fault": p.fault,
-        "feed_ohm": p.extra_feed if trial.local else shunt.BIAS_R,
-        "cap_count": len(caps),
+        "rd_ohm": p.rd,
         "nominal_uF": trial.uf,
         "peak_V": peak,
         "max_rd_J": max(x["rd_J"] for x in pulses),
         "rd_W": total / t[-1],
-        "each_parallel_W": total / (count * t[-1]) if count else None,
-        "each_parallel_peak_W": load.max() / count if count else None,
-        "each_parallel_max_J": max(x["rd_J"] for x in pulses) / count
-        if count
-        else None,
-        "ons": len(edges(t, w[f"v(x{index}.gate)"], 6)),
-        "equiv_A": max(c["equiv_A"] for c in caps),
-        "lower_step_A": max(c["lower_step_A"] for c in caps),
+        "ons": len(edges(t, w["v(x4.gate)"], 6)),
+        "equiv_A": cap["equiv_A"],
+        "lower_step_A": cap["lower_step_A"],
         "rated_A": KYC[trial.uf][0],
-        "ratio": ratio,
-        "over_nominal": bool(ratio > 1),
-        "over_step": bool(any(c["lower_step_A"] > c["rated_A"] for c in caps)),
+        "ratio": cap["ratio"],
+        "over_nominal": bool(cap["ratio"] > 1),
+        "over_step": bool(cap["lower_step_A"] > cap["rated_A"]),
         "over_55V": bool(peak > regen.V_TARGET),
     }
-    return row, caps, pulses
-
-
-def analyze(trial, w):
-    """Sum actual dump energy, keeping the hottest element and each can."""
-    bus = "v(extra)" if trial.local else "v(bus)"
-    row, caps, pulses = _branch(trial, w, bus, 4)
-    row.update(
-        branch_count=1,
-        secondary_corner=trial.second,
-        first_rd_W=row["rd_W"],
-        second_rd_W=None,
-    )
-    for pulse in pulses:
-        pulse.update(first_rd_J=pulse["rd_J"], second_rd_J=None)
-    if trial.second:
-        other, parts, energy = _branch(trial, w, "v(kfe2)", 5)
-        for a, b in zip(pulses, energy, strict=True):
-            a["max_V"] = max(a["max_V"], b["max_V"])
-            a["second_rd_J"] = b["rd_J"]
-            a["rd_J"] += b["rd_J"]
-        caps.extend(parts)
-        row.update(
-            branch_count=2,
-            second_rd_W=other["rd_W"],
-            max_rd_J=max(p["rd_J"] for p in pulses),
-        )
-        for key in ("active_rd_count", "cap_count", "rd_W", "ons"):
-            row[key] += other[key]
-        for key in (
-            "peak_V",
-            "each_parallel_W",
-            "each_parallel_peak_W",
-            "each_parallel_max_J",
-            "equiv_A",
-            "lower_step_A",
-            "ratio",
-            "over_nominal",
-            "over_step",
-            "over_55V",
-        ):
-            row[key] = max(row[key], other[key])
-    return row, caps, pulses
+    return row, [cap], pulses
 
 
 class NotConverged(ValueError):
@@ -555,12 +246,10 @@ def compare(coarse, fine):
         a["case"] != key + "_coarse"
         or a["step_us"] != 2 * b["step_us"]
         or not 0 < a["step_us"] < np.inf
-        or len(ac) != a["cap_count"]
-        or len(bc) != b["cap_count"]
+        or len(ac) != 1
+        or len(bc) != 1
         or len(ap) != COUNT
         or len(bp) != COUNT
-        or a["branch_count"] != b["branch_count"]
-        or a["secondary_corner"] != b["secondary_corner"]
     ):
         raise ValueError(f"{key}: wrong repeat")
     for flag in ("over_nominal", "over_step", "over_55V"):
@@ -588,13 +277,6 @@ def compare(coarse, fine):
     check(a, b, "peak_V", 0.1)
     check(a, b, "rd_W", 0.5)
     check(a, b, "max_rd_J", 0.15)
-    if b["branch_count"] == 2:
-        for field in ("first_rd_W", "second_rd_W"):
-            check(a, b, field, 0.5)
-    if a["active_rd_count"] != b["active_rd_count"]:
-        raise ValueError(f"{key}: different resistor count")
-    if b["active_rd_count"]:
-        check(a, b, "each_parallel_peak_W", 2)
     check(a, b, "ons")
     for x, y in zip(ac, bc, strict=True):
         if x["side"] != y["side"] or x["nominal_uF"] != y["nominal_uF"]:
@@ -606,9 +288,6 @@ def compare(coarse, fine):
             raise ValueError(f"{key}: different pulses")
         check(x, y, "start_V", label=f"pulse{y['pulse']}_")
         check(x, y, "rd_J", 0.15, f"pulse{y['pulse']}_")
-        if b["branch_count"] == 2:
-            for field in ("first_rd_J", "second_rd_J"):
-                check(x, y, field, 0.15, f"pulse{i}_")
     # Validate all records before considering a retry. A changed pass/fail
     # decision, missing pulse or nonfinite result must never be retried.
     failed = [

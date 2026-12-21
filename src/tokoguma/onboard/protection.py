@@ -190,7 +190,7 @@ def fuse_loads():
     cases = list(power.precharge())
     for name, condition, amps, integral in (
         ("FMAIN", "plan", power.PLAN_A, None),
-        ("FMAIN", "pack_rfq", power.CONTINUOUS_A, None),
+        ("FMAIN", "pack_requirement", power.CONTINUOUS_A, None),
         ("FMAIN", "precharge", max(c["peak_with_aux_A"] for c in cases), None),
         ("F1..4", "branch_plan", power.BRANCH_PLAN_A, None),
         ("F1..4", "shorted_RD_42V_40ms", 42 / (power.RESISTOR * 0.95), (42 / (power.RESISTOR * 0.95))**2 * 0.04),

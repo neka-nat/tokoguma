@@ -95,10 +95,6 @@ class Charge:
     link_ua: float = 0  # injection into the inter-pole node, not BUS
     input_ua: float = 90  # U14 bias per pin at positive common mode
     feedback_us: float = 100  # assumed time from RUN low through Q8 and U12
-    local: int = 0  # hypothetical extra brakes per leg
-    local_mf: float = 0  # mF per extra brake
-    extra_feed: float = shunt.BIAS_R  # series feed resistance per extra brake
-    parallel_load: bool = False  # rejected 4 x (2 x 470 ohm) comparison
     filter_nf: float = C50_NF
     notch_us: float = 0  # optional RS2 input disturbance, 1 mV
     current_error: int = 0  # sensitivity: RS1 counting error during probes only
@@ -150,28 +146,20 @@ def proof(p, s):
         r = 1e9
     elif p.fault == "rs2_short":
         r = 1e-6
-    # PWR1 has a single 240 ohm path. Keep the 235 ohm alternative
-    # only for comparison of single-resistor faults.
-    load = (470 if p.parallel_load else 30) * (1 - c * 0.02)
-    if p.parallel_load:
-        paths = [
-            pair
-            for a in ("test_a", "test_b", "test_c", "test_e")
-            for pair in (("test_bus", a), (a, "test_d"))
-        ]
-    else:
-        chain = [
-            "test_bus",
-            "test_a",
-            "test_b",
-            "test_c",
-            "test_e",
-            "test_f",
-            "test_h",
-            "test_j",
-            "test_d",
-        ]
-        paths = list(pairwise(chain))
+    # R98 through R105 form a single 240 ohm path.
+    load = 30 * (1 - c * 0.02)
+    chain = [
+        "test_bus",
+        "test_a",
+        "test_b",
+        "test_c",
+        "test_e",
+        "test_f",
+        "test_h",
+        "test_j",
+        "test_d",
+    ]
+    paths = list(pairwise(chain))
     first = {"leg_open": 1e10, "leg_short": 0.001}.get(p.fault, load)
     resistors = "\n".join(
         f"R{i} {a} {b} {first if i == 98 else load}"
@@ -311,11 +299,6 @@ def deck(p: Charge, s: Schedule):
         or not (p.clear_pf > 0 and p.guard_nf > 0 and p.link_k > 0)
         or p.bounce_us
         and not (1 < p.bounce_us < 1000 and p.late_open_ms is None)
-        or p.local_mf < 0
-        or not 0 < p.extra_feed < np.inf
-        or (not p.local and p.extra_feed != shunt.BIAS_R)
-        or p.local not in (0, 2, 3, 4)
-        or bool(p.local_mf) != bool(p.local)
         or min(p.filter_nf, p.mf, p.w11, p.source_ohm, p.contact_ohm, p.step_us) <= 0
         or (p.late_open_ms is not None and p.late_open_ms < 0)
     ):
@@ -349,8 +332,8 @@ def deck(p: Charge, s: Schedule):
     f7_r = 0.0322
     rq = (p.assist_ohm - f7_r) / 2
     chip = power.ASSIST_CHIP_R * 1.01
-    channels = p.connected * (1 + p.local)
-    bias = p.connected / shunt.BIAS_R + (p.local * p.connected) / p.extra_feed
+    channels = p.connected
+    bias = channels / shunt.BIAS_R
     # The two drops at R63..68 appear on the inputs of open-drain U11.
     body = f"""
 .model pfet sw(ron={rq} roff=1e10 vt=4 vh=0.1)
@@ -417,7 +400,7 @@ R54 eqr bus {chip}
 R55 eqr bus {chip}
 R56 eqr bus {chip}
 Resr bus cap {p.bus_esr}
-Cbus cap 0 {p.mf + p.local * p.connected * p.local_mf}m
+Cbus cap 0 {p.mf}m
 Rbleeders bus 0 {1 / (4 / p.bleed + channels / power.BLEED)}
 Bbias bus 0 i={bias}*max(0,v(bus)-12)+{channels}*(max(0,v(bus)-2.5)/{shunt.REF_R}+v(bus)/{shunt.RH + shunt.RL})
 Bmotor bus 0 i={p.motor_a}*min(1,max(0,v(bus)/2))
@@ -799,7 +782,7 @@ def solve(engine, binary, p: Charge):
         poll_censored=None,
         **digital,
         **midpoint.metrics(p, s, w, s.reset),
-        total_mf=p.mf + p.connected * p.local * p.local_mf,
+        total_mf=p.mf,
         min_vb_V=w["v(vb)"].min(),
         peak_A=w["i(vmeter)"].max(),
         w11_J=np.trapezoid(w["i(vw11)"] ** 2 * p.w11, t),
@@ -814,8 +797,7 @@ def solve(engine, binary, p: Charge):
         test_J=np.trapezoid(w["i(vtest)"] * w["v(bus)"], t),
         test_A=w["i(vtest)"].max(),
         r99_W=np.max(
-            (w["v(test_a)"] - w["v(test_d)" if p.parallel_load else "v(test_b)"]) ** 2
-            / ((470 if p.parallel_load else 30) * (1 - 0.02 * p.sense_corner))
+            (w["v(test_a)"] - w["v(test_b)"]) ** 2 / (30 * (1 - 0.02 * p.sense_corner))
         ),
         rs2_J=np.trapezoid(w["i(vs2)"] * (w["v(link2)"] - w["v(link2b)"]), t),
         rs2_peak_V=abs(w["v(link2)"] - w["v(link2b)"]).max(),

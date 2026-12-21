@@ -5,41 +5,72 @@ import csv
 import gzip
 import json
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from tokoguma.onboard import bill
+from tools import package
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs/main"
 
 
 class PublicFiles(unittest.TestCase):
+    def test_disallowed_manifest_entries_and_links(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "tools").mkdir()
+            manifest = root / "tools/public-files.txt"
+            (root / "README.md").write_text("public")
+            with patch.object(package, "ROOT", root):
+                for name in (
+                    ".internal", ".history", "board-backups", ".git", "__pycache__",
+                ):
+                    private = root / "electronics" / name / "notes.txt"
+                    private.parent.mkdir(parents=True)
+                    private.write_text("local")
+                    manifest.write_text(private.relative_to(root).as_posix())
+                    with self.subTest(name=name), self.assertRaises(ValueError):
+                        list(package.inventory(source_only=True))
+                for name in ("out/notes.csv", "board.kicad_prl", "board.kicad_sch-bak", "~draft", "x.gcode"):
+                    self.assertFalse(package.public_path(name), name)
+                manifest.write_text("README.md\nout/main/step/model.step\n")
+                self.assertEqual(list(package.inventory(source_only=True)), [Path("README.md")])
+                link = root / "link.md"
+                try:
+                    link.symlink_to(private)
+                except (OSError, NotImplementedError):
+                    return  # Windows may require explicit privileges to create links.
+                manifest.write_text(link.name)
+                with self.assertRaises(ValueError):
+                    list(package.inventory(source_only=True))
+
     def test_source_inventory(self):
         entries = [
             line
             for line in (ROOT / "tools/public-files.txt").read_text().splitlines()
             if line and not line.startswith("#")
         ]
-        self.assertEqual(len(entries), len(set(entries)))
         files = set(entries)
-        for name in files:
-            path = ROOT / name
-            self.assertNotIn(".internal", path.parts)
-            self.assertNotIn(".git", path.parts)
-            self.assertEqual(path.resolve(), path)
-            self.assertTrue(path.resolve().is_relative_to(ROOT))
-            self.assertFalse(name.endswith((".pyc", ".kicad_prl", ".zip", ".log", ".gcode")))
-            if not name.startswith("out/"):
-                self.assertTrue(path.is_file(), name)
+        sources = {p.as_posix() for p in package.inventory(source_only=True)}
+        self.assertEqual(sources, {name for name in files if not name.startswith("out/main/")})
         for scope in ("CERN-OHL-P-2.0", "MIT", "CC-BY-4.0"):
             name = f"LICENSES/{scope}.txt"
             self.assertIn(name, files)
             self.assertIn(name, (ROOT / "LICENSE").read_text())
             self.assertIn(name, (ROOT / "README.md").read_text())
-        for source in (ROOT / "src").rglob("*.py"):
-            self.assertIn(source.relative_to(ROOT).as_posix(), files)
+        for folder in ("src", "tools", "tests", "electronics"):
+            for source in (ROOT / folder).rglob("*.py"):
+                if not any(p.startswith(".") or p.endswith("-backups") for p in source.relative_to(ROOT).parts):
+                    self.assertIn(source.relative_to(ROOT).as_posix(), files)
+        # A clone must not expose extra tracked files outside the source release.
+        if (ROOT / ".git").exists():
+            tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
+            self.assertFalse({name for name in tracked if name and (ROOT / name).is_file()} - sources)
         for board in ("PDB1", "PWR1"):
             for suffix in ("kicad_pcb", "kicad_sch", "kicad_pro", "pdf"):
                 self.assertIn(f"electronics/{board}/{board}.{suffix}", files)
@@ -87,8 +118,8 @@ class PublicFiles(unittest.TestCase):
             with ZipFile(project) as archive:
                 self.assertFalse(any(n.lower().endswith(".gcode") for n in archive.namelist()))
                 for member in archive.namelist():
-                    if member.endswith((".config", ".xml", ".model")):
-                        self.assertNotRegex(archive.read(member), rb"(?:/home/|/Users/|[A-Za-z]:\\Users\\)")
+                    if member.endswith((".config", ".xml", ".model", ".rels")):
+                        self.assertNotRegex(archive.read(member), package.LOCAL_PATH)
 
 
 if __name__ == "__main__":

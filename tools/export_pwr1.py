@@ -337,7 +337,8 @@ def export(target):
     parts = read_bom(SOURCE / "bom.csv")
     with tempfile.TemporaryDirectory() as temp:
         src = Path(temp) / "PWR1"
-        shutil.copytree(SOURCE, src, ignore=shutil.ignore_patterns("firmware", "*.kicad_prl"))
+        shutil.copytree(SOURCE, src, ignore=shutil.ignore_patterns(
+            ".history", "*-backups", "*.kicad_prl", "*.kicad_*-bak", "~*", "firmware"))
         out = Path(temp) / "review"
         out.mkdir()
 

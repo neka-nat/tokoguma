@@ -8,10 +8,10 @@
 
 ## 全数実装の指定
 
-[JLCPCBの指定方法](../../docs/main/parts.md#jlcpcb)、[部品調達と保留品](../../docs/main/parts.md#pcb-sourcing)、[入稿ファイルの生成](../../docs/development.md#jlcpcb-export)を参照してください。表24点、裏166点、挿入18点です。J1～6はハーネスを直付けする穴です。
+[JLCPCBの指定方法](../../docs/main/parts.md#jlcpcb)、[実装前の部品確認](../../docs/main/parts.md#pcb-sourcing)、[入稿ファイルの生成](../../docs/development.md#jlcpcb-export)を参照してください。表24点、裏166点、挿入18点です。J1～6はハーネスを直付けする穴です。
 
-- 表面のD2はLittelfuse **TPSMB64A-L** を指定します。帯のあるカソードを1番（BLOCK）に合わせます。ジェイレップの有償カットテープと実装先の受入は未確認です。末尾が違う品番への置換や未実装のままでの通電は避けてください。
-- 裏面のU5は[Microchip MCP6549-I/SL（C640923）](https://jlcpcb.com/partdetail/C640923)です。リールを表す `T` を外したチューブ品で、温度区分とSOIC-14の外形は同じです。最新のBOMを使い、在庫不足時はGlobal Sourcingで全数と予備分を照会します。
+- 表面のD2はLittelfuse **TPSMB64A-L** を指定します。帯のあるカソードを1番（BLOCK）に合わせます。末尾が違う品番に置換しないでください。未実装のままでは通電できません。
+- 裏面のU5は[Microchip MCP6549-I/SL（C640923）](https://jlcpcb.com/partdetail/C640923)です。チューブ品のSOIC-14です。実装先の対応と1番ピンの位置を照合します。
 - 制御電源用のJ7とF5を内側に寄せました。W12はJ7の1番と2番を確認し、[原寸図](../../docs/main/fit.pdf#page=3)で外形と穴位置を照合します。
 - 裏面のF7、Q6、Q10と周辺部品を移動し、挿入部品のリードをはんだ付けする空間を確保しました。最も近いのはR79とC13のランドで、設計上の間隔は約2.55 mmです。リレーの重複端子を含む全極と、裏面部品に対するはんだブリッジの有無を検査します。
 - 0805の100 nFは[100 V品](https://jlcpcb.com/partdetail/C28233)に統一しています。MLCCの実効容量は使用電圧・温度で確認します。R58・59・78・79は[2010、2.2 kΩ、1 W](https://jlcpcb.com/partdetail/C51048234)、R76は[2512、1.5 kΩ、3 W](https://www.te.com/en/product-5-2176231-3.html)です。基板上での許容損失とパルス耐量は別に評価します。
@@ -31,7 +31,7 @@
 
 | 部位 | 実装と接続 | 残る確認 |
 |---|---|---|
-| 電池側 | [保護付きパックの照会条件](../../docs/main/rfq.md)。BMS、FMAIN 20 A候補（0463020.ER）、出力停止をパック内に含める | [463シリーズ](https://www.littelfuse.com/assetdocs/littelfuse_fuse_463_datasheet?assetguid=88712508-4e84-47b4-8b7a-48de59683a3a)等のDC遮断容量、推定短絡電流、ケーブル、BMSと枝の時間電流特性を供給元と照合 |
+| 電池側 | [保護付きパックの適合条件](../../docs/main/battery.md)。BMS、FMAIN 20 A候補（0463020.ER）、出力停止をパック内に含める | [463シリーズ](https://www.littelfuse.com/assetdocs/littelfuse_fuse_463_datasheet?assetguid=88712508-4e84-47b4-8b7a-48de59683a3a)等のDC遮断容量、推定短絡電流、ケーブル、BMSと枝の時間電流特性を供給元と照合 |
 | J1とVB | W10、1＝PACK＋、2＝GND。[U1](https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf)＋[Q1](https://www.infineon.com/part/IPB048N15N5LF)（150 V）で逆接・逆流を抑制。RS1 2.5 mΩ、[U2](https://www.ti.com/lit/ds/symlink/ina240.pdf) 50倍、125 mV/Aで補機込みの放電電流を監視。J1直結のR84と監視分圧はRS1の手前 | 逆流量は別の双方向計で測定。Q1の両端とU1の検出端子を別々に測る。D1・D2とD8の限界は下記を参照。TVSに回生を負担させない |
 | 制御・監視 | VB → F5 3.15 A候補 → J7・W12でPDB1へ。VB → F6 1 A → [U3](https://www.tracopower.com/products/tel10wi.pdf)でAUX12、[U4](https://www.ti.com/lit/ds/symlink/lm78m.pdf)でU9用5 V。U3の一次・二次の戻りは共通 | F5・F6の突入と保護協調、K1～3の同時動作、U4発熱と電源降下。12 Vを失っても脚側の発電に備える |
 | 主接点 | VB → K1 → MID → K2 → BUS。MID → K3 → PRE → J2.1 → W11 → J2.2 → BUS。各リレーは1 → 2、3 → 4の接点を直列化し、2と3の間はK1・K3では銅箔、K2ではRS2を通す。5は駆動FET、6は停止接点経由の12 V | [HE-Vの底面図と使用上の注意](https://industry.panasonic.com/ac/cdn/e/control/relay/interception/catalog/mech_eng_hev.pdf#page=5)。1・3が順方向の電源側。各接点端子2穴、コイル各1穴。逆向きの開閉、遮断失敗、相互加熱、絶縁を評価 |

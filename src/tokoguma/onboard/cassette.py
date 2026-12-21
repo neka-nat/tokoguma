@@ -95,7 +95,7 @@ def plug(sign):
 
 def moving():
     a, b, h = SIZE
-    # Partition the RFQ envelope without adding a protrusion or a second battery part.
+    # Partition the maximum pack envelope without adding a protrusion or a second battery part.
     shape = box(-a / 2, a / 2, -b / 2, b / 2, -108, -108 + h)
     panel = Pos(*CONTROL) * box(-14, 14, 0, 1, -8, 8)
     x, y, z = (v / 2 for v in battery.INSTALLED_MM)

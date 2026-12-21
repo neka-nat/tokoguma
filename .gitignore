@@ -16,3 +16,11 @@ wheels/
 
 # Local design studies, trial data, vendor quotes and working notes
 /.internal/
+
+# KiCad local history, editor state and automatic backups
+.history/
+*.kicad_prl
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*-backups/
+~*

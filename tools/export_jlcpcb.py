@@ -23,11 +23,6 @@ from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
-if __package__:
-    from . import pcb_sourcing
-else:
-    import pcb_sourcing
-
 ROOT = Path(__file__).resolve().parents[1]
 REV = "r05"
 BOARD_REV = {"PWR1": REV, "PDB1": "r04"}
@@ -47,6 +42,17 @@ POPULATION = {
 UNMATCHED = {
     "PWR1": {"C11", "C12", "C13", "C14", "D1", "D2", "F7", "K1", "K2", "K3", "RS1", "RS2"},
     "PDB1": {"U1", "C106", "C206", "C306", "C406"},
+}
+ASSEMBLY_NOTES = {
+    "EKZN800ELL152MMP1S": "80 V、1500 µF。極性と圧力弁の上部空間",
+    "XFD11K45CA-M3/I": "双方向、45 V、DO-218AC。端子1はPACK、放熱面2はGND",
+    "TPSMB64A-L": "末尾 -L、単方向、54.4 V。帯はパッド1（BLOCK）側",
+    "0885002.DR": "885シリーズ、2 A。DC遮断定格",
+    "AHEV2291": "12 Vコイル。端子配列とはんだ付け、重量物の保持",
+    "WSLP39212L500FEA": "RS1は2.5 mΩ、5 W。RS2と同じ外形",
+    "WSLP39214L000FEA": "RS2は4 mΩ、5 W。RS1と同じ外形",
+    "THN 30-4811WI": "5 V単出力。底面図を照合し、4・6番は開放",
+    "EKYC800ELL122MM25S": "80 V、1200 µF。極性と上部空間、Ø18 × 25 mm、ピッチ7.5 mm",
 }
 
 
@@ -531,7 +537,8 @@ def export(name, reviews, target, version, interpreter):
         base = Path(root)
         master, routed = base / "master", base / "route"
         for copy in (master, routed):
-            shutil.copytree(source, copy, ignore=shutil.ignore_patterns("*-backups", "*.kicad_prl", "~*"))
+            shutil.copytree(source, copy, ignore=shutil.ignore_patterns(
+                ".history", "*-backups", "*.kicad_prl", "*.kicad_*-bak", "~*", "firmware"))
         pcb = master / f"{name}.kicad_pcb"
         subprocess.run([interpreter, Path(__file__).with_name("jlcpcb_board.py"), pcb, routed], check=True)
         geometry = json.loads((routed / "geometry.json").read_text())
@@ -557,13 +564,13 @@ def export(name, reviews, target, version, interpreter):
 
 def pending_table(inventory):
     """Keep unmatched MPNs visible even in a script-free preview."""
-    sources = pcb_sourcing.suppliers()
     result = []
+    pending = [row[5] for row in inventory if row[6] == "Check"]
+    require(Counter(pending) == Counter(ASSEMBLY_NOTES.keys()), "Review the unresolved MPNs")
     for name, refs, qty, _, maker, mpn, category, *_ in inventory:
         if category == "Check":
-            data = (name, refs, f"{maker} {mpn}", str(qty), str(2 * qty), str(5 * qty), sources[mpn]["note"])
+            data = (name, refs, f"{maker} {mpn}", str(qty), str(2 * qty), str(5 * qty), ASSEMBLY_NOTES[mpn])
             result.append("<tr>" + "".join(f"<td>{html.escape(v)}</td>" for v in data) + "</tr>")
-    require(len(result) == 9, "Review the unresolved MPNs")
     return "\n".join(result)
 
 
@@ -573,13 +580,7 @@ def order_guide(kit, inventory):
     total = sum(row[2] for row in inventory)
     pending = [row for row in inventory if not row[7]]
     missing = sum(row[2] for row in pending)
-    status = ""
-    if summary := kit.get("procurement"):
-        status = (f"{summary['to_utc'][:10]} UTC 取得分で各2枚を見積もると、"
-                  f"番号未確定・在庫ゼロ・数量不足を合わせて{summary['inquire_mpns']}品種"
-                  f"{summary['inquire_placements']}点が個別照会の対象です。")
     fields = {
-        "PROCUREMENT": status,
         "POPULATION": (f"全{total}点のうち{total - missing}点に部品番号を指定しました。"
                        f"残る{len(pending)}品種{missing}点も実装対象です。"),
         "PENDING": pending_table(inventory),
@@ -632,11 +633,12 @@ def compile_kit(reviews, target, interpreter):
               ["Board", "Designators", "Qty per board", "Mount", "Manufacturer", "MPN", "Class", "JLCPCB Part #",
                "Top per board", "Bottom per board"],
               sorted(inventory, key=lambda row: row[6] != "Check"))
-    kit["procurement"] = pcb_sourcing.export(kit["boards"], target / "procurement")
     (target / "review.json").write_text(json.dumps(kit, indent=2, sort_keys=True) + "\n")
     (target / "index.html").write_text(order_guide(kit, inventory))
     shutil.copyfile(ROOT / "LICENSE", target / "LICENSE")
-    shutil.copytree(ROOT / "LICENSES", target / "LICENSES")
+    (target / "LICENSES").mkdir()
+    for license_name in ("CERN-OHL-P-2.0.txt", "MIT.txt", "CC-BY-4.0.txt"):
+        shutil.copyfile(ROOT / "LICENSES" / license_name, target / "LICENSES" / license_name)
     files = [p for p in target.rglob("*") if p.is_file()]
     (target / "SHA256SUMS").write_text("".join(f"{digest(p)}  {p.relative_to(target)}\n" for p in sorted(files)))
     pack(target / f"Tokoguma-{REV}-JLCPCB.zip", files + [target / "SHA256SUMS"], target)
@@ -659,7 +661,6 @@ def main():
             require(not extra, f"Use a clean output directory. Unexpected files: {extra}")
         shutil.copytree(stage, out, dirs_exist_ok=True)
     print(out / "index.html")
-    print(out / "procurement/index.html")
     print("UNTESTED. Verify the unresolved MPNs and all final assembly placements before payment.")
 
 

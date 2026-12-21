@@ -35,10 +35,9 @@ from tools.spice.__main__ import QUICK, report
 class Contracts(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is optional")
     def test_inline_scripts_parse_before_running_transients(self):
-        for name in ("tools/spice/report.html", "tools/review_power.html"):
-            page = (engine.ROOT / name).read_text()
-            script = page.split("<script>", 1)[1].split("</script>", 1)[0]
-            subprocess.run(["node", "--check"], input=script, text=True, check=True)
+        page = (engine.ROOT / "tools/spice/report.html").read_text()
+        script = page.split("<script>", 1)[1].split("</script>", 1)[0]
+        subprocess.run(["node", "--check"], input=script, text=True, check=True)
 
     def test_pcb_and_passives(self):
         board.validate()
@@ -60,7 +59,7 @@ class Contracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             regen.deck(replace(one, banks=0))
 
-    def test_contact_test_load_and_split_wiring_follow_the_board(self):
+    def test_contact_load_matches_the_board(self):
         p = charge.Charge("proof")
         text = charge.deck(p, charge.Schedule()).text()
         self.assertIn("RS2 tap link2b 0.004", text)
@@ -76,10 +75,6 @@ class Contracts(unittest.TestCase):
         for changes in (
             {"sense_corner": 2},
             {"filter_nf": 0},
-            {"local_mf": 0.4},
-            {"extra_feed": 0},
-            {"extra_feed": 2600},
-            {"local": 2},
             {"late_open_ms": -1},
             {"late_pole": "left"},
             {"late_pole": "invalid"},
@@ -96,84 +91,21 @@ class Contracts(unittest.TestCase):
         ):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 charge.deck(replace(p, **changes), charge.Schedule())
-        split = next(t for t in cases.regen_cases() if t.name == "split_all_W2_42")
-        text = regen.deck(split).text()
-        self.assertIn("Rstub kfe stub_extra", text)
-        self.assertIn("Rstub2 hfe stub_spare", text)
-        self.assertEqual(text.count("Bcurrent"), 3)
-        pair = next(t for t in cases.regen_cases() if t.name == "split_pair_470")
-        two = regen.deck(pair).text()
-        self.assertIn("Lcap el store 6n", two)
-        self.assertIn("Lcap el store 12n", two)
-        self.assertIn("C106 store 0 0.564m", two)
+
+    def test_motor_wire_open_isolates_the_correct_terminal(self):
+        normal = regen.Regen("knee", injection="kfe")
+        for cut, suffix in [("W1", "haa"), ("W2", "hfe"), ("W3", "")]:
+            net = regen.deck(replace(normal, cut=cut))
+            self.assertEqual(net.text().count(" 1000000000.0\n"), 1)
+            self.assertIn(f"line{suffix} 1000000000.0", net.text())
+            self.assertIn(f"i(lmotor{suffix})", net.probes)
         for changes in (
-            {"injection": "lumped"},
-            {"cut": "W4"},
-            {"stub_mm": 0},
-            {"extra_esr": -0.001},
-            {"extra_parallel": 6},
-            {"parallel_rd": 0, "rd_count": 4},
-            {"parallel_rd": 10},
-            {"rd_count": 2},
-            {"fault": "leg_open"},
-            {"fault": "hfe_open"},
-            {"haa_nh": 0},
-            {"haa_esr": 0},
-            {"haa_uf": -1},
-            {"extra_feed": -1},
-            {"bias_uf": 0},
+            dict(cut="W4"),
+            dict(cut="W1", injection="lumped"),
+            dict(bias_uf=0),
         ):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
-                regen.deck(replace(split, **changes))
-
-    def test_parallel_elements_and_open_resistor_are_local(self):
-        ps = {x.name: x for x in cases.regen_cases()}
-        p = ps["split_220_fault_700"]
-        text = regen.deck(p).text()
-        self.assertIn("Lrd bus lead 0.18u", text)
-        self.assertIn("Rdump lug sw 4.935", text)
-        self.assertIn("Rdump lug sw 2.4675", text)
-        self.assertIn("Lcap el store 3n", text)
-        self.assertEqual(p.parallel_count("extra"), 1)
-        self.assertEqual(p.parallel_count("spare"), 2)
-        self.assertEqual(p.dump_ohm("4"), 2.2)
-        self.assertEqual(
-            regen.deck(ps["split_quad_standard_feed"]).body.count(
-                "R101 bus b_mid 1500"
-            ),
-            3,
-        )
-        fast = regen.deck(ps["split_quad_all_W1_0"]).body
-        self.assertEqual(fast.count("R101 bus b_mid 1313"), 2)
-        self.assertEqual(fast.count("R101 bus b_mid 1500"), 1)
-        for label, counts in (("hfe", (4, 3)), ("kfe", (3, 4))):
-            p = ps[f"split_mpt_lost_{label}_all_W1_42"]
-            text = regen.deck(p).text()
-            self.assertEqual(text.count("Lcap el store 2.4n"), 2)
-            self.assertEqual(text.count("Lcap el store 12n"), 1)
-            self.assertIn("Rdump lug sw 2.2", text)
-            for node, n in zip(("extra", "spare"), counts, strict=True):
-                section = text.split(f".subckt added_{node} ")[1].split(".ends")[0]
-                self.assertIn(f"Rdump lug sw {8.5 / n}", section)
-                self.assertAlmostEqual(p.dump_ohm(node), 8.5 / n)
-                self.assertIn("C106 store 0 0.66m", section)
-        pad = regen.deck(ps["split_pad_hfe_0_10"])
-        self.assertIn("Rpad haa pad 0.02", pad.body)
-        self.assertIn("Lpad pad endpad 10n", pad.body)
-        self.assertIn("Cpad endpad 0 1.98u", pad.body)
-        self.assertIn("i(lpad)", pad.probes.split())
-        self.assertNotIn(
-            "i(lpad)", regen.deck(ps["split_mpt_esr_hfe_0"]).probes.split()
-        )
-        with self.assertRaises(ValueError):
-            regen.deck(regen.Regen("lumped", haa_uf=2.2))
-        charges = {p.name: p for p in cases.charge_cases()}
-        fast = charges["cap_quad_42_25"]
-        self.assertIn(
-            f"Bbias bus 0 i={4 / 3000 + 8 / 2574}*",
-            charge.deck(fast, charge.Schedule()).body,
-        )
-        self.assertAlmostEqual(charges["cap_pad_42_23"].mf, 23 + 4 * 2.42e-3)
+                regen.deck(replace(normal, **changes))
 
     def test_midpoint_corners_and_power_off_gate(self):
         values = midpoint.limits()
@@ -224,7 +156,7 @@ class Contracts(unittest.TestCase):
                 cases.CHECKS,
             )
             self.assertEqual(
-                sum(isinstance(p, regen.Regen) and p.vendor for p in ps), 6 if ti else 0
+                sum(isinstance(p, regen.Regen) and p.vendor for p in ps), 3 if ti else 0
             )
             for p in ps:
                 if isinstance(p, regen.Regen):
@@ -305,192 +237,9 @@ class Contracts(unittest.TestCase):
                 {"status": "MODEL_ONLY", "bus_V": 47.0},
                 {"status": "MODEL_ONLY", "bus_V": None},
                 {"status": "MODEL_ONLY", "bus_V": np.nan},
-                dict(a, pad_over_mks2_slope=True),
             ):
                 with self.assertRaises(ValueError):
                     run.compare({"demo": a, "demo_fine": b})
-
-    def test_two_routes_refine_together_without_changing_decisions(self):
-        after = "split_route_hfe_1_6.5_hfe_W2_0"
-        before = cases.ROUTES[after]
-        pair = {p.name: p for p in cases.regen_cases() if p.name in {after, before}}
-        self.assertTrue(set(pair) <= cases.CHECKS)
-        calls = []
-
-        def result(p):
-            return {
-                "case": p.name,
-                "status": "MODEL_ONLY",
-                "step_us": p.step_us,
-                "max_V": 47.2 if p.name == before and p.step_us == 0.4 else 47,
-            }
-
-        def start():
-            return {
-                q.name: result(q) for p in pair.values() for q in (p, cases.finer(p))
-            }
-
-        def solve(records):
-            calls.extend(records)
-            return map(result, records)
-
-        rows = start()
-        retries = run.refine_routes(rows, pair, solve)
-        self.assertEqual(len(retries), 1)
-        self.assertIn("max_V", retries[0]["reason"])
-        self.assertEqual(len(calls), 4)
-        self.assertEqual(set(rows), {p.name for p in calls})
-        self.assertEqual(rows[after]["step_us"], 0.2)
-        self.assertEqual(rows[before + "_fine"]["step_us"], 0.1)
-        self.assertFalse(run.refine_routes(rows, pair, solve))
-        self.assertEqual(len(calls), 4)
-
-        for invalid in (
-            {"max_V": np.nan},
-            {"status": "STOP_60V"},
-            {"pad_over_b32522_k0": True},
-            {"step_us": 0.1},
-        ):
-            rows = start()
-            rows[after + "_fine"].update(invalid)
-            with self.assertRaises(ValueError):
-                run.refine_routes(rows, pair, self.fail)
-        with self.assertRaisesRegex(ValueError, "inconsistent retry"):
-            run.refine_routes(
-                start(),
-                pair,
-                lambda records: [dict(result(x), status="STOP_60V") for x in records],
-            )
-        with self.assertRaises(run.NotConverged):
-            run.refine_routes(
-                start(),
-                pair,
-                lambda records: [
-                    dict(result(x), max_V=47 if x.name.endswith("_fine") else 48)
-                    for x in records
-                ],
-            )
-
-    def test_pad_slope_and_pulse_integral_have_independent_limits(self):
-        # A 2 A rectangular current in 2 uF changes the voltage by
-        # 1 V/us. Integrate in seconds on an irregular time grid.
-        t = np.array([0, 0.25, 2, 3]) * 1e-6
-        metrics = regen.pad_metrics(t, np.full_like(t, -2), 2)
-        self.assertAlmostEqual(metrics["pad_k0_V2_us"], 6)
-        self.assertAlmostEqual(metrics["pad_V_us"], 1)
-        self.assertEqual(metrics["pad_over_mks2_slope"], False)
-        for amps, mks, tdk, pulse in (
-            (20, False, False, False),
-            (24, True, False, False),
-            (90, True, False, True),
-            (101, True, True, True),
-        ):
-            r = regen.pad_metrics(t, np.full_like(t, amps), 2)
-            self.assertEqual(r["pad_over_mks2_slope"], mks)
-            self.assertEqual(r["pad_over_b32522_slope"], tdk)
-            self.assertEqual(r["pad_over_b32522_k0"], pulse)
-        self.assertTrue(all(x is None for x in regen.pad_metrics(t, None, 0).values()))
-        for current, uf in ((None, 2), (t, 0), (t[:-1], 2), (t * np.nan, 2)):
-            with self.assertRaises(ValueError):
-                regen.pad_metrics(t, current, uf)
-
-    def test_padded_wiring_and_fast_edges(self):
-        rows = list(cases.regen_cases())
-        routes = [
-            p
-            for p in rows
-            if p.extra == "split"
-            and p.edge_us == 1
-            and p.haa_uf == 1.98
-            and p.haa_nh == 10
-            and p.haa_esr == 0.02
-        ]
-        self.assertEqual(len(routes), 192)
-        for p in routes:
-            self.assertAlmostEqual(p.joules / len(p.sources) * 1000 / p.ms, 700)
-            self.assertEqual(p.branches, 0)
-        self.assertEqual(
-            len(
-                {
-                    (p.injection, p.cut, p.initial, p.fault, p.motor_uf, p.extra_esr)
-                    for p in routes
-                }
-            ),
-            192,
-        )
-        edges = [p for p in rows if p.name.startswith("split_edge_")]
-        self.assertEqual(len(edges), 21)
-        for p in edges:
-            self.assertIn(p.name, cases.CHECKS)
-            self.assertLessEqual(p.step_us, p.edge_us)
-            self.assertEqual((p.fault, p.injection, p.cut), ("hfe_open", "all", "W1"))
-
-    def test_each_twin_has_a_separate_controller_capacitor_and_stub(self):
-        ps = {x.name: x for x in cases.regen_cases()}
-        routes = [
-            x
-            for x in ps.values()
-            if x.name.startswith(("twin_ok_", "twin_hfe_", "twin_kfe_"))
-        ]
-        self.assertEqual(len(routes), 192)
-        for x in routes:
-            self.assertIn(x.name, cases.CHECKS)
-            self.assertAlmostEqual(x.joules * 1000 / x.ms / len(x.sources), 700)
-            self.assertEqual(len(x.stubs), 3 if x.fault else 4)
-        p = ps["twin_ok_1_32.5_kfe_W3_42"]
-        d = regen.deck(p)
-        for node, tap, suffix in zip(
-            p.stubs, ("kfe", "hfe", "kfe", "hfe"), ("", "2", "3", "4"), strict=True
-        ):
-            self.assertIn(f"Rstub{suffix} {tap} stub_{node} ", d.body)
-            self.assertIn(f"X{node} {node} high added_{node}", d.body)
-            self.assertIn(f"i(lstub{suffix})", d.probes)
-            self.assertIn(f"i(l.x{node}.lrd)", d.probes)
-        self.assertEqual(d.body.count("C106 store 0 0.396m"), 4)
-        self.assertEqual(d.body.count("Rdump lug sw 3.5"), 4)
-        self.assertEqual(d.body.count("Lcap el store 4n"), 4)
-        cut = regen.deck(replace(p, fault="kfe_lost"))
-        self.assertNotIn("stub3", cut.text())
-        self.assertNotIn("Xkfe2", cut.body)
-        self.assertIn("i(lstub4)", cut.probes)
-        self.assertIn("Xhfe2", cut.body)
-        for changes in (
-            {"fault": "stub_open"},
-            {"extra": "split", "fault": "hfe_lost"},
-            {"extra": "split", "secondary_low": True},
-            {"secondary_low": True, "corner": "low"},
-            {"parallel_rd": None, "rd_count": 0},
-        ):
-            with self.subTest(changes=changes), self.assertRaises(ValueError):
-                regen.deck(replace(p, **changes))
-
-    def test_twin_retry_must_preserve_fault_decisions(self):
-        p = next(p for p in cases.regen_cases() if p.name == "twin_ok_1_32.5_kfe_W3_42")
-
-        def result(q):
-            return {
-                "case": q.name,
-                "status": "MODEL_ONLY",
-                "step_us": q.step_us,
-                "kfe2_J": 6.1 if q.step_us == p.step_us else 6.0,
-            }
-
-        def inputs():
-            return {q.name: result(q) for q in (p, cases.finer(p))}
-
-        a = inputs()
-        with patch("builtins.print"):
-            log = run.refine(
-                a, {p.name: p}, lambda records: map(result, records), [(p.name,)]
-            )
-        self.assertEqual(len(log), 1)
-        self.assertEqual(log[0]["case"], p.name)
-        self.assertIn("kfe2_J", log[0]["reason"])
-        self.assertEqual(a[p.name + "_fine"]["step_us"], p.step_us / 4)
-        a = inputs()
-        a[p.name]["status"] = "OVER_55V"
-        with self.assertRaisesRegex(ValueError, "changes status"):
-            run.refine(a, {p.name: p}, self.fail, [(p.name,)])
 
     def test_no_stale_pack_or_spurious_contact(self):
         self.assertEqual(charge.contact(charge.Charge("a"), 100, 120, False), "0")
@@ -523,95 +272,40 @@ class RepeatedBraking(unittest.TestCase):
                 ans["equiv_A"] if n % 2 else ans["lower_step_A"],
                 np.sqrt(5 + (0 if n % 2 else 1 / 0.87**2)),
             )
-        self.assertAlmostEqual(burst.spectrum(np.full(64, 3.0), 0.1, 820)["equiv_A"], 0)
+        self.assertAlmostEqual(
+            burst.spectrum(np.full(64, 3.0), 0.1, 1200)["equiv_A"], 0
+        )
         with self.assertRaises(ValueError):
             burst.spectrum([1, np.nan], 1, 1200)
 
     def test_ripple_with_linear_segments_and_irregular_sampling(self):
         t = np.array([0, 0.0001, 0.0004, 0.0005, 0.001])
         current = np.array([0, 0.2, 0.8, 1.0, 0])
-        ans = burst.ripple(t, current, 470)
+        ans = burst.ripple(t, current, 1200)
         self.assertAlmostEqual(ans["mean_A"], 0.5)
         self.assertAlmostEqual(ans["rms_A"], np.sqrt(1 / 3))
         self.assertAlmostEqual(ans["rms_A"], ans["fft_A"], places=6)
         self.assertGreaterEqual(ans["lower_step_A"], ans["equiv_A"])
-        self.assertEqual(ans["rated_A"], 2.82)
+        self.assertEqual(ans["rated_A"], 3.35)
         with self.assertRaises(ValueError):
-            burst.ripple(t[::-1], current, 470)
+            burst.ripple(t[::-1], current, 1200)
 
-    def test_independent_parallel_elements_and_cut(self):
-        trials = {t.circuit.name: t for t in burst.comparisons()}
-        self.assertEqual(len(trials), len(list(burst.comparisons())))
-        for four, five in [
-            ("kfe_mpt_4_60", "kfe_mpt_5_60_2626"),
-            ("kfe_mpt_4_60_3000", "kfe_mpt_5_60"),
-        ]:
-            a, b = trials[four], trials[five]
-            self.assertEqual(replace(a.circuit, name=five), b.circuit)
-            self.assertEqual(a.bank, b.bank[:-1])
-            self.assertEqual(a.hz, b.hz)
-        t = trials["two_60_skew"]
-        self.assertEqual(t.others, ((0.376, 0.037),))
-        d = burst.deck(t)
-        self.assertAlmostEqual(d.stop, 0.6)
-        self.assertIn("Rcap bus el 0.0185", d.body)
-        self.assertIn("Rcapb bus elb 0.037", d.body)
-        self.assertIn("i(l.x4.lcapb)", d.probes)
-        self.assertEqual(d.body.count("Venable"), 1)
-        local = burst.deck(trials["split_kfe_W3_42"])
-        self.assertIn("Rstub kfe stub_extra", local.body)
-        self.assertNotIn("Lmotor", local.body)
-        self.assertIn("C106 store 0 0.492m", local.body)
-        pair = trials["kfe_700_equal"]
-        double = burst.deck(pair)
-        self.assertIn("Rstub kfe stub_extra", double.body)
-        self.assertNotIn("Lmotor", double.body)
-        self.assertIn("C106 store 0 0.282m", double.body)
-        self.assertIn("C106b storeb 0 0.282m", double.body)
-        self.assertIn("i(l.x4.lcapb)", double.probes)
-        self.assertEqual(double.body.count("12n"), local.body.count("12n") + 1)
-        self.assertEqual(trials["kfe_60_skew_2"].hz, 2)
-        selected = trials["kfe_twin_6r8_60_offset"]
-        two = burst.deck(selected)
-        self.assertEqual(two.body.count("Vregen "), 1)
-        self.assertEqual(two.body.count("Bcurrent "), 1)
-        self.assertEqual(two.body.count("Rdump lug sw 3.3"), 2)
-        self.assertEqual(two.body.count("Lcap"), 6)
-        self.assertIn("Rstub2 kfe stub_kfe2", two.body)
-        self.assertIn("i(l.x5.lcapc)", two.probes)
-        self.assertEqual((selected.circuit.corner, selected.second), ("low", "high"))
-        self.assertEqual(trials["kfe_twin_6r8_700_offset"].second, "low")
-        self.assertEqual(trials["kfe_twin_6r8_700_matched"].second, "high")
-        for n in (4, 5):
-            trial = trials[f"kfe_mpt_{n}_fault"]
-            net = burst.deck(trial)
-            self.assertEqual(net.probes.count("i(l.x4.lcap"), n)
-            self.assertEqual(len(trial.bank), n)
-            self.assertIn(f"Rdump lug sw {8.0 / 3}", net.body)
-            self.assertEqual(net.body.count("Lcap"), n)
-            for suffix in trial.suffixes:
-                self.assertIn(f"i(l.x4.lcap{suffix})", net.probes.split())
-                self.assertIn(f"v(x4.store{suffix})", net.probes.split())
-            self.assertEqual(net.body.count("12n"), local.body.count("12n") + n - 1)
-        for invalid in (
-            replace(selected, second="bad"),
-            replace(selected, circuit=replace(selected.circuit, fault="leg_open")),
-            replace(pair, second="low"),
-            replace(pair, others=()),
-            replace(pair, others=(), uf=1200),
-            replace(pair, circuit=replace(pair.circuit, extra_parallel=2)),
-            replace(t, others=((-0.1, 0.01),)),
-            replace(t, others=()),
-            replace(t, hz=100),
-            replace(t, circuit=replace(t.circuit, haa_uf=1)),
-            replace(pair, circuit=replace(pair.circuit, fault="leg_open")),
-            replace(pair, circuit=replace(pair.circuit, rd_count=4)),
-            replace(pair, circuit=replace(pair.circuit, extra_feed=0)),
-            replace(t, uf=1200),
-            replace(t, circuit=replace(t.circuit, initial=0)),
+    def test_burst_uses_one_pdb1_reservoir(self):
+        trials = list(burst.comparisons())
+        self.assertEqual(len({t.circuit.name for t in trials}), len(trials))
+        for t in trials:
+            net = burst.deck(t)
+            self.assertEqual(t.uf, 1200)
+            self.assertEqual(net.text().count("C106 "), 1)
+            self.assertIn("i(l.x4.lcap)", net.probes)
+        for changes in (
+            dict(branches=1),
+            dict(cut="W3"),
+            dict(initial=0),
+            dict(step_us=0),
         ):
-            with self.assertRaises(ValueError):
-                burst.deck(invalid)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                burst.deck(replace(t, circuit=replace(t.circuit, **changes)))
 
     def test_complete_periods_before_any_ripple_claim(self):
         t = next(burst.comparisons())
@@ -633,55 +327,6 @@ class RepeatedBraking(unittest.TestCase):
         self.assertEqual(len(pulses), 3)
         self.assertAlmostEqual(row["rd_W"], t.circuit.rd * curr[0] ** 2)
         self.assertAlmostEqual(caps[0]["equiv_A"], 0)
-        trial = next(
-            t for t in burst.comparisons() if t.circuit.name == "kfe_mpt_5_fault"
-        )
-        five = {**w, "v(extra)": v}
-        for x in trial.suffixes[1:]:
-            five[f"v(x4.store{x})"] = v
-            five[f"i(l.x4.lcap{x})"] = ts * 0
-        selected, group, _ = burst.analyze(trial, five)
-        self.assertEqual([c["side"] for c in group], list("abcde"))
-        self.assertEqual(selected["active_rd_count"], 3)
-        self.assertAlmostEqual(selected["each_parallel_W"], 8 * (curr[0] / 3) ** 2)
-        self.assertAlmostEqual(selected["rd_W"], 3 * selected["each_parallel_W"])
-        self.assertAlmostEqual(
-            selected["each_parallel_peak_W"], selected["each_parallel_W"]
-        )
-        self.assertAlmostEqual(
-            selected["each_parallel_max_J"], selected["max_rd_J"] / 3
-        )
-        self.assertIsNone(row["each_parallel_W"])
-        self.assertIsNone(row["each_parallel_peak_W"])
-        twin = next(
-            t for t in burst.comparisons() if t.circuit.name == "kfe_twin_6r8_60_offset"
-        )
-        both = {**five, "v(kfe2)": v}
-        both.update({k.replace("x4.", "x5."): x for k, x in five.items() if "x4." in k})
-        both["i(l.x5.lrd)"] = curr * 2
-        combined = burst.analyze(twin, both)
-        total, six, pair_energy = combined
-        self.assertEqual([x["side"] for x in six], ["a", "b", "c", "2a", "2b", "2c"])
-        self.assertEqual(total["branch_count"], 2)
-        self.assertEqual(total["active_rd_count"], 4)
-        self.assertAlmostEqual(total["second_rd_W"], 4 * total["first_rd_W"])
-        self.assertAlmostEqual(total["rd_W"], 5 * total["first_rd_W"])
-        self.assertAlmostEqual(total["each_parallel_W"], total["second_rd_W"] / 2)
-        self.assertAlmostEqual(
-            total["each_parallel_max_J"], pair_energy[0]["second_rd_J"] / 2
-        )
-        self.assertAlmostEqual(pair_energy[0]["input_J"], twin.circuit.joules)
-        self.assertAlmostEqual(pair_energy[0]["rd_J"], 5 * pair_energy[0]["first_rd_J"])
-        coarse_pair = dict(
-            total, case=total["case"] + "_coarse", step_us=total["step_us"] * 2
-        )
-        self.assertTrue(burst.compare((coarse_pair, six, pair_energy), combined))
-        with self.assertRaisesRegex(ValueError, "second_rd_W"):
-            burst.compare(
-                ({**coarse_pair, "second_rd_W": 77}, six, pair_energy), combined
-            )
-        with self.assertRaisesRegex(ValueError, "60 V"):
-            burst.analyze(twin, {**both, "v(kfe2)": np.where(ts > 0.2, 61, v)})
         for key, value, reason in (
             ("v(bus)", 61, "60 V"),
             ("i(vregen)", 0, "incorrect energy"),
@@ -1000,155 +645,20 @@ class Transients(unittest.TestCase):
                 self.assertAlmostEqual(result["input_J"], p.joules, delta=0.001)
                 self.assertLess(result["bus_V"], 55)
 
-    def test_extra_channel_and_open_resistor(self):
-        by_name = {p.name: p for p in cases.regen_cases()}
-        for name, status in [
-            ("compare_bus_4.7", "STOP_60V"),
-            ("compare_kfe_20", "MODEL_ONLY"),
-            ("compare_kfe_425", "OVER_55V"),
-            ("compare_rd_open", "STOP_60V"),
-            ("compare_extra_open", "STOP_60V"),
-        ]:
-            p = by_name[name]
-            r, w = regen.analyze(p, self.engine.run(regen.deck(p)))
-            self.assertEqual(r["status"], status)
-            self.assertEqual(r["all_rd_J"], r["rd_J"] + r["extra_J"])
-            if p.fault:
-                self.assertEqual(r["rd_J" if p.fault == "rd_open" else "extra_J"], 0)
-                self.assertGreater(r["all_rd_J"], 1)
-            if p.stub_mm:
-                self.assertIn("i(lstub)", run.traces(p, w, None))
-            if name == "compare_kfe_20":
-                self.assertLess(r["line_A"], 30)
-                self.assertGreater(r["all_rd_J"], 11)
-
-    def test_lost_feed_and_location_of_dump_paths(self):
-        ps = {p.name: p for p in cases.regen_cases()}
-        rows = {}
-        for name, status in [
-            ("pair_fast", "MODEL_ONLY"),
-            ("shared_fast", "MODEL_ONLY"),
-            ("pair_w3_open_rd", "STOP_60V"),
-            ("axis_upstream_cut", "STOP_60V"),
-            ("spread_hfe_W2", "MODEL_ONLY"),
-            ("spread_uf_2.2", "OVER_55V"),
-            ("split_all_W1_0", "MODEL_ONLY"),
-            ("split_stress", "STOP_60V"),
-            ("split_bias_492_737", "MODEL_ONLY"),
-            ("split_bias_408_737", "OVER_55V"),
-            ("split_bias_492_1200", "STOP_60V"),
-        ]:
-            p = ps[name]
-            raw = self.engine.run(regen.deck(p))
-            r, w = regen.analyze(p, raw)
-            rows[name] = r
-            self.assertEqual(r["status"], status, name)
-            if p.cut:
-                self.assertLess(max(abs(w[p.cut_current])), 1e-6)
-            if name == "split_all_W1_0":
-                self.assertGreater(r["stub_A"], 40)
-                self.assertAlmostEqual(r["tap_A"], r["stub_A"])
-                self.assertIn("i(lstub2)", run.traces(p, w, None))
-                self.assertLess(r["input_J"], p.joules)
-                raw[p.cut_current] = raw[p.cut_current].copy()
-                raw[p.cut_current][0] = 0.1
-                with self.assertRaisesRegex(ValueError, "current across open"):
-                    regen.analyze(p, raw)
-        self.assertLess(
-            rows["split_all_W1_0"]["max_V"], rows["split_bias_492_737"]["max_V"]
-        )
-        self.assertGreater(rows["split_bias_492_737"]["max_V"], 54.5)
-        self.assertLess(rows["pair_fast"]["stub_A"], 30)
-        self.assertGreater(rows["shared_fast"]["stub_A"], 50)
-        self.assertGreater(rows["spread_hfe_W2"]["harness_A"], 70)
-        self.assertEqual(rows["pair_w3_open_rd"]["extra_J"], 0)
-
-    def test_haa_overshoot_and_local_resistor_power(self):
-        ps = {p.name: p for p in cases.regen_cases()}
-        results = {}
-        for name, status in [
-            ("split_220_fault_700", "OVER_55V"),
-            ("split_quad_fault_kfe_W3_42", "MODEL_ONLY"),
-            ("split_quad_fault_all_W1_0", "OVER_55V"),
-            ("split_mpt_esr_hfe_0", "OVER_55V"),
-            ("split_pad_hfe_0_10", "MODEL_ONLY"),
-            ("split_edge_1.98_5_40_0", "MODEL_ONLY"),
-            ("split_mpt_open", "STOP_60V"),
-        ]:
-            p = ps[name]
-            r, w = regen.analyze(p, self.engine.run(regen.deck(p)))
-            results[name] = r
-            self.assertEqual(r["status"], status, name)
-            if p.haa_uf:
-                plots = run.traces(p, w, None)
-                self.assertIn("i(lpad)", plots)
-                for edge in (0, p.ms):
-                    times = (w["time"] - regen.START) * 1000
-                    inside = (times >= edge - 0.001) & (times <= edge + 0.004)
-                    self.assertTrue(
-                        set(np.round(times[inside], 9)).issubset(plots["ms"])
-                    )
-                self.assertAlmostEqual(r["pad_A"] / p.haa_uf, r["pad_V_us"])
-                self.assertGreater(r["pad_A"], 14)
-                if p.edge_us < 1:
-                    self.assertGreater(r["pad_V_us"], 14)
-                    self.assertTrue(r["pad_over_mks2_slope"])
-                    self.assertGreater(r["pad_k0_V2_us"], 1000)
-                else:
-                    self.assertLess(r["pad_V_us"], 8)
-                self.assertFalse(r["pad_over_b32522_slope"])
-                self.assertFalse(r["pad_over_b32522_k0"])
-                self.assertGreater(r["pad_A2s"], 0)
-                self.assertEqual(r["peak_node"], "v(haa)")
-            else:
-                self.assertIsNone(r["pad_A"])
-            for key in ("extra", "spare"):
-                n = p.parallel_count(key)
-                if n:
-                    self.assertAlmostEqual(r[key + "_each_J"] * n, r[key + "_J"])
-                    i = w[f"i(l.x{key}.lrd)"] / n
-                    self.assertAlmostEqual(
-                        r[key + "_each_peak_W"], max(i**2) * p.parallel_rd
-                    )
-                else:
-                    self.assertIsNone(r[key + "_each_J"])
-                    self.assertIsNone(r[key + "_each_peak_W"])
-        self.assertGreater(results["split_220_fault_700"]["extra_each_J"], 12)
-        self.assertLess(results["split_quad_fault_kfe_W3_42"]["extra_each_J"], 4.1)
-        self.assertEqual(results["split_mpt_open"]["extra_J"], 0)
-
-    def test_loss_of_a_whole_bank_and_biased_energy(self):
-        ps = {p.name: p for p in cases.regen_cases()}
-
-        def solve(key):
-            p = ps[key]
-            r, w = regen.analyze(p, self.engine.run(regen.deck(p)))
-            return r, run.traces(p, w, None)
-
-        skew, trace = solve("twin_skew_kfe_ok_42")
-        self.assertEqual(skew["status"], "MODEL_ONLY")
-        self.assertGreater(skew["kfe2_J"], 5 * skew["extra_J"])
-        self.assertAlmostEqual(skew["kfe2_each_J"], skew["kfe2_J"] / 2)
-        self.assertAlmostEqual(
-            skew["all_rd_J"], skew["extra_J"] + skew["kfe2_J"], delta=0.001
-        )
-        self.assertIn("i(lstub3)", trace)
-        one, remaining = solve("twin_kfe_4.7_195_kfe_W3_42")
-        self.assertIsNone(one["kfe2_J"])
-        self.assertIn("i(lstub4)", remaining)
-        self.assertNotIn("i(lstub3)", remaining)
-        self.assertAlmostEqual(one["max_V"], 49.76, delta=0.1)
-        self.assertGreater(one["extra_J"], 12)
-        empty, _ = solve("twin_two_0")
-        self.assertEqual(empty["status"], "STOP_60V")
-        for key, time in [
-            ("twin_stress_ok_42", 0.839),
-            ("twin_stress_kfe_lost_42", 0.195),
-            ("pair_mpt_stub_open_42", 0.485),
-        ]:
-            r, _ = solve(key)
-            self.assertEqual(r["status"], "STOP_60V")
-            self.assertAlmostEqual(r["limit_ms"], time, delta=0.005)
+    def test_w3_open_can_reach_the_voltage_limit_before_the_board_detects_it(self):
+        models = {p.name: p for p in cases.regen_cases()}
+        for watts, limit_us in [(250, 17.7), (400, 11.24), (700, 6.61)]:
+            with self.subTest(watts=watts):
+                cut = models[f"work_cut_{watts}"]
+                intact = models[f"work_kfe_{watts}"]
+                r, _ = regen.analyze(cut, self.engine.run(regen.deck(cut)))
+                baseline, _ = regen.analyze(intact, self.engine.run(regen.deck(intact)))
+                self.assertEqual(r["status"], "STOP_60V")
+                self.assertAlmostEqual(r["limit_ms"] * 1e3, limit_us, delta=0.1)
+                self.assertEqual(r["peak_node"], "v(kfe)")
+                self.assertLess(r["bus_V"], 45)
+                self.assertEqual(baseline["status"], "MODEL_ONLY")
+                self.assertLess(baseline["kfe_V"], 55)
 
     def test_release_dip_and_one_way_supply(self):
         for p in cases.regen_cases():
@@ -1242,7 +752,6 @@ class Transients(unittest.TestCase):
             ("test_load_short_4", 17),
             ("test_leg_open_4", 17),
             ("probe_adc_32_-2", 17),
-            ("standby_32_32_984", 12),
         ]:
             with self.subTest(name=name):
                 r, _, logic = charge.solve(self.engine, exe, ps[name])
@@ -1258,7 +767,7 @@ class Transients(unittest.TestCase):
             "proof_-1_32_0",
             "return_55_healthy",
             "test_leg_short_4",
-            "standby_32_20_984",
+            "standby_32_20_0",
         ):
             r, _, logic = charge.solve(self.engine, exe, ps[name])
             self.assertEqual(r["status"], "MODEL_ONLY", name)
@@ -1429,72 +938,23 @@ class Transients(unittest.TestCase):
             self.assertEqual(len(trace["ms"]), len(trace["v(notch)"]))
 
     @unittest.skipUnless(shutil.which("cc"), "host compiler is optional")
-    def test_twin_charge_time_and_w11_current(self):
-        exe = charge.compile_replay(self.engine.folder)
-        ps = {p.name: p for p in cases.redundant_startup()}
-        for name, code, k2, peak in (
-            ("cap_twin_42_19", 0, 588, 9.15),
-            ("cap_twin_42_20", 10, None, 9.15),
-            ("cap_twin_32_23", 12, None, 7.50),
-            ("cap_twin_slow_4.3_22", 0, 584, 9.88),
-            ("cap_twin_peak_4.3_22", 0, 520, 11.01),
-            ("cap_twin_slow_3.9_23", 13, None, 10.76),
-            ("cap_twin_load_32_4.3_0.3_20_0", 2, None, 7.86),
-            ("cap_twin_load_42_4.3_0.15_20_24", 10, None, 9.88),
-            ("cap_twin_load_42_4.3_0.3_22_0", 13, None, 9.61),
-            ("cap_twin_load_42_4.3_0.15_20_10.368", 0, 576, 9.88),
-        ):
-            p = ps[name]
-            r, _, logic = charge.solve(self.engine, exe, p)
-            self.assertEqual(r["fault_code"], code, name)
-            self.assertEqual(r["k2_ms"], k2, name)
-            self.assertEqual(logic["bus_ready"].any(), not code, name)
-            self.assertAlmostEqual(r["peak_A"], peak, delta=0.02)
-            self.assertAlmostEqual(r["total_mf"], p.mf + 12.672)
-
-    @unittest.skipUnless(shutil.which("cc"), "host compiler is optional")
-    def test_extra_capacitance_and_contact_gap_at_start_of_closure(self):
+    def test_standby_capacitance_and_contact_gap(self):
         exe = charge.compile_replay(self.engine.folder)
         ps = {p.name: p for p in cases.charge_cases()}
-        for name, code in (
-            ("bound_42_26", 0),
-            ("bound_42_27", 10),
-            ("cap330_42_24", 0),
-            ("cap330_42_25", 10),
-            ("cap220_42_25", 0),
-            ("cap220_42_26", 10),
-            ("cap_pad_42_23", 0),
-            ("cap_pad_42_24", 10),
-            ("cap470_42_25", 0),
-            ("cap470_42_26", 10),
-            ("cap470_42_32", 12),
-            ("bound_32_28", 12),
-            ("bound_w11_42_3.6", 0),
-            ("standby_w_32_984", 0),
+        # Pickup voltage with the existing PWR1/PDB1 capacitance and motor loads.
+        for name, expected_gap in (
+            ("standby_32_32_0", 0.2064),
+            ("standby_w_32_0", 0.2423),
         ):
             p = ps[name]
             row, w, logic = charge.solve(self.engine, exe, p)
-            self.assertEqual(row["fault_code"], code, name)
-            added = {
-                "cap470": 9.024,
-                "cap330": 9.504,
-                "cap220": 8.448,
-                "cap": 10.56,
-            }.get(name.split("_")[0], 7.872)
-            self.assertAlmostEqual(row["total_mf"], p.mf + added)
-            self.assertEqual(logic["bus_ready"].any(), not code)
-            if code:
-                self.assertIsNone(row["k2_gap_V"])
-                self.assertEqual(row["trip_ms"], 600 if code == 10 else 160)
-            else:
-                # Contact control is still at zero at the start of its
-                # 1 µs transition. Don't sample an already moving pole.
-                t = (row["k2_ms"] + p.pickup) * 1e-3
-                gap = np.interp(t, w["time"], w["v(mid)"] - w["v(bus)"])
-                self.assertAlmostEqual(row["k2_gap_V"], abs(gap), delta=1e-5)
-                self.assertGreater(row["k2_gap_V"], 0.25)
-                if name == "standby_w_32_984":
-                    self.assertAlmostEqual(row["k2_gap_V"], 0.306, delta=0.01)
+            self.assertEqual(row["fault_code"], 0)
+            self.assertEqual(row["total_mf"], p.mf)
+            self.assertTrue(logic["bus_ready"].any())
+            t = (row["k2_ms"] + p.pickup) * 1e-3
+            gap = np.interp(t, w["time"], w["v(mid)"] - w["v(bus)"])
+            self.assertAlmostEqual(row["k2_gap_V"], abs(gap), delta=1e-5)
+            self.assertAlmostEqual(row["k2_gap_V"], expected_gap, delta=0.01, msg=name)
 
     @unittest.skipUnless(shutil.which("cc"), "host compiler is optional")
     def test_precharge_with_production_logic(self):

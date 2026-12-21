@@ -8,7 +8,7 @@ from ..files import write_csv
 from . import battery, shunt, wiring
 
 NOMINAL_V, LOW_V, FULL_V = battery.NOMINAL_V, battery.LOW_V, battery.FULL_V
-AH, CONTINUOUS_A = battery.AH, battery.REQUIRED_A  # pack RFQ only
+AH, CONTINUOUS_A = battery.AH, battery.REQUIRED_A  # minimum continuous pack rating
 DESIGN_A = PLAN_A * 0.85  # retain 15% for transients in motion estimates
 BRANCH_PLAN_A = BRANCH_FUSE_A * 0.75  # provisional 25 °C planning fraction
 RS02_KT, RS02_R_LL, RS02_RATED_NM = 1.22, 0.58, 6.0

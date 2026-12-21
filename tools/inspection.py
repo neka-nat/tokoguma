@@ -17,7 +17,7 @@ TEMPLATE = Path("docs/main/inspection.csv")
 # Safety note, when to copy the page, and two reminders below the table.
 NOTES = {
     "B": (
-        "電池は完成品と指定充電器で照会する。用途・保護・停止経路を確定する前に機体へ接続しない。",
+        "保護付き完成品と指定充電器の適合を確認する。用途・保護・停止経路を確定する前に機体へ接続しない。",
         "製品と電源系統の版ごとに記入",
         "候補はP45B 10S1P・20 A・110×30×143。完成品上限150×120×50 mm、仮定900 g。",
         "出力側の充電可否とBMS挙動が未確定の間、回生を電池で受けることを前提にしない。",

@@ -99,7 +99,7 @@ class Engine:
                 cmd,
                 cwd=work,
                 capture_output=True,
-                # Repeated braking with two KFE circuits can exceed a
+                # Long pulse trains can exceed a
                 # million output steps even before adaptive subdivision.
                 timeout=3600
                 if deck.stop / deck.step >= 1e6

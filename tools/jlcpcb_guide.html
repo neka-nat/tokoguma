@@ -35,9 +35,9 @@ ol{padding-left:1.5em;margin:0}li+li{margin-top:8px}footer{margin:20px 0;font-si
 <h1>JLCPCB 実装データ</h1>
 <p>1台分は各1枚。基板ごとに見積もりを分け、Gerber ZIP、BOM、CPL の順に指定します。配布用の一括ZIPは先に展開してください。</p>
 <div class="alert"><strong>試作・未通電　｜　調達確認が必要です</strong><br>
-{{POPULATION}}<br>{{PROCUREMENT}}<br>
-PWR1の表面D2はLittelfuse TPSMB64A-L指定。裏面U5はチューブ品 MCP6549-I/SL（C640923）に更新しました。今回のBOMを使ってください。<br>
-<a href="procurement/index.html"><strong>部品別の調達先・不足数・照会文を開く →</strong></a>　実装先で全数を確認するまで決済を保留してください。</div>
+{{POPULATION}}<br>
+PWR1の表面D2はLittelfuse TPSMB64A-L（帯をパッド1に合わせる）、裏面U5はMicrochip MCP6549-I/SL（C640923、チューブ品）を指定します。<br>
+<a href="#pending">番号未確定の部品を確認</a>　実装先で全数を確認するまで決済を保留してください。</div>
 </header>
 <div class="cards">
 <article>
@@ -59,7 +59,7 @@ PWR1の表面D2はLittelfuse TPSMB64A-L指定。裏面U5はチューブ品 MCP65
 </div>
 <h2>JLCPCB番号が未確定の部品</h2>
 <section id="pending">
-<p>番号指定済みの在庫ゼロ・不足品も含めた一覧は<a href="procurement/index.html">部品調達表</a>にあります。メーカー名と末尾記号まで照合します。数量は各基板の実装枚数ごとの使用数です。購入時は最低購入数と実装ロス分を別途確認します。</p>
+<p>番号が空欄の部品もすべて実装します。メーカー名と末尾記号まで照合します。数量は各基板の実装枚数ごとの使用数です。購入時は最低購入数と実装ロス分を別途確認します。</p>
 <div class="scroll"><table>
 <thead><tr><th>基板</th><th>位置</th><th>メーカー・型番</th><th>1枚</th><th>2枚</th><th>5枚</th><th>照合する点</th></tr></thead>
 <tbody id="missing">{{PENDING}}</tbody></table></div>
@@ -72,13 +72,13 @@ PWR1の表面D2はLittelfuse TPSMB64A-L指定。裏面U5はチューブ品 MCP65
 <button id="front" type="button" aria-pressed="true">PWR1 表</button>
 <button id="back" type="button" aria-pressed="false">PWR1 裏</button>
 <button id="dist" type="button" aria-pressed="false">PDB1 表</button>
-<select id="filter" aria-label="部品の絞り込み"><option value="">全点</option><option value="Check">番号未確定</option><option value="Inquire">個別照会（各2枚）</option><option value="Basic">Basic</option><option value="Extended">Extended</option><option value="THT">挿入部品</option></select>
+<select id="filter" aria-label="部品の絞り込み"><option value="">全点</option><option value="Check">番号未確定</option><option value="Basic">Basic</option><option value="Extended">Extended</option><option value="THT">挿入部品</option></select>
 <input type="search" id="search" aria-label="部品検索" placeholder="番号・型番・位置で検索">
 </div>
 <div class="split">
 <div>
 <svg id="map" role="img" aria-label="部品の位置と1番端子"></svg>
-<p class="sub">表側からの透視で、裏面も同じ座標です。機体の前方はPWR1で左、PDB1で右です。枠は実装用の余白を含む外形、点は1番端子。橙色は各2枚の個別照会対象、紺色は選択中の部品です。</p>
+<p class="sub">表側からの透視で、裏面も同じ座標です。機体の前方はPWR1で左、PDB1で右です。枠は実装用の余白を含む外形、点は1番端子。橙色は番号未確定の部品、紺色は選択中の部品です。</p>
 <div id="detail" class="detail" aria-live="polite"></div>
 </div>
 <div>
@@ -96,7 +96,7 @@ PWR1の表面D2はLittelfuse TPSMB64A-L指定。裏面U5はチューブ品 MCP65
 <ol>
 <li><a href="https://cart.jlcpcb.com/quote">見積画面</a>で各基板のGerber ZIPを指定し、外形、層数、板厚と銅厚を上表に合わせます。FR-4、緑レジスト、白印字、ENIG、ビア両面テント、鉛フリー実装を想定しています。PDB1のH9・H10は直径13 mmの非めっき内周加工です。</li>
 <li>PCB Assemblyを有効にしてPWR1は <b>Standard / Both Sides</b>、PDB1は <b>Top Side</b> を選びます。PDB1は銅厚・挿入部品・仕上げに対応する場合にEconomicも比較できます。製品外のレールに認識マークと治具穴を追加し、出荷前にレールを除去する条件を確認します。</li>
-<li><a href="https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype">通常の最低数</a>は各種類とも製造5枚、実装2枚です。裸基板の受取を避けるには、全枚数実装にするか、余剰分を納品しない選択肢を確認します。数量を増やすと部品の必要数も増えます。</li>
+<li>基板の製造枚数と実装枚数を別々に確認します。部品の必要数は実装枚数に応じて変わります。</li>
 <li>未掲載品は <a href="https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service">Global Sourcing</a> でメーカー型番を検索します。組立対応と必要数量を確認してから部品を別決済で調達し、JLCPCBの倉庫に入荷後、実装注文で選べることを確認します。</li>
 <li>基板ごとにBOMとCPLを1組ずつ指定し、<b>{{PWR1_TOTAL}}点 / {{PDB1_TOTAL}}点</b>の調達と実装を確認します。番号指定済みの部品も在庫と実装可否を確認します。挿入部品はリレー、大形電解、DC-DC、コネクタなどを含みます。背の高い部品、重量物、追加の手はんだ、部品の納期を確認してください。</li>
 <li>部品中心と回転はKiCadを基準にした初期値です。実装プレビューでSMDの向き・タブ・1番端子、挿入部品の極性・ピン位置を実装図と照合します。位置や角度の不一致は確定前に修正します。PWR1では<a href="https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht">挿入部品のはんだ付け時</a>の裏面保護も確認します。</li>
@@ -115,8 +115,7 @@ PWR1の表面D2はLittelfuse TPSMB64A-L指定。裏面U5はチューブ品 MCP65
 <script id="data" type="application/json">{{KIT}}</script>
 <script>
 "use strict";
-const {boards,procurement} = JSON.parse(document.getElementById("data").textContent);
-const reason = p => p.jlcpcb ? procurement.shortage[p.jlcpcb] : "番号未確定";
+const {boards} = JSON.parse(document.getElementById("data").textContent);
 document.querySelector(".lookup").hidden = false;
 const byId = id => document.getElementById(id);
 const compare = (a,b) => a.localeCompare(b,"en",{numeric:true});
@@ -148,10 +147,10 @@ function render(){
  const refs=Object.keys(parts).filter(key=>parts[key].layer===face).sort(compare);
  const selected=refs.filter(ref=>{
   const p=parts[ref];
-  return (!filter||[p.mount,p.jlc_class].includes(filter)||(filter==="Inquire"&&reason(p))) &&
+  return (!filter||[p.mount,p.jlc_class].includes(filter)) &&
     [ref,p.jlcpcb,p.manufacturer,p.mpn,p.value].join(" ").toLowerCase().includes(find);
  });
- if(!selected.includes(choice))choice=selected.find(r=>reason(parts[r]))||selected[0]||"";
+ if(!selected.includes(choice))choice=selected.find(r=>!parts[r].jlcpcb)||selected[0]||"";
  const [w,h]=b.spec.size;
  map.replaceChildren();list.replaceChildren();
  const x0=Math.min(...b.outline.map(p=>p[0])),y0=Math.min(...b.outline.map(p=>-p[1]));
@@ -169,7 +168,7 @@ function render(){
  }
  for(const ref of refs){
   const p=parts[ref],c=p.courtyard,active=ref===choice,show=selected.includes(ref);
-  const g=diagram("g",{class:"part",fill:active?"#153d5b":reason(p)?"#c66118":"#258c77",opacity:show?1:.16});
+  const g=diagram("g",{class:"part",fill:active?"#153d5b":!p.jlcpcb?"#c66118":"#258c77",opacity:show?1:.16});
   if(c.length===3)diagram("circle",{cx:c[0],cy:-c[1],r:c[2]},g);
   else diagram("rect",{x:c[0],y:-c[3],width:c[2]-c[0],height:c[3]-c[1],rx:.27},g);
   for(const [x,y] of p.pin1)diagram("circle",{cx:x,cy:-y,r:.34,fill:"white"},g);
@@ -187,13 +186,13 @@ function render(){
    add(code,"a",p.jlcpcb).href="https://jlcpcb.com/partdetail/"+p.jlcpcb;
    add(code,"div",p.jlc_class,"sub");
   }
-  if(reason(p)) add(code,"div",reason(p),"warn");
+  else add(code,"div","番号未確定","warn");
  }
  const detail=byId("detail");detail.replaceChildren();
  if(choice){
   const p=parts[choice],fmt=q=>q.map(x=>x.toFixed(4)).join(", ");
   add(detail,"strong",choice+"　"+p.mpn+"　"+p.mount);
-  if(reason(p))add(detail,"a",reason(p)+"　各2枚の照会先を確認","warn").href="procurement/index.html";
+  if(!p.jlcpcb)add(detail,"a","番号未確定　照合する点を見る","warn").href="#pending";
   add(detail,"div",p.package);
   add(detail,"div","CPL中心 ("+fmt(p.center)+") mm　"+p.rotation+"°");
   add(detail,"div","1番端子 "+p.pin1.map(fmt).join(" / ")+" mm","sub");

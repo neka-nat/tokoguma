@@ -1,6 +1,7 @@
 """Assembly scope and JLCPCB file contracts, without requiring a local KiCad."""
 
 import csv
+import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -104,6 +105,15 @@ class JlcpcbTest(unittest.TestCase):
         self.assertIn("Fit all 208 parts including 18 through-hole parts", guide)
         self.assertIn(r"\u003c/script>", guide)
         self.assertNotIn("{{", guide)
+        self.assertIn("TPSMB64A-L", guide)
+        self.assertIn("帯はパッド1（BLOCK）側", guide)
+        self.assertIn("RS2は4 mΩ", guide)
+        for anchor in re.findall(r'href="#([^"]+)"', guide):
+            self.assertIn(f'id="{anchor}"', guide)
+        unknown = [row.copy() for row in inventory]
+        next(row for row in unknown if row[5] == "TPSMB64A-L")[5] = "unverified"
+        with self.assertRaisesRegex(ValueError, "unresolved MPNs"):
+            jlc.order_guide({}, unknown)
         with self.assertRaises(ValueError):
             jlc.order_guide({}, inventory + [inventory[-1]])
         table = ET.fromstring("<tbody>" + jlc.pending_table(inventory) + "</tbody>")

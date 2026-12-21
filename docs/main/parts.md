@@ -1,6 +1,6 @@
 # 部品のそろえ方
 
-[機体](../../README.md) ・ [3Dプリント](printing.md) ・ [組立手順](assembly.md) ・ [電源](power.md) ・ [電池の仕様照会](rfq.md)
+[機体](../../README.md) ・ [3Dプリント](printing.md) ・ [組立手順](assembly.md) ・ [電源](power.md) ・ [電池の適合条件](battery.md)
 
 最初は試験片と相手部品を用意し、寸法を確かめてから同じものを必要数そろえます。記載の型番は設計に使った候補です。購入時に現行図面、仕様、入手性を確認してください。電池と基板は仕様確認と見積もりの段階です。
 
@@ -101,8 +101,8 @@
 | 下段 | [PWR1 Rev 0.5](../../electronics/PWR1/README.md) 4層、表面実装190点、挿入18点、別に直付け線6組 | [原寸3枚目](fit.pdf#page=3)。K1～3、RS1・RS2、F1～7、補助電源、逆流抑制、予備充電、監視と書込み用ヘッダ。リレー端子・ヒューズ・引留め・裏面の突き出し・重量のある部品の振動対策を確認 |
 | 中段 | [PDB1 Rev 0.4](../../electronics/PDB1/README.md) 2層、表面実装93点、挿入7点、別に直付け線12組 | [原寸1・2枚目](fit.pdf)。脚別放電と5 V。C106～406の極性、THN単出力版の向き、JSTの1番、D²PAKの実装を照合。部分実装なら `PDB1-population.csv` の `M1_only` が左前24点、`5V_only` が制御4点 |
 
-- 電池は `DNK-LTB10S1PC21P45B` の **20 A・110×30×143 mm** 仕様が第一候補です。[技術照会票](rfq.md)に沿ってBMS、主ヒューズFMAIN、出力停止、W10の電池側ハーネス、指定充電器を含めて照会します。設計時点でメーカーの適合回答はありません。
-- PWR1の[起動時の確認回路](../../electronics/PWR1/README.md#k2-check)はRev 0.5の監視コードと組にします。R98～105は各30 Ωです。[モーター側に放電回路を追加する案](simulation.md#sim-local)は今回の購入品に含みません。
+- 電池は `DNK-LTB10S1PC21P45B` の **20 A・110×30×143 mm** 仕様が第一候補です。[電池の適合条件](battery.md)に沿ってBMS、主ヒューズFMAIN、出力停止、W10の電池側ハーネス、指定充電器を確認します。メーカーによる適合確認は済んでいません。
+- PWR1の[起動時の確認回路](../../electronics/PWR1/README.md#k2-check)はRev 0.5の監視コードと組にします。R98～105は各30 Ωです。
 - 予備充電用W11は [LPS0300H4R70JB](https://www.vishay.com/docs/50052/lps300.pdf) 4.7 Ωを1個、各脚の回生用RD1～4は [LPS0300H2R00FB](https://www.digikey.jp/ja/products/detail/vishay-sfernice/LPS0300H2R00FB/10719698) 2 Ωを4個。外形が同じなので抵抗値で識別します。M4丸端子はW11用16 AWGが2個、RD用14 AWGが8個です。端子ねじ・ブーツと固定ねじ・接触材の付属範囲を確認します。
 - 放熱板の表に103JT-025を1個、裏に常閉の [67L060](https://www.digikey.com/en/products/detail/sensata-airpax/67L060/1631971) を5個使います。**温度上昇で開く型**を指定し、絶縁性の熱伝導接着材とリード用の絶縁スリーブを用意します。
 - 圧着相手はPDB1側のW12・W13だけを[PDB1部品表](../../electronics/PDB1/bom.csv)に記載。PWR1側のW12、W16・W18・W19、Piの共用ハウジングと端子は[本体購入表](purchases.csv)に含めます。J9はXHP-7。J10の3・4番は空けます。SM3の共通線はハウジングから25 mm離して絶縁分岐します。
@@ -122,64 +122,26 @@
 | PWR1 | Standard、両面、4層、t2.0、外層2 oz・内層1 oz | 87 | 109 | 12 |
 | PDB1 | 表側のみ、2層、t1.6、両面2 oz。仕様が合えばEconomicも比較 | 24 | 71 | 5 |
 
-点数は各1枚あたりです。[JLCPCBの公表条件](https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype)では通常、製造は各5枚から、実装は各2枚からです。全枚数を実装する場合は各5枚分の見積額になります。BasicとExtendedは部品の区分で、StandardとEconomicは実装サービスの区分です。StandardではBasicも部品供給機の段取り費の対象です。部品番号は在庫や受注を保証しません。先に[部品ごとの調達状況](#pcb-sourcing)を確認してください。
+点数は各1枚あたりです。基板の製造枚数と実装枚数をそれぞれ指定します。部品番号は在庫や受注を保証しません。[実装前の部品確認](#pcb-sourcing)を参照してください。
 
 1. [見積画面](https://cart.jlcpcb.com/quote)で外形、板厚、層数、銅厚を確認します。緑レジスト、白印字、ENIG、ビア両面テント、鉛フリー実装を想定。Standardの工程用レール、認識マーク、治具穴は製品外に工場側で追加し、[出荷前にレールを除去](https://jlcpcb.com/capabilities/pcb-assembly-capabilities)する条件を確認してください。PDB1のØ13の開口は内周加工2か所です。
 2. **空欄の部品も実装します。** `sourcing.csv` の `Check` はPWR1のC11～14、D1、D2、F7、K1～3、RS1・RS2と、PDB1のU1、C106・206・306・406です。メーカーと型番を照合し、見つからない場合は[部品登録を申請](https://jlcpcb.com/help/article/what-is-jlcpcb-parts-pre-order-service)します。RS1は2.5 mΩ、RS2は4 mΩで、同じ外形です。取り違えに注意してください。D1はVishay XFD11K45CA-M3/I（DO-218AC）。放熱面の分割開口と向きを確認します。D2の末尾 `-L`、PDB1のCx06（1200 µF、80 V）、U1の出力電圧とピン配置も照合します。
-3. 既掲載の不足品は事前購入の可否を確認します。[Global Sourcing](https://jlcpcb.com/features/global-sourcing-parts)を使う場合、部品は別決済で、JLCPCBの倉庫に入荷してから実装注文に使えます。ガイドにある1・2・5枚分の数量は基板に載る個数です。`sourcing.csv` の表裏別の個数と実装枚数を基に、最低購入数、実装ロス分、背の高い電解とリレーの挿入実装への対応を購入前に確認します。
+3. `sourcing.csv` の表裏別の個数と実装枚数を基に、実装ロスを含む必要数を確認します。背の高い電解とリレーは挿入実装の可否も確認してください。
 4. 挿入部品の調達・実装を含め、PWR1が208点、PDB1が100点になることを確認します。未選択、在庫不足、無断代替があれば決済を保留してください。SMDは2D、挿入部品は3Dの実装プレビューで、回転、極性、タブ、1番端子を照合します。直付け線の穴は空けておき、ハーネス加工とU9への書き込みは別に行います。
 
 [基板端から部品本体まで](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service)と、[噴流はんだ付け時のSMDと挿入部品の間隔](https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht)には、それぞれ2.5 mm以上を確保しています。PWR1は裏にもSMDがあります。工場の製造用データで裏面部品の保護方法と、直付け配線用の穴を塞がない処理を確認してください。入稿ガイド末尾の英文は製造備考の記入例です。
 
 <a id="pcb-sourcing"></a>
 
-### 試作基板の部品調達
+### 実装前の部品確認
 
-[入稿データを生成](../development.md#jlcpcb-export)し、`out/JLCPCB/r05/procurement/index.html` で実装する基板を選びます。**PWR1はD2の入手経路を先に確認し、U5はチューブ品で取り寄せます。** D2の小口供給と実装先の受入は未確認です。販売品番の照合だけでは部品を確保できません。
-
-| 実装枚数 | 全実装点 | 個別照会 | うち2社で販売品番を照合 | 国内代理店に照会 |
-|---|---:|---:|---:|---|
-| PDB1のみ2枚 | 200点 | 3品種18点 | 3品種18点 | なし |
-| PWR1のみ2枚 | 416点 | 14品種62点 | 13品種60点 | D2 2個 |
-| 両方を各2枚 | 616点 | 16品種80点 | 15品種78点 | D2 2個 |
-
-2026年12月20日取得の[JLCPCB公開在庫](../../electronics/jlcpcb-stock.csv)と[販売品番](../../electronics/supplier-parts.csv)に基づく見積例です。両基板共通の10 kΩ抵抗 `CRCW201010K0FKEFHP` はPWR1に10個、PDB1に8個で計18個。個別照会の内訳は番号未確定9品種34点、掲載在庫ゼロ6品種30点、数量不足1品種16点です。実装ロスは含みません。
-
-- **PDB1だけを先行する場合**は `procurement/PDB1/` を使います。照会対象は上記の抵抗8個、電解 `EKYC800ELL122MM25S` 8個と5 V出力の `THN 30-4811WI` 2個です。
-- **PWR1 R98～105** は[352230RFT](https://jlcpcb.com/partdetail/C4244345)の掲載数が3個で、必要な16個に対して13個不足です。[同一の実装注文で同じ品番の調達元を混ぜる制限](https://jlcpcb.com/features/global-sourcing-parts)があるため、Global Sourcingでは16個全数とロス分を照会します。[F1～4](https://jlcpcb.com/partdetail/C3162994)も2枚で8個、5枚なら20個必要です。掲載数10個では5枚分を賄えません。
-
-#### PWR1だけを2枚実装する場合
-
-| 手配の順序 | 実装位置 | 2枚分 | 手配方法 |
-|---|---|---:|---|
-| 1　供給と実装可否の確認 | D2 | 2個 | 指定品の直接手配を検索。扱いがなければ国内調達と支給審査に進む |
-| 2　型番で取り寄せ | U5 | 2個 | チューブ品で実装できるか確認し、Global Sourcingで全数を見積もる |
-| 3　番号未確定の6品種 | D1、F7、RS1、RS2、C11～14、K1～3 | 22個 | メーカー型番で検索し、見つからなければ登録を依頼。電解とリレーは挿入実装の可否も確認 |
-| 4　掲載在庫ゼロの他の5品種 | RT1、U1、U3、R11～14・84、R83・90 | 20個 | 部品番号で事前購入を確認。納期が合わなければGlobal Sourcingで全数を見積もる |
-| 5　数量不足の1品種 | R98～105 | 16個 | Global Sourcingで全数を見積もる |
-
-各品番の実装数に[見積画面の実装ロス](https://jlcpcb.com/features/global-sourcing-parts)を加え、最低購入数と販売単位に合わせます。**D2の見通しが立つまで他の品番も購入を保留します。** 取り寄せた部品は原則としてJLCPCBでの実装に使うため、国内実装に切り替える場合は購入前に判断してください。
-
-#### D2とU5の指定
+[入稿データ](../development.md#jlcpcb-export)の `index.html` には部品番号が未確定の9品種、計17点を掲載しています。数量はPWR1とPDB1を各1枚実装した場合です。`sourcing.csv` にある全品種のメーカー・型番・実装面を、[PWR1のBOM](../../electronics/PWR1/bom.csv)、[PDB1のBOM](../../electronics/PDB1/bom.csv)、実装図と照合します。
 
 1. **表面のD2** は[Littelfuse TPSMB64A-L](https://www.littelfuse.com/assetdocs/tvs-diode-tpsmb-l-datasheet?assetguid=6984ae93-366c-4ab6-8b8a-967c2d463e54#page=2)を1枚に1個使います。単方向、逆スタンドオフ54.4 V、クランプ上限75 V（7 A、10/1000 µs）、刻印64AAL。帯のあるカソードをパッド1（BLOCK）に合わせます。[TPSMB64A-VR（C1977002）](https://www.lcsc.com/product-detail/C1977002.html)はクランプ上限が103 V（5.9 A）で試験条件も異なるため、置換しません。
-   - [ジェイレップ](https://www.j-rep.com/products/littelfuse/)にカットテープでの有償小口販売、最低数、納期、単価を示す書類と海外実装への支給可否を照会します。[幅12 mmのテープで1リール3000個](https://www.littelfuse.com/assetdocs/tvs-diode-tpsmb-l-datasheet?assetguid=6984ae93-366c-4ab6-8b8a-967c2d463e54#page=5)は標準梱包です。必要購入数は実装先の予備分と販売単位で決めます。[単体重量0.093 g](https://www.littelfuse.com/assetdocs/tvs-diode-tpsmb-l-datasheet?assetguid=6984ae93-366c-4ab6-8b8a-967c2d463e54#page=4)はメーカー参考値です。支給時の申告は購入ロットの書類と照合します。
-   - 小口販売が難しい場合は[コアスタッフ](https://www.zaikostore.com/zaikostore/mitesuguCoreStaff)で[メーカーまたは正規代理店仕入れの品](https://www.zaikostore.com/zaikostore/service/guide)に限定して見積もります。同社の小口販売は公開されていますが、指定型番の在庫と販売単位は未確認です。
-   - 並行してJLCPCBに同型番の直接調達可否を確認します。直接調達できる場合は支給を取りやめます。支給の場合は[新規登録と実装審査](https://jlcpcb.com/help/article/important-note-before-you-consign-the-part-to-jlcpcb)で品番・梱包・必要数を確認します。[メーカーサンプル](https://www.littelfuse.com/products/overvoltage-protection/tvs-diodes/automotive-diodes/automotive-tvs-diodes/tpsmb-l/tpsmb64a-l)は委託利用と価格証明を両社が受け入れる場合に限ります。
-2. **裏面のU5** は[Microchip MCP6549-I/SL](https://www.digikey.com/en/products/detail/microchip-technology/MCP6549-I-SL/458369)を1枚に1個使います。試作用BOMは[チューブ品 C640923](https://jlcpcb.com/partdetail/C640923)です。[メーカーの品番体系](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP6546-Open-Drain-Output-Sub-Microamp-Comparators-DS20001714.pdf#page=39)でリールを表す `T` を外し、温度区分 I（−40～85 °C）とSL（14ピンSOIC、幅3.9 mm、ピッチ1.27 mm）は維持しました。旧BOMのC626822との混用を避けます。
-   - C640923の掲載在庫は0個です。[Global Sourcing](https://jlcpcb.com/features/global-sourcing-parts)でメーカー型番を検索し、全数と予備分をまとめて見積もります。比較用の販売品番はDigiKey `MCP6549-I/SL-ND` と[Mouser](https://www.mouser.fr/en/c/semiconductors/amplifier-ics/analog-comparators/?m=Microchip&series=MCP6549) `579-MCP6549-I/SL`。小分け梱包、再テープ化、手実装の費用と実装注文で選ぶ品番を確認します。取り寄せ不可の場合のみ、同じ型番を購入して支給できるか確認します。
+2. **裏面のU5** は[Microchip MCP6549-I/SL（C640923）](https://jlcpcb.com/partdetail/C640923)を1枚に1個使います。チューブ品のSOIC-14（幅3.9 mm、ピッチ1.27 mm）です。梱包形態が実装設備に対応することと、1番ピンの向きを確認します。
+3. **RS1とRS2** は同じ外形で、抵抗値はそれぞれ2.5 mΩと4 mΩです。実装図の位置と照合してください。電解の極性、リレーの端子、重量部品の保持方法も確認します。
 
-**日本からJLCPCBに支給する場合**は[海外支給手順](https://jlcpcb.com/help/article/how-to-consign-parts-to-jlcpcb)に従います。実際の発送元に合わせて中国本土外を選ぶと、市場価格で部品を売却して買い戻す扱いになります。価格証明、原産国、単体重量などを用意します。ICのU5を支給するときはウェハ拡散国も必要です。2026年12月11日版の取扱手数料は申告額の2%で、最低1発送10米ドル、返金対象外です。送料と関税・輸入増値税の預り金は別です。契約と費用を確認し、承認後の `Awaiting shipment` になるまで発送しません。送付先は申請画面に表示される香港倉庫です。
-
-**発注の判断**は、品番・実装面・向きが一致し、倉庫で実装ロス込みの必要数が使え、見積もりに全208点が含まれた段階で行います。D2を入手できても海外支給が難しい場合は、[部品支給と実装・検査に対応するHSET](https://240search.net/works01/)に国内工場を指定してPWR1一式の見積もりを依頼する方法があります。D2の供給元が決まらない場合はPWR1の発注を保留します。保護部品を省いた基板は使いません。
-
-#### 見積用のファイル
-
-- `D2-ja.txt` はジェイレップ宛ての照会文です。`pwr1-en.txt` はJLCPCB宛てで、D2の支給と、在庫が不足する場合のU5の取寄せだけを扱います。`jlcpcb-en.txt` は個別照会品全体を含むので、同じ依頼を重ねないでください。
-- `rfq.csv` は面別の実装数、`new-parts.csv` は番号未確定品の形状・梱包候補・メーカー資料、`review.csv` は販売店2社の比較対象外の部品、`plan.csv` は在庫の取得時刻と実装位置を含む全品種です。`Next step` 列で品番ごとの手配方法を確認できます。
-- `digikey.csv` と `mouser.csv` は価格比較用です。[DigiKey myLists](https://www.digikey.jp/ja/mylists)と[Mouserの価格・在庫状況アシスタント](https://www.mouser.jp/ja/price-availability-assistant/)に読み込む際は、販売品番と数量を指定します。実装先への手配、合算と単独のリスト、販売店2社への注文を重複させないでください。
-
-実装ロス、最低購入数、納期、部品の輸入・検査費、リレーや電解の取付費を見積もりで確認します。基板の入稿には[各基板のGerber ZIP、BOM、CPL](#jlcpcb)を使います。
+指定品を支給する場合は、開封前に実装先へ受入条件、梱包、余分に必要な数量を確認します。D2を含む保護部品の入手と実装の可否は未確認です。指定品を確保できない場合は発注を保留し、保護部品を省略した基板には通電しないでください。
 
 <a id="wire"></a>
 
@@ -198,7 +160,7 @@
 
 電源はJx02からW1P、CANはハブからW1C、分岐点からHAAのA側までがW1です。W2はHAAのB側からHFEのB側、W3はHFEのA側からKFEのA側。給電線はRLが最長、CAN引出しはFRが最長です。XT1～4とモータの両側の発電・残留電圧に注意します。
 
-W10の機体側は170です。**電池側の `W10_pack` はメーカーで端末処理した完成品を使い、切断しません。** 85は端末用の仮予長を含む材料の見積もりです。[照会図の2枚目](battery-rfq.pdf#page=2)に示す出口とコネクタの中心位置に合わせ、引留めと曲げを含む仕上がりを納入図で確認します。
+W10の機体側は170です。**電池側の `W10_pack` はメーカーで端末処理した完成品を使い、切断しません。** 85は端末用の仮予長を含む材料の見積もりです。[電池の取付寸法](battery.md)に示す出口とコネクタの中心位置に合わせ、引留めと曲げを含む仕上がりを納入図で確認します。
 
 W11は510、W12は285、W13は135、W14は180。W16は460＋上蓋140、W17は80、W18は7芯390＋NTC 50・RESET 105・START 140、W19は230です。W15とCAN3は使いません。
 
