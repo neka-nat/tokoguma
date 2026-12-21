@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from electronics.PWR1.firmware import host
-from tokoguma.onboard import battery, power, protection, pwr1, shunt, wiring
+from tokoguma.onboard import battery, contact, power, protection, pwr1, shunt, wiring
 from tools import export_pwr1 as fab
 
 
@@ -21,17 +21,21 @@ class BoardTests(unittest.TestCase):
         parts = fab.read_bom(fab.SOURCE / "bom.csv")
         fab.check_pins(pwr1.LAYOUT)
         self.assertEqual(Counter(p["type"] for p in parts.values()),
-                         {"SMD": 149, "THT": 18, "WIRE": 6, "NPTH": 6})
+                         {"SMD": 190, "THT": 18, "WIRE": 6, "NPTH": 6})
         for ref, mpn in [
             ("F1 F2 F3 F4", "0885005.DR"), ("F7", "0885002.DR"), ("F5", "08853.15DR"), ("F6", "0885001.DR"),
             ("C11 C12 C13 C14", "EKZN800ELL152MMP1S"), ("RT1", "NT08104F3435B1F"),
             ("K1 K2 K3", "AHEV2291"), ("U6", "STWD100NXWY3F"), ("U9", "ATMEGA328P-AU"),
             ("U10 U12", "LTV-817-C"), ("U11", "TLV1701AIDBVR"),
+            ("C50 C51", "CL21C222JBFNNNE"), ("RS2", "WSLP39214L000FEA"), ("U14", "INA240A4DR"), ("U15", "TLV9022DR"),
+            ("R85 R110", "0805W8F3902T5E"), ("U7", "SN74HCS74DR"), ("R6 R32", "0805W8F4701T5E"),
+            ("U17", "TLV9021DBVR"), ("U16", "SN74LVC1G125DBVR"),
+            ("R98 R99 R100 R101 R102 R103 R104 R105", "352230RFT"),
             ("RS1", "WSLP39212L500FEA"), ("R30", "RT0805BRD0717K8L"),
             ("J9", "B7B-XH-A(LF)(SN)"), ("Q9", "2N7002,215"), ("R64 R67", "RT0805BRD07100KL"),
             ("D8", "1SMB5944BT3G"), ("R76", "35221K5FT"), ("Q1", "IPB048N15N5LFATMA1"),
             ("D10", "BAS21,215"), ("U13", "TPS3700DDCR"), ("R84", "CRCW201010K0FKEFHP"),
-            ("D1", "XFD11K45CA-M3/I"), ("D2", "TPSMB64A-L"),
+            ("D1", "XFD11K45CA-M3/I"), ("D2", "TPSMB64A-L"), ("U5", "MCP6549-I/SL"),
             ("R53 R54 R55 R56", "CRCW25121R50FKEGHP"), ("Q6 Q10", "IRF5210STRLPBF"),
         ]:
             self.assertEqual({parts[r]["mpn"] for r in ref.split()}, {mpn})
@@ -62,16 +66,23 @@ class BoardTests(unittest.TestCase):
             target = Path(folder) / "bom.csv"
             data = (fab.SOURCE / "bom.csv").read_text()
             for before, after in (("K1 K2 K3,3", "K1 K2 K3,2"), ("U10 U12", "U10 U10"),
+                                  ("4m 5W", "2m 5W"), ("352230RFT", "3522047RFT"),
+                                  ("SN74HCS74DR", "SN74HC74DR"), ("TLV9021DBVR", "TLV9031DBVR"),
+                                  ("INA240A4DR", "INA240A2DR"), ("TLV9022DR", "TLV9032DR"),
                                   ("2.5m 5W", "2m 5W"), ("08853.15DR", "0885002.DR"),
                                   ("B7B-XH-A(LF)", "B5B-XH-A(LF)"), ("17.8k", "17.5k"),
-                                  ("TPS3700DDCR", "TPS3700DSER"), ("1.13k", "1.1k"), ("560R", "510R")):
+                                  ("TPS3700DDCR", "TPS3700DSER"), ("1.13k", "1.1k"), ("560R", "510R"),
+                                  ("TPSMB64A-L", "TPSMB64A-VR"), ("MCP6549-I/SL", "MCP6549T-I/SL"),
+                                  ("C640923", "C626822")):
+                self.assertIn(before, data)
                 target.write_text(data.replace(before, after))
                 with self.assertRaises(ValueError):
                     fab.read_bom(target)
         for ref in (
-            "J9", "Q9", "R74", "C44", "U1", "R76", "D8", "U5", "U8", "U11", "U12", "Q6", "Q10", "Q11",
+            "J9", "Q9", "R74", "R5", "R6", "U7", "R32", "C44", "U1", "R76", "D8", "U5", "U8", "U11", "U12", "Q6", "Q10", "Q11",
             "R77", "D9", "C45", "F4", "K3", "J10", "R24", "C31", "RT1", "U13", "D10", "C46",
-            "R81", "R82", "R83", "R84",
+            "R81", "R82", "R83", "R84", "K2", "RS2", "U14", "U15", "U16", "U17", "Q12", "C50", "C51", "C52",
+            *(f"R{n}" for n in range(85, 114)),
         ):
             p = pwr1.LAYOUT[ref]
             broken = replace(p, nets=("short", *p.nets[1:]))
@@ -82,11 +93,13 @@ class BoardTests(unittest.TestCase):
         original = (fab.SOURCE / fab.PCB).read_text()
         parts = fab.read_bom(fab.SOURCE / "bom.csv")
         for ref, old, new in (
-            ("revision", 'gr_text "r0.4  /  10S"', 'gr_text "r0.3  /  10S"'),
-            ("revision", 'gr_text "10S    42V MAX     0.4"', 'gr_text "10S    43V MAX     0.4"'),
+            ("revision", 'gr_text "r0.5  /  10S"', 'gr_text "r0.3  /  10S"'),
+            ("revision", 'gr_text "10S    42V MAX     0.5"', 'gr_text "10S    43V MAX     0.5"'),
             ("C11", 'gr_text "80V"', 'gr_text "100V"'),
             ("F2", 'gr_text "F2  5A"', 'gr_text "F2  7A"'),
             ("F7", 'gr_text "F7 2A"', 'gr_text "F7 1A"'),
+            ("U17", 'gr_text "U17"', 'gr_text "U19"'),
+            ("RS2", 'gr_text "RS2   4m"', 'gr_text "RS2   2m"'),
             ("RS1", 'gr_text "RS1  2m5"', 'gr_text "RS1  2m0"'),
             ("J9", 'gr_text "0   R   S   T   0   H   0"', 'gr_text "0   R   S   T   0"'),
         ):
@@ -198,11 +211,33 @@ class BoardTests(unittest.TestCase):
                        and r["loop_mohm"] == 20 and r["total_mf"] == 4 * power.MAX_MF)
         self.assertGreater(nominal["peak_A"], 25)
 
+    def test_k2_dc_window_at_independent_endpoints(self):
+        limits = contact.window()
+        self.assertEqual(limits["corners"], 32768)
+        self.assertGreater(limits["hysteresis_min_V"], 0.0035)
+        self.assertGreater(limits["low_margin_V"], 1.24)
+        self.assertGreater(limits["high_margin_V"], 0.83)
+        self.assertGreater(limits["zero_margin_V"], 0.021)
+        # The low comparator can switch below the specified gain range.
+        # A successful burden test must clear it even in that corner.
+        self.assertLess(limits["rise_min_V"], 0.050)
+        self.assertAlmostEqual(limits["rise_max_V"], 0.06264, places=5)
+        self.assertAlmostEqual(limits["rise_max_A"], 0.11084, places=5)
+        self.assertGreater(limits["upper_min_A"], 2)
+        self.assertGreater(limits["margin_30_V"], 0.0087)
+        self.assertAlmostEqual(limits["load_32_min_A"], 32 / (8 * 30 * 1.02 + 1))
+        self.assertGreater(limits["margin_32_A"], 0.019)
+        self.assertLess(limits["margin_32_A"], 0.020)
+        self.assertGreater(limits["margin_42_A"], 0.060)
+
     def test_supervisor_and_model_limits_agree(self):
         header = (fab.SOURCE / "firmware/supervisor.h").read_text()
         values = {name: int(n) for name, n in re.findall(r"\b([A-Z_]+)\s*=\s*(\d+)", header)}
         for name, model in {
             "VB_START_MIN": battery.START_V * 1024 / 65, "VB_DRIVE_MIN": battery.DRIVE_V * 1024 / 65,
+            "READY_WAIT_MS": 800, "QUALIFY_ON_MS": 36, "QUALIFY_PERIOD_MS": 160,
+            "RUN_GAP_MS": 16, "RUN_ACTIVE_MS": 40,
+            "PROBE_MS": 48, "PROBE_DELAY_MS": 32, "PROOF_HOLD_MS": 56,
             "TICK_MS": 4, "CHARGE_LIMIT_MS": power.CLOSE_TIMEOUT_MS,
             "FIRST_RISE_MS": power.FIRST_RISE_MS, "HALF_RISE_MS": power.HALF_RISE_MS,
             "ASSIST_LIMIT_MS": power.ASSIST_LIMIT_MS,
@@ -232,9 +267,9 @@ class BoardTests(unittest.TestCase):
                 and r["assist_extra_ohm"] in (None, 0.30)}
         self.assertLess(high[0.5, True], 300)
         self.assertIsNone(high[0.5, False])
-        self.assertEqual(high[0.75, True], 336)
+        self.assertEqual(high[0.75, True], 344)
         self.assertIsNone(high[1, True])
-        self.assertEqual(power.charge_case(20, 5, 0.75, True)["K2_request_ms"], 484)
+        self.assertEqual(power.charge_case(20, 5, 0.75, True)["K2_request_ms"], 492)
         self.assertEqual(power.charge_case(32, 5, 1.25, True)["status"], "SLOW_RISE")
         self.assertLess(max(r["peak_with_aux_A"] for r in rows),
                         min(r["min_A"] for r in protection.current_limits()))
@@ -259,7 +294,7 @@ class BoardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             subprocess.run(["make", "test", f"BUILD={folder}"], cwd=fab.SOURCE / "firmware",
                            check=True, capture_output=True)
-            for failure in ("stop", "heartbeat", "return", "authority"):
+            for failure in ("stop", "heartbeat", "return", "authority", "stuck_and_open", "stuck_last_gap", "stuck_fifth"):
                 with self.subTest(failure=failure), subprocess.Popen(
                     [str(Path(folder) / "test"), "--exchange"],
                     text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=1,
@@ -270,15 +305,20 @@ class BoardTests(unittest.TestCase):
 
     def run_exchange(self, sim, failure):
         link = host.Link()
-        ready_n, relays, boost = True, 0, 0
+        ready_n, relays, boost, probe = True, 0, 0, 0
         sequence = [0]
+        overlap = []
         # A held begin signal must never be interpreted as a fresh request.
-        fault_at = 13000
-        drop_ms = {"stop": 0, "heartbeat": 60, "authority": 60, "return": 280}[failure]
+        fault_at = 14000
+        drop_ms = {"stop": 0, "heartbeat": 60, "authority": 60, "return": 280, "stuck_and_open": 0, "stuck_last_gap": 0, "stuck_fifth": 0}[failure]
         for ms in range(0, 24500, 4):
             fault = failure if ms >= fault_at else ""
+            # Force the Pi input low and remove PB3 feedback together
+            # during either of the last two test pulses or the gap between them.
+            stuck = fault in ("stuck_and_open", "stuck_last_gap", "stuck_fifth")
+            reported = False if stuck else ready_n or fault == "return"
             status = link.update(ms, begin=ms >= 300, healthy=ms != fault_at or fault != "authority",
-                                 ready_n=ready_n or fault == "return")
+                                 ready_n=reported)
             hb = status.heartbeat and fault != "heartbeat"
             reset, start = 11000 <= ms < 11120, 11500 <= ms < 11620
             # U9: VB 567 codes. K3 first raises the bus to within 60 codes,
@@ -290,14 +330,28 @@ class BoardTests(unittest.TestCase):
             elif relays & 4:
                 bus = 564 if boost else 520
             closed = not (fault == "stop" and ms == fault_at)
-            sim.stdin.write(f"{int(hb)} {int(reset)} {int(start)} {int(closed)} {mid} {bus}\n")
-            relays, boost, high = map(int, sim.stdout.readline().split())
+            sensed = int(bool(relays & 2) and probe and not stuck)
+            sim.stdin.write(f"{int(hb)} {int(reset)} {int(start)} {int(closed)} {mid} {bus} {sensed}\n")
+            relays, boost, high, probe = map(int, sim.stdout.readline().split())
+            if probe:
+                self.assertEqual((relays, boost), (3, 0))
+                self.assertFalse(status.bus_ready)
+                if not high:
+                    overlap.append(ms)
+                    if failure == "stuck_and_open":
+                        fault_at = ms + 4
+                    elif failure == "stuck_last_gap" and len(overlap) == 1:
+                        # 24 ms low plus 4 ms transport; receive one high.
+                        fault_at = ms + 32
+                    elif failure == "stuck_fifth" and len(overlap) == 7:
+                        # Lose PB3 at the very last check, with the fifth low active.
+                        fault_at = ms + 16
             ready_n = bool(high)
             if sequence[-1] != relays:
                 sequence.append(relays)
-            if ms < 12100:
+            if ms < 12900 or failure in ("stuck_and_open", "stuck_last_gap", "stuck_fifth"):
                 self.assertFalse(status.bus_ready)
-            if 12700 <= ms < fault_at:
+            if 13300 <= ms < fault_at:
                 self.assertTrue(status.bus_ready)
                 self.assertEqual(relays, 3)
             if ms >= fault_at + drop_ms:
@@ -305,6 +359,12 @@ class BoardTests(unittest.TestCase):
             if ms >= fault_at + 300:
                 self.assertEqual(status, host.Status())
         self.assertEqual(sequence, [0, 1, 5, 7, 3, 0])
+        self.assertTrue(overlap)
+        duration = 4 if failure == "stuck_and_open" else 24
+        expected = list(range(overlap[0], overlap[0] + duration, 4))
+        if failure not in ("stuck_and_open", "stuck_last_gap"):
+            expected.extend(range(overlap[0] + 40, overlap[0] + 56, 4))
+        self.assertEqual(overlap, expected)
 
 
 class LinkTests(unittest.TestCase):
@@ -323,11 +383,92 @@ class LinkTests(unittest.TestCase):
         for t in range(1, 250):
             self.assertEqual(self.sample(), host.Status(t // 5 % 2 == 0, False))
 
-    def ready(self):
+    def first_ten(self):
         self.begin()
-        for t in range(81):
-            value = self.sample(high=t // 20 % 2 == 1)
-            self.assertEqual(value.bus_ready, t == 80)
+        for edge, ticks in enumerate((9, 31, 9, 31, 9, 31, 6, 4, 4, 4)):
+            for _ in range(ticks):
+                self.assertFalse(self.sample(high=edge % 2 == 1).bus_ready)
+
+    def ready(self):
+        self.first_ten()
+        for t in range(3):
+            self.assertEqual(self.sample(high=False).bus_ready, t == 2)
+
+    def test_r04_never_qualifies(self):
+        self.begin()
+        # r0.4 sent 80 ms in each state. Check every reply, including
+        # the brief interval a later rejection could otherwise hide.
+        for tick in range(300):
+            self.assertFalse(self.sample(high=tick // 20 % 2 == 1, begin=True).bus_ready)
+            if tick >= 14:
+                self.assertEqual(self.link.phase, host.Phase.OFF)
+
+    def test_wrong_pulse_at_each_qualification_edge(self):
+        for edge, limits in enumerate(host.QUALIFY_LIMITS):
+            for dt in (limits[0] - 1, limits[1] + 1):
+                self.setUp()
+                self.begin()
+                for n in range(edge + 1):
+                    high = n % 2 == 1
+                    duration = dt if n == edge else (36, 124, 36, 124, 36, 124, 24, 16, 16, 16)[n]
+                    for _ in range(duration):
+                        self.assertFalse(self.sample(high=high, dt=1).bus_ready)
+                    if n < edge:
+                        self.assertEqual(self.link.phase, host.Phase.QUALIFY)
+                self.assertEqual(self.sample(high=not high, dt=1), host.Status())
+                self.assertEqual(self.link.phase, host.Phase.OFF)
+
+    def test_active_and_inactive_return_after_qualification(self):
+        self.ready()
+        # Already 8 ms into the sixth low (40 ms).
+        for _ in range(7):
+            self.assertTrue(self.sample(high=False).bus_ready)
+        for _ in range(30):
+            for _ in range(4):
+                self.assertTrue(self.sample(high=True).bus_ready)
+            for _ in range(10):
+                self.assertTrue(self.sample(high=False).bus_ready)
+        # After qualification, a long inactive interval must time out.
+        for _ in range(7):
+            self.assertTrue(self.sample(high=True).bus_ready)
+        self.assertTrue(self.sample(high=True).bus_ready)
+        self.assertEqual(self.sample(high=True), host.Status())
+        for _ in range(100):
+            self.assertEqual(self.sample(high=True, begin=True), host.Status())
+
+    def test_reject_short_active_or_inactive_interval(self):
+        for high, duration in ((True, 3), (False, 25)):
+            self.setUp()
+            self.ready()
+            for _ in range(7):
+                self.assertTrue(self.sample(high=False).bus_ready)
+            if not high:
+                for _ in range(4):
+                    self.assertTrue(self.sample(high=True).bus_ready)
+            self.assertTrue(self.sample(high=high).bus_ready)
+            for _ in range(duration-1):
+                self.assertTrue(self.sample(high=high, dt=1).bus_ready)
+            self.assertEqual(self.sample(high=not high, dt=1), host.Status())
+            self.assertEqual(self.link.phase, host.Phase.OFF)
+
+    def test_active_stuck_after_last_gap_remains_ambiguous(self):
+        self.first_ten()
+        for ms in range(0, 60, 4):
+            self.assertEqual(self.sample(high=False).bus_ready, ms >= 8)
+        self.assertEqual(self.sample(high=False), host.Status())
+        self.assertEqual(self.link.phase, host.Phase.OFF)
+
+    def test_truncated_low_never_qualifies(self):
+        for duration in range(1, host.CONFIRM_LOW_MS + 1):
+            self.setUp()
+            self.first_ten()
+            self.assertFalse(self.sample(high=False).bus_ready)
+            for _ in range(duration - 1):
+                self.assertFalse(self.sample(high=False, dt=1).bus_ready)
+            self.assertEqual(self.sample(high=True, dt=1), host.Status())
+            self.assertEqual(self.link.phase, host.Phase.OFF)
+            for _ in range(100):
+                self.assertEqual(self.sample(high=False, begin=True), host.Status())
 
     def test_no_auto_restart(self):
         for _ in range(100):

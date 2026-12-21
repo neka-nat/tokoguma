@@ -22,7 +22,7 @@ R109 R209 R309 R409,4,YAGEO,RT0805BRD07261KL,fit,261 kΩ 0.1% 25 ppm/K 0805 監�
 R112 R212 R312 R412,4,Vishay,CRCW201010K0FKEFHP,fit,10 kΩ 1% 2010 XT分離後の放電用,https://www.digikey.jp/en/products/detail/vishay-dale/CRCW201010K0FKEFHP/2222706,C2081198,Extended
 C101 C201 C301 C401,4,YAGEO,CC1210KKX7R0BB474,fit,470 nF 100 V X7R 1210 バイアス保持,https://jlcpcb.com/partdetail/C577272,C577272,Extended
 C102 C105 C202 C205 C302 C305 C402 C405,8,YAGEO,CC0805KRX7R9BB104,fit,100 nF 50 V X7R 0805 比較器と監視器,https://www.digikey.com/en/products/detail/yageo/CC0805KRX7R9BB104/302874,C49678,Basic
-C103 C203 C303 C403,4,YAGEO,CC0805JRNPO9BN221,fit,220 pF 50 V C0G 0805 検出フィルタ,https://www.digikey.com/en/products/detail/yageo/CC0805JRNPO9BN221/303025,C107112,Extended
+C103 C203 C303 C403,4,Samsung Electro-Mechanics,CL21C222JBFNNNE,fit,2.2 nF 50 V C0G ±5% 0805 検出フィルタ,https://jlcpcb.com/partdetail/C28260,C28260,Basic
 C104 C204 C304 C404,4,Samsung Electro-Mechanics,CL32B105KCJNNNE,fit,1 µF 100 V X7R 1210 脚ごとの近接バイパス,https://jlcpcb.com/partdetail/C444847,C444847,Extended
 C106 C206 C306 C406,4,Nippon Chemi-Con,EKYC800ELL122MM25S,fit,1200 µF 80 V KYC Ø18×25 P7.5 極性と上部空間を確認,https://www.chemi-con.co.jp/en/products/detail-condenser.php?part_number=EKYC800ELL122MM25S,,Check
 W12,1,JST,VHR-2N,harness,制御電源入力 FCTRLと逆接保護は外付け,https://www.jst.com/wp-content/uploads/2021/08/eVH.pdf,,

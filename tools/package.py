@@ -34,6 +34,7 @@ GUIDES = {
     DOC / "frame.md": ("body", "胴体"),
     DOC / "assembly.md": ("assembly", "全体の組立"),
     DOC / "power.md": ("power", "電源と回生"),
+    DOC / "simulation.md": ("simulation", "回路シミュレーション"),
     DOC / "rfq.md": ("battery", "電池"),
     Path("electronics/PWR1/README.md"): ("pwr1", "PWR1"),
     Path("electronics/PDB1/README.md"): ("pdb1", "PDB1"),

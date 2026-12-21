@@ -80,7 +80,7 @@ class Drawing:
         self.c.addOutlineEntry(title, str(self.number))
         self.rect(0, 0, 297, 210, WHITE)
         self.rect(12, 10, 2, 12, TEAL)
-        self.text(18, 12, "TOKOGUMA   /   PWR1  +  PDB1     REV 0.4", 3.1, TEAL)
+        self.text(18, 12, "TOKOGUMA   /   PWR1 r0.5   +   PDB1 r0.4", 3.1, TEAL)
         self.text(18, 21.8, title, 6)
         self.text(242, 13, f"電装図   {self.number:02} / {PAGES:02}", 3.5, DIM)
         self.text(242, 21, "無通電の組立照合用", 3.5, RUST)
@@ -113,7 +113,7 @@ def overview(d):
     unit(12, 49, 39, "10S1P  4.5 Ah", "BMS ＋ FMAIN候補20 A")
     unit(61, 49, 45, "PWR1  J1", "逆流対策・電流・U13監視")
     unit(121, 49, 23, "K1", "主接点 A", MINT, TEAL)
-    unit(159, 49, 23, "K2", "主接点 B", MINT, TEAL)
+    unit(159, 49, 23, "K2・RS2", "主接点 B", MINT, TEAL)
     unit(198, 49, 36, "F1～4", "各5 A・J3～6")
     unit(246, 49, 39, "PDB1  ×4区画", "Jx01 → Jx02 → 脚", MINT, TEAL)
     for left, right, name in [(51, 61, "W10"), (106, 121, "VB"), (144, 159, "MID"), (182, 198, "BUS"), (234, 246, "XT")]:
@@ -153,9 +153,10 @@ def overview(d):
     unit(12, 147, 79, "J8  W16   /   停止ボタン 2NC", "接点AでK1、接点BでK2・K3のコイル給電を遮断", AMBER, RUST)
     unit(97, 147, 74, "J9  W18   /   RESET → START", "NTCと常閉TS×5を別々に監視。")
     unit(178, 147, 49, "J10  W19   /   Pi", "監視信号と準備完了の返信")
-    unit(233, 147, 52, "U5～9・13  /  監視・保持", "独立タイマ・許可の消去", MINT, TEAL)
+    unit(233, 147, 52, "U5～9・13～17", "監視・保持と試験負荷", MINT, TEAL)
     d.text(12, 176, "停止を解除しただけでは再始動しない。駆動電源の準備完了とモータの動作指令は別。", 3.9, TEAL)
-    d.text(12, 186, "K1～3は各2接点を直列。接点の溶着、分岐の残留電圧、遮断中の発電、応答時間と安全性能は実機で未確認。", 3.2, DIM)
+    d.text(12, 183, "K1～3は各2接点を直列。接点の溶着、分岐の残留電圧、遮断中の発電、応答時間と安全性能は実機で未確認。", 3.2, DIM)
+    d.text(12, 189, "K2はRS2で起動時に3回電流を確認。U17はK3解除後に中点電圧を監視。片極だけの開放は見逃し得る。", 3.2, DIM)
     d.c.showPage()
 
 def heading(d, x, y, title):
@@ -231,7 +232,7 @@ def lower(d):
     ])
     heading(d, 181, 140, "取付前に確認")
     notes(d, 181, 148, [
-        "裏面のQ6・Q10、F7、U9を床から絶縁する。",
+        "裏面のQ6・Q10、F7、U9、RS2と試験負荷を床から絶縁。",
         "電解コンデンサの上5 mmは空ける。",
     ])
     d.rect(12, 165, 273, 22, MINT, 1.5)

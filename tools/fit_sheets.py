@@ -793,7 +793,7 @@ def draw(out, dxf):
         label(c, 12, 66 - 8 * j, txt)
     c.showPage()
 
-    sheet(c, 3, "PWR1 Rev 0.4　下段基板と支柱")
+    sheet(c, 3, "PWR1 Rev 0.5　下段基板と支柱")
     label(c, 12, 265, "部品面。右が前、上が機体左。KiCadの部品面から180°回転。外接174 × 112、板厚2。")
     c.saveState()
     c.translate(105, 194)

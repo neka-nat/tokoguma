@@ -23,34 +23,30 @@ from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
+if __package__:
+    from . import pcb_sourcing
+else:
+    import pcb_sourcing
+
 ROOT = Path(__file__).resolve().parents[1]
-REV = "r04"
+REV = "r05"
+BOARD_REV = {"PWR1": REV, "PDB1": "r04"}
 BOM_HEADER = ("Comment", "Designator", "Footprint", "JLCPCB Part #")
 CPL_HEADER = ("Designator", "Mid X", "Mid Y", "Rotation", "Layer")
 # Expected counts are independent of the input files. Wire pads and test
 # points are never placements. A blank match still needs procurement and fit.
 SPECS = {
-    "PWR1": dict(size=(174, 112), layers=4, thickness=2.0, top=24, bottom=125, tht=18, pth=303, npth=7),
+    "PWR1": dict(size=(174, 112), layers=4, thickness=2.0, top=24, bottom=166, tht=18, pth=340, npth=7),
     "PDB1": dict(size=(183, 164), layers=2, thickness=1.6, top=93, bottom=0, tht=7, pth=156, npth=34),
 }
 # The printed order guide states these per-board quantities even without JS.
 POPULATION = {
-    "PWR1": {"Basic": 72, "Extended": 84, "Check": 11},
-    "PDB1": {"Basic": 20, "Extended": 75, "Check": 5},
+    "PWR1": {"Basic": 87, "Extended": 109, "Check": 12},
+    "PDB1": {"Basic": 24, "Extended": 71, "Check": 5},
 }
 UNMATCHED = {
-    "PWR1": {"C11", "C12", "C13", "C14", "D1", "D2", "F7", "K1", "K2", "K3", "RS1"},
+    "PWR1": {"C11", "C12", "C13", "C14", "D1", "D2", "F7", "K1", "K2", "K3", "RS1", "RS2"},
     "PDB1": {"U1", "C106", "C206", "C306", "C406"},
-}
-SOURCING_NOTES = {
-    "EKZN800ELL152MMP1S": "80 V、1500 µF。圧力弁の上部空間",
-    "XFD11K45CA-M3/I": "双方向、45 V、DO-218AC。端子1はPACK側、放熱面2はGND。印刷量を確認",
-    "TPSMB64A-L": "単方向。末尾 -L、逆スタンドオフ電圧54.4 V",
-    "0885002.DR": "885シリーズ、2 A。DC遮断定格",
-    "AHEV2291": "12 Vコイル、端子配列と重量物の実装",
-    "WSLP39212L500FEA": "2.5 mΩ、5 W。検出用配線と端子形状",
-    "THN 30-4811WI": "5 V単出力。底面図、4・6番は開放",
-    "EKYC800ELL122MM25S": "80 V、1200 µF。直径18、高さ25、ピッチ7.5 mm",
 }
 
 
@@ -457,18 +453,33 @@ def check_tvs_land_pattern(fp, copper, mask, paste):
     require(Counter(paste) == Counter([lead, *windows]), "D1 lead or 3 x 3 tab stencil mismatch")
 
 
-def tvs_flashes(layer, copper=False):
+def check_shunt_land_pattern(fp, copper, mask, paste):
+    """WSLP3921 4 mΩ in top-view coordinates, two separate high-current pads."""
+    require(fp["package"] == "WSLP3921" and fp["layer"] == "Bottom" and fp["rotation"] == 0,
+            "Recheck RS2 land pattern after package or orientation change")
+    x, y = fp["center"]
+    pads = [(round(x + dx, 6), round(y, 6), 5.6, 6.2) for dx in (-4.15, 4.15)]
+    require(Counter(copper) == Counter([("1", "/LINK2", *pads[0]), ("2", "/LINK2B", *pads[1])]),
+            "RS2 copper size, position or connection mismatch")
+    require(Counter(mask) == Counter(pads), "RS2 solder mask mismatch")
+    require(Counter(paste) == Counter(pads), "RS2 stencil mismatch")
+
+
+def rect_flashes(layer, ref, copper=False):
     from gerbonara.apertures import RectangleAperture
     from gerbonara.graphic_objects import Flash
     from gerbonara.utils import MM
 
     for item in layer.objects:
-        attr = item.attrs.get(".P" if copper else ".C")
-        if not attr or attr[0] != "D1":
+        # Copper pours can be regions without aperture attributes.
+        if not isinstance(item, Flash):
             continue
-        require(isinstance(item, Flash) and item.polarity_dark and item.unit == MM
+        attr = item.attrs.get(".P" if copper else ".C")
+        if not attr or attr[0] != ref:
+            continue
+        require(item.polarity_dark and item.unit == MM
                 and isinstance(item.aperture, RectangleAperture) and not item.aperture.hole_dia,
-                "Unexpected D1 aperture")
+                f"Unexpected {ref} aperture")
         pin = (attr[1], item.attrs[".N"][0]) if copper else ()
         yield (*pin, round(item.x, 6), round(item.y, 6), item.aperture.w, item.aperture.h)
 
@@ -478,7 +489,7 @@ def check_upload(folder, name, geometry, bom_rows, cpl_rows):
     from gerbonara.graphic_objects import Flash
     from gerbonara.utils import MM
 
-    prefix = f"{name}-{REV}"
+    prefix = f"{name}-{BOARD_REV[name]}"
     bom_path, cpl_path = (folder / f"{prefix}-{kind}.csv" for kind in ("BOM", "CPL"))
     require(rows(bom_path) == [dict(zip(BOM_HEADER, v, strict=True)) for v in bom_rows], "BOM encoding")
     require(rows(cpl_path) == [dict(zip(CPL_HEADER, v, strict=True)) for v in cpl_rows], "CPL encoding")
@@ -495,9 +506,10 @@ def check_upload(folder, name, geometry, bom_rows, cpl_rows):
             paste = layer(side + "_Paste") if side == "F" or name == "PWR1" else None
             copper = layer(side + "_Cu")
             checks[side] = check_print(mask, layer(side + "_Silkscreen"), paste, geometry, side)
-            if name == "PWR1" and side == "F":
-                check_tvs_land_pattern(geometry["parts"]["D1"], tvs_flashes(copper, copper=True),
-                                       tvs_flashes(mask), tvs_flashes(paste))
+            if name == "PWR1":
+                ref, check = ("D1", check_tvs_land_pattern) if side == "F" else ("RS2", check_shunt_land_pattern)
+                check(geometry["parts"][ref], rect_flashes(copper, ref, copper=True),
+                      rect_flashes(mask, ref), rect_flashes(paste, ref))
             pads = []
             for item in copper.objects:
                 if isinstance(item, Flash) and ".P" in item.attrs:
@@ -514,7 +526,7 @@ def export(name, reviews, target, version, interpreter):
     bom = load_bom(name, rows(source / "bom.csv"))
     upload = target / name
     upload.mkdir()
-    prefix = f"{name}-{REV}"
+    prefix = f"{name}-{BOARD_REV[name]}"
     with tempfile.TemporaryDirectory() as root:
         base = Path(root)
         master, routed = base / "master", base / "route"
@@ -539,19 +551,60 @@ def export(name, reviews, target, version, interpreter):
     for file in (name + ".pdf", name + "-assembly.html"):
         require(file in json.loads((folder / "review.json").read_text())["outputs"], f"Missing {file}")
         shutil.copyfile(folder / file, target / file)
-    return dict(spec=SPECS[name], outline=shape, parts=parts, print_mm=clearances, sources=inputs,
+    return dict(revision=BOARD_REV[name], spec=SPECS[name], outline=shape, parts=parts, print_mm=clearances, sources=inputs,
                 files={p.name: digest(p) for p in sorted(upload.iterdir())})
 
 
 def pending_table(inventory):
-    """Keep the full procurement hold visible even in a script-free preview."""
+    """Keep unmatched MPNs visible even in a script-free preview."""
+    sources = pcb_sourcing.suppliers()
     result = []
     for name, refs, qty, _, maker, mpn, category, *_ in inventory:
         if category == "Check":
-            data = (name, refs, f"{maker} {mpn}", str(qty), str(2 * qty), str(5 * qty), SOURCING_NOTES[mpn])
+            data = (name, refs, f"{maker} {mpn}", str(qty), str(2 * qty), str(5 * qty), sources[mpn]["note"])
             result.append("<tr>" + "".join(f"<td>{html.escape(v)}</td>" for v in data) + "</tr>")
-    require(len(result) == len(SOURCING_NOTES), "Review the unresolved MPNs")
+    require(len(result) == 9, "Review the unresolved MPNs")
     return "\n".join(result)
+
+
+def order_guide(kit, inventory):
+    """Print the same placement counts as sourcing.csv, including unnumbered parts."""
+    page = Path(__file__).with_name("jlcpcb_guide.html").read_text()
+    total = sum(row[2] for row in inventory)
+    pending = [row for row in inventory if not row[7]]
+    missing = sum(row[2] for row in pending)
+    status = ""
+    if summary := kit.get("procurement"):
+        status = (f"{summary['to_utc'][:10]} UTC 取得分で各2枚を見積もると、"
+                  f"番号未確定・在庫ゼロ・数量不足を合わせて{summary['inquire_mpns']}品種"
+                  f"{summary['inquire_placements']}点が個別照会の対象です。")
+    fields = {
+        "PROCUREMENT": status,
+        "POPULATION": (f"全{total}点のうち{total - missing}点に部品番号を指定しました。"
+                       f"残る{len(pending)}品種{missing}点も実装対象です。"),
+        "PENDING": pending_table(inventory),
+    }
+    for name, spec in SPECS.items():
+        counts = Counter()
+        for board, _, qty, _, _, _, category, code, *_ in inventory:
+            if name == board:
+                require(bool(code) == (category != "Check"), f"{name}: inconsistent part number")
+                counts[category] += qty
+        require(counts == POPULATION[name], f"{name}: guide quantities differ from reviewed BOM")
+        side = f"表{spec['top']}"
+        if spec["bottom"]:
+            side += f"＋裏{spec['bottom']}"
+        fields[name + "_SIDE"] = f"{side}＋挿入{spec['tht']}点"
+        fields[name + "_CLASS"] = (f"Basic {counts['Basic']}点・Extended {counts['Extended']}点・"
+                                    f"調達確認 {counts['Check']}点")
+        fields[name + "_TOTAL"] = str(sum(counts.values()))
+        fields[name + "_THT"] = str(spec["tht"])
+    require(page.count("{{KIT}}") == 1, "Check JLCPCB guide data")
+    for key, value in fields.items():
+        token = "{{" + key + "}}"
+        require(page.count(token) == (2 if key.endswith("_TOTAL") else 1), f"Check guide field {key}")
+        page = page.replace(token, value)
+    return page.replace("{{KIT}}", json.dumps(kit).replace("<", "\\u003c"))
 
 
 def compile_kit(reviews, target, interpreter):
@@ -579,11 +632,9 @@ def compile_kit(reviews, target, interpreter):
               ["Board", "Designators", "Qty per board", "Mount", "Manufacturer", "MPN", "Class", "JLCPCB Part #",
                "Top per board", "Bottom per board"],
               sorted(inventory, key=lambda row: row[6] != "Check"))
+    kit["procurement"] = pcb_sourcing.export(kit["boards"], target / "procurement")
     (target / "review.json").write_text(json.dumps(kit, indent=2, sort_keys=True) + "\n")
-    template = Path(__file__).with_name("jlcpcb_guide.html").read_text()
-    require(template.count("{{KIT}}") == template.count("{{PENDING}}") == 1, "Check JLCPCB guide template")
-    page = template.replace("{{PENDING}}", pending_table(inventory))
-    (target / "index.html").write_text(page.replace("{{KIT}}", json.dumps(kit).replace("<", "\\u003c")))
+    (target / "index.html").write_text(order_guide(kit, inventory))
     shutil.copyfile(ROOT / "LICENSE", target / "LICENSE")
     shutil.copytree(ROOT / "LICENSES", target / "LICENSES")
     files = [p for p in target.rglob("*") if p.is_file()]
@@ -608,6 +659,7 @@ def main():
             require(not extra, f"Use a clean output directory. Unexpected files: {extra}")
         shutil.copytree(stage, out, dirs_exist_ok=True)
     print(out / "index.html")
+    print(out / "procurement/index.html")
     print("UNTESTED. Verify the unresolved MPNs and all final assembly placements before payment.")
 
 

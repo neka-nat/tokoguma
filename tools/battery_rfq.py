@@ -42,8 +42,8 @@ def page(c, number, title, english):
         13,
         283,
         (
-            "tokoguma   /   10S    /    Rev 0.4　技術照会",
-            "tokoguma   /   10S   /   Rev 0.4   /   Engineering inquiry",
+            "tokoguma   /   10S    /    PWR1 Rev 0.5　技術照会",
+            "tokoguma   /   10S   /   PWR1 Rev 0.5   /   Engineering inquiry",
         ),
         3.4,
         GREEN,
@@ -103,7 +103,7 @@ def requirements(c, english):
         y -= 9
         for text in lines:
             label(c, 15, y, text, 3.54)
-            y -= 6.85
+            y -= 6.5
         y -= 4.8
     label(
         c,
@@ -155,7 +155,8 @@ def japanese_groups():
             [
                 "モータ減速時に発電します。機体側で消費し、電池への回生受入れには依存しない計画です。",
                 "出力端子の逆流可否、許容電圧・電流・時間、満充電時と保護回路開放時の端子挙動、",
-                "出力停止後の静電容量・漏れ・端子電圧の時間波形と充放電端子、充電中の制限をご提示ください。",
+                "遮断後の出力容量・漏れ電流・残留電圧波形と充放電端子、充電中の制限をご提示ください。",
+                "投入時の電圧・突入電流波形、容量負荷の上限、立上り時間を1 ms以上に制御できるかを伺います。",
                 "最大短絡電流と時間波形、遮断能力、極性図と誤挿入防止策、無電圧での着脱方法を伺います。",
                 "保護作動・充電後の自動再投入を避け、手動復帰を希望します。制御のみの低負荷条件もご提示ください。",
             ],
@@ -199,7 +200,8 @@ def english_groups():
             [
                 "Braking energy is dissipated on the robot. The design assumes zero regenerative absorption by the pack.",
                 "State reverse current, voltage and duration limits at the output, including at full charge and with BMS open.",
-                "Provide capacitance, leakage and voltage decay waveform after shutoff. Specify charge and discharge ports.",
+                "Provide output capacitance, leakage current and voltage decay after shutoff. Identify both ports.",
+                "Supply turn-on voltage and current traces, capacitive load limit and feasibility of a ramp of at least 1 ms.",
                 "Provide maximum fault current waveform, interruption ratings, polarity drawing and de-energized mating method.",
                 "Confirm manual restart after trip or charge, charging interlocks and any minimum load for control-only use.",
             ],

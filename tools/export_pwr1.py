@@ -27,9 +27,21 @@ from tools import pwr1_assembly
 SOURCE = ROOT / "electronics/PWR1"
 PCB, SCH = "PWR1.kicad_pcb", "PWR1.kicad_sch"
 POWER = set("PACK PACK_D BLOCK KS IGATE VCP VB LINK1 LINK2 LINK3 MID BUS PRE L1 L2 L3 L4 FCTRL FAUX BIAS COIL1 COIL2 COIL3 BOOSTD EQR PG PM PULL SW2 PG2 PM2 PULL2".split())
+POWER.update("K2_D LINK2B TEST_A TEST_B TEST_C TEST_E TEST_F TEST_H TEST_J TEST_D".split())
 # Independent pin contracts. In particular, LM74700D-Q1 SOIC pin 8 is
 # CATHODE and the MCP6549 uses the quad op-amp pin arrangement.
 PINOUT = {
+    "RS2": "LINK2 LINK2B", "U14": "LINK2B GND GND GND K2_I VCC GND LINK2",
+    "U15": "K2_OK K2_LO K2_F GND K2_HI K2_I K2_OK VCC",
+    "U16": "DRV3 SCK GND TEST_DRV VCC", "Q12": "TEST_G GND TEST_D",
+    "U17": "CLEAR_N GND K2_P K2_N VCC", "C51": "K2_P GND", "C52": "VCC GND",
+    "R106": "LINK2B K2_D", "R107": "K2_D K2_P", "R108": "K2_P GND",
+    "R109": "VCC K2_P", "R110": "DRV3 K2_P", "R111": "CMD2 K2_N",
+    "R112": "K2_N GND", "R113": "K2_P GND",
+    "C50": "K2_F GND", "R85": "LINK2B GND", "R86": "K2_I GND", "R87": "K2_I K2_F",
+    "R88": "K2_OK K2_F", "R89": "VCC K2_LO", "R90": "K2_LO GND",
+    "R91": "VCC K2_HI", "R92": "K2_HI GND", "R93": "VCC K2_OK",
+    "R94": "K2_OK MOSI", "R95": "MOSI GND", "R96": "TEST_DRV TEST_G", "R97": "TEST_G GND",
     "U13": "CLEAR_N GND S_UV S_OV VCC CLEAR_N", "C46": "VCC GND",
     "R81": "PACK_D S_UV", "R82": "S_UV S_OV", "R83": "S_OV GND",
     "D10": "PACK NC PACK_D", "R84": "PACK GND",
@@ -65,7 +77,7 @@ PINOUT = {
     "F5": "VB FCTRL", "F6": "VB FAUX", "Q1": "IGATE BLOCK PACK", "RS1": "BLOCK VB",
     "D1": "PACK GND", "D2": "BLOCK GND", "D3": "AUX12 NC BIAS",
     "Q5": "INHIBIT GND CLEAR_N", "R7": "BIAS MID", "R8": "MID GND",
-    "K1": "VB LINK1 LINK1 MID COIL1 NC_A", "K2": "MID LINK2 LINK2 BUS COIL2 NC_B",
+    "K1": "VB LINK1 LINK1 MID COIL1 NC_A", "K2": "MID LINK2 LINK2B BUS COIL2 NC_B",
     "K3": "MID LINK3 LINK3 PRE COIL3 NC_B",
     "C1": "PACK GND", "C2": "VCP PACK", "C3": "BLOCK GND", "C5": "FAUX GND",
     "C6": "AUX12 GND", "C7": "AUX12 GND", "C25": "LIMIT GND", "C37": "AREF GND",
@@ -77,6 +89,9 @@ PINOUT = {
 
 def check_pins(layout):
     contracts = PINOUT.copy()
+    series = "BUS TEST_A TEST_B TEST_C TEST_E TEST_F TEST_H TEST_J TEST_D".split()
+    for i, (left, right) in enumerate(zip(series, series[1:]), 98):
+        contracts[f"R{i}"] = f"{left} {right}"
     for n in range(1, 5):
         contracts[f"F{n}"] = f"BUS L{n}"
         contracts[f"R{52+n}"] = "EQR BUS"
@@ -101,7 +116,7 @@ def check_pins(layout):
     for n, net in enumerate(("ARM_CLK", "GO_CLK", "CMD1", "CMD2", "CMD3", "WDI")):
         contracts[f"R{34+n}"] = f"{net} GND"
         contracts[f"H{1+n}"] = ""
-    for n in (4, 8, 9, *range(30, 37), 43):
+    for n in (4, 8, 9, *range(30, 37), 43, 47, 48, 49):
         contracts[f"C{n}"] = "VCC GND"
     if contracts.keys() != layout.keys():
         raise ValueError(f"unmatched PWR1 references: {contracts.keys() ^ layout.keys()}")
@@ -128,22 +143,34 @@ def read_bom(path):
                     raise ValueError(f"assembly status: {ref}")
                 parts[ref] = row
     if parts.keys() != m.LAYOUT.keys() or Counter(r["type"] for r in parts.values()) != {
-        "SMD": 149, "THT": 18, "WIRE": 6, "NPTH": 6
+        "SMD": 190, "THT": 18, "WIRE": 6, "NPTH": 6
     }:
         raise ValueError("placement inventory")
     # A schematic and a BOM copied together can still belong to an older
     # current scale, auxiliary limit or panel harness.
     for group, value, mpn in (
         ("RS1", "2.5m 5W 1%", "WSLP39212L500FEA"),
-        ("R30", "17.8k", "RT0805BRD0717K8L"),
+        ("RS2", "4m 5W 1%", "WSLP39214L000FEA"),
+        ("U14", "INA240A4", "INA240A4DR"), ("U15", "TLV9022", "TLV9022DR"),
+        ("U16", "SN74LVC1G125", "SN74LVC1G125DBVR"),
+        ("U5", "MCP6549", "MCP6549-I/SL"),
+        ("U7", "SN74HCS74", "SN74HCS74DR"), ("U8", "SN74HC08", "SN74HC08DR"),
+        ("R6 R32", "4.7k", "0805W8F4701T5E"), ("R5", "100R", "0805W8F1000T5E"),
+        ("U17", "TLV9021", "TLV9021DBVR"), ("R85 R110", "39k", "0805W8F3902T5E"),
+        ("R86 R93", "10k", "0805W8F1002T5E"), ("R87", "1k", "0805W8F1001T5E"),
+        ("R88", "1M", "0805W8F1004T5E"), ("R92 R112", "10k", "RT0805BRD0710KL"),
+        ("R94", "2.2k", "0805W8F2201T5E"), ("R95 R97 R111", "47k", "0805W8F4702T5E"),
+        ("R96", "100R", "0805W8F1000T5E"),
+        ("R98 R99 R100 R101 R102 R103 R104 R105", "30R 3W", "352230RFT"),
+        ("R30 R91 R108 R113", "17.8k", "RT0805BRD0717K8L"),
         ("U13", "TPS3700DDCR", "TPS3700DDCR"), ("D10", "BAS21", "BAS21,215"),
-        ("R81", "120k", "RT0805BRD07120KL"),
-        ("R82", "560R", "RT0805BRD07560RL"), ("R83", "1.13k", "RT0805BRD071K13L"),
+        ("R81 R106 R107", "120k", "RT0805BRD07120KL"),
+        ("R82", "560R", "RT0805BRD07560RL"), ("R83 R90", "1.13k", "RT0805BRD071K13L"),
         ("R11 R12 R13 R14 R84", "10k", "CRCW201010K0FKEFHP"),
         ("R53 R54 R55 R56", "1.5R HP", "CRCW25121R50FKEGHP"),
-        ("Q6 Q10", "IRF5210S", "IRF5210STRLPBF"), ("Q7 Q11", "IRLML0100", "IRLML0100TRPBF"),
+        ("Q6 Q10", "IRF5210S", "IRF5210STRLPBF"), ("Q4 Q7 Q11 Q12", "IRLML0100", "IRLML0100TRPBF"),
         ("R58 R59 R78 R79", "2.2k", "FRP2010F2201TS"), ("D7 D9", "12V VGS", "BZT52H-B12,115"),
-        ("R64 R67", "100k", "RT0805BRD07100KL"),
+        ("R64 R67 R89 R109", "100k", "RT0805BRD07100KL"),
         ("F1 F2 F3 F4", "5A DC", "0885005.DR"), ("F5", "3.15A DC", "08853.15DR"),
         ("F6", "1A DC", "0885001.DR"), ("F7", "2A DC", "0885002.DR"),
         ("D1", "XFD11K45CA", "XFD11K45CA-M3/I"), ("D2", "TPSMB64A-L", "TPSMB64A-L"),
@@ -151,11 +178,19 @@ def read_bom(path):
         ("D8", "62V Zener", "1SMB5944BT3G"), ("R76", "1.5k 3W", "35221K5FT"),
         ("Q1", "IPB048N15N5LF", "IPB048N15N5LFATMA1"),
         ("Q9", "2N7002", "2N7002,215"), ("R74", "2.2k", "0805W8F2201T5E"),
-        ("R75", "1k", "0805W8F1001T5E"), ("C1 C2 C3 C4 C44 C46", "100n 100V", "CL21B104KCFNNNE"),
+        ("R75", "1k", "0805W8F1001T5E"),
+        ("C1 C2 C3 C4 C44 C46 C47 C48 C49 C52", "100n 100V", "CL21B104KCFNNNE"),
+        ("C20 C21 C22 C23 C24", "10n 50V", "CL21B103KBANNNC"),
+        ("C50 C51", "2.2n C0G", "CL21C222JBFNNNE"),
     ):
         for ref in group.split():
             if (parts[ref]["value"], parts[ref]["mpn"]) != (value, mpn):
                 raise ValueError(f"protection BOM mismatch: {ref}")
+    # The -VR diode is electrically different. The comparator reel and
+    # tube share silicon and a footprint, but have distinct catalogue IDs.
+    for ref, manufacturer, code in (("D2", "Littelfuse", ""), ("U5", "Microchip", "C640923")):
+        if (parts[ref]["manufacturer"], parts[ref]["jlcpcb"]) != (manufacturer, code):
+            raise ValueError(f"protection sourcing mismatch: {ref}")
     return parts
 
 
@@ -246,8 +281,10 @@ def check_markings(data, parts):
     # Free text does not participate in KiCad's schematic parity test.
     labels = re.findall(r'\(gr_text "([^"]+)"\s+\(at ([-.\d]+) ([-.\d]+) [-.\d]+\)\s+\(layer "([FB])\.SilkS"\)', data)
     for ref, expected, x, y, face in (
-        ("revision", "r0.4  /  10S", 155.5, 149.5, "F"),
-        ("revision", "10S    42V MAX     0.4", 160, 71.4, "B"),
+        ("revision", "r0.5  /  10S", 155.5, 149.5, "F"),
+        ("revision", "10S    42V MAX     0.5", 134, 51.4, "B"),
+        ("U17", "U17", 156.8, 54.75, "B"),
+        ("RS2", "RS2   4m", 150, 84.7, "B"),
         ("J9", "0   R   S   T   0   H   0", 196.5, 142.6, "F"),
         ("RS1", "RS1  2m5", 102, 128.5, "F"),
     ):

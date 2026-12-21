@@ -2,6 +2,18 @@
 #include "supervisor.h"
 
 #define TICKS(ms) ((ms) / TICK_MS)
+_Static_assert(PROBE_MS % TICK_MS == 0 && PROBE_DELAY_MS % TICK_MS == 0 &&
+               TICKS(PROBE_MS) > GAP_SAMPLES && TICKS(PROBE_DELAY_MS) >= GAP_SAMPLES &&
+               QUALIFY_ON_MS > 0 && QUALIFY_ON_MS % TICK_MS == 0 &&
+               QUALIFY_PERIOD_MS % TICK_MS == 0 && QUALIFY_PERIOD_MS > QUALIFY_ON_MS &&
+               TICKS(QUALIFY_PERIOD_MS) < UINT8_MAX &&
+               TICKS(PROBE_MS) + GAP_SAMPLES <= TICKS(QUALIFY_PERIOD_MS - QUALIFY_ON_MS) &&
+               READY_WAIT_MS % TICK_MS == 0 &&
+               RUN_GAP_MS % TICK_MS == 0 && RUN_ACTIVE_MS % TICK_MS == 0 &&
+               TICKS(RUN_GAP_MS + RUN_ACTIVE_MS) < UINT8_MAX &&
+               PROOF_HOLD_MS % TICK_MS == 0 && RUN_GAP_MS > 0 && PROOF_HOLD_MS > RUN_GAP_MS &&
+               TICKS(PROBE_DELAY_MS + 2 * PROBE_MS) + GAP_SAMPLES < TICKS(READY_WAIT_MS),
+               "K2 test windows");
 static const Outputs blocked = { .inhibit = true };
 static const Outputs idle = { 0 };
 
@@ -22,6 +34,11 @@ static Outputs stop(Supervisor *s, Fault reason) {
     }
     enter(s, OFF);
     return blocked;
+}
+
+/* The port driver can still veto a decision made from an older sample. */
+void supervisor_lost_current(Supervisor *s) {
+    (void)stop(s, K2_FEEDBACK);
 }
 
 static bool heartbeat(Supervisor *s, bool hb) {
@@ -55,6 +72,10 @@ static bool permit_closure(const Inputs *i) {
     return within(i->mid, i->vb, CLOSE_BAND) &&
            within(i->mid, i->bus, CLOSE_BAND) &&
            within(i->bus, i->vb, CLOSE_BAND);
+}
+
+static int16_t gap(const Inputs *i) {
+    return (int16_t)i->mid - (int16_t)i->bus;
 }
 
 static Outputs button(Supervisor *s, bool down, bool wrong) {
@@ -117,6 +138,10 @@ Outputs supervisor_tick(Supervisor *s, const Inputs *raw) {
     if (i->plate < (driving ? PLATE_TRIP : PLATE_REARM) || i->plate > 760 ||
         i->board < (driving ? BOARD_TRIP : BOARD_REARM) || i->board > 760)
         return stop(s, TEMPERATURE);
+    /* PB3 must show no forward current before the first K2 command.
+       This includes the sample on which K2 is requested. */
+    if (s->phase < OVERLAP && i->k2_current)
+        return stop(s, K2_FEEDBACK);
 
     if (s->phase == OFF) {
         /* Q5 pulls CLEAR_N down. Check that both flip-flops actually clear. */
@@ -171,7 +196,8 @@ Outputs supervisor_tick(Supervisor *s, const Inputs *raw) {
         if (s->phase == PRECHARGE) {
             if (s->ticks >= TICKS(60) && within(i->mid, i->bus, SECOND_STAGE_BAND) &&
                 within(i->vb, i->bus, SECOND_STAGE_BAND)) {
-                if (++s->quiet >= TICKS(12)) {
+                /* First in-band reading starts the window at elapsed zero. */
+                if (++s->quiet > TICKS(12)) {
                     /* Keep counting from K3 on. No new timeout budget. */
                     s->quiet = 0;
                     s->phase = EQUALIZE;
@@ -188,8 +214,9 @@ Outputs supervisor_tick(Supervisor *s, const Inputs *raw) {
                 return stop(s, ASSIST_TIMEOUT);
         }
         if (s->equal_ticks >= TICKS(20) && permit_closure(i)) {
-            if (++s->quiet >= TICKS(20)) {
+            if (++s->quiet > TICKS(20)) {
                 enter(s, OVERLAP);
+                s->gap_change = 0;
                 return (Outputs){ .relays = K1 | K2 | K3, .equalize = true };
             }
         } else {
@@ -200,6 +227,10 @@ Outputs supervisor_tick(Supervisor *s, const Inputs *raw) {
     case OVERLAP:
         if (!permit_closure(i))
             return stop(s, DRIVE_VOLTAGE);
+        /* Save the last samples with assist on. Use the same channels
+           again after release so a fixed ADC difference cancels. */
+        if (s->ticks > TICKS(60) - GAP_SAMPLES)
+            s->gap_change -= gap(i);
         if (s->ticks < TICKS(60))
             return (Outputs){ .relays = K1 | K2 | K3, .equalize = true };
         enter(s, RUN);
@@ -208,14 +239,76 @@ Outputs supervisor_tick(Supervisor *s, const Inputs *raw) {
         if (i->bus < 465 || i->bus > 842 || !within(i->mid, i->vb, 16) ||
             !within(i->mid, i->bus, 16) || !within(i->vb, i->bus, 24))
             return stop(s, DRIVE_VOLTAGE);
-        /* A distinct pulse train. A parked MCU pin is never a READY.
-           Qualify the bus again with K3 and the equalizer released. */
-        if (s->ticks < TICKS(READY_WAIT_MS))
-            return (Outputs){ .relays = K1 | K2 };
-        bool on = s->ready_tick < TICKS(READY_EDGE_MS);
-        if (++s->ready_tick >= 2 * TICKS(READY_EDGE_MS))
-            s->ready_tick = 0;
-        return (Outputs){ .relays = K1 | K2, .ready_led = on };
+        /* A charged bus or a second source can conceal an open K2.
+           Require positive current through RS2 under three load pulses.
+           Check the last samples of each 48 ms test, then continue
+           testing PB3 across the Pi's qualification interval. K3 stays
+           off throughout. Retain separate voltage and drift checks. */
+        bool probe = false, recheck = false;
+        if (s->ticks <= TICKS(PROOF_END_MS) && !permit_closure(i))
+            return stop(s, DRIVE_VOLTAGE);
+        if (s->ticks <= TICKS(THIRD_CHECK_MS)) {
+            uint16_t end = s->ticks <= TICKS(PROBE_DELAY_MS + PROBE_MS)
+                ? TICKS(PROBE_DELAY_MS + PROBE_MS)
+                : s->ticks <= TICKS(READY_WAIT_MS) ? TICKS(READY_WAIT_MS) : TICKS(THIRD_CHECK_MS);
+            uint16_t start = end - TICKS(PROBE_MS);
+            probe = s->ticks >= start && (s->ticks < end || end == TICKS(THIRD_CHECK_MS));
+            /* A standing drive load can keep PB3 high with Q12 open.
+               Cross-check the change in total current through RS1.
+               ADC samples precede their corresponding output changes. */
+            if (s->ticks == start - GAP_SAMPLES + 1)
+                s->load_change = 0;
+            if (s->ticks > start - GAP_SAMPLES && s->ticks <= start)
+                s->load_change -= (int16_t)i->current;
+            if (s->ticks > end - GAP_SAMPLES) {
+                if (!i->k2_current)
+                    return stop(s, K2_FEEDBACK);
+                recheck = true;
+                s->load_change += (int16_t)i->current;
+                if (s->ticks == end && (s->load_change < LOAD_MIN * GAP_SAMPLES ||
+                                        s->load_change > LOAD_MAX * GAP_SAMPLES))
+                    return stop(s, TEST_LOAD);
+            }
+        } else if (s->ticks <= TICKS(PROOF_END_MS)) {
+            /* Keep the third load applied through the extra PB3 checks.
+               The RS1 difference was evaluated at the end of the sixth RDY interval. */
+            if (!i->k2_current)
+                return stop(s, K2_FEEDBACK);
+            recheck = true;
+            probe = s->ticks < TICKS(PROOF_END_MS);
+        }
+        if (s->ticks <= TICKS(READY_WAIT_MS)) {
+            if (s->ticks > TICKS(READY_WAIT_MS) - GAP_SAMPLES)
+                s->gap_change += gap(i);
+            if (s->ticks < TICKS(READY_WAIT_MS))
+                return (Outputs){ .relays = K1 | K2, .probe = probe, .recheck_current = recheck };
+            if (s->gap_change > GAP_SAMPLES * GAP_CHANGE ||
+                s->gap_change < -GAP_SAMPLES * GAP_CHANGE)
+                return stop(s, BUS_DRIFT);
+        }
+        /* Make the first three pulses distinct from r0.4 before
+           either end can qualify. Keep testing through the fifth
+           active interval, then release PB5 and PB4 together. The Pi must
+           see an inactive gap and a fresh low after that final check.
+           A line stuck active during the test cannot qualify. */
+        bool on;
+        if (s->ticks < TICKS(THIRD_CHECK_MS)) {
+            on = s->ready_tick < TICKS(QUALIFY_ON_MS);
+            if (++s->ready_tick >= TICKS(QUALIFY_PERIOD_MS))
+                s->ready_tick = 0;
+        } else if (s->ticks < TICKS(PROOF_END_MS)) {
+            on = s->ticks < TICKS(PROOF_END_MS - 2 * RUN_GAP_MS) ||
+                 s->ticks >= TICKS(PROOF_END_MS - RUN_GAP_MS);
+        } else if (s->ticks < TICKS(PROOF_ACK_MS)) {
+            on = false;
+        } else {
+            if (s->ticks == TICKS(PROOF_ACK_MS))
+                s->ready_tick = 0;
+            on = s->ready_tick < TICKS(RUN_ACTIVE_MS);
+            if (++s->ready_tick >= TICKS(RUN_GAP_MS + RUN_ACTIVE_MS))
+                s->ready_tick = 0;
+        }
+        return (Outputs){ .relays = K1 | K2, .ready_led = on, .probe = probe, .recheck_current = recheck };
     default:
         return stop(s, BAD_STATE);
     }

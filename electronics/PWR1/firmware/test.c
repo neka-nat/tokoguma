@@ -21,12 +21,21 @@ static Bench fresh(void) {
     return b;
 }
 
-static void step(Bench *b) {
+static bool step_with_feedback(Bench *b, bool final_current) {
     b->out = supervisor_tick(&b->s, &b->in);
+    bool recheck = b->out.recheck_current;
+    if (recheck && !final_current) {
+        supervisor_lost_current(&b->s);
+        b->out = (Outputs){ .inhibit = true };
+    }
     Outputs o = b->out;
     assert(!(o.arm_clock && o.run_clock));
     if (o.inhibit)
-        assert(!o.arm_clock && !o.run_clock && !o.relays && !o.equalize && !o.ready_led);
+        assert(!o.arm_clock && !o.run_clock && !o.relays && !o.equalize && !o.probe && !o.ready_led);
+    if (o.probe)
+        assert(b->s.phase == RUN && !o.equalize && o.relays == (K1 | K2));
+    if (o.probe && o.ready_led)
+        assert(recheck && b->s.ticks >= THIRD_CHECK_MS / TICK_MS && b->s.ticks < PROOF_END_MS / TICK_MS);
     if (o.ready_led)
         assert(b->s.phase == RUN && b->s.ticks >= READY_WAIT_MS / TICK_MS && o.relays == (K1 | K2));
     assert(o.equalize == (b->s.phase == EQUALIZE || b->s.phase == OVERLAP));
@@ -44,7 +53,16 @@ static void step(Bench *b) {
     b->in.clear_n = !o.inhibit;
     b->in.run = !o.inhibit && (b->in.run || (o.run_clock && b->in.armed));
     b->in.armed = !o.inhibit && (b->in.armed || o.arm_clock);
+    /* Synthetic inputs. Replay overwrites both, exchange uses ideal ADC. */
+    b->in.k2_current = o.probe;
+    if (b->s.phase == RUN)
+        b->in.current = 24 + (o.probe ? 4 : 0);
     b->elapsed += TICK_MS;
+    return recheck;
+}
+
+static void step(Bench *b) {
+    step_with_feedback(b, b->in.k2_current);
 }
 
 static void wait_for(Bench *b, unsigned ms) {
@@ -94,6 +112,8 @@ static Bench reach(Phase phase) {
     assert(b.s.phase == PRECHARGE && b.out.relays == (K1 | K3) && !b.out.equalize);
     b.in.bus++;
     wait_for(&b, 12);
+    assert(b.s.phase == PRECHARGE && !b.out.equalize);
+    wait_for(&b, TICK_MS);
     assert(b.s.phase == EQUALIZE && b.out.equalize);
     if (phase == EQUALIZE) return b;
     b.in.bus = b.in.vb - CLOSE_BAND - 1;
@@ -101,6 +121,8 @@ static Bench reach(Phase phase) {
     assert(b.s.phase == EQUALIZE);
     b.in.bus = b.in.vb - 3;
     wait_for(&b, 20);
+    assert(b.s.phase == EQUALIZE && !(b.out.relays & K2));
+    wait_for(&b, TICK_MS);
     assert(b.s.phase == OVERLAP && b.out.relays == (K1 | K2 | K3));
     if (phase == OVERLAP) return b;
     b.in.bus = b.in.vb;
@@ -134,6 +156,8 @@ static void faults(void) {
         TRIP(board, 1023);
         TRIP(plate, PLATE_TRIP - 1);
         TRIP(plate, 1023);
+        if (p < OVERLAP)
+            TRIP(k2_current, true);
         if (p >= VERIFY_RUN) {
             TRIP(reset, true);
             TRIP(start, true);
@@ -223,9 +247,9 @@ static void contacts(void) {
     b.in.bus = (b.in.vb + 1) / 2;
     wait_for(&b, CHARGE_LIMIT_MS - 48);
     b.in.bus = b.in.vb - SECOND_STAGE_BAND;
-    wait_for(&b, 12);
+    wait_for(&b, 16);
     assert(b.s.phase == EQUALIZE);
-    wait_for(&b, 36);
+    wait_for(&b, 32);
     stopped(&b);
     assert(b.s.last_trip == CHARGE_TIMEOUT);
     b = reach(EQUALIZE);
@@ -242,7 +266,7 @@ static void contacts(void) {
     b.in.bus--;
     wait_for(&b, 4);
     b.in.bus++;
-    wait_for(&b, 16);
+    wait_for(&b, 20);
     assert(b.s.phase == EQUALIZE);
     wait_for(&b, 4);
     assert(b.s.phase == OVERLAP);
@@ -253,10 +277,14 @@ static void contacts(void) {
     TRIP(mid, b.in.vb - 17);
     wait_for(&b, READY_WAIT_MS - TICK_MS);
     assert(!b.out.ready_led);
-    for (int n = 0; n < 12; ++n) {
+    TRIP(bus, b.in.vb - CLOSE_BAND - 1);
+    TRIP(mid, b.in.vb + CLOSE_BAND + 1);
+    b.in.bus = b.in.vb - CLOSE_BAND;
+    const unsigned widths[] = {36, 124, 36, 124, 36, 124, 24, 16, 16, 16, 40};
+    for (unsigned n = 0; n < sizeof(widths) / sizeof(widths[0]); ++n) {
         wait_for(&b, TICK_MS);
         assert(b.out.ready_led == (n % 2 == 0));
-        wait_for(&b, READY_EDGE_MS - TICK_MS);
+        wait_for(&b, widths[n] - TICK_MS);
         assert(b.out.ready_led == (n % 2 == 0));
         TRIP(stop_a, 0);
         TRIP(bus, 0);
@@ -357,19 +385,116 @@ static void charging(double source, double load, bool fitted, unsigned target) {
 
 static int exchange(void) {
     Bench b = fresh();
-    unsigned hb, reset, start, closed, mid, bus;
-    while (scanf("%u %u %u %u %u %u", &hb, &reset, &start, &closed, &mid, &bus) == 6) {
+    unsigned hb, reset, start, closed, mid, bus, sensed;
+    while (scanf("%u %u %u %u %u %u %u", &hb, &reset, &start, &closed, &mid, &bus, &sensed) == 7) {
         b.in.hb = hb;
         b.in.reset = reset;
         b.in.start = start;
         b.in.stop_a = closed ? 501 : 0;
         b.in.mid = mid;
         b.in.bus = bus;
+        b.in.k2_current = sensed;
         step(&b);
-        printf("%u %d %d\n", (unsigned)b.out.relays, b.out.equalize, !b.out.ready_led);
+        printf("%u %d %d %d\n", (unsigned)b.out.relays, b.out.equalize, !b.out.ready_led, b.out.probe);
         fflush(stdout);
     }
     return feof(stdin) ? 0 : 1;
+}
+
+/* Host only. Feed ADC samples starting one tick after the K3 command.
+   The circuit simulator iterates relay commands with contact delays.
+   A CLEAR_N pulse between ticks also clears the two hardware latches. */
+static int replay(void) {
+    Bench b = reach(PRECHARGE);
+    unsigned vb, mid, bus, current, clear, sensed, final_current;
+    printf("%u %u %u %u %u %u\n", TICK_MS, READY_WAIT_MS, GAP_SAMPLES,
+           PROBE_MS, THIRD_CHECK_MS, PROOF_END_MS);
+    char line[128], tail;
+    while (fgets(line, sizeof(line), stdin)) {
+        /* The replay protocol is seven decimal tokens separated by spaces.
+           Reject concatenated columns, signs and overly long fields. */
+        if (!strchr(line, '\n') || strspn(line, "0123456789 \n") != strlen(line))
+            return 1;
+        for (char *p = line; *p; ++p) {
+            size_t n = strspn(p, "0123456789");
+            if (n > 4)
+                return 1;
+            p += n;
+        }
+        if (sscanf(line, "%u %u %u %u %u %u %u %c",
+                   &vb, &mid, &bus, &current, &clear, &sensed, &final_current, &tail) != 7 ||
+            vb > 1023 || mid > 1023 || bus > 1023 || current > 1023 ||
+            clear > 1 || sensed > 1 || final_current > 1)
+            return 1;
+        b.in.vb = vb;
+        b.in.mid = mid;
+        b.in.bus = bus;
+        b.in.current = current;
+        b.in.k2_current = sensed;
+        if (!clear)
+            b.in.clear_n = b.in.armed = b.in.run = false;
+        b.in.hb = (b.elapsed / 20) & 1;
+        bool recheck = step_with_feedback(&b, final_current);
+        printf("%u %d %d %u %u %d %d\n", (unsigned)b.out.relays, b.out.equalize,
+               b.out.ready_led, (unsigned)b.s.phase, (unsigned)b.s.last_trip, b.out.probe, recheck);
+    }
+    return feof(stdin) && !ferror(stdin) ? 0 : 1;
+}
+
+static void proof(void) {
+    Bench b = reach(RUN);
+    for (unsigned ms = 0; ms <= THIRD_CHECK_MS + 16 * RUN_ACTIVE_MS; ms += TICK_MS) {
+        assert(b.out.probe == ((ms >= 32 && ms < 80) || (ms >= 752 && ms < 800) ||
+                               (ms >= 1232 && ms < 1336)));
+        assert(b.s.phase == RUN);
+        if (ms < READY_WAIT_MS)
+            assert(!b.out.ready_led);
+        else if (ms < 1280)
+            assert(b.out.ready_led == ((ms - READY_WAIT_MS) % 160 < 36));
+        else if (ms < 1320)
+            assert(b.out.ready_led == (ms < 1304));
+        else if (ms < 1352)
+            assert(b.out.ready_led == (ms < 1336));
+        else
+            assert(b.out.ready_led == ((ms - 1352) % 56 < 40));
+        unsigned next = ms + TICK_MS;
+        if ((next > 60 && next <= 80) || (next > 780 && next <= 800) ||
+            (next > 1260 && next <= 1336)) {
+            Bench last = b;
+            last.in.hb = (last.elapsed / 20) & 1;
+            assert(last.in.k2_current);
+            step_with_feedback(&last, false);
+            stopped(&last);
+            assert(last.s.last_trip == K2_FEEDBACK && last.s.cooldown == 10000 / TICK_MS);
+            wait_for(&last, 4000);
+            stopped(&last);
+            Bench miss = b;
+            miss.in.k2_current = false;
+            wait_for(&miss, TICK_MS);
+            stopped(&miss);
+            assert(miss.s.last_trip == K2_FEEDBACK);
+            miss.in.k2_current = true;
+            wait_for(&miss, 4000);
+            stopped(&miss);
+        }
+        if (ms == 32 || ms == 752 || ms == 1232) {
+            for (int rise = 0; rise <= 9; ++rise) {
+                Bench change = b;
+                for (unsigned t = 0; t < PROBE_MS; t += TICK_MS) {
+                    assert(change.out.probe);
+                    change.in.current = 24 + rise;
+                    wait_for(&change, TICK_MS);
+                }
+                if (rise < 2 || rise > 7) {
+                    stopped(&change);
+                    assert(change.s.last_trip == TEST_LOAD);
+                } else {
+                    assert(change.s.phase == RUN);
+                }
+            }
+        }
+        wait_for(&b, TICK_MS);
+    }
 }
 
 static void pack_loss(void) {
@@ -394,18 +519,45 @@ static void pack_loss(void) {
     }
 }
 
+static void drift(void) {
+    /* A welded K3 and open K2 can hold BUS inside the closure band.
+       A static channel offset alone must not look like a growing gap. */
+    for (int offset = -3; offset <= 3; ++offset) {
+        for (int rise = -GAP_CHANGE - 1; rise <= GAP_CHANGE + 1; ++rise) {
+            Bench b = reach(OVERLAP);
+            b.in.bus = b.in.mid - offset;
+            wait_for(&b, 60);
+            assert(b.s.phase == RUN && b.s.gap_change == -GAP_SAMPLES * offset);
+            b.in.bus -= rise;
+            wait_for(&b, READY_WAIT_MS - TICK_MS);
+            assert(!b.out.ready_led && b.s.phase == RUN);
+            wait_for(&b, TICK_MS);
+            if (rise > GAP_CHANGE || rise < -GAP_CHANGE) {
+                stopped(&b);
+                assert(b.s.last_trip == BUS_DRIFT);
+            } else {
+                assert(b.s.phase == RUN && b.out.ready_led);
+            }
+        }
+    }
+}
+
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "--exchange"))
         return exchange();
+    if (argc == 2 && !strcmp(argv[1], "--replay"))
+        return replay();
     pack_loss();
+    proof();
+    drift();
     reference();
     faults();
     panel();
     contacts();
     temperature();
-    charging(32, 0.75, true, 456);
-    charging(36, 0.75, true, 468);
-    charging(42, 0.75, true, 484);
+    charging(32, 0.75, true, 464);
+    charging(36, 0.75, true, 476);
+    charging(42, 0.75, true, 492);
     charging(42, 0.75, false, 0);
     charging(42, 1.00, true, 0);
     puts("PWR1 supervisory logic passed. Synthetic inputs only.");

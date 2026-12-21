@@ -1,4 +1,4 @@
-"""PWR1 Rev 0.4. Robot X = 150 − KiCad X, robot Y = KiCad Y − 100.
+"""PWR1 Rev 0.5. Robot X = 150 − KiCad X, robot Y = KiCad Y − 100.
 
 The board is rotated 180° relative to PDB1. The placement table uses robot
 coordinates in mm and original top-view KiCad angles. tools/export_pwr1.py
@@ -148,7 +148,7 @@ def _gauge(p):
         return 1.27, 2.54, 5.1, 7.65, 9
     if p.ref in ("U10", "U12"):
         return 3.81, 1.27, 8.6, 4.7, 5
-    if p.ref == "R76":
+    if p.ref in ("R76", "R98", "R99", "R100", "R101", "R102", "R103", "R104", "R105"):
         return 0, 0, 6.8, 3.6, 1.4  # CGS 3522, taller than the precharge resistors.
     key = p.package if p.package in _GAUGES else p.package.split("_")[0]
     return 0, 0, *_GAUGES[key]

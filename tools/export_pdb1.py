@@ -70,7 +70,7 @@ CHANNEL = {
     "C06": ("1200u 80V", "Nippon Chemi-Con", "EKYC800ELL122MM25S", "BUS RTN"),
     "C01": ("470n 100V", Y, "CC1210KKX7R0BB474", "BIAS RTN"),
     "C02": ("100n 50V", Y, "CC0805KRX7R9BB104", "BIAS RTN"),
-    "C03": ("220p C0G", Y, "CC0805JRNPO9BN221", "VS RTN"),
+    "C03": ("2.2n C0G", "Samsung Electro-Mechanics", "CL21C222JBFNNNE", "VS RTN"),
     "C04": ("1u 100V", "Samsung Electro-Mechanics", "CL32B105KCJNNNE", "BUS RTN"),
     "C05": ("100n 50V", Y, "CC0805KRX7R9BB104", "BIAS RTN"),
 }

@@ -343,6 +343,46 @@
       },
       {
         "netclass": "Power",
+        "pattern": "/K2_D"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/LINK2B"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/TEST_A"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/TEST_B"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/TEST_C"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/TEST_E"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/TEST_F"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/TEST_H"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/TEST_J"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/TEST_D"
+      },
+      {
+        "netclass": "Power",
         "pattern": "/LINK2"
       },
       {

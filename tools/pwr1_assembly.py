@@ -12,7 +12,7 @@ from tokoguma.onboard import pwr1
 from tools import pdb1_assembly as viewer
 
 LAYERS = (*viewer.LAYERS, "In1.Cu", "In2.Cu", "B.Paste", "B.Silkscreen")
-SECTIONS = ("電池", "遮断", "予備充電", "脚出力", "補助電源", "監視", "パネル", "Pi", "取付")
+SECTIONS = ("電池", "遮断", "予備充電", "脚出力", "補助電源", "監視", "パネル", "Pi", "取付", "K2導通確認")
 CONNECT = {
     "J1": "W10　保護付きパックから。1 ＋、2 −。出力停止と隔離を確認。",
     "J2": "W11　放熱板中央の予備充電抵抗。2番はBUS。GNDには接続しません。",
@@ -20,7 +20,7 @@ CONNECT = {
     "J8": "W16　SM4を経てSTOPへ。1・2がK1、3・4がK2とK3。独立したNC接点を使用。",
     "J9": "W18　1～3はSM3へ。1 共通、2 RESET、3 START。4・5は放熱板の温度センサー。6・7はTS1～5の直列NCループ。",
     "J10": "W19　1・2・5・6をPiの物理16・14・17・18に接続。3と4は空き。",
-    "J11": "U9のISP端子。電池、コイル給電と外部負荷を隔離。2番は電圧参照。",
+    "J11": "U9のISP端子。電池、コイル給電と外部負荷を隔離。2番は電圧参照。3番は補助・確認用負荷、4番はK2の電流判定と共用。",
 }
 for n, leg in enumerate(("FL", "FR", "RR", "RL"), 1):
     CONNECT[f"J{n+2}"] = f"{leg}　XT{n}を経てPDB1 J{n}01へ。1 ＋、2 GND。F{n}開放後もC{n+10}の残電圧に注意。"
@@ -29,6 +29,9 @@ for n, leg in enumerate(("FL", "FR", "RR", "RL"), 1):
 def section(ref):
     family, num = re.fullmatch(r"([A-Z]+)(\d+)", ref).groups()
     n = int(num)
+    if (ref in ("RS2", "Q12", "U14", "U15", "U16", "U17") or family == "R" and 85 <= n <= 113
+            or family == "C" and 47 <= n <= 52):
+        return 9
     if ref in "J1 D10 R81 R82 R83 R84 C46 U13 Q1 U1 RS1 D1 D2 D8 R76 U2 C1 C2 C3 C4".split():
         return 0
     if ref in "J2 K3 F7 Q4 Q6 Q7 Q10 Q11 R5 R6 R77 R78 R79 R80 U11 D7 D9 C42 C43 C45 RV3".split() or family == "R" and 53 <= n <= 68:

@@ -10,6 +10,7 @@ from math import expm1, sqrt
 from ..bus import V_LIMIT, V_TARGET
 
 RH, RL, RF = 180_000, 10_500, 1_500_000
+FILTER_PF = 2200  # Cx03, VS to RTN
 BIAS_R = 2 * 1500
 REF_R, SHDN_R, PULL_R = 68_000, 22_000, 22_000
 UV_R, UV_LOW_R = 261_000, 10_000

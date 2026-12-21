@@ -35,9 +35,28 @@ class JlcpcbTest(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 jlc.check_tvs_land_pattern(**(dict(fp=fp, copper=copper, mask=mask, paste=paste) | changes))
 
+    def test_k2_shunt_polarity_spacing_and_stencil(self):
+        fp = dict(center=[150, -80.35], package="WSLP3921", layer="Bottom", rotation=0)
+        left, right = [(x, -80.35, 5.6, 6.2) for x in (145.85, 154.15)]
+        copper = [("1", "/LINK2", *left), ("2", "/LINK2B", *right)]
+        pads = [left, right]
+        correct = dict(fp=fp, copper=copper, mask=pads, paste=pads)
+        jlc.check_shunt_land_pattern(**correct)
+        for changes in (
+            dict(fp=dict(fp, layer="Top")),
+            dict(fp=dict(fp, rotation=180)),
+            dict(copper=[copper[0], ("2", "/LINK2", *right)]),
+            dict(copper=[("1", "/LINK2", *right), ("2", "/LINK2B", *left)]),
+            dict(copper=[copper[0], (*copper[1][:-1], 6.1)]),
+            dict(mask=[left]), dict(paste=[right, right]),
+            dict(paste=[left, (154.05, *right[1:])]),
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                jlc.check_shunt_land_pattern(**(correct | changes))
+
     def test_buy_every_placement_including_parts_without_a_number(self):
         codes, products = {}, set()
-        for name, counts in [("PWR1", (72, 84, 11)), ("PDB1", (20, 75, 5))]:
+        for name, counts in [("PWR1", (87, 109, 12)), ("PDB1", (24, 71, 5))]:
             parts = jlc.load_bom(name, self.entries(name))
             self.assertEqual(Counter(r["jlc_class"] for r in parts.values()),
                              dict(zip(("Basic", "Extended", "Check"), counts)))
@@ -54,7 +73,10 @@ class JlcpcbTest(unittest.TestCase):
                 self.assertEqual(parts["C4"]["value"], "100n 100V")
                 self.assertEqual(parts["D1"]["manufacturer"], "Vishay")
                 self.assertEqual(parts["D1"]["jlcpcb"], "")
-        self.assertEqual((len(codes), len(products)), (74, 82))
+                self.assertEqual(parts["U17"]["jlcpcb"], "C32712901")
+                self.assertEqual(parts["U7"]["jlcpcb"], "C2862638")
+                self.assertEqual(parts["R85"]["jlcpcb"], parts["R110"]["jlcpcb"])
+        self.assertEqual((len(codes), len(products)), (80, 89))
 
     def test_wrong_qty_duplicate_omitted_and_fabricated_matches_fail(self):
         for ref, field, value in [("C1", "qty", "1"), ("D1", "refs", "F7"),
@@ -74,10 +96,20 @@ class JlcpcbTest(unittest.TestCase):
                 if row["jlc_class"]:
                     inventory.append([name, row.get("refs", row.get("ref")), int(row["qty"]),
                                       "", row["manufacturer"], row["mpn"], row["jlc_class"], row["jlcpcb"]])
+        guide = jlc.order_guide({"value": "</script>"}, inventory)
+        self.assertIn("全308点のうち291点", guide)
+        self.assertIn("残る9品種17点", guide)
+        self.assertIn("208点 / 100点", guide)
+        self.assertIn("表24＋裏166＋挿入18点", guide)
+        self.assertIn("Fit all 208 parts including 18 through-hole parts", guide)
+        self.assertIn(r"\u003c/script>", guide)
+        self.assertNotIn("{{", guide)
+        with self.assertRaises(ValueError):
+            jlc.order_guide({}, inventory + [inventory[-1]])
         table = ET.fromstring("<tbody>" + jlc.pending_table(inventory) + "</tbody>")
-        self.assertEqual(len(table), 8)
+        self.assertEqual(len(table), 9)
         totals = [sum(int(row[col].text) for row in table) for col in (3, 4, 5)]
-        self.assertEqual(totals, [16, 32, 80])
+        self.assertEqual(totals, [17, 34, 85])
         for name, expected in jlc.UNMATCHED.items():
             refs = {ref for row in table if row[0].text == name for ref in row[1].text.split()}
             self.assertEqual(refs, expected)

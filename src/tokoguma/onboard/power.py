@@ -116,7 +116,8 @@ def charge_case(mf, tol, load, assist, source=FULL_V, extra=None):
                 reason = "SLOW_RISE"
                 break
             confirmations = confirmations + 1 if ms >= 60 and gap <= SECOND_DELTA else 0
-            if confirmations == 3:
+            # Four readings at 4 ms spacing cover a 12 ms interval.
+            if confirmations == 4:
                 request = ms
                 step, _ = _interval(source, r, c, load, request + 2 - 30)
                 confirmations = 0
@@ -127,7 +128,7 @@ def charge_case(mf, tol, load, assist, source=FULL_V, extra=None):
                 break
             gap, _ = _interval(step, parallel if assist else r, c, load, elapsed - 2)
             confirmations = confirmations + 1 if elapsed >= 20 and gap <= CLOSE_DELTA else 0
-            if confirmations == 5:
+            if confirmations == 6:  # 20 ms from first to last reading
                 closed = ms
                 reason = "MODEL_ONLY"
                 break

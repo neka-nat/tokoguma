@@ -97,8 +97,9 @@ def extract(pcb, target):
         raise ValueError("Use a separate directory for the routing drawing")
     target.mkdir(exist_ok=True)
     board = k.LoadBoard(str(pcb))
-    if k.GetMajorMinorVersion() != "9.0" or board.GetTitleBlock().GetRevision() != "0.4":
-        raise ValueError("Expected KiCad 9.0 and board revision 0.4")
+    revision = {"PWR1": "0.5", "PDB1": "0.4"}[pcb.stem]
+    if k.GetMajorMinorVersion() != "9.0" or board.GetTitleBlock().GetRevision() != revision:
+        raise ValueError(f"Expected KiCad 9.0 and {pcb.stem} revision {revision}")
     edges = []
     for item in board.GetDrawings():
         if item.GetLayer() != k.Edge_Cuts:

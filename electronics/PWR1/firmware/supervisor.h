@@ -1,4 +1,4 @@
-/* PWR1 r0.4 — prototype, no hardware qualification. */
+/* PWR1 r0.5 — prototype, no hardware qualification. */
 #ifndef TOKOGUMA_SUPERVISOR_H
 #define TOKOGUMA_SUPERVISOR_H
 
@@ -28,7 +28,15 @@ enum {
     PLATE_TRIP = 265, PLATE_REARM = 320,
     BOARD_TRIP = 313, BOARD_REARM = 365,
     CLOSE_BAND = 8,            /* 8 * 65/1024 V, nominal ADC error excluded */
-    READY_WAIT_MS = 200, READY_EDGE_MS = 80,
+    READY_WAIT_MS = 800, QUALIFY_ON_MS = 36, QUALIFY_PERIOD_MS = 160,
+    GAP_SAMPLES = 5, GAP_CHANGE = 2, /* MID - BUS before/after K3 release */
+    PROBE_DELAY_MS = 32, PROBE_MS = 48,
+    THIRD_CHECK_MS = READY_WAIT_MS + 3 * QUALIFY_PERIOD_MS, /* end of third RS1 test */
+    RUN_GAP_MS = 16, RUN_ACTIVE_MS = 40,   /* inactive time limits loss detection */
+    PROOF_HOLD_MS = 56,       /* 24 ms on, 16 ms off, 16 ms on with PB3 checks */
+    PROOF_END_MS = THIRD_CHECK_MS + PROOF_HOLD_MS,
+    PROOF_ACK_MS = PROOF_END_MS + RUN_GAP_MS, /* only after the post-test high */
+    LOAD_MIN = 2, LOAD_MAX = 7, /* mean increase at RS1, 39 mA per count */
     ZERO_BUS = 23,             /* < 1.5 V nominal */
 };
 
@@ -40,19 +48,20 @@ typedef enum {
     BOOT, BAD_HEARTBEAT, BAD_SUPPLY, STOP_LOOP, OVERCURRENT, TEMPERATURE,
     BAD_LATCH, BUTTONS, NOT_OPEN, MAIN_CONTACT, CHARGE_TIMEOUT, DRIVE_VOLTAGE,
     SLOW_RISE, ASSIST_TIMEOUT,
-    BAD_STATE
+    BAD_STATE, BUS_DRIFT, K2_FEEDBACK, TEST_LOAD
 } Fault;
 
 /* Ten-bit ADC counts with AVCC reference. The HAL normalises active-low signals. */
 typedef struct {
     uint16_t vb, mid, bus, current, plate, board, stop_a, stop_b, bandgap;
-    bool reset, start, hb, clear_n, armed, run;
+    bool reset, start, hb, clear_n, armed, run, k2_current;
 } Inputs;
 
 typedef struct {
     Phase phase;
     Fault last_trip;
     uint16_t ticks, cooldown;
+    int16_t gap_change, load_change;
     uint16_t pressed;
     uint8_t released, quiet, equal_ticks, ready_tick, hb_age, hb_edges;
     bool previous_hb, have_edge;
@@ -60,10 +69,11 @@ typedef struct {
 
 typedef struct {
     uint8_t relays;
-    bool inhibit, arm_clock, run_clock, equalize, ready_led;
+    bool inhibit, arm_clock, run_clock, equalize, probe, ready_led, recheck_current;
 } Outputs;
 
 void supervisor_init(Supervisor *s);
+void supervisor_lost_current(Supervisor *s);
 Outputs supervisor_tick(Supervisor *s, const Inputs *i);
 
 #endif

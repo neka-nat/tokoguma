@@ -43,6 +43,7 @@ static Inputs acquire(void) {
     i.clear_n = d & _BV(PD3);
     i.armed = d & _BV(PD4);
     i.run = d & _BV(PD5);
+    i.k2_current = PINB & _BV(PB3); /* MOSI input, external pull-down */
     return i;
 }
 
@@ -51,18 +52,27 @@ static void block(void) {
     PORTB = 0;
 }
 
-static void apply(Outputs out) {
+static void apply(Supervisor *s, Outputs out) {
     if (out.inhibit) {
         block();
         return;
     }
-    PORTB = (out.arm_clock ? _BV(PB0) : 0) |
+    uint8_t pins = (out.arm_clock ? _BV(PB0) : 0) |
             (out.run_clock ? _BV(PB1) : 0) |
             (out.relays & K1 ? _BV(PB2) : 0) |
             (out.ready_led ? _BV(PB4) : 0) | /* MISO, gated by RUN at Q8 */
-            (out.equalize ? _BV(PB5) : 0) |  /* SCK when programming, DRV3 must be low */
+            (out.equalize || out.probe ? _BV(PB5) : 0) | /* SCK, U8/U16 select by DRV3 */
             (out.relays & K2 ? _BV(PB6) : 0) |
             (out.relays & K3 ? _BV(PB7) : 0);
+    /* Normalization and policy checks take hundreds of microseconds.
+       Sample PB3 again with the load still on, just before the port write
+       which may qualify an RDY edge or end the extended probe. */
+    if (out.recheck_current && !(PINB & _BV(PB3))) {
+        block();
+        supervisor_lost_current(s);
+        return;
+    }
+    PORTB = pins;
     PORTD &= ~_BV(PD7);
 }
 
@@ -91,7 +101,7 @@ int main(void) {
             block();
             for (;;) {}  /* overrun, no further watchdog service */
         }
-        apply(outputs);
+        apply(&s, outputs);
         PORTD ^= _BV(PD6);
         wdt_reset();
     }

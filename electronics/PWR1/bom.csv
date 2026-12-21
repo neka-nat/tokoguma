@@ -1,10 +1,11 @@
 refs,qty,type,value,manufacturer,mpn,footprint,notes,reference,jlcpcb,jlc_class
-C1 C2 C3 C4 C25 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46,22,SMD,100n 100V,Samsung Electro-Mechanics,CL21B104KCFNNNE,Capacitor_SMD:C_0805_2012Metric,X7R 100 V,https://jlcpcb.com/partdetail/C28233,C28233,Basic
+C1 C2 C3 C4 C25 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49 C52,26,SMD,100n 100V,Samsung Electro-Mechanics,CL21B104KCFNNNE,Capacitor_SMD:C_0805_2012Metric,X7R 100 V,https://jlcpcb.com/partdetail/C28233,C28233,Basic
 C5,1,SMD,1u 100V,Samsung Electro-Mechanics,CL32B105KCJNNNE,Capacitor_SMD:C_1210_3225Metric,X7R 100 V,https://jlcpcb.com/partdetail/C444847,C444847,Extended
 C6 C9,2,SMD,10u 25V,Samsung Electro-Mechanics,CL32B106KAJNNNE,Capacitor_SMD:C_1210_3225Metric,X7R 25 V,https://jlcpcb.com/partdetail/C39232,C39232,Extended
 C7 C8,2,SMD,1u 50V,Samsung Electro-Mechanics,CL21B105KBFNNNE,Capacitor_SMD:C_0805_2012Metric,X7R 50 V,https://jlcpcb.com/partdetail/C28323,C28323,Basic
 C11 C12 C13 C14,4,THT,1500u 80V,Nippon Chemi-Con,EKZN800ELL152MMP1S,Capacitor_THT:CP_Radial_D18.0mm_P7.50mm,"KZN. Branch side of fuse. Check ripple, vent and life.",https://www.chemi-con.co.jp/en/products/detail-condenser.php?part_number=EKZN800ELL152MMP1S,,Check
 C20 C21 C22 C23 C24,5,SMD,10n 50V,Samsung Electro-Mechanics,CL21B103KBANNNC,Capacitor_SMD:C_0805_2012Metric,X7R 50 V,https://jlcpcb.com/partdetail/C1710,C1710,Basic
+C50 C51,2,SMD,2.2n C0G,Samsung Electro-Mechanics,CL21C222JBFNNNE,Capacitor_SMD:C_0805_2012Metric,50 V C0G 5% K2 current and midpoint filters,https://jlcpcb.com/partdetail/C28260,C28260,Basic
 D1,1,SMD,XFD11K45CA,Vishay,XFD11K45CA-M3/I,TokogumaPower:DO-218AC_XFD11K,Bidirectional snapback TVS. 45 V standoff. Verify turnoff at 42 V and fast transients at U1.,https://www.vishay.com/docs/98838/xfd11k33ca_thru_xfd11k85ca.pdf,,Check
 D2,1,SMD,TPSMB64A-L,Littelfuse,TPSMB64A-L,Diode_SMD:D_SMB,Unidirectional TVS. 54.4 V standoff. Measure current and residual at U1.,https://www.littelfuse.com/assetdocs/tvs-diode-tpsmb-l-datasheet?assetguid=6984ae93-366c-4ab6-8b8a-967c2d463e54,,Check
 D3 D10,2,SMD,BAS21,Nexperia,"BAS21,215",Package_TO_SOT_SMD:SOT-23,D3 MID bias. D10 reverse protection of PACK divider.,https://assets.nexperia.com/documents/data-sheet/BAS21.pdf,C8661,Extended
@@ -29,29 +30,29 @@ J8,1,THT,W16 STOP,JST,B4B-XH-A(LF)(SN),Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50m
 J9,1,THT,W18 PANEL,JST,B7B-XH-A(LF)(SN),Connector_JST:JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical,NO reset and start. Plate NTC on 4/5. Five NC thermal switches in series on 6/7.,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf,C144398,Extended
 J10,1,THT,W19 PI,JST,B6B-XH-A(LF)(SN),Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,Two optocouplers. 1/2 heartbeat. 3/4 empty. 5/6 ready return. Pi side only.,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf,C144397,Extended
 J11,1,THT,ISP 2x3,Samtec,TSW-103-07-G-D,Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical,"ISP, VTREF is a sense connection.",,C6339671,Extended
-K1 K2 K3,3,THT,HEV2aN 12V,Panasonic Industry,AHEV2291,TokogumaPower:HEV2aN-P,HEV2aN-P-DC12V. Both contacts in series. 2 legs per contact.,https://industry.panasonic.com/ac/cdn/e/control/relay/interception/catalog/mech_eng_hev.pdf,,Check
+K1 K2 K3,3,THT,HEV2aN 12V,Panasonic Industry,AHEV2291,TokogumaPower:HEV2aN-P,HEV2aN-P-DC12V. Both contacts in series. 2 legs per contact. K2 via RS2.,https://industry.panasonic.com/ac/cdn/e/control/relay/interception/catalog/mech_eng_hev.pdf,,Check
 Q1,1,SMD,IPB048N15N5LF,Infineon,IPB048N15N5LFATMA1,Package_TO_SOT_SMD:TO-263-3_TabPin2,"150 V D2PAK, G D S. Check VDS and reverse blocking at the assembly.",https://www.infineon.com/part/IPB048N15N5LF,C3289235,Extended
-Q2 Q3 Q4 Q7 Q8 Q11,6,SMD,IRLML0100,Infineon,IRLML0100TRPBF,Package_TO_SOT_SMD:SOT-23,"100 V N-MOS, coil switch or logic pull-down. Verify load and voltage.",https://www.infineon.com/part/IRLML0100,C53658,Extended
+Q2 Q3 Q4 Q7 Q8 Q11 Q12,7,SMD,IRLML0100,Infineon,IRLML0100TRPBF,Package_TO_SOT_SMD:SOT-23,"100 V N-MOS, coil switch, logic pull-down or Q12 test load. Verify load and voltage.",https://www.infineon.com/part/IRLML0100,C53658,Extended
 Q5 Q9,2,SMD,2N7002,Nexperia,"2N7002,215",Package_TO_SOT_SMD:SOT-23,Pull CLEAR_N low on inhibit (Q5) or open thermal loop (Q9).,,C65189,Extended
 Q6 Q10,2,SMD,IRF5210S,Infineon,IRF5210STRLPBF,Package_TO_SOT_SMD:TO-263-3_TabPin2,Two P-channel switches in series. Check SOA and independent off-state of each gate.,https://www.infineon.com/part/IRF5210S,C2622,Extended
-R1 R3 R5,3,SMD,100R,UNI-ROYAL,0805W8F1000T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17408,C17408,Basic
-R2 R4 R6 R34 R35 R36 R37 R38 R39 R61 R62 R71 R80,13,SMD,47k,UNI-ROYAL,0805W8F4702T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17713,C17713,Basic
+R1 R3 R5 R96,4,SMD,100R,UNI-ROYAL,0805W8F1000T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17408,C17408,Basic
+R2 R4 R34 R35 R36 R37 R38 R39 R61 R62 R71 R80 R95 R97 R111,15,SMD,47k,UNI-ROYAL,0805W8F4702T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17713,C17713,Basic
 R7,1,SMD,22k,UNI-ROYAL,0805W8F2202T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17560,C17560,Basic
 R8,1,SMD,22k,UNI-ROYAL,201007F2202T4E,Resistor_SMD:R_2010_5025Metric,2010 1%,https://jlcpcb.com/partdetail/C407068,C407068,Extended
 R11 R12 R13 R14 R84,5,SMD,10k,Vishay,CRCW201010K0FKEFHP,Resistor_SMD:R_2010_5025Metric,2010 1% 1 W,https://www.digikey.jp/en/products/detail/vishay-dale/CRCW201010K0FKEFHP/2222706,C2081198,Extended
-R20 R22 R24 R63 R66 R81,6,SMD,120k,YAGEO,RT0805BRD07120KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C865161,Extended
-R21 R23 R25 R31 R65 R68,6,SMD,10k,YAGEO,RT0805BRD0710KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C110775,Extended
-R26 R28,2,SMD,39k,UNI-ROYAL,0805W8F3902T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C25826,C25826,Extended
-R27 R29 R33 R43 R44 R45 R46 R47 R49,9,SMD,10k,UNI-ROYAL,0805W8F1002T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17414,C17414,Basic
-R30,1,SMD,17.8k,YAGEO,RT0805BRD0717K8L,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C865229,Extended
-R32 R57 R72 R77,4,SMD,4.7k,UNI-ROYAL,0805W8F4701T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17673,C17673,Basic
-R40 R41 R42 R70 R73 R75,6,SMD,1k,UNI-ROYAL,0805W8F1001T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17513,C17513,Basic
+R20 R22 R24 R63 R66 R81 R106 R107,8,SMD,120k,YAGEO,RT0805BRD07120KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C865161,Extended
+R21 R23 R25 R31 R65 R68 R92 R112,8,SMD,10k,YAGEO,RT0805BRD0710KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C110775,Extended
+R26 R28 R85 R110,4,SMD,39k,UNI-ROYAL,0805W8F3902T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C25826,C25826,Extended
+R27 R29 R33 R43 R44 R45 R46 R47 R49 R86 R93,11,SMD,10k,UNI-ROYAL,0805W8F1002T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17414,C17414,Basic
+R30 R91 R108 R113,4,SMD,17.8k,YAGEO,RT0805BRD0717K8L,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C865229,Extended
+R6 R32 R57 R72 R77,5,SMD,4.7k,UNI-ROYAL,0805W8F4701T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17673,C17673,Basic
+R40 R41 R42 R70 R73 R75 R87,7,SMD,1k,UNI-ROYAL,0805W8F1001T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17513,C17513,Basic
 R48,1,SMD,390R,UNI-ROYAL,0805W8F3900T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17655,C17655,Basic
-R50 R51 R60 R74,4,SMD,2.2k,UNI-ROYAL,0805W8F2201T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17520,C17520,Basic
+R50 R51 R60 R74 R94,5,SMD,2.2k,UNI-ROYAL,0805W8F2201T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17520,C17520,Basic
 R52,1,SMD,6.8k,UNI-ROYAL,0805W8F6801T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17772,C17772,Basic
 R53 R54 R55 R56,4,SMD,1.5R HP,Vishay,CRCW25121R50FKEGHP,Resistor_SMD:R_2512_6332Metric,HP 2512 1%. 4 in parallel. Qualify pulse load on board.,https://www.vishay.com/docs/20043/crcwhpe3.pdf,C2089980,Extended
 R58 R59 R78 R79,4,SMD,2.2k,FOJAN,FRP2010F2201TS,Resistor_SMD:R_2010_5025Metric,2010 1% 1 W gate pull-down. 200 V max. Verify pulse load and temperature.,https://jlcpcb.com/partdetail/C51048234,C51048234,Extended
-R64 R67,2,SMD,100k,YAGEO,RT0805BRD07100KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C122537,Extended
+R64 R67 R89 R109,4,SMD,100k,YAGEO,RT0805BRD07100KL,Resistor_SMD:R_0805_2012Metric,0805 0.1%,,C122537,Extended
 R69,1,SMD,680R,UNI-ROYAL,0805W8F6800T5E,Resistor_SMD:R_0805_2012Metric,0805 1%,https://jlcpcb.com/partdetail/C17798,C17798,Basic
 R76,1,SMD,1.5k 3W,TE Connectivity,35221K5FT,Resistor_SMD:R_2512_6332Metric,"2512. Sense only. Check pulse load, leakage, thermal derating and U1 offset.",https://jlcpcb.com/partdetail/C4212098,C4212098,Extended
 RS1,1,SMD,2.5m 5W 1%,Vishay,WSLP39212L500FEA,TokogumaPower:WSLP3921,2.5 mOhm. Kelvin sense at inner lands. 125 mV/A nominal.,https://www.vishay.com/docs/30176/wslp3921-wslp5931.pdf,,Check
@@ -61,13 +62,20 @@ U1,1,SMD,LM74700D-Q1,Texas Instruments,LM74700QDRQ1,Package_SO:SOIC-8_3.9x4.9mm_
 U2,1,SMD,INA240A2,Texas Instruments,INA240A2DR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SOIC 50 V/V. 125 mV/A unidirectional,https://www.ti.com/lit/ds/symlink/ina240.pdf,C2060768,Extended
 U3,1,THT,TEL10-4812WI,TRACO Power,TEL 10-4812WI,TokogumaPower:TEL10WI,18..75 V to 12 V. Both returns tied.,https://www.tracopower.com/products/tel10wi.pdf,C7399845,Extended
 U4,1,SMD,LM78M05,Texas Instruments,LM78M05CDTX/NOPB,Package_TO_SOT_SMD:TO-252-3_TabPin2,Positive 5 V for local interlocks. Separate from Pi 5 V.,https://www.ti.com/lit/ds/symlink/lm78m.pdf,C544492,Extended
-U5,1,SMD,MCP6549,Microchip,MCP6549T-I/SL,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"Open-drain veto. Two NC returns, current, under-voltage.",https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP6546-Open-Drain-Output-Sub-Microamp-Comparators-DS20001714.pdf,C626822,Extended
+U5,1,SMD,MCP6549,Microchip,MCP6549-I/SL,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"Open-drain veto. Two NC returns, current, under-voltage.",https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP6546-Open-Drain-Output-Sub-Microamp-Comparators-DS20001714.pdf,C640923,Extended
 U6,1,SMD,STWD100NX,STMicroelectronics,STWD100NXWY3F,Package_TO_SOT_SMD:SOT-23-5,Active-low enable. External watchdog 71..142 ms.,https://www.st.com/resource/en/datasheet/stwd100.pdf,C1852782,Extended
-U7,1,SMD,SN74HC74,Texas Instruments,SN74HC74DR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"Manual re-arm, separate start. Asynchronous clear.",https://www.ti.com/lit/ds/symlink/sn74hc74.pdf,C6762,Extended
+U7,1,SMD,SN74HCS74,Texas Instruments,SN74HCS74DR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,"Manual re-arm, separate start. Schmitt inputs for asynchronous clear.",https://www.ti.com/lit/ds/symlink/sn74hcs74.pdf,C2862638,Extended
 U8,1,SMD,SN74HC08,Texas Instruments,SN74HC08DR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,RUN qualifies all relay commands.,https://www.ti.com/lit/ds/symlink/sn74hc08.pdf,C337768,Extended
 U9,1,SMD,ATmega328P,Microchip,ATMEGA328P-AU,Package_QFP:TQFP-32_7x7mm_P0.8mm,Independent supervisor. Internal RC. ISP.,https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf,C14877,Extended
 U10 U12,2,THT,LTV-817,Lite-On,LTV-817-C,Package_DIP:DIP-4_W7.62mm,"Opto-coupled Pi heartbeat, active-low logic.",,C109225,Extended
 U11,1,SMD,TLV1701,Texas Instruments,TLV1701AIDBVR,Package_TO_SOT_SMD:SOT-23-5,Open collector veto. Check fanout to Q7 and Q11. Nominal PRE minus BUS threshold is 1.2 times VCC.,https://www.ti.com/lit/ds/symlink/tlv1701.pdf,C130035,Extended
 R82,1,SMD,560R,YAGEO,RT0805BRD07560RL,Resistor_SMD:R_0805_2012Metric,0805 0.1% 25 ppm/K J1 window,https://www.lcsc.com/product-detail/C865558.html,C865558,Extended
-R83,1,SMD,1.13k,YAGEO,RT0805BRD071K13L,Resistor_SMD:R_0805_2012Metric,0805 0.1% 25 ppm/K J1 window,https://www.lcsc.com/product-detail/C865250.html,C865250,Extended
+R83 R90,2,SMD,1.13k,YAGEO,RT0805BRD071K13L,Resistor_SMD:R_0805_2012Metric,0805 0.1% 25 ppm/K,https://www.lcsc.com/product-detail/C865250.html,C865250,Extended
 U13,1,SMD,TPS3700DDCR,Texas Instruments,TPS3700DDCR,Package_TO_SOT_SMD:TSOT-23-6,OUTA and OUTB both clear U7 on a PACK fault,https://www.ti.com/lit/ds/symlink/tps3700.pdf,C33002,Extended
+RS2,1,SMD,4m 5W 1%,Vishay,WSLP39214L000FEA,TokogumaPower:WSLP3921,"K2 contacts in series. Separate sense traces at inner edges. Check pulse, solder and temperature.",https://www.vishay.com/docs/30176/wslp3921-wslp5931.pdf,,Check
+U14,1,SMD,INA240A4,Texas Instruments,INA240A4DR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,"K2 current, 200 V/V. 800 mV/A nominal, startup check only.",https://www.ti.com/lit/ds/symlink/ina240.pdf,C527535,Extended
+U15,1,SMD,TLV9022,Texas Instruments,TLV9022DR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,Dual open-drain window. Both outputs must release K2_OK.,https://www.ti.com/lit/ds/symlink/tlv9022.pdf,C2871718,Extended
+U16,1,SMD,SN74LVC1G125,Texas Instruments,SN74LVC1G125DBVR,Package_TO_SOT_SMD:SOT-23-5,DRV3 high inhibits the test load. Isolate all power paths for ISP.,https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf,C23654,Extended
+R88,1,SMD,1M,UNI-ROYAL,0805W8F1004T5E,Resistor_SMD:R_0805_2012Metric,0805 1% window feedback,https://jlcpcb.com/partdetail/C17514,C17514,Basic
+R98 R99 R100 R101 R102 R103 R104 R105,8,SMD,30R 3W,TE Connectivity,352230RFT,Resistor_SMD:R_2512_6332Metric,2512. Eight in series. Check pulse and stuck-on temperature.,https://jlcpcb.com/partdetail/C4244345,C4244345,Extended
+U17,1,SMD,TLV9021,Texas Instruments,TLV9021DBVR,Package_TO_SOT_SMD:SOT-23-5,Monitor the K2 inter-pole voltage. Open-drain veto during RUN.,https://www.ti.com/lit/ds/symlink/tlv9021.pdf,C32712901,Extended

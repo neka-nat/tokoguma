@@ -9,11 +9,18 @@ from dataclasses import dataclass
 from enum import Enum, auto
 
 HEARTBEAT_MS = 20
-MIN_EDGE_MS = 60
-MAX_EDGE_MS = 108
 MAX_SAMPLE_MS = 8
 QUIET_MS = 250
-QUALIFY_INTERVALS = 4
+# Three 36 ms active / 124 ms inactive pairs distinguish the new
+# contact check from the r0.4 train before either end can qualify.
+RUN_GAP = (4, 28)
+RUN_ACTIVE = (26, 56)
+# The last 56 ms of the load cover 24 ms active, 16 ms inactive and
+# 16 ms active. Require an inactive gap after the last PB3 recheck
+# before trusting the sixth low. A stuck low during the load fails.
+QUALIFY_LIMITS = ((24, 52), (100, 148)) * 3 + ((12, 36), RUN_GAP, RUN_GAP, RUN_GAP)
+QUALIFY_INTERVALS = len(QUALIFY_LIMITS)
+CONFIRM_LOW_MS = 8
 START_LIMIT_MS = 60_000
 
 
@@ -89,16 +96,26 @@ class Link:
                 self.phase = Phase.QUALIFY
         else:
             gap = now_ms - self._edge
-            if gap > MAX_EDGE_MS:
+            if self._count < QUALIFY_INTERVALS:
+                first, last = QUALIFY_LIMITS[self._count]
+            else:
+                first, last = RUN_GAP if self._high else RUN_ACTIVE
+            if gap > last:
                 return self._drop()
             if ready_n != self._high:
-                if gap < MIN_EDGE_MS:
+                if gap < first:
                     return self._drop()
                 self._edge = now_ms
                 self._high = ready_n
-                self._count = min(self._count + 1, QUALIFY_INTERVALS)
-                if self._count == QUALIFY_INTERVALS:
-                    self.phase = Phase.READY
+                self._count = min(self._count + 1, QUALIFY_INTERVALS + 1)
+                if self.phase == Phase.QUALIFY and self._count > QUALIFY_INTERVALS:
+                    return self._drop()
+            # Require active feedback on separate polls after the last test.
+            if (self.phase == Phase.QUALIFY and self._count == QUALIFY_INTERVALS
+                    and now_ms - self._edge >= CONFIRM_LOW_MS):
+                if self._high:
+                    return self._drop()
+                self.phase = Phase.READY
 
         if now_ms >= self._next_hb:
             self._hb = not self._hb

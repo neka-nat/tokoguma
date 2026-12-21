@@ -44,6 +44,39 @@ uv run --locked python -m unittest discover -s tests -v
 | `bom/` | 数量、加工穴、溝、配線経路、端末。加工前に図面と公差を別途確認 |
 | `analysis/` ・ `check/` ・ `templates/` | 計算値、干渉結果、計測用の空欄CSV。実測値は含まない |
 
+## 回路の過渡解析
+
+[回路シミュレーション](main/simulation.md)はCADの生成とは独立に実行できます。ngspiceとC11対応の `cc` を用意し、`uv run --locked python -m tools.spice` を実行すると、`out/spice/quick.html` に代表波形、`out/spice/index.html` に全波形、`out/spice.zip` に計算条件と結果がまとまります。K2の電流試験と中点監視、Piの読取周期・位相とU9の時計の感度、比較用の分散放電回路、脚内の3軸の電源配線を含みます。検査対象と仮定は[計算条件](main/simulation.md#sim-run)を参照してください。再計算時は `--out out/spice-2` のように未使用の出力先を指定します。
+
+[繰り返し回生と電解コンデンサの負担](main/simulation.md#sim-ripple)は計算時間とメモリが増えるため分けています。`uv run --locked python -m tools.spice.burst --jobs 3` で `out/braking/` に条件別・部品別・パルス別の結果、`out/braking.zip` に入力回路と結果を保存します。各条件を2通りの刻みで比較します。数値の差が許容範囲を超えた場合は刻みを半分にし、再計算の理由を `run.json` に記録します。定格超過の判定が刻みによって変わると停止します。
+
+両方の計算後に `uv run --locked python -m tools.review_power` で `out/power-review.html` を作ります。HAA端の容量の有無だけが違う192組を比較し、電圧、脚内と分岐のピーク電流、採用した時間刻みを表示します。[2系統案](main/simulation.md#sim-twin)では片側の喪失を含む192条件の配線電流と、[予備充電への影響](main/simulation.md#sim-twin-start)を確認できます。[電池端の放電計算](main/simulation.md#sim-decay)では遮断20条件のしきい値到達を照合し、部品のばらつきによる範囲も表示します。すでにある結果を使う場合は `--spice` と `--braking` で入力先、`--out` で新しいHTMLファイル名を指定できます。入力のハッシュ、計算条件、時間刻みの履歴を照合するため、変更前の結果と変更後の結果を混ぜると停止します。
+
+起動時のK2導通試験の[直流しきい値と電流の余裕](main/simulation.md#sim-window)は、`uv run --locked python -m tokoguma.onboard.contact` で確認できます。過渡解析に使う相関した誤差とは別に、各抵抗・電源・出力などの上下限を独立に組み合わせます。
+
+`uv run --locked python -m unittest -v tests.test_spice tests.test_power_review` で配線と定数、波形の欠落、判定、比較画面と配布物の回帰試験を実施します。Node.jsがある場合は、波形と比較画面のJavaScriptの構文も確認します。環境変数 `TOKOGUMA_CHROMIUM` にChromeかChromiumの実行ファイルの絶対パスを設定すると、代表波形の通常起動例をヘッドレスで開き、表示内容も照合します。外部ツールのない環境では該当試験がスキップされます。結果を公開する前にスキップの有無を確認してください。
+
+さらに、avr-gcc・avr-libc・libsimavrの開発用ヘッダとライブラリがある環境では、次のコマンドで[実機向けバイナリの照合](main/simulation.md#sim-avr)ができます。出力先を変えた場合は `SPICE` に絶対パスを指定します。通常のテストと分けて実行します。
+
+```sh
+make -C electronics/PWR1/firmware simulate SPICE="$PWD/out/spice"
+make -C electronics/PWR1/firmware simulate-all SPICE="$PWD/out/spice" REPLAY_JOBS=4
+```
+
+<a id="pulse-study"></a>
+
+### 短い回生とK2開放・接点抵抗を追加で比較する
+
+1行目は[5 msの回生](main/simulation.md#sim-pulse)と[HAAの直列抵抗・引出し線](main/simulation.md#sim-leads)など444条件、2行目は[接点抵抗による損失](main/simulation.md#sim-contact-load)と[試験負荷を切った後の電流変化](main/simulation.md#sim-turnoff)の計121条件です。3行目は通常の単発・繰り返し計算と追加の2つの計算が終わってから実行します。どちらか一方だけを取り込む場合は、使う方のオプションだけを指定します。
+
+```sh
+uv run --locked python -m tools.pulse_compare --jobs 3
+uv run --locked python -m tools.contact_load --jobs 3
+uv run --locked python -m tools.review_power --pulses out/pulses --contacts out/contacts --out out/power-review-all.html
+```
+
+各ディレクトリの `run.json` に入力ファイルのSHA-256と条件数、`steps.csv` に時間刻みを半分にしたときの数値差を記録します。追加の繰り返し試験は `braking_steps.csv` を参照します。各条件で使った回路は `decks/` にあり、`make` の `simulate-all` には上の各ディレクトリも `SPICE` で指定できます。再計算には既存のディレクトリとZIPに重ならない `--out` を使ってください。
+
 <a id="measurements"></a>
 
 ## 電源と熱の計測記録
@@ -83,11 +116,28 @@ uv run --locked python tools/export_pdb1.py
 uv run --no-project tools/export_jlcpcb.py
 ```
 
-- `out/JLCPCB/r04/index.html` で[見積条件と調達状況](main/parts.md#jlcpcb)を確認できます。基板ごとの3ファイルが入力用です。保管用の一括ZIP、回路図、実装図、調達表、検査値、SHA-256も出力します。実行してもメーカーへの送信は行いません。
+- `out/JLCPCB/r05/index.html` で[見積条件と調達状況](main/parts.md#jlcpcb)を確認できます。`PWR1-r05` と `PDB1-r04` の各3ファイルが入力用です。保管用の一括ZIP、回路図、実装図、調達表、検査値、SHA-256も出力します。実行してもメーカーへの送信は行いません。
 - BOMの `jlcpcb` と回路図・基板の `LCSC Part #` を照合します。CPLは表裏ともGerberと同じ絶対座標のmm表記です。部品の外形図の中心を使い、回転角を0°以上360°未満に変換します。銅箔GerberのX2属性を読み、1番端子の位置と面を照合します。挿入部品を含め、直付け線、測定点、取付穴を除きます。実装機のライブラリとの角度差はプレビューで確認してください。
-- PWR1のD1は、[専用フットプリント](../electronics/PWR1/TokogumaPower.pretty/DO-218AC_XFD11K.kicad_mod)の銅箔2か所と接続先、レジスト開口、端子1と放熱面の3×3分割ペーストを出力済みGerberで照合します。ステンシルの厚さと印刷量、ボイドの許容範囲は実装先と調整してください。
+- PWR1のD1は、[専用フットプリント](../electronics/PWR1/TokogumaPower.pretty/DO-218AC_XFD11K.kicad_mod)の銅箔2か所と接続先、レジスト開口、端子1と放熱面の3×3分割ペーストを出力済みGerberで照合します。裏面のRS2はランドの間隔、LINK2・LINK2Bへの接続、レジストとペーストの開口を照合します。ステンシルの厚さと印刷量、ボイドの許容範囲は実装先と調整してください。
 - KiCadの原本は保持します。PDB1のH9・H10は加工用の複製でØ13の非めっき内周に変換し、外形と非めっきドリルだけを差し替えます。両基板のシルク出力では標準フットプリントの線幅0.12、0.14 mmを0.15 mmにします。生成後に外形、穴、レジスト幅、パッド開口と印字の間隔、部品と基板端の距離、[SMD部品間隔表](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components)の該当組合せを検査します。表にない組合せの0.2 mmはプロジェクトの検査下限です。
 - [混載実装時の噴流はんだ付け](https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht)を想定し、表側のSMDと挿入部品の本体間隔、表裏でSMD本体とランドを囲む矩形から挿入部品のランド開口までを各2.5 mm以上とします。`review.json` の `print_mm` に面ごとの最小値と該当する部品を記録します。後付けの配線、取付穴、テストポイントは挿入部品の集計から除きます。治具の成立性やはんだ上がりは工場での確認が必要です。
+
+#### 部品の在庫と実装枚数を変えて再計算する
+
+`procurement/index.html` には[試作用の部品調達表](main/parts.md#pcb-sourcing)と照会文が入ります。通常の生成は[保存した在庫](../electronics/jlcpcb-stock.csv)と[販売品番](../electronics/supplier-parts.csv)を使います。最新の公開在庫で再計算するときは、以下を入稿データの生成後に実行します。出力先は毎回新しい名前にしてください。
+
+```sh
+python3 tools/jlcpcb_stock.py --out out/stock.csv
+python3 tools/pcb_sourcing.py --stock out/stock.csv --pwr1 2 --pdb1 2 --out out/quote-both
+python3 tools/pcb_sourcing.py --stock out/stock.csv --pwr1 2 --pdb1 0 --out out/quote-pwr
+python3 tools/pcb_sourcing.py --stock out/stock.csv --pwr1 0 --pdb1 2 --out out/quote-pdb
+```
+
+1行目だけがJLCPCBの公開商品ページを読みます。送る識別情報は指定済みの部品番号です。取得日時はUTCで、候補数には商品ページの `overseasStockCount` を使います。メーカー・型番・区分と在庫の有無がページ内で一致しない場合は更新を中止します。見積画面の在庫、購入可能数、実装ロスは別に確認します。
+
+2行目以降はオフラインです。`--stock` を省くと保存した在庫を使います。`--pwr1` と `--pdb1` は実装枚数で、0を指定した基板は集計から除きます。共用品は合算して比較し、個別照会に回す品番は実装数の全数を出力します。出力は新規フォルダだけに書き出し、入稿用ZIPは更新しません。見積資料を作っても部品の予約・照会・発注は行いません。
+
+PWR1を含む場合はD2とU5のメーカー、型番、部品番号、実装面、フットプリントを照合します。`D2-ja.txt` は国内代理店向け、`pwr1-en.txt` はJLCPCBへの個別照会用です。U5の掲載数が必要数に達すると、個別照会文と販売店の見積用CSVからU5を外します。
 
 ## 公開資料を更新する
 
