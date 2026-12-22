@@ -15698,9 +15698,9 @@
       "links": [
         {
           "kind": "販売候補",
-          "label": "スイッチサイエンス",
+          "label": "スイッチサイエンス · RS02",
           "url": "https://www.switch-science.com/products/11442",
-          "note": "標準のRS02を照合。防水版とは区別。"
+          "note": "標準のRS02本体。XT30(2+2)ケーブル1本が付属。追加手配の前に長さ・両端の形状・線径・極性を確認。防水版とは区別。"
         }
       ],
       "stockIds": [
@@ -16080,6 +16080,12 @@
           "label": "LCSC · XT30(2+2)-F.G.B",
           "url": "https://www.lcsc.com/product-detail/C19268028.html",
           "note": "AMASS製の黒・F側。機体の2極品とは別。信号端子の付属範囲、嵌合と通過電流を照合。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "KK HOBBY · XT30(2+2)-F",
+          "url": "https://www.kkhobby.com/SHOP/AC375.html",
+          "note": "国内の単体候補。末尾仕様.G.Bと信号端子の付属範囲を照合。"
         }
       ],
       "guide": "wire",
@@ -16309,9 +16315,27 @@
       "links": [
         {
           "kind": "メーカー資料",
-          "label": "Anderson Power",
+          "label": "Anderson Power · FP",
           "url": "https://docs.rs-online.com/01ab/A700000008592846.pdf",
           "note": "PP15/45 FPの仕様と嵌合を確認。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · 1327FP",
+          "url": "https://www.digikey.jp/ja/products/detail/anderson-power-products-inc/1327FP/10650139",
+          "note": "FP赤。機体側に1個。電池側はメーカーが組み込みます。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · 1327G6FP",
+          "url": "https://www.digikey.jp/en/products/detail/anderson-power-products-inc/1327G6FP/10650477",
+          "note": "FP黒。機体側に1個。通常のPPハウジングと区別。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · 110G16",
+          "url": "https://www.digikey.jp/en/products/detail/anderson-power-products-inc/110G16/10650321",
+          "note": "ハウジング2個をつなぐ保持ピン。機体側に1本。"
         }
       ],
       "kind": "buy",
@@ -16590,13 +16614,19 @@
           "kind": "販売候補",
           "label": "秋月電子 · VHR-2N",
           "url": "https://akizukidenshi.com/catalog/g/g112811/",
-          "note": "J7用2極ハウジングを1個。PDB1側は基板の部品表を参照。"
+          "note": "W12はJ7・PDB1 J1用に各1個。PDB1側は基板BOMに計上。"
         },
         {
           "kind": "販売候補",
           "label": "秋月電子 · SVH-21T-P1.1",
           "url": "https://akizukidenshi.com/catalog/g/g112819/",
-          "note": "J7用の端子を2個使用。10個入り。"
+          "note": "W12は両端に各2個使用。10個入り。W13の4個は手配保留。"
+        },
+        {
+          "kind": "メーカー資料",
+          "label": "JST · VH",
+          "url": "https://www.jst-mfg.com/product/pdf/jpn/VH.pdf#page=2",
+          "note": "SVH-21T-P1.1は絶縁体外径1.7～3.0 mm。W13のPi側端子とは適用範囲が重なりません。"
         }
       ],
       "guide": "wire",
@@ -16649,6 +16679,12 @@
           "label": "秋月電子 · SXH-001T-P0.6",
           "url": "https://akizukidenshi.com/catalog/g/g112264/",
           "note": "10個入り。J8～J10に計15個使うため2袋。"
+        },
+        {
+          "kind": "メーカー資料",
+          "label": "JST · XH",
+          "url": "https://www.jst-mfg.com/product/pdf/jpn/XH.pdf#page=2",
+          "note": "SXH-001T-P0.6の適用被覆外径は0.9～1.9 mm。相手端子との共通範囲で選択。"
         }
       ],
       "guide": "wire",
@@ -16787,15 +16823,15 @@
       "links": [
         {
           "kind": "販売候補",
-          "label": "DigiKey",
+          "label": "DigiKey · 90119-0109（端子）",
           "url": "https://www.digikey.jp/ja/products/detail/molex/0901190109/503070",
-          "note": "Molex 90119-0109。販売単位を照合。"
+          "note": "Pi側。W17・W19用は計8個。W13用4個は手配保留。"
         },
         {
           "kind": "メーカー資料",
-          "label": "Molex",
+          "label": "Molex · 90119-0109",
           "url": "https://www.molex.com/en-us/products/part-detail/901190109",
-          "note": "線径と圧着工具を照合。"
+          "note": "適用被覆外径1.02～1.47 mm。W13は反対側のVH端子と範囲が重ならず手配保留。"
         }
       ],
       "guide": "wire",
@@ -16840,7 +16876,7 @@
           "kind": "販売候補",
           "label": "RCDrone · USB-CAN HUB",
           "url": "https://rcdrone.top/ja/products/robstride-usb-can-hub-module",
-          "note": "基板のUSB-can V03表記と5系統の端子を確認。OSから見えるポート数とケーブルは別途照合。"
+          "note": "USB-can V03本体。販売資料では2.54 mm・3極の5ポート、120 Ω終端切替付き。相手端子の型番・ピン順、OSから見えるポート数、終端設定は実機で照合。"
         }
       ],
       "kind": "buy",
@@ -16870,7 +16906,20 @@
       "name": "USBケーブル",
       "unit": "本",
       "check": null,
-      "links": [],
+      "links": [
+        {
+          "kind": "販売候補",
+          "label": "ソフマップ · FSC FS-UAC020-BK",
+          "url": "https://www.sofmap.com/product_detail.aspx?sku=100807940",
+          "note": "USB-A → USB-C のデータ通信対応品。公称200 mm、最大480 Mbps。プラグを含む長さの基準と余りの収まりを照合。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "エルパ・ダイレクト · FSC FS-UAC020-BK",
+          "url": "https://www.elpadirect.jp/products/4580393827171/",
+          "note": "同一品の別の販売先。充電専用は不可。合計1本。"
+        }
+      ],
       "guide": "wire",
       "kind": "buy",
       "spec": "USB 2.0 A→C",
@@ -16937,9 +16986,9 @@
       "links": [
         {
           "kind": "販売候補",
-          "label": "DigiKey",
+          "label": "DigiKey · 67L060（スイッチ）",
           "url": "https://www.digikey.com/en/products/detail/sensata-airpax/67L060/1631971",
-          "note": "67L060を照合。"
+          "note": "温度スイッチ単体。1台分で5個。耐熱配線と絶縁スリーブは別途。"
         }
       ],
       "kind": "buy",
@@ -30016,6 +30065,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "split_FL → FL_HAA_A",
+      "start": "split_FL",
+      "end": "FL_HAA_A",
       "ends": [
         [
           "L1",
@@ -30043,6 +30094,8 @@
         ]
       ],
       "mm": "105",
+      "maxMm": 84.2965212,
+      "extraMm": 18,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30059,6 +30112,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PDB1 J102 → split_FL",
+      "start": "PDB1 J102",
+      "end": "split_FL",
       "ends": [
         [
           "L1",
@@ -30074,6 +30129,8 @@
         ]
       ],
       "mm": "80",
+      "maxMm": 36.5720427,
+      "extraMm": 40,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30090,6 +30147,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "CAN5 → split_FL",
+      "start": "CAN5",
+      "end": "split_FL",
       "ends": [
         [
           "CAN_H",
@@ -30105,6 +30164,8 @@
         ]
       ],
       "mm": "210",
+      "maxMm": 184.2756601,
+      "extraMm": 25,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24",
       "files": [
@@ -30121,6 +30182,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "FL_HAA_B → FL_HFE_B",
+      "start": "FL_HAA_B",
+      "end": "FL_HFE_B",
       "ends": [
         [
           "L1",
@@ -30148,6 +30211,8 @@
         ]
       ],
       "mm": "85",
+      "maxMm": 57.3215054,
+      "extraMm": 26,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30164,6 +30229,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "FL_HFE_A → FL_KFE_A",
+      "start": "FL_HFE_A",
+      "end": "FL_KFE_A",
       "ends": [
         [
           "L1",
@@ -30191,6 +30258,8 @@
         ]
       ],
       "mm": "155",
+      "maxMm": 125.0557824,
+      "extraMm": 26,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30207,6 +30276,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PWR1 J3 → XT1 F",
+      "start": "PWR1 J3",
+      "end": "XT1 F",
       "ends": [
         [
           "L1",
@@ -30222,6 +30293,8 @@
         ]
       ],
       "mm": "245",
+      "maxMm": 187.5351469,
+      "extraMm": 55,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30238,6 +30311,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "XT1 M → PDB1 J101",
+      "start": "XT1 M",
+      "end": "PDB1 J101",
       "ends": [
         [
           "L1",
@@ -30253,6 +30328,8 @@
         ]
       ],
       "mm": "110",
+      "maxMm": 43.3667433,
+      "extraMm": 65,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30269,6 +30346,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PDB1 J103 → RD1 lugs",
+      "start": "PDB1 J103",
+      "end": "RD1 lugs",
       "ends": [
         [
           "L1",
@@ -30284,6 +30363,8 @@
         ]
       ],
       "mm": "255",
+      "maxMm": 133.6736553,
+      "extraMm": 120,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "14 14",
       "files": [
@@ -30300,6 +30381,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "split_FR → FR_HAA_A",
+      "start": "split_FR",
+      "end": "FR_HAA_A",
       "ends": [
         [
           "L2",
@@ -30327,6 +30410,8 @@
         ]
       ],
       "mm": "105",
+      "maxMm": 84.2965212,
+      "extraMm": 18,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30343,6 +30428,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PDB1 J202 → split_FR",
+      "start": "PDB1 J202",
+      "end": "split_FR",
       "ends": [
         [
           "L2",
@@ -30358,6 +30445,8 @@
         ]
       ],
       "mm": "80",
+      "maxMm": 36.5720427,
+      "extraMm": 40,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30374,6 +30463,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "CAN1 → split_FR",
+      "start": "CAN1",
+      "end": "split_FR",
       "ends": [
         [
           "CAN_H",
@@ -30389,6 +30480,8 @@
         ]
       ],
       "mm": "220",
+      "maxMm": 190.3949245,
+      "extraMm": 25,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24",
       "files": [
@@ -30405,6 +30498,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "FR_HAA_B → FR_HFE_B",
+      "start": "FR_HAA_B",
+      "end": "FR_HFE_B",
       "ends": [
         [
           "L2",
@@ -30432,6 +30527,8 @@
         ]
       ],
       "mm": "85",
+      "maxMm": 57.3215054,
+      "extraMm": 26,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30448,6 +30545,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "FR_HFE_A → FR_KFE_A",
+      "start": "FR_HFE_A",
+      "end": "FR_KFE_A",
       "ends": [
         [
           "L2",
@@ -30475,6 +30574,8 @@
         ]
       ],
       "mm": "155",
+      "maxMm": 125.0557824,
+      "extraMm": 26,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30491,6 +30592,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PWR1 J4 → XT2 F",
+      "start": "PWR1 J4",
+      "end": "XT2 F",
       "ends": [
         [
           "L2",
@@ -30506,6 +30609,8 @@
         ]
       ],
       "mm": "195",
+      "maxMm": 137.3081787,
+      "extraMm": 55,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30522,6 +30627,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "XT2 M → PDB1 J201",
+      "start": "XT2 M",
+      "end": "PDB1 J201",
       "ends": [
         [
           "L2",
@@ -30537,6 +30644,8 @@
         ]
       ],
       "mm": "110",
+      "maxMm": 43.3667433,
+      "extraMm": 65,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30553,6 +30662,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PDB1 J203 → RD2 lugs",
+      "start": "PDB1 J203",
+      "end": "RD2 lugs",
       "ends": [
         [
           "L2",
@@ -30568,6 +30679,8 @@
         ]
       ],
       "mm": "255",
+      "maxMm": 133.6736553,
+      "extraMm": 120,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "14 14",
       "files": [
@@ -30584,6 +30697,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "split_RL → RL_HAA_A",
+      "start": "split_RL",
+      "end": "RL_HAA_A",
       "ends": [
         [
           "L4",
@@ -30611,6 +30726,8 @@
         ]
       ],
       "mm": "105",
+      "maxMm": 84.2965212,
+      "extraMm": 18,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30627,6 +30744,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PDB1 J402 → split_RL",
+      "start": "PDB1 J402",
+      "end": "split_RL",
       "ends": [
         [
           "L4",
@@ -30642,6 +30761,8 @@
         ]
       ],
       "mm": "80",
+      "maxMm": 36.5720427,
+      "extraMm": 40,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30658,6 +30779,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "CAN4 → split_RL",
+      "start": "CAN4",
+      "end": "split_RL",
       "ends": [
         [
           "CAN_H",
@@ -30673,6 +30796,8 @@
         ]
       ],
       "mm": "190",
+      "maxMm": 160.6748467,
+      "extraMm": 25,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24",
       "files": [
@@ -30689,6 +30814,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "RL_HAA_B → RL_HFE_B",
+      "start": "RL_HAA_B",
+      "end": "RL_HFE_B",
       "ends": [
         [
           "L4",
@@ -30716,6 +30843,8 @@
         ]
       ],
       "mm": "85",
+      "maxMm": 57.3215054,
+      "extraMm": 26,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30732,6 +30861,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "RL_HFE_A → RL_KFE_A",
+      "start": "RL_HFE_A",
+      "end": "RL_KFE_A",
       "ends": [
         [
           "L4",
@@ -30759,6 +30890,8 @@
         ]
       ],
       "mm": "155",
+      "maxMm": 125.0557824,
+      "extraMm": 26,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30775,6 +30908,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PWR1 J6 → XT4 F",
+      "start": "PWR1 J6",
+      "end": "XT4 F",
       "ends": [
         [
           "L4",
@@ -30790,6 +30925,8 @@
         ]
       ],
       "mm": "310",
+      "maxMm": 250.3680481,
+      "extraMm": 55,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30806,6 +30943,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "XT4 M → PDB1 J401",
+      "start": "XT4 M",
+      "end": "PDB1 J401",
       "ends": [
         [
           "L4",
@@ -30821,6 +30960,8 @@
         ]
       ],
       "mm": "110",
+      "maxMm": 43.3667433,
+      "extraMm": 65,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30837,6 +30978,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PDB1 J403 → RD4 lugs",
+      "start": "PDB1 J403",
+      "end": "RD4 lugs",
       "ends": [
         [
           "L4",
@@ -30852,6 +30995,8 @@
         ]
       ],
       "mm": "255",
+      "maxMm": 133.6736553,
+      "extraMm": 120,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "14 14",
       "files": [
@@ -30868,6 +31013,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "split_RR → RR_HAA_A",
+      "start": "split_RR",
+      "end": "RR_HAA_A",
       "ends": [
         [
           "L3",
@@ -30895,6 +31042,8 @@
         ]
       ],
       "mm": "105",
+      "maxMm": 84.2965212,
+      "extraMm": 18,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -30911,6 +31060,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PDB1 J302 → split_RR",
+      "start": "PDB1 J302",
+      "end": "split_RR",
       "ends": [
         [
           "L3",
@@ -30926,6 +31077,8 @@
         ]
       ],
       "mm": "80",
+      "maxMm": 36.5720427,
+      "extraMm": 40,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -30942,6 +31095,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "CAN2 → split_RR",
+      "start": "CAN2",
+      "end": "split_RR",
       "ends": [
         [
           "CAN_H",
@@ -30957,6 +31112,8 @@
         ]
       ],
       "mm": "80",
+      "maxMm": 53.367068,
+      "extraMm": 25,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24",
       "files": [
@@ -30973,6 +31130,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "RR_HAA_B → RR_HFE_B",
+      "start": "RR_HAA_B",
+      "end": "RR_HFE_B",
       "ends": [
         [
           "L3",
@@ -31000,6 +31159,8 @@
         ]
       ],
       "mm": "85",
+      "maxMm": 57.3215054,
+      "extraMm": 26,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -31016,6 +31177,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "RR_HFE_A → RR_KFE_A",
+      "start": "RR_HFE_A",
+      "end": "RR_KFE_A",
       "ends": [
         [
           "L3",
@@ -31043,6 +31206,8 @@
         ]
       ],
       "mm": "155",
+      "maxMm": 125.0557824,
+      "extraMm": 26,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16 24 24",
       "files": [
@@ -31059,6 +31224,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PWR1 J5 → XT3 F",
+      "start": "PWR1 J5",
+      "end": "XT3 F",
       "ends": [
         [
           "L3",
@@ -31074,6 +31241,8 @@
         ]
       ],
       "mm": "210",
+      "maxMm": 150.3075539,
+      "extraMm": 55,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -31090,6 +31259,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "XT3 M → PDB1 J301",
+      "start": "XT3 M",
+      "end": "PDB1 J301",
       "ends": [
         [
           "L3",
@@ -31105,6 +31276,8 @@
         ]
       ],
       "mm": "110",
+      "maxMm": 43.3667433,
+      "extraMm": 65,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -31121,6 +31294,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PDB1 J303 → RD3 lugs",
+      "start": "PDB1 J303",
+      "end": "RD3 lugs",
       "ends": [
         [
           "L3",
@@ -31136,6 +31311,8 @@
         ]
       ],
       "mm": "255",
+      "maxMm": 133.6736553,
+      "extraMm": 120,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "14 14",
       "files": [
@@ -31152,6 +31329,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "splice.T → TS1.A",
+      "start": "splice.T",
+      "end": "TS1.A",
       "ends": [
         [
           "TH_LOOP",
@@ -31161,6 +31340,8 @@
         ]
       ],
       "mm": "115",
+      "maxMm": 75.786176,
+      "extraMm": 35,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24",
       "files": [
@@ -31177,6 +31358,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "TS1.B → TS2.A",
+      "start": "TS1.B",
+      "end": "TS2.A",
       "ends": [
         [
           "TS_B",
@@ -31186,6 +31369,8 @@
         ]
       ],
       "mm": "65",
+      "maxMm": 28.0,
+      "extraMm": 35,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24",
       "files": [
@@ -31202,6 +31387,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "TS2.B → TS5.A",
+      "start": "TS2.B",
+      "end": "TS5.A",
       "ends": [
         [
           "TS_C",
@@ -31211,6 +31398,8 @@
         ]
       ],
       "mm": "100",
+      "maxMm": 64.92,
+      "extraMm": 35,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24",
       "files": [
@@ -31227,6 +31416,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "TS5.B → TS3.A",
+      "start": "TS5.B",
+      "end": "TS3.A",
       "ends": [
         [
           "TS_D",
@@ -31236,6 +31427,8 @@
         ]
       ],
       "mm": "100",
+      "maxMm": 64.92,
+      "extraMm": 35,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24",
       "files": [
@@ -31252,6 +31445,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "TS3.B → TS4.A",
+      "start": "TS3.B",
+      "end": "TS4.A",
       "ends": [
         [
           "TS_E",
@@ -31261,6 +31456,8 @@
         ]
       ],
       "mm": "65",
+      "maxMm": 28.0,
+      "extraMm": 35,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24",
       "files": [
@@ -31277,6 +31474,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "TS4.B → splice.0",
+      "start": "TS4.B",
+      "end": "splice.0",
       "ends": [
         [
           "GND",
@@ -31286,6 +31485,8 @@
         ]
       ],
       "mm": "85",
+      "maxMm": 48.46,
+      "extraMm": 35,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24",
       "files": [
@@ -31302,6 +31503,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "Pack + integral protection → PP-FP pack",
+      "start": "Pack + integral protection",
+      "end": "PP-FP pack",
       "ends": [
         [
           "PACK",
@@ -31317,6 +31520,8 @@
         ]
       ],
       "mm": "85",
+      "maxMm": 19.558129,
+      "extraMm": 65,
       "note": "メーカーで端末処理した完成品を使います。電池側は切断しません。表示長は仮予長を含む材料見積もりです。",
       "awg": "12 12",
       "files": [
@@ -31333,6 +31538,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PP-FP machine → PWR1 J1",
+      "start": "PP-FP machine",
+      "end": "PWR1 J1",
       "ends": [
         [
           "PACK",
@@ -31348,6 +31555,8 @@
         ]
       ],
       "mm": "170",
+      "maxMm": 104.8872012,
+      "extraMm": 65,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "12 12",
       "files": [
@@ -31364,6 +31573,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PWR1 J2 → W11 lugs",
+      "start": "PWR1 J2",
+      "end": "W11 lugs",
       "ends": [
         [
           "PRE",
@@ -31379,6 +31590,8 @@
         ]
       ],
       "mm": "510",
+      "maxMm": 388.6661243,
+      "extraMm": 120,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "16 16",
       "files": [
@@ -31395,6 +31608,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PWR1 J7 → PDB1 J1",
+      "start": "PWR1 J7",
+      "end": "PDB1 J1",
       "ends": [
         [
           "FCTRL",
@@ -31410,6 +31625,8 @@
         ]
       ],
       "mm": "285",
+      "maxMm": 225.0459294,
+      "extraMm": 55,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "22 22",
       "files": [
@@ -31426,6 +31643,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PDB1 J2 → Pi 2/4/6/9",
+      "start": "PDB1 J2",
+      "end": "Pi 2/4/6/9",
       "ends": [
         [
           "5V",
@@ -31453,6 +31672,8 @@
         ]
       ],
       "mm": "135",
+      "maxMm": 78.5030662,
+      "extraMm": 55,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "22 22 22 22",
       "files": [
@@ -31469,6 +31690,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "Pi USB-A → Hub USB-C",
+      "start": "Pi USB-A",
+      "end": "Hub USB-C",
       "ends": [
         [
           "USB2",
@@ -31478,6 +31701,8 @@
         ]
       ],
       "mm": "180",
+      "maxMm": 105.176493,
+      "extraMm": 70,
       "note": "完成ケーブルの参考長です。曲げと端子への負担を現物で照合します。",
       "awg": "USB",
       "files": [
@@ -31494,6 +31719,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PWR1 J8 → SM4",
+      "start": "PWR1 J8",
+      "end": "SM4",
       "ends": [
         [
           "AUX12",
@@ -31521,6 +31748,8 @@
         ]
       ],
       "mm": "460",
+      "maxMm": 371.6494342,
+      "extraMm": 85,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24 24 24",
       "files": [
@@ -31537,6 +31766,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "SM4 → A165E 2NC",
+      "start": "SM4",
+      "end": "A165E 2NC",
       "ends": [
         [
           "AUX12",
@@ -31564,6 +31795,8 @@
         ]
       ],
       "mm": "140",
+      "maxMm": 42.3753998,
+      "extraMm": 95,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24 24 24",
       "files": [
@@ -31580,6 +31813,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "Pi I2C → IMU",
+      "start": "Pi I2C",
+      "end": "IMU",
       "ends": [
         [
           "3V3",
@@ -31607,6 +31842,8 @@
         ]
       ],
       "mm": "80",
+      "maxMm": 39.9450163,
+      "extraMm": 40,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24 24 24",
       "files": [
@@ -31623,6 +31860,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "PWR1 J9 → SM3 + NTC + TS",
+      "start": "PWR1 J9",
+      "end": "SM3 + NTC + TS",
       "ends": [
         [
           "GND",
@@ -31668,6 +31907,8 @@
         ]
       ],
       "mm": "390",
+      "maxMm": 303.2848373,
+      "extraMm": 85,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24 24 24 24 24 24",
       "files": [
@@ -31684,6 +31925,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "NTC split → 103JT-025",
+      "start": "NTC split",
+      "end": "103JT-025",
       "ends": [
         [
           "HOT",
@@ -31699,6 +31942,8 @@
         ]
       ],
       "mm": "50",
+      "maxMm": 11.5797602,
+      "extraMm": 35,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24",
       "files": [
@@ -31715,6 +31960,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "SM3 → RESET NO",
+      "start": "SM3",
+      "end": "RESET NO",
       "ends": [
         [
           "GND",
@@ -31730,6 +31977,8 @@
         ]
       ],
       "mm": "105",
+      "maxMm": 10.6301458,
+      "extraMm": 90,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24",
       "files": [
@@ -31746,6 +31995,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "SM3 → START NO",
+      "start": "SM3",
+      "end": "START NO",
       "ends": [
         [
           "GND",
@@ -31761,6 +32012,8 @@
         ]
       ],
       "mm": "140",
+      "maxMm": 49.887808,
+      "extraMm": 90,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24",
       "files": [
@@ -31777,6 +32030,8 @@
       "qty": 1,
       "unit": "経路",
       "spec": "Pi 16/14/17/18 → PWR1 J10",
+      "start": "Pi 16/14/17/18",
+      "end": "PWR1 J10",
       "ends": [
         [
           "PI_HB",
@@ -31804,6 +32059,8 @@
         ]
       ],
       "mm": "230",
+      "maxMm": 174.7003947,
+      "extraMm": 55,
       "note": "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。",
       "awg": "24 24 24 24",
       "files": [
@@ -32465,7 +32722,7 @@
         "制御デッキのボスを上にします。HubにはM3×6とM3インサートL5.7を4組、PiとIMUにはM2.5×5とM2.5インサートL4を計8組使います。ボスの上面はZ=19です。横ねじ用のM3インサートL5.7も4個、組み込み前に下穴と保持力を確かめます。",
         "W12は (−15, −44)、W19は (−70, ＋46) のØ13穴に通します。ハウジングが通らない箇所は通線後に端子を収めます。デッキを上から入れ、左右からX=±34、Z=21.35のM3×25を計4本仮止めします。フレームとの隙間は片側公称0.7です。ケーブルを挟んだまま押し込まないでください。",
         "下段からのXT1～4のF側を両端壁の内側に置きます。前は左が1、右が2、後ろは右が3、左が4。接合面はX=±105、Y=±8.25、Z=25です。端壁の結束穴に幅2.5の保持帯を通して、絶縁パッドで受けます。XT30Uは2極、モーター用は電源とCANを合わせた4極です。",
-        "Piの40極ハウジングにW13、W17、W19をまとめます。電源ピンの表裏、1番表示と空き極を電装図で照合。W14はUSB、CANは表の4ポートです。W16は左前 (106, 38)、W18は左後ろ (−106, 38) から操作部へ上げます。右前のCAN線と上側フレーム、放熱板の裏に注意し、out/main/bom/routes.csv の経由点で取り回しを確認します。引留め、整備用余長、線種ごとの許容曲げ半径を確認してM14に記録します。"
+        "Piの40極ハウジングはW13、W17、W19で共用する設計です。W13は手配保留のため、給電用の端子は圧着せず無通電で取り回しを確認します。電源ピンの表裏、1番表示と空き極を電装図で照合。W14はUSB、CANは表の4ポートです。W16は左前 (106, 38)、W18は左後ろ (−106, 38) から操作部へ上げます。右前のCAN線と上側フレーム、放熱板の裏に注意し、out/main/bom/routes.csv の経由点で取り回しを確認します。引留め、整備用余長、線種ごとの許容曲げ半径を確認してM14に記録します。"
       ],
       "inspectionIds": [
         "M15"
@@ -32760,11 +33017,7 @@
       "source": "docs/main/parts.md",
       "sourceAnchor": "ハーネスの長さの見積もり",
       "points": [
-        "長さは導体1本あたりのmmです。stock_mm はHAA −10～＋10°を1°ごとに調べた最長中心経路に端末・整備用の予長を加え、5 mm単位で切り上げた値です。経路は out/main/bom/routes.csv、端子と信号は terminations.csv を優先します。USBは完成ケーブルを1行で計上します。実物の線径・被覆、曲げと引留め、挿抜、脚の可動域、温度を確認してから切断します。",
-        "電源はJx02からW1P、CANはハブからW1C、分岐点からHAAのA側までがW1です。W2はHAAのB側からHFEのB側、W3はHFEのA側からKFEのA側。給電線はRLが最長、CAN引出しはFRが最長です。XT1～4とモータの両側の発電・残留電圧に注意します。",
-        "W10の機体側は170です。電池側の W10_pack はメーカーで端末処理した完成品を使い、切断しません。 85は端末用の仮予長を含む材料の見積もりです。電池の取付寸法に示す出口とコネクタの中心位置に合わせ、引留めと曲げを含む仕上がりを納入図で確認します。",
-        "W11は510、W12は285、W13は135、W14は180。W16は460＋上蓋140、W17は80、W18は7芯390＋NTC 50・RESET 105・START 140、W19は230です。W15とCAN3は使いません。",
-        "放熱板裏は24 AWGを1本ずつ使う区間で、TS_A～Fの順に115、65、100、100、65、85です。電装図8枚目で結線を照合します。"
+        "W13（Pi給電）は手配・加工を保留しています。 22 AWGでも、JST SVH-21T-P1.1の適用被覆外径は1.7～3.0 mm、Molex 90119-0109は1.02～1.47 mmで、同じ線で両端の条件を満たせません。135 mm × 4本は取り回しの参考値です。PDB1のVHR-4Nと端子4個、Pi側の端子4個は構成を再選定するまで発注を見合わせます。W17・W19と共用するPi側ハウジングは1個です。"
       ],
       "inspectionIds": [
         "M14"
@@ -33543,5 +33796,3118 @@
         "RR": 0
       }
     }
-  ]
+  ],
+  "wiring": {
+    "items": [
+      {
+        "id": "W14_USB",
+        "title": "Pi と CANハブ",
+        "left": "USB-A プラグ",
+        "right": "USB-C プラグ",
+        "parts": [
+          "W14",
+          "Pi",
+          "Hub"
+        ],
+        "sources": [
+          "W14"
+        ],
+        "note": "USB 2.0 データ通信対応。充電専用は不可。プラグの長さ・曲げ・余りと逆給電の有無を確認します。",
+        "how": "完成品候補",
+        "page": 7,
+        "candidate": "200 mm × 1本・データ対応",
+        "leg": "",
+        "excluded": "完成品",
+        "routes": [
+          "W14_USB"
+        ],
+        "start": "Pi USB-A",
+        "end": "Hub USB-C",
+        "mm": 180,
+        "ends": [
+          [
+            "USB2",
+            "Pi.A",
+            "Hub.C",
+            "USB"
+          ]
+        ],
+        "stock": [],
+        "places": {
+          "Pi USB-A": "frame/Pi",
+          "Hub USB-C": "frame/Hub"
+        }
+      },
+      {
+        "id": "W12",
+        "title": "制御電源",
+        "left": "JST VHR-2N・SVH-21T-P1.1 ×2",
+        "right": "JST VHR-2N・SVH-21T-P1.1 ×2",
+        "parts": [
+          "W12_aux",
+          "PWR1/J7",
+          "PDB1/J1"
+        ],
+        "sources": [
+          "vhLead",
+          "vh22",
+          "W12_aux"
+        ],
+        "note": "両端でハウジング2個、端子4個。J7側は本体購入表、J1側はPDB1のBOMに含みます。圧着済み線なら端子を重ねて手配しません。被覆外径1.7～3.0 mm。",
+        "how": "圧着済み候補",
+        "page": 7,
+        "candidate": "300 mm × 2本・線径と端子を要照合",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W12"
+        ],
+        "start": "PWR1 J7",
+        "end": "PDB1 J1",
+        "mm": 285,
+        "ends": [
+          [
+            "FCTRL",
+            "J7.1",
+            "PDB1.J1.1",
+            "22"
+          ],
+          [
+            "GND",
+            "J7.2",
+            "PDB1.J1.2",
+            "22"
+          ]
+        ],
+        "stock": [
+          "vh22",
+          "vh22"
+        ],
+        "places": {
+          "PWR1 J7": "power/PWR1/J7",
+          "PDB1 J1": "electronics/PDB1/J1"
+        }
+      },
+      {
+        "id": "W13",
+        "title": "Pi 5 V給電",
+        "left": "JST VHR-4N・SVH-21T-P1.1 ×4",
+        "right": "Molex 90142-0040（Pi共用）・90119-0109 ×4",
+        "parts": [
+          "PDB1/J2",
+          "Pi",
+          "W19",
+          "gpio_crimp"
+        ],
+        "sources": [
+          "W12_aux/VH",
+          "gpio_crimp/90119-0109",
+          "vh4"
+        ],
+        "note": "被覆外径がJST側1.7～3.0 mm、Molex側1.02～1.47 mmで重なりません。同じ22 AWGの線で両端の圧着条件を満たせないため、端子構成を再選定するまで手配・加工を保留します。Piの番号は物理ピン。40極ハウジングはW13・W17・W19で1個を共用します。USB-C電源との並列給電は禁止。",
+        "how": "手配保留",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "手配保留",
+        "routes": [
+          "W13"
+        ],
+        "start": "PDB1 J2",
+        "end": "Pi 2/4/6/9",
+        "mm": 135,
+        "ends": [
+          [
+            "5V",
+            "PDB1.J2.1",
+            "Pi.2",
+            "22"
+          ],
+          [
+            "5V",
+            "PDB1.J2.2",
+            "Pi.4",
+            "22"
+          ],
+          [
+            "0V",
+            "PDB1.J2.3",
+            "Pi.6",
+            "22"
+          ],
+          [
+            "0V",
+            "PDB1.J2.4",
+            "Pi.9",
+            "22"
+          ]
+        ],
+        "stock": [],
+        "places": {
+          "PDB1 J2": "electronics/PDB1/J2",
+          "Pi 2/4/6/9": "frame/Pi"
+        }
+      },
+      {
+        "id": "W17_IMU",
+        "title": "IMU・I²C",
+        "left": "Molex 90142-0040（Pi共用）・90119-0109 ×4",
+        "right": "BNO085 #4754 端末未確定",
+        "parts": [
+          "Pi",
+          "IMU",
+          "W19",
+          "gpio_crimp"
+        ],
+        "sources": [
+          "signal24",
+          "W19",
+          "gpio_crimp",
+          "IMU"
+        ],
+        "note": "Piの番号は物理ピン。40極ハウジングはW13・W17・W19で1個を共用します。被覆外径1.02～1.47 mm。IMU側はVIN・GND・SDA・SCLの位置と実装方法を実物で照合。STEMMA QT両端品は共用のPiハウジングに直接入りません。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W17_IMU"
+        ],
+        "start": "Pi I2C",
+        "end": "IMU",
+        "mm": 80,
+        "ends": [
+          [
+            "3V3",
+            "Pi.1",
+            "IMU.VIN",
+            "24"
+          ],
+          [
+            "0V",
+            "Pi.25",
+            "IMU.GND",
+            "24"
+          ],
+          [
+            "SDA",
+            "Pi.3",
+            "IMU.SDA",
+            "24"
+          ],
+          [
+            "SCL",
+            "Pi.5",
+            "IMU.SCL",
+            "24"
+          ]
+        ],
+        "stock": [
+          "signal24",
+          "signal24",
+          "signal24",
+          "signal24"
+        ],
+        "places": {
+          "Pi I2C": "frame/Pi",
+          "IMU": "frame/IMU"
+        }
+      },
+      {
+        "id": "W19",
+        "title": "Pi 監視・応答",
+        "left": "Molex 90142-0040（Pi共用）・90119-0109 ×4",
+        "right": "JST XHP-6・SXH-001T-P0.6 ×4",
+        "parts": [
+          "W19",
+          "Pi",
+          "gpio_crimp",
+          "PWR1/J10",
+          "XH",
+          "XH_crimp"
+        ],
+        "sources": [
+          "signal24",
+          "xhJob",
+          "XH/XHP-6",
+          "XH_crimp",
+          "W19",
+          "gpio_crimp"
+        ],
+        "note": "Piの番号は物理ピン。40極ハウジングはW13・W17・W19で1個を共用します。J10の1・2・5・6番を使い、3・4番は空けます。共通の被覆外径は1.02～1.47 mm。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W19"
+        ],
+        "start": "Pi 16/14/17/18",
+        "end": "PWR1 J10",
+        "mm": 230,
+        "ends": [
+          [
+            "PI_HB",
+            "Pi.16",
+            "J10.1",
+            "24"
+          ],
+          [
+            "PI_GND",
+            "Pi.14",
+            "J10.2",
+            "24"
+          ],
+          [
+            "PI_3V3",
+            "Pi.17",
+            "J10.5",
+            "24"
+          ],
+          [
+            "PI_RDY",
+            "Pi.18",
+            "J10.6",
+            "24"
+          ]
+        ],
+        "stock": [
+          "signal24",
+          "signal24",
+          "signal24",
+          "signal24"
+        ],
+        "places": {
+          "Pi 16/14/17/18": "frame/Pi",
+          "PWR1 J10": "power/PWR1/J10"
+        }
+      },
+      {
+        "id": "W16",
+        "title": "停止・本体側",
+        "left": "JST XHP-4・SXH-001T-P0.6 ×4",
+        "right": "SMP-04V-BC・SHF-001T-0.8BS ×4",
+        "parts": [
+          "PWR1/J8",
+          "XH",
+          "XH_crimp",
+          "stop_link",
+          "SM_crimp",
+          "stop"
+        ],
+        "sources": [
+          "signal24",
+          "xhJob",
+          "smpJob",
+          "XH/XHP-4",
+          "XH_crimp",
+          "stop_link/SMP-04V-BC",
+          "SM_crimp/SHF-001T-0.8BS",
+          "SM_crimp/SM"
+        ],
+        "note": "SM4の本体側はソケット。被覆外径1.2～1.8 mm。上蓋のW16_stopと着脱します。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W16"
+        ],
+        "start": "PWR1 J8",
+        "end": "SM4",
+        "mm": 460,
+        "ends": [
+          [
+            "AUX12",
+            "J8.1",
+            "SM4.1",
+            "24"
+          ],
+          [
+            "NC_A",
+            "J8.2",
+            "SM4.2",
+            "24"
+          ],
+          [
+            "AUX12",
+            "J8.3",
+            "SM4.3",
+            "24"
+          ],
+          [
+            "NC_B",
+            "J8.4",
+            "SM4.4",
+            "24"
+          ]
+        ],
+        "stock": [
+          "signal24",
+          "signal24",
+          "signal24",
+          "signal24"
+        ],
+        "places": {
+          "PWR1 J8": "power/PWR1/J8",
+          "SM4": "radiator/stop_link"
+        }
+      },
+      {
+        "id": "W16_stop",
+        "title": "停止・上蓋側",
+        "left": "SMR-04V-B・SYM-001T-P0.6 ×4",
+        "right": "A165E-S-02 常閉2回路",
+        "parts": [
+          "stop_link",
+          "SM_crimp",
+          "stop"
+        ],
+        "sources": [
+          "signal24",
+          "smrJob",
+          "stop_link/SMR-04V-B",
+          "SM_crimp/SYM-001T-P0.6",
+          "SM_crimp/SM"
+        ],
+        "note": "SM4の上蓋側はピン。2回路を独立させ、端子を個別に絶縁。停止・復帰時の各接点を無通電で照合します。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W16_stop"
+        ],
+        "start": "SM4",
+        "end": "A165E 2NC",
+        "mm": 140,
+        "ends": [
+          [
+            "AUX12",
+            "SM4.1",
+            "STOP.A1",
+            "24"
+          ],
+          [
+            "NC_A",
+            "SM4.2",
+            "STOP.A2",
+            "24"
+          ],
+          [
+            "AUX12",
+            "SM4.3",
+            "STOP.B1",
+            "24"
+          ],
+          [
+            "NC_B",
+            "SM4.4",
+            "STOP.B2",
+            "24"
+          ]
+        ],
+        "stock": [
+          "signal24",
+          "signal24",
+          "signal24",
+          "signal24"
+        ],
+        "places": {
+          "SM4": "radiator/stop_link",
+          "A165E 2NC": "cover/estop"
+        }
+      },
+      {
+        "id": "W18",
+        "title": "操作・温度監視",
+        "left": "JST XHP-7・SXH-001T-P0.6 ×7",
+        "right": "1～3番はSMP-03V-BC・SHF-001T-0.8BS ×3、4～7番は絶縁接続",
+        "parts": [
+          "PWR1/J9",
+          "XH",
+          "XH_crimp",
+          "panel_link",
+          "SM_crimp",
+          "reset",
+          "start",
+          "hot_ntc",
+          "TS"
+        ],
+        "sources": [
+          "signal24",
+          "heat24",
+          "xhJob",
+          "smpJob",
+          "XH/XHP-7",
+          "XH_crimp",
+          "panel_link/SMP-03V-BC",
+          "SM_crimp/SHF-001T-0.8BS",
+          "SM_crimp/SM"
+        ],
+        "note": "SM3は本体側がソケット。4・5番をNTCへ、6・7番を放熱板裏の常閉ループへ。高温部は線材の耐熱性を確認。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W18"
+        ],
+        "start": "PWR1 J9",
+        "end": "SM3 + NTC + TS",
+        "mm": 390,
+        "ends": [
+          [
+            "GND",
+            "J9.1",
+            "SM3.1",
+            "24"
+          ],
+          [
+            "ARM_N",
+            "J9.2",
+            "SM3.2",
+            "24"
+          ],
+          [
+            "START_N",
+            "J9.3",
+            "SM3.3",
+            "24"
+          ],
+          [
+            "HOT",
+            "J9.4",
+            "splice.H",
+            "24"
+          ],
+          [
+            "GND",
+            "J9.5",
+            "splice.R",
+            "24"
+          ],
+          [
+            "TH_LOOP",
+            "J9.6",
+            "splice.T",
+            "24"
+          ],
+          [
+            "GND",
+            "J9.7",
+            "splice.0",
+            "24"
+          ]
+        ],
+        "stock": [
+          "signal24",
+          "signal24",
+          "signal24",
+          "heat24",
+          "heat24",
+          "heat24",
+          "heat24"
+        ],
+        "places": {
+          "PWR1 J9": "power/PWR1/J9",
+          "SM3 + NTC + TS": "radiator/panel_link"
+        }
+      },
+      {
+        "id": "W18_reset",
+        "title": "RESET・黒",
+        "left": "SMR-03V-B（共用） 1・2番・SYM-001T-P0.6 ×2",
+        "right": "NKK MBN15SS4G01 はんだ端子",
+        "parts": [
+          "reset",
+          "button",
+          "panel_link",
+          "SM_crimp"
+        ],
+        "sources": [
+          "signal24",
+          "smrJob",
+          "panel_link/SMR-03V-B",
+          "SM_crimp/SYM-001T-P0.6",
+          "SM_crimp/SM"
+        ],
+        "note": "SM3.1は1本だけ圧着。25 mm先の分岐CまでをRESET側に含め、STARTの共通線はCから取ります。 2はCOM、1はNO、3は絶縁。押したときだけ2–1が導通するか確認します。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W18_reset"
+        ],
+        "start": "SM3",
+        "end": "RESET NO",
+        "mm": 105,
+        "ends": [
+          [
+            "GND",
+            "SM3.1~splice.C",
+            "RESET.COM",
+            "24"
+          ],
+          [
+            "ARM_N",
+            "SM3.2",
+            "RESET.NO",
+            "24"
+          ]
+        ],
+        "stock": [
+          "signal24",
+          "signal24"
+        ],
+        "places": {
+          "SM3": "radiator/panel_link",
+          "RESET NO": "cover/reset"
+        }
+      },
+      {
+        "id": "W18_start",
+        "title": "START・緑",
+        "left": "SMR-03V-B（共用） 3番と分岐C・SYM-001T-P0.6 ×1",
+        "right": "NKK MBN15SS4G01 はんだ端子",
+        "parts": [
+          "start",
+          "button",
+          "panel_link",
+          "SM_crimp"
+        ],
+        "sources": [
+          "signal24",
+          "smrJob",
+          "panel_link/SMR-03V-B",
+          "SM_crimp/SYM-001T-P0.6",
+          "SM_crimp/SM"
+        ],
+        "note": "SM3.1は1本だけ圧着。25 mm先の分岐CまでをRESET側に含め、STARTの共通線はCから取ります。 2はCOM、1はNO、3は絶縁。押したときだけ2–1が導通するか確認します。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W18_start"
+        ],
+        "start": "SM3",
+        "end": "START NO",
+        "mm": 140,
+        "ends": [
+          [
+            "GND",
+            "splice.C",
+            "START.COM",
+            "24"
+          ],
+          [
+            "START_N",
+            "SM3.3",
+            "START.NO",
+            "24"
+          ]
+        ],
+        "stock": [
+          "signal24",
+          "signal24"
+        ],
+        "places": {
+          "SM3": "radiator/panel_link",
+          "START NO": "cover/start"
+        }
+      },
+      {
+        "id": "W18_ntc",
+        "title": "放熱板・温度センサー",
+        "left": "H・Rで絶縁接続",
+        "right": "103JT-025 リード",
+        "parts": [
+          "hot_ntc"
+        ],
+        "sources": [
+          "heat24",
+          "hot_ntc"
+        ],
+        "note": "J9の4・5番から板上面のNTCへ。耐熱線と絶縁接着材を選定します。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W18_ntc"
+        ],
+        "start": "NTC split",
+        "end": "103JT-025",
+        "mm": 50,
+        "ends": [
+          [
+            "HOT",
+            "splice.H",
+            "NTC.A",
+            "24"
+          ],
+          [
+            "GND",
+            "splice.R",
+            "NTC.B",
+            "24"
+          ]
+        ],
+        "stock": [
+          "heat24",
+          "heat24"
+        ],
+        "places": {
+          "103JT-025": "radiator/hot_ntc"
+        }
+      },
+      {
+        "id": "TS_A",
+        "title": "放熱板・常閉ループ",
+        "left": "分岐Tで絶縁接続",
+        "right": "67L060 リード",
+        "parts": [
+          "TS"
+        ],
+        "sources": [
+          "heat24",
+          "TS"
+        ],
+        "note": "J9.6 → TS1 → TS2 → TS5 → TS3 → TS4 → J9.7 の直列回路。耐熱線を使い、リードを個別に絶縁。常温時の導通と板との絶縁を照合します。",
+        "how": "自作・外注",
+        "page": 8,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "TS_A"
+        ],
+        "start": "splice.T",
+        "end": "TS1.A",
+        "mm": 115,
+        "ends": [
+          [
+            "TH_LOOP",
+            "splice.T",
+            "TS1.A",
+            "24"
+          ]
+        ],
+        "stock": [
+          "heat24"
+        ],
+        "places": {
+          "TS1.A": "radiator/TS1"
+        }
+      },
+      {
+        "id": "TS_B",
+        "title": "放熱板・常閉ループ",
+        "left": "67L060 リード",
+        "right": "67L060 リード",
+        "parts": [
+          "TS"
+        ],
+        "sources": [
+          "heat24",
+          "TS"
+        ],
+        "note": "J9.6 → TS1 → TS2 → TS5 → TS3 → TS4 → J9.7 の直列回路。耐熱線を使い、リードを個別に絶縁。常温時の導通と板との絶縁を照合します。",
+        "how": "自作・外注",
+        "page": 8,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "TS_B"
+        ],
+        "start": "TS1.B",
+        "end": "TS2.A",
+        "mm": 65,
+        "ends": [
+          [
+            "TS_B",
+            "TS1.B",
+            "TS2.A",
+            "24"
+          ]
+        ],
+        "stock": [
+          "heat24"
+        ],
+        "places": {
+          "TS1.B": "radiator/TS1",
+          "TS2.A": "radiator/TS2"
+        }
+      },
+      {
+        "id": "TS_C",
+        "title": "放熱板・常閉ループ",
+        "left": "67L060 リード",
+        "right": "67L060 リード",
+        "parts": [
+          "TS"
+        ],
+        "sources": [
+          "heat24",
+          "TS"
+        ],
+        "note": "J9.6 → TS1 → TS2 → TS5 → TS3 → TS4 → J9.7 の直列回路。耐熱線を使い、リードを個別に絶縁。常温時の導通と板との絶縁を照合します。",
+        "how": "自作・外注",
+        "page": 8,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "TS_C"
+        ],
+        "start": "TS2.B",
+        "end": "TS5.A",
+        "mm": 100,
+        "ends": [
+          [
+            "TS_C",
+            "TS2.B",
+            "TS5.A",
+            "24"
+          ]
+        ],
+        "stock": [
+          "heat24"
+        ],
+        "places": {
+          "TS2.B": "radiator/TS2",
+          "TS5.A": "radiator/TS5"
+        }
+      },
+      {
+        "id": "TS_D",
+        "title": "放熱板・常閉ループ",
+        "left": "67L060 リード",
+        "right": "67L060 リード",
+        "parts": [
+          "TS"
+        ],
+        "sources": [
+          "heat24",
+          "TS"
+        ],
+        "note": "J9.6 → TS1 → TS2 → TS5 → TS3 → TS4 → J9.7 の直列回路。耐熱線を使い、リードを個別に絶縁。常温時の導通と板との絶縁を照合します。",
+        "how": "自作・外注",
+        "page": 8,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "TS_D"
+        ],
+        "start": "TS5.B",
+        "end": "TS3.A",
+        "mm": 100,
+        "ends": [
+          [
+            "TS_D",
+            "TS5.B",
+            "TS3.A",
+            "24"
+          ]
+        ],
+        "stock": [
+          "heat24"
+        ],
+        "places": {
+          "TS5.B": "radiator/TS5",
+          "TS3.A": "radiator/TS3"
+        }
+      },
+      {
+        "id": "TS_E",
+        "title": "放熱板・常閉ループ",
+        "left": "67L060 リード",
+        "right": "67L060 リード",
+        "parts": [
+          "TS"
+        ],
+        "sources": [
+          "heat24",
+          "TS"
+        ],
+        "note": "J9.6 → TS1 → TS2 → TS5 → TS3 → TS4 → J9.7 の直列回路。耐熱線を使い、リードを個別に絶縁。常温時の導通と板との絶縁を照合します。",
+        "how": "自作・外注",
+        "page": 8,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "TS_E"
+        ],
+        "start": "TS3.B",
+        "end": "TS4.A",
+        "mm": 65,
+        "ends": [
+          [
+            "TS_E",
+            "TS3.B",
+            "TS4.A",
+            "24"
+          ]
+        ],
+        "stock": [
+          "heat24"
+        ],
+        "places": {
+          "TS3.B": "radiator/TS3",
+          "TS4.A": "radiator/TS4"
+        }
+      },
+      {
+        "id": "TS_F",
+        "title": "放熱板・常閉ループ",
+        "left": "67L060 リード",
+        "right": "分岐0で絶縁接続",
+        "parts": [
+          "TS"
+        ],
+        "sources": [
+          "heat24",
+          "TS"
+        ],
+        "note": "J9.6 → TS1 → TS2 → TS5 → TS3 → TS4 → J9.7 の直列回路。耐熱線を使い、リードを個別に絶縁。常温時の導通と板との絶縁を照合します。",
+        "how": "自作・外注",
+        "page": 8,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "TS_F"
+        ],
+        "start": "TS4.B",
+        "end": "splice.0",
+        "mm": 85,
+        "ends": [
+          [
+            "GND",
+            "TS4.B",
+            "splice.0",
+            "24"
+          ]
+        ],
+        "stock": [
+          "heat24"
+        ],
+        "places": {
+          "TS4.B": "radiator/TS4"
+        }
+      },
+      {
+        "id": "W10_pack",
+        "title": "保護付き電池の出力",
+        "left": "電池メーカーで端末処理",
+        "right": "PP15/45 FP 赤1327FP・黒1327G6FP・保持ピン110G16・1331 ×2",
+        "parts": [
+          "pack",
+          "W10",
+          "W10_crimp"
+        ],
+        "sources": [
+          "W10/FP"
+        ],
+        "note": "電池側は切断・加工しません。参考長は発注寸法にせず、出口・曲げ・引留め・端子位置を納入図で照合。パックの手配と通電は保留です。",
+        "how": "電池メーカー",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "電池メーカー",
+        "routes": [
+          "W10_pack"
+        ],
+        "start": "Pack + integral protection",
+        "end": "PP-FP pack",
+        "mm": 85,
+        "ends": [
+          [
+            "PACK",
+            "PACK.+",
+            "FP-A.red",
+            "12"
+          ],
+          [
+            "GND",
+            "PACK.-",
+            "FP-A.black",
+            "12"
+          ]
+        ],
+        "stock": [],
+        "places": {
+          "Pack + integral protection": "cassette/pack",
+          "PP-FP pack": "cassette/pack_plug"
+        }
+      },
+      {
+        "id": "W10_in",
+        "title": "電池入力・機体側",
+        "left": "PP15/45 FP 赤1327FP・黒1327G6FP・保持ピン110G16・1331 ×2",
+        "right": "PWR1 直付け",
+        "parts": [
+          "W10",
+          "W10_crimp",
+          "W10_seal",
+          "PWR1"
+        ],
+        "sources": [
+          "power12",
+          "W10",
+          "W10_crimp"
+        ],
+        "note": "FP-Bは上が赤、下が黒。端末処理の前に床のØ14へ通します。電池側の部品はメーカー手配分と分けます。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W10_in"
+        ],
+        "start": "PP-FP machine",
+        "end": "PWR1 J1",
+        "mm": 170,
+        "ends": [
+          [
+            "PACK",
+            "FP-B.red",
+            "J1.1",
+            "12"
+          ],
+          [
+            "GND",
+            "FP-B.black",
+            "J1.2",
+            "12"
+          ]
+        ],
+        "stock": [
+          "power12",
+          "power12"
+        ],
+        "places": {
+          "PP-FP machine": "battery_mounts/dock",
+          "PWR1 J1": "power/PWR1/J1"
+        }
+      },
+      {
+        "id": "W11",
+        "title": "予備充電抵抗",
+        "left": "PWR1 直付け",
+        "right": "16 AWG用 M4丸端子 ×2",
+        "parts": [
+          "W11",
+          "lug",
+          "PWR1"
+        ],
+        "sources": [
+          "power16",
+          "lug16"
+        ],
+        "note": "4.7 ΩのPRE・BUS。どちらもGNDではありません。抵抗の固定穴と電極を区別し、ブーツで絶縁します。",
+        "how": "自作・外注",
+        "page": 7,
+        "candidate": "",
+        "leg": "",
+        "excluded": "",
+        "routes": [
+          "W11"
+        ],
+        "start": "PWR1 J2",
+        "end": "W11 lugs",
+        "mm": 510,
+        "ends": [
+          [
+            "PRE",
+            "J2.1",
+            "W11.A",
+            "16"
+          ],
+          [
+            "BUS",
+            "J2.2",
+            "W11.B",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "PWR1 J2": "power/PWR1/J2",
+          "W11 lugs": "radiator/W11"
+        }
+      },
+      {
+        "id": "feed_M1",
+        "title": "給電・下段",
+        "left": "PWR1 直付け",
+        "right": "AMASS XT30U-F.G.Y",
+        "parts": [
+          "PWR1",
+          "feed_link",
+          "branch"
+        ],
+        "sources": [
+          "xtLead",
+          "power16",
+          "feedF",
+          "feed_link/XT30U-F.G.Y",
+          "feed_link/XT30U"
+        ],
+        "note": "2極の上下段中継。黒のモーター用4極と区別し、極性・絶縁・引留めを照合します。",
+        "how": "加工用候補",
+        "page": 5,
+        "candidate": "600 mm・上下共用1本、型番要照合",
+        "leg": "FL",
+        "excluded": "",
+        "routes": [
+          "feed_M1"
+        ],
+        "start": "PWR1 J3",
+        "end": "XT1 F",
+        "mm": 245,
+        "ends": [
+          [
+            "L1",
+            "J3.1",
+            "XT1_F.+",
+            "16"
+          ],
+          [
+            "GND",
+            "J3.2",
+            "XT1_F.-",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "PWR1 J3": "power/PWR1/J3",
+          "XT1 F": "power/XT1_F"
+        }
+      },
+      {
+        "id": "feed_M1_top",
+        "title": "給電・中段",
+        "left": "AMASS XT30U-M.G.Y",
+        "right": "PDB1 直付け",
+        "parts": [
+          "feed_link",
+          "PDB1",
+          "branch"
+        ],
+        "sources": [
+          "xtLead",
+          "power16",
+          "feedM",
+          "feed_link/XT30U-M.G.Y",
+          "feed_link/XT30U"
+        ],
+        "note": "2極の上下段中継。黒のモーター用4極と区別し、極性・絶縁・引留めを照合します。",
+        "how": "加工用候補",
+        "page": 5,
+        "candidate": "600 mm・上下共用1本、型番要照合",
+        "leg": "FL",
+        "excluded": "",
+        "routes": [
+          "feed_M1_top"
+        ],
+        "start": "XT1 M",
+        "end": "PDB1 J101",
+        "mm": 110,
+        "ends": [
+          [
+            "L1",
+            "XT1_M.+",
+            "PDB1.J101.1",
+            "16"
+          ],
+          [
+            "GND",
+            "XT1_M.-",
+            "PDB1.J101.2",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "XT1 M": "electronics/XT1_M",
+          "PDB1 J101": "electronics/PDB1/J101"
+        }
+      },
+      {
+        "id": "W1P_FL",
+        "title": "HAAへ・電源",
+        "left": "PDB1 直付け",
+        "right": "AMASS XT30(2+2)-F.G.B（W1Cと共用）",
+        "parts": [
+          "PDB1",
+          "XT",
+          "branch",
+          "motor"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "XT"
+        ],
+        "note": "W1Cと同じ4極に収めます。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 5,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "FL",
+        "excluded": "",
+        "routes": [
+          "W1P_FL",
+          "W1_FL"
+        ],
+        "start": "PDB1 J102",
+        "end": "FL_HAA_A",
+        "mm": 185,
+        "ends": [
+          [
+            "L1",
+            "PDB1.J102.1",
+            "FL.HAA_A.+",
+            "16"
+          ],
+          [
+            "GND",
+            "PDB1.J102.2",
+            "FL.HAA_A.-",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "PDB1 J102": "electronics/PDB1/J102",
+          "FL_HAA_A": "FL/M_HAA"
+        }
+      },
+      {
+        "id": "W1C_FL",
+        "title": "HAAへ・CAN",
+        "left": "Hub V03 2.54 mm・3極（型番未確定）",
+        "right": "AMASS XT30(2+2)-F.G.B（W1Pと共用）",
+        "parts": [
+          "Hub",
+          "can_end",
+          "XT",
+          "branch",
+          "motor"
+        ],
+        "sources": [
+          "motor",
+          "pair24",
+          "XT",
+          "Hub"
+        ],
+        "note": "W1Pと同じ4極に収めます。Hub側はH・Lの2本を計上。相手品番・ピン順・3極目の扱いと終端は実機で照合。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 5,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "FL",
+        "excluded": "",
+        "routes": [
+          "W1C_FL",
+          "W1_FL"
+        ],
+        "start": "CAN5",
+        "end": "FL_HAA_A",
+        "mm": 315,
+        "ends": [
+          [
+            "CAN_H",
+            "CAN5.H",
+            "FL.HAA_A.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "CAN5.L",
+            "FL.HAA_A.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "CAN5": "frame/Hub",
+          "FL_HAA_A": "FL/M_HAA"
+        }
+      },
+      {
+        "id": "W2_FL",
+        "title": "HAA → HFE",
+        "left": "AMASS XT30(2+2)-F.G.B",
+        "right": "AMASS XT30(2+2)-F.G.B",
+        "parts": [
+          "XT",
+          "motor",
+          "branch"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "pair24",
+          "XT"
+        ],
+        "note": "両端ともF側。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 5,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "FL",
+        "excluded": "",
+        "routes": [
+          "W2_FL"
+        ],
+        "start": "FL_HAA_B",
+        "end": "FL_HFE_B",
+        "mm": 85,
+        "ends": [
+          [
+            "L1",
+            "FL.HAA_B.+",
+            "FL.HFE_B.+",
+            "16"
+          ],
+          [
+            "GND",
+            "FL.HAA_B.-",
+            "FL.HFE_B.-",
+            "16"
+          ],
+          [
+            "CAN_H",
+            "FL.HAA_B.H",
+            "FL.HFE_B.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "FL.HAA_B.L",
+            "FL.HFE_B.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16",
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "FL_HAA_B": "FL/M_HAA",
+          "FL_HFE_B": "FL/M_HFE"
+        }
+      },
+      {
+        "id": "W3_FL",
+        "title": "HFE → KFE",
+        "left": "AMASS XT30(2+2)-F.G.B",
+        "right": "AMASS XT30(2+2)-F.G.B",
+        "parts": [
+          "XT",
+          "motor",
+          "branch"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "pair24",
+          "XT"
+        ],
+        "note": "両端ともF側。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 5,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "FL",
+        "excluded": "",
+        "routes": [
+          "W3_FL"
+        ],
+        "start": "FL_HFE_A",
+        "end": "FL_KFE_A",
+        "mm": 155,
+        "ends": [
+          [
+            "L1",
+            "FL.HFE_A.+",
+            "FL.KFE_A.+",
+            "16"
+          ],
+          [
+            "GND",
+            "FL.HFE_A.-",
+            "FL.KFE_A.-",
+            "16"
+          ],
+          [
+            "CAN_H",
+            "FL.HFE_A.H",
+            "FL.KFE_A.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "FL.HFE_A.L",
+            "FL.KFE_A.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16",
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "FL_HFE_A": "FL/M_HFE",
+          "FL_KFE_A": "FL/M_KFE"
+        }
+      },
+      {
+        "id": "RD1",
+        "title": "回生抵抗",
+        "left": "PDB1 直付け",
+        "right": "14 AWG用 M4丸端子 ×2",
+        "parts": [
+          "PDB1",
+          "RD",
+          "lug"
+        ],
+        "sources": [
+          "power14",
+          "lug14"
+        ],
+        "note": "2 ΩのL1・SW1。SW1はGNDではありません。耐熱・ブーツと引留めを照合します。",
+        "how": "自作・外注",
+        "page": 5,
+        "candidate": "",
+        "leg": "FL",
+        "excluded": "",
+        "routes": [
+          "RD1"
+        ],
+        "start": "PDB1 J103",
+        "end": "RD1 lugs",
+        "mm": 255,
+        "ends": [
+          [
+            "L1",
+            "PDB1.J103.1",
+            "RD1.A",
+            "14"
+          ],
+          [
+            "SW1",
+            "PDB1.J103.2",
+            "RD1.B",
+            "14"
+          ]
+        ],
+        "stock": [
+          "power14",
+          "power14"
+        ],
+        "places": {
+          "PDB1 J103": "electronics/PDB1/J103",
+          "RD1 lugs": "radiator/RD1"
+        }
+      },
+      {
+        "id": "feed_M2",
+        "title": "給電・下段",
+        "left": "PWR1 直付け",
+        "right": "AMASS XT30U-F.G.Y",
+        "parts": [
+          "PWR1",
+          "feed_link",
+          "branch"
+        ],
+        "sources": [
+          "xtLead",
+          "power16",
+          "feedF",
+          "feed_link/XT30U-F.G.Y",
+          "feed_link/XT30U"
+        ],
+        "note": "2極の上下段中継。黒のモーター用4極と区別し、極性・絶縁・引留めを照合します。",
+        "how": "加工用候補",
+        "page": 5,
+        "candidate": "600 mm・上下共用1本、型番要照合",
+        "leg": "FR",
+        "excluded": "",
+        "routes": [
+          "feed_M2"
+        ],
+        "start": "PWR1 J4",
+        "end": "XT2 F",
+        "mm": 195,
+        "ends": [
+          [
+            "L2",
+            "J4.1",
+            "XT2_F.+",
+            "16"
+          ],
+          [
+            "GND",
+            "J4.2",
+            "XT2_F.-",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "PWR1 J4": "power/PWR1/J4",
+          "XT2 F": "power/XT2_F"
+        }
+      },
+      {
+        "id": "feed_M2_top",
+        "title": "給電・中段",
+        "left": "AMASS XT30U-M.G.Y",
+        "right": "PDB1 直付け",
+        "parts": [
+          "feed_link",
+          "PDB1",
+          "branch"
+        ],
+        "sources": [
+          "xtLead",
+          "power16",
+          "feedM",
+          "feed_link/XT30U-M.G.Y",
+          "feed_link/XT30U"
+        ],
+        "note": "2極の上下段中継。黒のモーター用4極と区別し、極性・絶縁・引留めを照合します。",
+        "how": "加工用候補",
+        "page": 5,
+        "candidate": "600 mm・上下共用1本、型番要照合",
+        "leg": "FR",
+        "excluded": "",
+        "routes": [
+          "feed_M2_top"
+        ],
+        "start": "XT2 M",
+        "end": "PDB1 J201",
+        "mm": 110,
+        "ends": [
+          [
+            "L2",
+            "XT2_M.+",
+            "PDB1.J201.1",
+            "16"
+          ],
+          [
+            "GND",
+            "XT2_M.-",
+            "PDB1.J201.2",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "XT2 M": "electronics/XT2_M",
+          "PDB1 J201": "electronics/PDB1/J201"
+        }
+      },
+      {
+        "id": "W1P_FR",
+        "title": "HAAへ・電源",
+        "left": "PDB1 直付け",
+        "right": "AMASS XT30(2+2)-F.G.B（W1Cと共用）",
+        "parts": [
+          "PDB1",
+          "XT",
+          "branch",
+          "motor"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "XT"
+        ],
+        "note": "W1Cと同じ4極に収めます。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 5,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "FR",
+        "excluded": "",
+        "routes": [
+          "W1P_FR",
+          "W1_FR"
+        ],
+        "start": "PDB1 J202",
+        "end": "FR_HAA_A",
+        "mm": 185,
+        "ends": [
+          [
+            "L2",
+            "PDB1.J202.1",
+            "FR.HAA_A.+",
+            "16"
+          ],
+          [
+            "GND",
+            "PDB1.J202.2",
+            "FR.HAA_A.-",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "PDB1 J202": "electronics/PDB1/J202",
+          "FR_HAA_A": "FR/M_HAA"
+        }
+      },
+      {
+        "id": "W1C_FR",
+        "title": "HAAへ・CAN",
+        "left": "Hub V03 2.54 mm・3極（型番未確定）",
+        "right": "AMASS XT30(2+2)-F.G.B（W1Pと共用）",
+        "parts": [
+          "Hub",
+          "can_end",
+          "XT",
+          "branch",
+          "motor"
+        ],
+        "sources": [
+          "motor",
+          "pair24",
+          "XT",
+          "Hub"
+        ],
+        "note": "W1Pと同じ4極に収めます。Hub側はH・Lの2本を計上。相手品番・ピン順・3極目の扱いと終端は実機で照合。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 5,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "FR",
+        "excluded": "",
+        "routes": [
+          "W1C_FR",
+          "W1_FR"
+        ],
+        "start": "CAN1",
+        "end": "FR_HAA_A",
+        "mm": 325,
+        "ends": [
+          [
+            "CAN_H",
+            "CAN1.H",
+            "FR.HAA_A.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "CAN1.L",
+            "FR.HAA_A.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "CAN1": "frame/Hub",
+          "FR_HAA_A": "FR/M_HAA"
+        }
+      },
+      {
+        "id": "W2_FR",
+        "title": "HAA → HFE",
+        "left": "AMASS XT30(2+2)-F.G.B",
+        "right": "AMASS XT30(2+2)-F.G.B",
+        "parts": [
+          "XT",
+          "motor",
+          "branch"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "pair24",
+          "XT"
+        ],
+        "note": "両端ともF側。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 5,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "FR",
+        "excluded": "",
+        "routes": [
+          "W2_FR"
+        ],
+        "start": "FR_HAA_B",
+        "end": "FR_HFE_B",
+        "mm": 85,
+        "ends": [
+          [
+            "L2",
+            "FR.HAA_B.+",
+            "FR.HFE_B.+",
+            "16"
+          ],
+          [
+            "GND",
+            "FR.HAA_B.-",
+            "FR.HFE_B.-",
+            "16"
+          ],
+          [
+            "CAN_H",
+            "FR.HAA_B.H",
+            "FR.HFE_B.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "FR.HAA_B.L",
+            "FR.HFE_B.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16",
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "FR_HAA_B": "FR/M_HAA",
+          "FR_HFE_B": "FR/M_HFE"
+        }
+      },
+      {
+        "id": "W3_FR",
+        "title": "HFE → KFE",
+        "left": "AMASS XT30(2+2)-F.G.B",
+        "right": "AMASS XT30(2+2)-F.G.B",
+        "parts": [
+          "XT",
+          "motor",
+          "branch"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "pair24",
+          "XT"
+        ],
+        "note": "両端ともF側。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 5,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "FR",
+        "excluded": "",
+        "routes": [
+          "W3_FR"
+        ],
+        "start": "FR_HFE_A",
+        "end": "FR_KFE_A",
+        "mm": 155,
+        "ends": [
+          [
+            "L2",
+            "FR.HFE_A.+",
+            "FR.KFE_A.+",
+            "16"
+          ],
+          [
+            "GND",
+            "FR.HFE_A.-",
+            "FR.KFE_A.-",
+            "16"
+          ],
+          [
+            "CAN_H",
+            "FR.HFE_A.H",
+            "FR.KFE_A.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "FR.HFE_A.L",
+            "FR.KFE_A.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16",
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "FR_HFE_A": "FR/M_HFE",
+          "FR_KFE_A": "FR/M_KFE"
+        }
+      },
+      {
+        "id": "RD2",
+        "title": "回生抵抗",
+        "left": "PDB1 直付け",
+        "right": "14 AWG用 M4丸端子 ×2",
+        "parts": [
+          "PDB1",
+          "RD",
+          "lug"
+        ],
+        "sources": [
+          "power14",
+          "lug14"
+        ],
+        "note": "2 ΩのL2・SW2。SW2はGNDではありません。耐熱・ブーツと引留めを照合します。",
+        "how": "自作・外注",
+        "page": 5,
+        "candidate": "",
+        "leg": "FR",
+        "excluded": "",
+        "routes": [
+          "RD2"
+        ],
+        "start": "PDB1 J203",
+        "end": "RD2 lugs",
+        "mm": 255,
+        "ends": [
+          [
+            "L2",
+            "PDB1.J203.1",
+            "RD2.A",
+            "14"
+          ],
+          [
+            "SW2",
+            "PDB1.J203.2",
+            "RD2.B",
+            "14"
+          ]
+        ],
+        "stock": [
+          "power14",
+          "power14"
+        ],
+        "places": {
+          "PDB1 J203": "electronics/PDB1/J203",
+          "RD2 lugs": "radiator/RD2"
+        }
+      },
+      {
+        "id": "feed_M4",
+        "title": "給電・下段",
+        "left": "PWR1 直付け",
+        "right": "AMASS XT30U-F.G.Y",
+        "parts": [
+          "PWR1",
+          "feed_link",
+          "branch"
+        ],
+        "sources": [
+          "xtLead",
+          "power16",
+          "feedF",
+          "feed_link/XT30U-F.G.Y",
+          "feed_link/XT30U"
+        ],
+        "note": "2極の上下段中継。黒のモーター用4極と区別し、極性・絶縁・引留めを照合します。",
+        "how": "加工用候補",
+        "page": 6,
+        "candidate": "600 mm・上下共用1本、型番要照合",
+        "leg": "RL",
+        "excluded": "",
+        "routes": [
+          "feed_M4"
+        ],
+        "start": "PWR1 J6",
+        "end": "XT4 F",
+        "mm": 310,
+        "ends": [
+          [
+            "L4",
+            "J6.1",
+            "XT4_F.+",
+            "16"
+          ],
+          [
+            "GND",
+            "J6.2",
+            "XT4_F.-",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "PWR1 J6": "power/PWR1/J6",
+          "XT4 F": "power/XT4_F"
+        }
+      },
+      {
+        "id": "feed_M4_top",
+        "title": "給電・中段",
+        "left": "AMASS XT30U-M.G.Y",
+        "right": "PDB1 直付け",
+        "parts": [
+          "feed_link",
+          "PDB1",
+          "branch"
+        ],
+        "sources": [
+          "xtLead",
+          "power16",
+          "feedM",
+          "feed_link/XT30U-M.G.Y",
+          "feed_link/XT30U"
+        ],
+        "note": "2極の上下段中継。黒のモーター用4極と区別し、極性・絶縁・引留めを照合します。",
+        "how": "加工用候補",
+        "page": 6,
+        "candidate": "600 mm・上下共用1本、型番要照合",
+        "leg": "RL",
+        "excluded": "",
+        "routes": [
+          "feed_M4_top"
+        ],
+        "start": "XT4 M",
+        "end": "PDB1 J401",
+        "mm": 110,
+        "ends": [
+          [
+            "L4",
+            "XT4_M.+",
+            "PDB1.J401.1",
+            "16"
+          ],
+          [
+            "GND",
+            "XT4_M.-",
+            "PDB1.J401.2",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "XT4 M": "electronics/XT4_M",
+          "PDB1 J401": "electronics/PDB1/J401"
+        }
+      },
+      {
+        "id": "W1P_RL",
+        "title": "HAAへ・電源",
+        "left": "PDB1 直付け",
+        "right": "AMASS XT30(2+2)-F.G.B（W1Cと共用）",
+        "parts": [
+          "PDB1",
+          "XT",
+          "branch",
+          "motor"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "XT"
+        ],
+        "note": "W1Cと同じ4極に収めます。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 6,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "RL",
+        "excluded": "",
+        "routes": [
+          "W1P_RL",
+          "W1_RL"
+        ],
+        "start": "PDB1 J402",
+        "end": "RL_HAA_A",
+        "mm": 185,
+        "ends": [
+          [
+            "L4",
+            "PDB1.J402.1",
+            "RL.HAA_A.+",
+            "16"
+          ],
+          [
+            "GND",
+            "PDB1.J402.2",
+            "RL.HAA_A.-",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "PDB1 J402": "electronics/PDB1/J402",
+          "RL_HAA_A": "RL/M_HAA"
+        }
+      },
+      {
+        "id": "W1C_RL",
+        "title": "HAAへ・CAN",
+        "left": "Hub V03 2.54 mm・3極（型番未確定）",
+        "right": "AMASS XT30(2+2)-F.G.B（W1Pと共用）",
+        "parts": [
+          "Hub",
+          "can_end",
+          "XT",
+          "branch",
+          "motor"
+        ],
+        "sources": [
+          "motor",
+          "pair24",
+          "XT",
+          "Hub"
+        ],
+        "note": "W1Pと同じ4極に収めます。Hub側はH・Lの2本を計上。相手品番・ピン順・3極目の扱いと終端は実機で照合。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 6,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "RL",
+        "excluded": "",
+        "routes": [
+          "W1C_RL",
+          "W1_RL"
+        ],
+        "start": "CAN4",
+        "end": "RL_HAA_A",
+        "mm": 295,
+        "ends": [
+          [
+            "CAN_H",
+            "CAN4.H",
+            "RL.HAA_A.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "CAN4.L",
+            "RL.HAA_A.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "CAN4": "frame/Hub",
+          "RL_HAA_A": "RL/M_HAA"
+        }
+      },
+      {
+        "id": "W2_RL",
+        "title": "HAA → HFE",
+        "left": "AMASS XT30(2+2)-F.G.B",
+        "right": "AMASS XT30(2+2)-F.G.B",
+        "parts": [
+          "XT",
+          "motor",
+          "branch"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "pair24",
+          "XT"
+        ],
+        "note": "両端ともF側。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 6,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "RL",
+        "excluded": "",
+        "routes": [
+          "W2_RL"
+        ],
+        "start": "RL_HAA_B",
+        "end": "RL_HFE_B",
+        "mm": 85,
+        "ends": [
+          [
+            "L4",
+            "RL.HAA_B.+",
+            "RL.HFE_B.+",
+            "16"
+          ],
+          [
+            "GND",
+            "RL.HAA_B.-",
+            "RL.HFE_B.-",
+            "16"
+          ],
+          [
+            "CAN_H",
+            "RL.HAA_B.H",
+            "RL.HFE_B.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "RL.HAA_B.L",
+            "RL.HFE_B.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16",
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "RL_HAA_B": "RL/M_HAA",
+          "RL_HFE_B": "RL/M_HFE"
+        }
+      },
+      {
+        "id": "W3_RL",
+        "title": "HFE → KFE",
+        "left": "AMASS XT30(2+2)-F.G.B",
+        "right": "AMASS XT30(2+2)-F.G.B",
+        "parts": [
+          "XT",
+          "motor",
+          "branch"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "pair24",
+          "XT"
+        ],
+        "note": "両端ともF側。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 6,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "RL",
+        "excluded": "",
+        "routes": [
+          "W3_RL"
+        ],
+        "start": "RL_HFE_A",
+        "end": "RL_KFE_A",
+        "mm": 155,
+        "ends": [
+          [
+            "L4",
+            "RL.HFE_A.+",
+            "RL.KFE_A.+",
+            "16"
+          ],
+          [
+            "GND",
+            "RL.HFE_A.-",
+            "RL.KFE_A.-",
+            "16"
+          ],
+          [
+            "CAN_H",
+            "RL.HFE_A.H",
+            "RL.KFE_A.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "RL.HFE_A.L",
+            "RL.KFE_A.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16",
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "RL_HFE_A": "RL/M_HFE",
+          "RL_KFE_A": "RL/M_KFE"
+        }
+      },
+      {
+        "id": "RD4",
+        "title": "回生抵抗",
+        "left": "PDB1 直付け",
+        "right": "14 AWG用 M4丸端子 ×2",
+        "parts": [
+          "PDB1",
+          "RD",
+          "lug"
+        ],
+        "sources": [
+          "power14",
+          "lug14"
+        ],
+        "note": "2 ΩのL4・SW4。SW4はGNDではありません。耐熱・ブーツと引留めを照合します。",
+        "how": "自作・外注",
+        "page": 6,
+        "candidate": "",
+        "leg": "RL",
+        "excluded": "",
+        "routes": [
+          "RD4"
+        ],
+        "start": "PDB1 J403",
+        "end": "RD4 lugs",
+        "mm": 255,
+        "ends": [
+          [
+            "L4",
+            "PDB1.J403.1",
+            "RD4.A",
+            "14"
+          ],
+          [
+            "SW4",
+            "PDB1.J403.2",
+            "RD4.B",
+            "14"
+          ]
+        ],
+        "stock": [
+          "power14",
+          "power14"
+        ],
+        "places": {
+          "PDB1 J403": "electronics/PDB1/J403",
+          "RD4 lugs": "radiator/RD4"
+        }
+      },
+      {
+        "id": "feed_M3",
+        "title": "給電・下段",
+        "left": "PWR1 直付け",
+        "right": "AMASS XT30U-F.G.Y",
+        "parts": [
+          "PWR1",
+          "feed_link",
+          "branch"
+        ],
+        "sources": [
+          "xtLead",
+          "power16",
+          "feedF",
+          "feed_link/XT30U-F.G.Y",
+          "feed_link/XT30U"
+        ],
+        "note": "2極の上下段中継。黒のモーター用4極と区別し、極性・絶縁・引留めを照合します。",
+        "how": "加工用候補",
+        "page": 6,
+        "candidate": "600 mm・上下共用1本、型番要照合",
+        "leg": "RR",
+        "excluded": "",
+        "routes": [
+          "feed_M3"
+        ],
+        "start": "PWR1 J5",
+        "end": "XT3 F",
+        "mm": 210,
+        "ends": [
+          [
+            "L3",
+            "J5.1",
+            "XT3_F.+",
+            "16"
+          ],
+          [
+            "GND",
+            "J5.2",
+            "XT3_F.-",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "PWR1 J5": "power/PWR1/J5",
+          "XT3 F": "power/XT3_F"
+        }
+      },
+      {
+        "id": "feed_M3_top",
+        "title": "給電・中段",
+        "left": "AMASS XT30U-M.G.Y",
+        "right": "PDB1 直付け",
+        "parts": [
+          "feed_link",
+          "PDB1",
+          "branch"
+        ],
+        "sources": [
+          "xtLead",
+          "power16",
+          "feedM",
+          "feed_link/XT30U-M.G.Y",
+          "feed_link/XT30U"
+        ],
+        "note": "2極の上下段中継。黒のモーター用4極と区別し、極性・絶縁・引留めを照合します。",
+        "how": "加工用候補",
+        "page": 6,
+        "candidate": "600 mm・上下共用1本、型番要照合",
+        "leg": "RR",
+        "excluded": "",
+        "routes": [
+          "feed_M3_top"
+        ],
+        "start": "XT3 M",
+        "end": "PDB1 J301",
+        "mm": 110,
+        "ends": [
+          [
+            "L3",
+            "XT3_M.+",
+            "PDB1.J301.1",
+            "16"
+          ],
+          [
+            "GND",
+            "XT3_M.-",
+            "PDB1.J301.2",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "XT3 M": "electronics/XT3_M",
+          "PDB1 J301": "electronics/PDB1/J301"
+        }
+      },
+      {
+        "id": "W1P_RR",
+        "title": "HAAへ・電源",
+        "left": "PDB1 直付け",
+        "right": "AMASS XT30(2+2)-F.G.B（W1Cと共用）",
+        "parts": [
+          "PDB1",
+          "XT",
+          "branch",
+          "motor"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "XT"
+        ],
+        "note": "W1Cと同じ4極に収めます。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 6,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "RR",
+        "excluded": "",
+        "routes": [
+          "W1P_RR",
+          "W1_RR"
+        ],
+        "start": "PDB1 J302",
+        "end": "RR_HAA_A",
+        "mm": 185,
+        "ends": [
+          [
+            "L3",
+            "PDB1.J302.1",
+            "RR.HAA_A.+",
+            "16"
+          ],
+          [
+            "GND",
+            "PDB1.J302.2",
+            "RR.HAA_A.-",
+            "16"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16"
+        ],
+        "places": {
+          "PDB1 J302": "electronics/PDB1/J302",
+          "RR_HAA_A": "RR/M_HAA"
+        }
+      },
+      {
+        "id": "W1C_RR",
+        "title": "HAAへ・CAN",
+        "left": "Hub V03 2.54 mm・3極（型番未確定）",
+        "right": "AMASS XT30(2+2)-F.G.B（W1Pと共用）",
+        "parts": [
+          "Hub",
+          "can_end",
+          "XT",
+          "branch",
+          "motor"
+        ],
+        "sources": [
+          "motor",
+          "pair24",
+          "XT",
+          "Hub"
+        ],
+        "note": "W1Pと同じ4極に収めます。Hub側はH・Lの2本を計上。相手品番・ピン順・3極目の扱いと終端は実機で照合。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 6,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "RR",
+        "excluded": "",
+        "routes": [
+          "W1C_RR",
+          "W1_RR"
+        ],
+        "start": "CAN2",
+        "end": "RR_HAA_A",
+        "mm": 185,
+        "ends": [
+          [
+            "CAN_H",
+            "CAN2.H",
+            "RR.HAA_A.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "CAN2.L",
+            "RR.HAA_A.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "CAN2": "frame/Hub",
+          "RR_HAA_A": "RR/M_HAA"
+        }
+      },
+      {
+        "id": "W2_RR",
+        "title": "HAA → HFE",
+        "left": "AMASS XT30(2+2)-F.G.B",
+        "right": "AMASS XT30(2+2)-F.G.B",
+        "parts": [
+          "XT",
+          "motor",
+          "branch"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "pair24",
+          "XT"
+        ],
+        "note": "両端ともF側。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 6,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "RR",
+        "excluded": "",
+        "routes": [
+          "W2_RR"
+        ],
+        "start": "RR_HAA_B",
+        "end": "RR_HFE_B",
+        "mm": 85,
+        "ends": [
+          [
+            "L3",
+            "RR.HAA_B.+",
+            "RR.HFE_B.+",
+            "16"
+          ],
+          [
+            "GND",
+            "RR.HAA_B.-",
+            "RR.HFE_B.-",
+            "16"
+          ],
+          [
+            "CAN_H",
+            "RR.HAA_B.H",
+            "RR.HFE_B.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "RR.HAA_B.L",
+            "RR.HFE_B.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16",
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "RR_HAA_B": "RR/M_HAA",
+          "RR_HFE_B": "RR/M_HFE"
+        }
+      },
+      {
+        "id": "W3_RR",
+        "title": "HFE → KFE",
+        "left": "AMASS XT30(2+2)-F.G.B",
+        "right": "AMASS XT30(2+2)-F.G.B",
+        "parts": [
+          "XT",
+          "motor",
+          "branch"
+        ],
+        "sources": [
+          "motor",
+          "power16",
+          "pair24",
+          "XT"
+        ],
+        "note": "両端ともF側。CANは撚り対線。＋・−・H・Lは信号名です。RS02の付属線は長さ・両端・16/24 AWG・極性・終端と可動時の余裕を照合します。",
+        "how": "付属線を照合",
+        "page": 6,
+        "candidate": "RS02本体に1本付属・長さ未確認",
+        "leg": "RR",
+        "excluded": "",
+        "routes": [
+          "W3_RR"
+        ],
+        "start": "RR_HFE_A",
+        "end": "RR_KFE_A",
+        "mm": 155,
+        "ends": [
+          [
+            "L3",
+            "RR.HFE_A.+",
+            "RR.KFE_A.+",
+            "16"
+          ],
+          [
+            "GND",
+            "RR.HFE_A.-",
+            "RR.KFE_A.-",
+            "16"
+          ],
+          [
+            "CAN_H",
+            "RR.HFE_A.H",
+            "RR.KFE_A.H",
+            "24"
+          ],
+          [
+            "CAN_L",
+            "RR.HFE_A.L",
+            "RR.KFE_A.L",
+            "24"
+          ]
+        ],
+        "stock": [
+          "power16",
+          "power16",
+          "pair24",
+          "pair24"
+        ],
+        "places": {
+          "RR_HFE_A": "RR/M_HFE",
+          "RR_KFE_A": "RR/M_KFE"
+        }
+      },
+      {
+        "id": "RD3",
+        "title": "回生抵抗",
+        "left": "PDB1 直付け",
+        "right": "14 AWG用 M4丸端子 ×2",
+        "parts": [
+          "PDB1",
+          "RD",
+          "lug"
+        ],
+        "sources": [
+          "power14",
+          "lug14"
+        ],
+        "note": "2 ΩのL3・SW3。SW3はGNDではありません。耐熱・ブーツと引留めを照合します。",
+        "how": "自作・外注",
+        "page": 6,
+        "candidate": "",
+        "leg": "RR",
+        "excluded": "",
+        "routes": [
+          "RD3"
+        ],
+        "start": "PDB1 J303",
+        "end": "RD3 lugs",
+        "mm": 255,
+        "ends": [
+          [
+            "L3",
+            "PDB1.J303.1",
+            "RD3.A",
+            "14"
+          ],
+          [
+            "SW3",
+            "PDB1.J303.2",
+            "RD3.B",
+            "14"
+          ]
+        ],
+        "stock": [
+          "power14",
+          "power14"
+        ],
+        "places": {
+          "PDB1 J303": "electronics/PDB1/J303",
+          "RD3 lugs": "radiator/RD3"
+        }
+      }
+    ],
+    "sources": {
+      "W14": [
+        {
+          "kind": "販売候補",
+          "label": "ソフマップ · FSC FS-UAC020-BK",
+          "url": "https://www.sofmap.com/product_detail.aspx?sku=100807940",
+          "note": "USB-A → USB-C のデータ通信対応品。公称200 mm、最大480 Mbps。プラグを含む長さの基準と余りの収まりを照合。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "エルパ・ダイレクト · FSC FS-UAC020-BK",
+          "url": "https://www.elpadirect.jp/products/4580393827171/",
+          "note": "同一品の別の販売先。充電専用は不可。合計1本。"
+        }
+      ],
+      "vhLead": [
+        {
+          "id": "vhLead",
+          "kind": "圧着済み・要照合",
+          "label": "RS · 東方電材 SVH-21T-300WR",
+          "url": "https://jp.rs-online.com/web/p/crimped-wire/0170875",
+          "note": "公称300 mmの赤い両端圧着線。5本入りから2本。22 AWG・両端SVH-21T-P1.1・長さの基準を確認できるまで採用保留。VHR-2Nは両端に各1個。2本の両端を識別。"
+        }
+      ],
+      "vh22": [
+        {
+          "id": "vh22",
+          "kind": "線材候補",
+          "label": "九州電気 · UL1007 22 AWG",
+          "url": "https://kyushudenki.easy-myshop.jp/c-item-detail?ic=ul1007-22",
+          "note": "10 m単位、被覆外径1.7 mm。W12用。VH端子の下限なので公差・仕上がりと保持力を確認。Pi側には使えません。"
+        }
+      ],
+      "W12_aux": [
+        {
+          "kind": "販売候補",
+          "label": "秋月電子 · VHR-2N",
+          "url": "https://akizukidenshi.com/catalog/g/g112811/",
+          "note": "W12はJ7・PDB1 J1用に各1個。PDB1側は基板BOMに計上。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "秋月電子 · SVH-21T-P1.1",
+          "url": "https://akizukidenshi.com/catalog/g/g112819/",
+          "note": "W12は両端に各2個使用。10個入り。W13の4個は手配保留。"
+        },
+        {
+          "kind": "メーカー資料",
+          "label": "JST · VH",
+          "url": "https://www.jst-mfg.com/product/pdf/jpn/VH.pdf#page=2",
+          "note": "SVH-21T-P1.1は絶縁体外径1.7～3.0 mm。W13のPi側端子とは適用範囲が重なりません。"
+        }
+      ],
+      "W12_aux/VH": [
+        {
+          "kind": "メーカー資料",
+          "label": "JST · VH",
+          "url": "https://www.jst-mfg.com/product/pdf/jpn/VH.pdf#page=2",
+          "note": "SVH-21T-P1.1は絶縁体外径1.7～3.0 mm。W13のPi側端子とは適用範囲が重なりません。"
+        }
+      ],
+      "gpio_crimp/90119-0109": [
+        {
+          "kind": "メーカー資料",
+          "label": "Molex · 90119-0109",
+          "url": "https://www.molex.com/en-us/products/part-detail/901190109",
+          "note": "適用被覆外径1.02～1.47 mm。W13は反対側のVH端子と範囲が重ならず手配保留。"
+        }
+      ],
+      "vh4": [
+        {
+          "id": "vh4",
+          "kind": "仕様照合",
+          "label": "秋月電子 · VHR-4N",
+          "url": "https://akizukidenshi.com/catalog/g/g112813/",
+          "note": "W13の図面上の4極ハウジング。両端の被覆外径の問題が解決するまで手配保留。"
+        }
+      ],
+      "signal24": [
+        {
+          "id": "signal24",
+          "kind": "線材候補",
+          "label": "モノタロウ · 協和ハーモネット 24 AWG",
+          "url": "https://www.monotaro.com/p/6242/6858/",
+          "note": "UL1007 黒10 m、被覆外径約1.4 mm。色と識別、外径公差・温度・圧着適合を照合。高温部とCANは別途選定。"
+        }
+      ],
+      "W19": [
+        {
+          "kind": "販売候補",
+          "label": "DigiKey",
+          "url": "https://www.digikey.jp/ja/products/detail/molex/0901420040/760765",
+          "note": "Molex 90142-0040。ハウジングのみ。"
+        },
+        {
+          "kind": "メーカー資料",
+          "label": "Molex",
+          "url": "https://www.molex.com/en-us/products/part-detail/901420040",
+          "note": "端子との組合せを照合。"
+        }
+      ],
+      "gpio_crimp": [
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · 90119-0109（端子）",
+          "url": "https://www.digikey.jp/ja/products/detail/molex/0901190109/503070",
+          "note": "Pi側。W17・W19用は計8個。W13用4個は手配保留。"
+        },
+        {
+          "kind": "メーカー資料",
+          "label": "Molex · 90119-0109",
+          "url": "https://www.molex.com/en-us/products/part-detail/901190109",
+          "note": "適用被覆外径1.02～1.47 mm。W13は反対側のVH端子と範囲が重ならず手配保留。"
+        }
+      ],
+      "IMU": [
+        {
+          "kind": "販売候補",
+          "label": "Adafruit",
+          "url": "https://www.adafruit.com/product/4754",
+          "note": "BNO085 #4754 本体。W17の線材は別途。"
+        }
+      ],
+      "xhJob": [
+        {
+          "id": "xhJob",
+          "kind": "加工相談",
+          "label": "二松電気 · JST XH",
+          "url": "https://nisho.ocnk.net/diary-detail/1800",
+          "note": "24 AWGでのXH加工例。極数・空き極・相手端子・分岐・仕上がり長を指定して個別見積。"
+        }
+      ],
+      "XH/XHP-6": [
+        {
+          "kind": "販売候補",
+          "label": "秋月電子 · XHP-6",
+          "url": "https://akizukidenshi.com/catalog/g/g112259/",
+          "note": "J10用の6極を1個。3・4番は空き。"
+        }
+      ],
+      "XH_crimp": [
+        {
+          "kind": "販売候補",
+          "label": "秋月電子 · SXH-001T-P0.6",
+          "url": "https://akizukidenshi.com/catalog/g/g112264/",
+          "note": "10個入り。J8～J10に計15個使うため2袋。"
+        },
+        {
+          "kind": "メーカー資料",
+          "label": "JST · XH",
+          "url": "https://www.jst-mfg.com/product/pdf/jpn/XH.pdf#page=2",
+          "note": "SXH-001T-P0.6の適用被覆外径は0.9～1.9 mm。相手端子との共通範囲で選択。"
+        }
+      ],
+      "smpJob": [
+        {
+          "id": "smpJob",
+          "kind": "加工相談",
+          "label": "二松電気 · JST SMP",
+          "url": "https://nisho.ocnk.net/diary-detail/2014",
+          "note": "ソケット側の加工例。掲載例と極数・線径が異なるため24 AWGでの加工可否を照合。"
+        }
+      ],
+      "XH/XHP-4": [
+        {
+          "kind": "販売候補",
+          "label": "秋月電子 · XHP-4",
+          "url": "https://akizukidenshi.com/catalog/g/g112257/",
+          "note": "J8用の4極を1個。端子は制御端子に計上。"
+        }
+      ],
+      "stop_link/SMP-04V-BC": [
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · SMP-04V-BC",
+          "url": "https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMP-04V-BC/7230521",
+          "note": "W16のソケット側。4極ハウジングのみ。端子は中継端子に計上。"
+        }
+      ],
+      "SM_crimp/SHF-001T-0.8BS": [
+        {
+          "kind": "販売候補",
+          "label": "秋月電子 · SHF-001T-0.8BS",
+          "url": "https://akizukidenshi.com/catalog/g/g114406/",
+          "note": "SMP用ソケットを7個使用。10個入り。販売名はNHのためJSTのSM資料でも型番を確認。"
+        }
+      ],
+      "SM_crimp/SM": [
+        {
+          "kind": "メーカー資料",
+          "label": "JST · SM",
+          "url": "https://www.jst.com/wp-content/uploads/2025/06/eSM.pdf",
+          "note": "各ハウジングに対応する端子、適用電線と工具を照合。"
+        }
+      ],
+      "smrJob": [
+        {
+          "id": "smrJob",
+          "kind": "加工相談",
+          "label": "二松電気 · JST SMR",
+          "url": "https://nisho.ocnk.net/diary-detail/1166",
+          "note": "ピン側の加工例。上蓋側の端子処理と絶縁、分岐は別途指定。"
+        }
+      ],
+      "stop_link/SMR-04V-B": [
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · SMR-04V-B",
+          "url": "https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMR-04V-B/2137107",
+          "note": "W16のピン側。4極ハウジングのみ。"
+        }
+      ],
+      "SM_crimp/SYM-001T-P0.6": [
+        {
+          "kind": "販売候補",
+          "label": "秋月電子 · SYM-001T-P0.6",
+          "url": "https://akizukidenshi.com/catalog/g/g113902/",
+          "note": "SMR用ピンを7個使用。10個入り。"
+        }
+      ],
+      "heat24": [
+        {
+          "id": "heat24",
+          "kind": "耐熱線候補",
+          "label": "litetec · 24 AWG シリコン線",
+          "url": "https://litetec.base.shop/items/14692943",
+          "note": "赤または黒を1 m単位で選択。公称外径1.6 mm・表示耐熱温度200 °C。W18のJ9.4～7とNTC・TSの候補。圧着・接続・絶縁と温度余裕を実機で照合。Pi側には使えません。"
+        }
+      ],
+      "XH/XHP-7": [
+        {
+          "kind": "販売候補",
+          "label": "秋月電子 · XHP-7",
+          "url": "https://akizukidenshi.com/catalog/g/g112260/",
+          "note": "J9用の7極を1個。"
+        }
+      ],
+      "panel_link/SMP-03V-BC": [
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · SMP-03V-BC",
+          "url": "https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMP-03V-BC/2514249",
+          "note": "W18のソケット側。3極ハウジングのみ。端子は中継端子に計上。"
+        }
+      ],
+      "panel_link/SMR-03V-B": [
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · SMR-03V-B",
+          "url": "https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMR-03V-B/5702345",
+          "note": "W18のピン側。3極ハウジングのみ。"
+        }
+      ],
+      "hot_ntc": [
+        {
+          "kind": "販売候補",
+          "label": "秋月電子 · 103JT-025",
+          "url": "https://akizukidenshi.com/catalog/g/g110160/",
+          "note": "SEMITECのサーミスター単体。絶縁接着材は別途。"
+        }
+      ],
+      "TS": [
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · 67L060（スイッチ）",
+          "url": "https://www.digikey.com/en/products/detail/sensata-airpax/67L060/1631971",
+          "note": "温度スイッチ単体。1台分で5個。耐熱配線と絶縁スリーブは別途。"
+        }
+      ],
+      "W10/FP": [
+        {
+          "kind": "メーカー資料",
+          "label": "Anderson Power · FP",
+          "url": "https://docs.rs-online.com/01ab/A700000008592846.pdf",
+          "note": "PP15/45 FPの仕様と嵌合を確認。"
+        }
+      ],
+      "power12": [
+        {
+          "id": "power12",
+          "kind": "線材候補",
+          "label": "KK HOBBY · 12 AWG",
+          "url": "https://www.kkhobby.com/SHOP/PT069.html",
+          "note": "赤黒各1 mのシリコン線。機体側のみ。素線構成・被覆径・電流・圧着と引留めを照合。"
+        }
+      ],
+      "W10": [
+        {
+          "kind": "メーカー資料",
+          "label": "Anderson Power · FP",
+          "url": "https://docs.rs-online.com/01ab/A700000008592846.pdf",
+          "note": "PP15/45 FPの仕様と嵌合を確認。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · 1327FP",
+          "url": "https://www.digikey.jp/ja/products/detail/anderson-power-products-inc/1327FP/10650139",
+          "note": "FP赤。機体側に1個。電池側はメーカーが組み込みます。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · 1327G6FP",
+          "url": "https://www.digikey.jp/en/products/detail/anderson-power-products-inc/1327G6FP/10650477",
+          "note": "FP黒。機体側に1個。通常のPPハウジングと区別。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · 110G16",
+          "url": "https://www.digikey.jp/en/products/detail/anderson-power-products-inc/110G16/10650321",
+          "note": "ハウジング2個をつなぐ保持ピン。機体側に1本。"
+        }
+      ],
+      "W10_crimp": [
+        {
+          "kind": "販売候補",
+          "label": "DigiKey · 1331",
+          "url": "https://www.digikey.jp/ja/products/detail/anderson-power-products-inc/1331/10650319",
+          "note": "Andersonの銀めっき端子。電池メーカーが手配する分と重複させない。"
+        }
+      ],
+      "power16": [
+        {
+          "id": "power16",
+          "kind": "線材候補",
+          "label": "ロビン · 16 AWG",
+          "url": "https://robin.jp/SHOP/AC-16AWG.html",
+          "note": "赤黒各1 mのシリコン線。被覆径・電流・温度・屈曲寿命と端子適合を用途ごとに照合。"
+        }
+      ],
+      "lug16": [
+        {
+          "id": "lug16",
+          "kind": "端子候補",
+          "label": "モノタロウ · JST 1.25-M4",
+          "url": "https://www.monotaro.com/p/0852/7671/",
+          "note": "16 AWG用の裸丸形端子候補。M4の穴・外形・線の素線構成・工具・熱定格を照合。絶縁ブーツは別途。"
+        }
+      ],
+      "xtLead": [
+        {
+          "id": "xtLead",
+          "kind": "加工用・要照合",
+          "label": "ServoCity · 3802-0102-0600",
+          "url": "https://www.servocity.com/xt30-extension-fh-mc-to-mh-fc-600mm-length/",
+          "note": "16 AWGの2極XT30延長線600 mm。1脚分の上下2本を1組から取る案。指定のXT30U両型番・被覆・定格・有効長を確認できるまで採用保留。分割と基板直付けが必要。モーター用には使えません。"
+        }
+      ],
+      "feedF": [
+        {
+          "id": "feedF",
+          "kind": "コネクタ候補",
+          "label": "秋月電子 · XT30U-F",
+          "url": "https://akizukidenshi.com/catalog/g/g117950/",
+          "note": "下段の2極。末尾.G.Yと嵌合を照合。"
+        }
+      ],
+      "feed_link/XT30U-F.G.Y": [
+        {
+          "kind": "販売候補",
+          "label": "Comet · XT30U-F.G.Y",
+          "url": "https://store.comet.rs/en/Catalogue/Product/5521133/",
+          "note": "下段用のF側を4個。国内配送と販売単位を確認。"
+        }
+      ],
+      "feed_link/XT30U": [
+        {
+          "kind": "メーカー資料",
+          "label": "AMASS · XT30U",
+          "url": "https://www.china-amass.com/public/upload/20240608/810c62b3f7ace2287989748538eb2a6b.pdf",
+          "note": "2極のFとMの組合せ、外形、線径を照合。"
+        }
+      ],
+      "feedM": [
+        {
+          "id": "feedM",
+          "kind": "コネクタ候補",
+          "label": "秋月電子 · XT30U-M",
+          "url": "https://akizukidenshi.com/catalog/g/g117951/",
+          "note": "中段の2極。末尾.G.Yと嵌合を照合。"
+        }
+      ],
+      "feed_link/XT30U-M.G.Y": [
+        {
+          "kind": "販売候補",
+          "label": "Comet · XT30U-M.G.Y",
+          "url": "https://store.comet.rs/en/Catalogue/Product/5521134/",
+          "note": "中段用のM側を4個。スリーブ、保持帯と絶縁パッドは別途。"
+        }
+      ],
+      "motor": [
+        {
+          "kind": "販売候補",
+          "label": "スイッチサイエンス · RS02",
+          "url": "https://www.switch-science.com/products/11442",
+          "note": "標準のRS02本体。XT30(2+2)ケーブル1本が付属。追加手配の前に長さ・両端の形状・線径・極性を確認。防水版とは区別。"
+        }
+      ],
+      "XT": [
+        {
+          "kind": "販売候補",
+          "label": "LCSC · XT30(2+2)-F.G.B",
+          "url": "https://www.lcsc.com/product-detail/C19268028.html",
+          "note": "AMASS製の黒・F側。機体の2極品とは別。信号端子の付属範囲、嵌合と通過電流を照合。"
+        },
+        {
+          "kind": "販売候補",
+          "label": "KK HOBBY · XT30(2+2)-F",
+          "url": "https://www.kkhobby.com/SHOP/AC375.html",
+          "note": "国内の単体候補。末尾仕様.G.Bと信号端子の付属範囲を照合。"
+        }
+      ],
+      "pair24": [
+        {
+          "id": "pair24",
+          "kind": "撚り線の参考",
+          "label": "九州電気 · VTF 24 AWG 2芯",
+          "url": "https://store.shopping.yahoo.co.jp/kyushudenki-y/vtf24sqrw-1m.html",
+          "note": "赤白の撚り対線。1 m単位。CAN用の特性インピーダンスと可動部の耐屈曲性は未確認。取り回しの仮合わせ用。"
+        }
+      ],
+      "Hub": [
+        {
+          "kind": "販売候補",
+          "label": "RCDrone · USB-CAN HUB",
+          "url": "https://rcdrone.top/ja/products/robstride-usb-can-hub-module",
+          "note": "USB-can V03本体。販売資料では2.54 mm・3極の5ポート、120 Ω終端切替付き。相手端子の型番・ピン順、OSから見えるポート数、終端設定は実機で照合。"
+        }
+      ],
+      "power14": [
+        {
+          "id": "power14",
+          "kind": "線材候補",
+          "label": "KK HOBBY · 14 AWG",
+          "url": "https://www.kkhobby.com/SHOP/PT068.html",
+          "note": "赤黒各1 mのシリコン線。RD4組分は各色1 mを超えます。端子・温度・電流を照合。黒もSW線でGNDではありません。"
+        }
+      ],
+      "lug14": [
+        {
+          "id": "lug14",
+          "kind": "端子候補",
+          "label": "モノタロウ · JST R2-4",
+          "url": "https://www.monotaro.com/p/4932/5405/",
+          "note": "14 AWG用の裸丸形端子候補。M4の穴・外形・線の素線構成・工具・熱定格を照合。絶縁ブーツは別途。"
+        }
+      ]
+    },
+    "totals": [
+      {
+        "source": "power12",
+        "awg": "12",
+        "pair": false,
+        "mm": 340,
+        "qty": 2
+      },
+      {
+        "source": "power14",
+        "awg": "14",
+        "pair": false,
+        "mm": 2040,
+        "qty": 8
+      },
+      {
+        "source": "power16",
+        "awg": "16",
+        "pair": false,
+        "mm": 7220,
+        "qty": 42
+      },
+      {
+        "source": "vh22",
+        "awg": "22",
+        "pair": false,
+        "mm": 570,
+        "qty": 2
+      },
+      {
+        "source": "signal24",
+        "awg": "24",
+        "pair": false,
+        "mm": 5300,
+        "qty": 23
+      },
+      {
+        "source": "heat24",
+        "awg": "24",
+        "pair": false,
+        "mm": 2190,
+        "qty": 12
+      },
+      {
+        "source": "pair24",
+        "awg": "24",
+        "pair": true,
+        "mm": 2080,
+        "qty": 12
+      }
+    ]
+  }
 }
