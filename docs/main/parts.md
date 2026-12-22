@@ -172,21 +172,6 @@ PWR1の各入力は公称5 V、R44・R45が各10 kΩで、押下中の定常電�
 
 **W13（Pi給電）は手配・加工を保留しています。** 22 AWGでも、[JST SVH-21T-P1.1](https://www.jst-mfg.com/product/pdf/jpn/VH.pdf#page=2)の適用被覆外径は1.7～3.0 mm、[Molex 90119-0109](https://www.molex.com/en-us/products/part-detail/901190109)は1.02～1.47 mmで、同じ線で両端の条件を満たせません。135 mm × 4本は取り回しの参考値です。PDB1のVHR-4Nと端子4個、Pi側の端子4個は構成を再選定するまで発注を見合わせます。W17・W19と共用するPi側ハウジングは1個です。
 
-### 既製品から検討できる配線
-
-| 配線 | 1台分の候補 | 採用前に確認すること |
-|---|---|---|
-| W14 USB | [FSC FS-UAC020-BK 200 mm](https://www.sofmap.com/product_detail.aspx?sku=100807940) × 1本 | 参考長180 mm。USB-A → Cのデータ通信用。プラグ寸法、余りの収まりと逆給電を確認。 |
-| W12 制御電源 | [東方電材 SVH-21T-300WR 300 mm](https://jp.rs-online.com/web/p/crimped-wire/0170875) 5本入りから赤2本 | 参考長285 mm × 2本。22 AWGと両端のSVH-21T-P1.1を要照合。VHR-2Nを両端に各1個用意し、各線の両端に極性を表示。 |
-| XT1～4の2極給電 | [ServoCity 3802-0102-0600 600 mm](https://www.servocity.com/xt30-extension-fh-mc-to-mh-fc-600mm-length/) × 4本を加工する案 | 16 AWG。各脚で1本を上下に分けて基板へ直付け。XT30U-F.G.YとXT30U-M.G.Yの両型番、電流と有効長を要照合。 |
-| W1～3 モーター | [RS02本体の付属線](https://www.switch-science.com/products/11442)を先に確認 | 本体1台にXT30(2+2)ケーブル1本。長さ・両端・線径・極性・CAN終端は未確定。W1は電源とCANで始点が異なります。 |
-
-既製品の公称長と、予長を含む線材の長さは基準が異なります。仮組みで採用できた分だけ線材と端子の購入数から差し引きます。
-
-24 AWGは用途を分けます。操作・監視用5.300 m、放熱板周辺（J9の4～7番、NTC、TS）に[耐熱線候補](https://litetec.base.shop/items/14692943)2.190 m、CAN用に2芯の撚り対線2.080 mです。配線CSVの「材料集計用mm」はCANのHに1対分、Lに0を入れています。[Hub V03の販売資料](https://rcdrone.top/ja/products/robstride-usb-can-hub-module)では2.54 mm・3極です。相手コネクタの型番、極性、3極目の扱いと終端設定は現物で確認します。
-
-### 3D区間から線の長さを読む
-
 長さは導体1本あたりのmmです。`stock_mm` はHAA −10～＋10°を1°ごとに調べた最長中心経路に端末・整備用の予長を加え、5 mm単位で切り上げた値です。経路は `out/main/bom/routes.csv`、端子と信号は `terminations.csv` を優先します。USBは完成ケーブルを1行で計上します。実物の線径・被覆、曲げと引留め、挿抜、脚の可動域、温度を確認してから切断します。
 
 | 脚 | PWR1 → 中継 | 中継 → PDB1 | W1共通 | W1P / W1C | W2 / W3 | Jx03 → 抵抗 |
@@ -205,6 +190,19 @@ W10の機体側は170です。**電池側の `W10_pack` はメーカーで端末
 W11は510、W12は285、W13は135、W14は180。W16は460＋上蓋140、W17は80、W18は7芯390＋NTC 50・RESET 105・START 140、W19は230です。W15とCAN3は使いません。
 
 放熱板裏は24 AWGを1本ずつ使う区間で、TS_A～Fの順に115、65、100、100、65、85です。[電装図8枚目](wiring.pdf#page=8)で結線を照合します。
+
+### 既製品から検討できる配線
+
+| 配線 | 1台分の候補 | 採用前に確認すること |
+|---|---|---|
+| W14 USB | [FSC FS-UAC020-BK 200 mm](https://www.sofmap.com/product_detail.aspx?sku=100807940) × 1本 | 参考長180 mm。USB-A → Cのデータ通信用。プラグ寸法、余りの収まりと逆給電を確認。 |
+| W12 制御電源 | [東方電材 SVH-21T-300WR 300 mm](https://jp.rs-online.com/web/p/crimped-wire/0170875) 5本入りから赤2本 | 参考長285 mm × 2本。22 AWGと両端のSVH-21T-P1.1を要照合。VHR-2Nを両端に各1個用意し、各線の両端に極性を表示。 |
+| XT1～4の2極給電 | [ServoCity 3802-0102-0600 600 mm](https://www.servocity.com/xt30-extension-fh-mc-to-mh-fc-600mm-length/) × 4本を加工する案 | 16 AWG。各脚で1本を上下に分けて基板へ直付け。XT30U-F.G.YとXT30U-M.G.Yの両型番、電流と有効長を要照合。 |
+| W1～3 モーター | [RS02本体の付属線](https://www.switch-science.com/products/11442)を先に確認 | 本体1台にXT30(2+2)ケーブル1本。長さ・両端・線径・極性・CAN終端は未確定。W1は電源とCANで始点が異なります。 |
+
+既製品の公称長と、予長を含む線材の長さは基準が異なります。仮組みで採用できた分だけ線材と端子の購入数から差し引きます。
+
+24 AWGは用途を分けます。操作・監視用5.300 m、放熱板周辺（J9の4～7番、NTC、TS）に[耐熱線候補](https://litetec.base.shop/items/14692943)2.190 m、CAN用に2芯の撚り対線2.080 mです。配線CSVの「材料集計用mm」はCANのHに1対分、Lに0を入れています。[Hub V03の販売資料](https://rcdrone.top/ja/products/robstride-usb-can-hub-module)では2.54 mm・3極です。相手コネクタの型番、極性、3極目の扱いと終端設定は現物で確認します。
 
 [motorstep]: https://github.com/RobStride/Product_Information/blob/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/Product%20Literature/CAN2.0/RS02/RS02-20261030.stp
 [spec]: https://github.com/RobStride/Product_Information/blob/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/灵足时代RS系列产品规格介绍%282026.12.08%29.pdf
