@@ -1,0 +1,5 @@
+﻿rail,slot,nut,from_front_mm,x_mm,y_mm,z_mm,fastener
+left_lower_rail,下面,HNTJ5-5,118.0,0.0,67.5,-46.0,clamp_67.5_-46
+left_upper_rail,上面,HNTJ5-5,118.0,0.0,67.5,53.0,clamp_67.5_53
+right_lower_rail,下面,HNTJ5-5,118.0,0.0,-67.5,-46.0,clamp_-67.5_-46
+right_upper_rail,上面,HNTJ5-5,118.0,0.0,-67.5,53.0,clamp_-67.5_53

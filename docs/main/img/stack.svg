@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="600" viewBox="0 0 1160 600" role="img" aria-labelledby="title desc">
+  <title id="title">左前脚の膝とロッド取付部</title>
+  <desc id="desc">内側の頬から外へシム0.5、内輪7、カラー4、内輪7、シム0.5と1.0。ロッド端の球幅9を長さ10の段で受け、1.6の座金越しにM5ねじを金属部へ締結する。</desc>
+  <defs>
+    <pattern id="threads" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="7" height="7" fill="#e0ebef"/><path d="M0 0V7" stroke="#7d96a3" stroke-width="3"/>
+    </pattern>
+    <style>
+      text {font-family:"Noto Sans CJK JP","Yu Gothic",sans-serif;font-size:18px;fill:#17374a;text-anchor:middle}
+      .left {text-anchor:start}.end {text-anchor:end}.title {font-size:23px;font-weight:bold;text-anchor:start}
+      .small {font-size:16px}.dim {fill:#006859;font-weight:bold}.white {fill:white}
+      .part {stroke:#395c72;stroke-width:1.5;stroke-linejoin:round}
+      .mark {stroke:#336579;stroke-width:1.5;fill:none}
+      .main {fill:#46697c}.shim {fill:#ffb961}.ring {fill:#aad6ce}.plate {fill:#bdcdd7}
+      .axis {stroke:#395c72;stroke-width:1.5;stroke-dasharray:14 5 3 5}
+    </style>
+  </defs>
+  <rect width="1160" height="600" rx="18" fill="#f3f7f9"/>
+  <text class="title" x="38" y="42">膝軸　M8×50 半ねじ</text>
+  <text class="end small" x="1120" y="40">内側 → 外側　｜　単位 mm　｜　軸方向の積層模式図</text>
+  <path class="mark" d="M255 113V82H615V113 M255 76V88 M615 76V88"/>
+  <text class="dim" x="435" y="72">フォーク内幅 20.0</text>
+  <text x="196" y="108">内側頬</text><text x="435" y="111">カラー</text>
+  <text x="696" y="108">外側頬</text><text x="881" y="108">ナット</text>
+  <g class="part">
+    <rect class="main" x="138" y="120" width="117" height="95"/>
+    <rect class="shim" x="255" y="129" width="9" height="77"/>
+    <rect class="ring" x="264" y="129" width="126" height="77"/>
+    <rect class="plate" x="390" y="129" width="72" height="77"/>
+    <rect class="ring" x="462" y="129" width="126" height="77"/>
+    <rect class="shim" x="588" y="129" width="9" height="77"/><rect class="shim" x="597" y="129" width="18" height="77"/>
+    <rect class="main" x="615" y="120" width="162" height="95"/>
+    <rect class="shim" x="777" y="119" width="29" height="97"/>
+    <path class="plate" d="M806 121H940L950 130V205L940 214H806Z"/>
+    <path class="plate" d="M138 121V214H54L43 203V132L54 121Z"/>
+    <rect x="138" y="152" width="900" height="31" fill="#e0ebef"/>
+    <rect x="642" y="152" width="396" height="31" fill="url(#threads)"/>
+  </g>
+  <path class="axis" d="M22 167.5H1078"/>
+  <text class="white small" x="196" y="144">6.5</text><text class="white small" x="696" y="144">9</text>
+  <text class="small" x="327" y="145">608 内輪</text><text class="small" x="525" y="145">608 内輪</text>
+  <text x="327" y="237">7</text><text x="426" y="237">4</text><text x="525" y="237">7</text>
+  <path class="mark" d="M259 207V232H226 M602 207V232H623 M792 217V232H831"/>
+  <text class="end" x="217" y="239">シム 0.5</text><text class="left" x="632" y="239">0.5 ＋ 1.0</text>
+  <text class="left" x="841" y="239">Ø16 座金 1.6</text>
+  <text class="left dim" x="43" y="280">シムとカラーは外径 12。内輪だけを支え、両方の内輪がねじ山から外れる平滑長を確認。</text>
+  <path d="M38 303H1122" stroke="#b8d0d8"/>
+  <text class="title" x="38" y="342">ロッド端　SBSM-M5-6-10</text>
+  <text class="end small" x="1120" y="340">M02の断面　｜　反対端はM03のつばを外側に配置</text>
+  <text x="92" y="383">頭 4.5</text><text x="295" y="383">PHS6 球幅 9</text>
+  <text x="454" y="383">1.6</text><text x="613" y="383">M02 腕厚 9</text>
+  <g class="part">
+    <rect class="plate" x="25" y="397" width="135" height="92" rx="5"/>
+    <path class="ring" d="M160 406Q295 374 430 406V480Q295 512 160 480Z"/>
+    <rect class="shim" x="430" y="399" width="48" height="88"/>
+    <rect class="main" x="478" y="392" width="270" height="102"/>
+    <rect fill="#e0ebef" x="160" y="421" width="300" height="44"/>
+    <rect fill="url(#threads)" x="460" y="425" width="285" height="36"/>
+  </g>
+  <path class="axis" d="M12 443H763"/>
+  <path class="mark" d="M160 500V522H745V500 M460 498V528"/>
+  <text class="dim" x="310" y="549">Ø6 平滑部 10</text>
+  <text class="dim" x="603" y="549">M5×0.8 ねじ部 9.5</text>
+  <text class="left" x="802" y="410">M02への入り量 8.9</text>
+  <text class="left" x="802" y="447">反対面まで公称 0.1</text>
+  <text class="left" x="802" y="484">M03はねじ入口が 0.1 奥</text>
+  <text class="left small" x="802" y="535">実物の隅R・面取りを含めて</text>
+  <text class="left small" x="802" y="561">球の拘束と突出を確認する。</text>
+</svg>

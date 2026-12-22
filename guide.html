@@ -1,0 +1,3351 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>tokoguma ｜ 四脚ロボットの構造・分解図・3Dプリント</title>
+<style>
+:root{--ink:#182e37;--soft:#50656d;--paper:#f5f6f4;--teal:#006456;--line:#cbd5d4;--orange:#f57732}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"Noto Sans JP","Yu Gothic",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1140px,92%);margin:auto}
+header,footer,.bar,.summary,.specs,nav,.buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.bar{justify-content:space-between}
+header{padding:22px 0}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:23px;letter-spacing:-.03em}
+.brand svg{width:36px;height:36px}
+.brand small{color:var(--soft);font-size:13px;letter-spacing:0;border-left:1px solid var(--line);padding-left:14px;font-weight:500}
+a{color:var(--teal);text-underline-offset:.22em}
+nav a,footer a{font-size:14px;font-weight:600}
+a.action,button{position:relative;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:white;border-radius:6px;padding:8px 16px;line-height:1.4;font-size:14px;font-weight:600;text-decoration:none}
+button:hover,a.action:hover{border-color:var(--teal);background:#ebf5f1}
+a.action,button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+a.action:hover{background:#004b41;color:white}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(335px,1fr);align-items:center;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+figure{margin:0;position:relative;background:#ededed;align-self:stretch;min-height:396px}
+figure a,figure img{display:block;width:100%;height:100%}
+figure img{position:absolute;inset:0;object-fit:contain}
+figure img[data-view="robot_shell"]{object-fit:cover;object-position:center 36%}
+figure a{cursor:zoom-in}
+figure span{position:absolute;bottom:14px;left:15px;background:#fffefaeb;border-radius:4px;padding:4px 10px;font-size:12px;font-weight:600}
+.details{padding:clamp(22px,3vw,44px)}
+.kicker{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.07em;font-weight:700;color:var(--teal)}
+.kicker:before{content:"";height:3px;width:22px;background:var(--orange)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,2.2vw,30px);line-height:1.35;letter-spacing:-.02em;margin:14px 0}
+.details p{color:var(--soft);min-height:5.2em;font-size:15px}
+.specs{gap:22px;padding:20px 0;margin:0 0 19px;border-bottom:1px solid var(--line)}
+dt,.hint,.item small,footer{color:var(--soft);font-size:13px}
+dd{margin:0;font-size:19px;font-weight:650}
+.buttons{gap:6px}
+#views{display:grid;grid-template-columns:repeat(4,1fr)}
+#views button{padding:9px 2px}
+#views [data-view="pdb1_plan"],#views [data-view="spreader_plan"]{grid-column:span 2}
+.frame-links{margin:14px 0 0;gap:10px 18px}
+.frame-links a{font-size:13px}
+.model-links{display:flex;flex-basis:100%;gap:8px 18px;flex-wrap:wrap}
+#frame-record .readings{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+[hidden]{display:none!important}
+.buttons button{flex:auto;padding:9px 12px}
+#plates{padding:38px 0 24px}
+h2{font-size:24px;letter-spacing:-.02em}
+.hint{margin-top:4px;font-size:14px}
+.summary{margin:18px 0;justify-content:space-between;padding:12px 16px;border:1px solid #bfd7d0;background:#e6f2ee;border-radius:8px;color:#11463f}
+output{display:flex;gap:clamp(8px,2vw,28px);align-items:baseline;font-size:15px}
+output strong{font-size:21px}
+label{display:flex;gap:7px;align-items:center;cursor:pointer;font-size:14px}
+input{width:19px;height:19px;accent-color:var(--teal);cursor:pointer;margin:0}
+.stock{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.stock select{background:white;border:1px solid #9eb2b1;border-radius:5px;font:inherit;font-size:16px;padding:5px 7px;color:var(--ink)}
+#legs{scroll-margin-top:16px}
+#leg-guide{margin:4px 0 12px;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.item{display:grid;grid-template-columns:36% minmax(0,1fr);align-items:center;gap:12px;background:white;border-radius:9px;border:1px solid var(--line);padding:12px}
+.item.off{background:transparent;border-style:dashed}
+.off .bed{opacity:.42}
+.bed{background:#23313b url("docs/main/img/a1-mini.png") no-repeat;background-size:400% 400%;border-radius:5px;aspect-ratio:1;width:100%}
+.item h3{font-size:16px;line-height:1.5}
+.item small{display:block;font-size:12px}
+.item .copies{font-weight:700;color:var(--teal)}
+.item .id{font-size:12px;letter-spacing:.04em;font-weight:700}
+#trial-plate:not([hidden]){display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding:16px;background:white;border-radius:9px;border:1px solid var(--line)}
+#trial-plate img{width:144px;border-radius:5px}
+#trial-plate div{flex:1 1 255px}
+#trial-plate h3{font-size:17px}
+#trial-plate p{font-size:14px}
+.note{font-size:14px;color:var(--soft);margin-top:16px}
+#frame-record{margin:16px 0;background:white;border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+#frame-record summary{font-weight:700;cursor:pointer;color:var(--teal)}
+#frame-record .bar{margin-top:14px}
+#frame-record input,#location{width:100%;height:auto;min-width:0;background:white;border:1px solid #9eb2b1;padding:7px 9px;font:inherit;font-size:16px;border-radius:5px;color:var(--ink)}
+#frame-record input:invalid{border-color:#ab3719}
+#frame-record button:disabled{opacity:.5;cursor:default}
+#location{width:auto}
+.readings{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));margin:14px 0}
+.readings label{display:grid;gap:4px;cursor:auto}
+#calculated{padding:10px 14px;background:#e6f2ee;color:#11463f;font-size:15px;overflow-wrap:anywhere}
+#calculated.warn{background:#fff0e7;color:#923811}
+footer{border-top:1px solid var(--line);padding:20px 0 36px}
+@media(max-width:1080px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))} .details{padding:24px} .item{gap:10px}}
+@media(max-width:850px){.hero{grid-template-columns:1fr}figure{aspect-ratio:1.45;min-height:0;width:100%}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.details p{min-height:0}.buttons button{padding:10px}.specs{margin-bottom:14px;padding:12px 0}#plates{padding-top:24px}}
+@media(max-width:580px){header{padding:14px 0;gap:10px}header nav{width:100%;justify-content:space-between}.brand{font-size:21px}.details{padding:18px}.buttons button{padding:8px 10px;font-size:13px}.details p{font-size:14px}h1{margin:8px 0}h2{font-size:21px}
+.specs{justify-content:flex-start}dd{font-size:17px}figure{aspect-ratio:1.353}.summary{margin:14px 0;padding:12px}output{width:100%;justify-content:space-between;font-size:14px}output strong{font-size:18px}
+#grid{gap:9px}.item{display:block;padding:10px}.bed{margin-bottom:6px}.item h3{font-size:15px}figure span{bottom:7px;left:7px}footer{padding-bottom:24px}}
+@media print{body{background:white}main{width:100%}header nav,footer nav,.buttons{display:none}.hero{grid-template-columns:1.3fr 1fr}figure{min-height:0;aspect-ratio:auto}.details{padding:12px}.item{break-inside:avoid}#grid{grid-template-columns:repeat(3,1fr)}.bed{print-color-adjust:exact}}
+#figure{padding-top:26px}
+#figure .panel{margin-top:14px;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#figure .headbar,#figure .zoom,#figure .modes,#figure .range{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#figure .headbar,#figure .range{padding:14px 18px;justify-content:space-between}
+#figure .stage{height:clamp(320px,48vw,580px);position:relative;background:#edf0f1}
+#figure .stage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cad{cursor:grab;touch-action:none}
+#cad.drag{cursor:grabbing}
+#figure .range{background:#edf0f1;flex-wrap:nowrap;gap:12px;font-size:14px}
+#scale{flex:1;min-width:36px}
+#percent{font-size:14px;display:inline-block;width:42px;text-align:right;font-weight:700}
+#figure .legend{padding:12px 18px 14px;font-size:15px}
+#cadhint{font-size:13px;color:var(--soft)}
+.item{min-width:0;overflow-wrap:anywhere}
+@media(max-width:650px){#figure .headbar,#figure .range{padding:10px}#figure button{font-size:13px;padding:7px 9px}
+#figure .modes{width:100%;display:grid;grid-template-columns:1fr 1fr}
+#figure .zoom{margin-left:auto}.brand small{font-size:11px}.brand{gap:7px}#figure .stage{height:320px}}
+@media print{#figure .headbar,#figure .range{display:none}#figure{break-inside:avoid}}
+</style>
+<style>
+.document{background:white;padding:clamp(15px,3vw,35px);border-top:2px solid var(--teal);
+  margin:10px 0 32px;overflow-wrap:anywhere}
+.document pre{max-width:100%;overflow:auto}
+.document h1{font-size:23px}.document h2{margin-top:32px;font-size:21px}
+.document p,.document nav,.document li{margin:13px 0}
+.document img{max-width:100%;height:auto;display:block;margin:10px auto;max-height:650px;object-fit:contain}
+.document .scroll{overflow:auto}
+.document table{border-collapse:collapse;width:100%;font-size:14px}
+.document td,.document th{border:1px solid #cedad9;padding:8px 11px;min-width:84px;vertical-align:top}
+.document th{background:#e6f2ee;color:#11463f}
+.document ol,.document ul{padding-left:22px}
+.document nav{font-size:13px}
+
+#manual{padding:20px 0 36px;scroll-margin:12px}
+#manual nav,#manual .models{gap:6px 16px;padding:12px 0}
+#manual nav>a{margin:0;font-size:14px}
+#manual nav>a[aria-current]{color:var(--ink);text-decoration-thickness:3px;text-decoration-color:var(--orange)}
+#manual h1{margin-top:0}#manual h3{margin-top:24px}
+#manual .models{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);font-size:14px}
+#manual .document{border-radius:6px;scroll-margin:6px}
+.document .scroll{max-width:100%}
+.document pre{padding:12px;background:#eff4f2;font-size:14px}
+.document code{white-space:pre-wrap}
+.document a[id]{scroll-margin-top:12px}
+@media(max-width:580px){.document{font-size:15px}.document h1{font-size:21px}}
+@media print{#manual>nav,#manual>.models{display:none}}
+</style></head>
+<body>
+<main id="shell">
+<header id="frame-trial">
+<div class="brand"><svg aria-hidden="true" fill="none" viewbox="0 0 36 36">
+<rect fill="#182e37" height="34" rx="9" width="36" y="1"></rect>
+<path d="M7 25L11 18 8 11H28L25 18 29 25" stroke="white" stroke-linejoin="round" stroke-width="3.1"></path>
+<path d="M13 11H23" stroke="#f57732" stroke-width="4"></path>
+</svg>tokoguma <small>RS02　/　10S　/　PWR1 ＋ PDB1</small></div>
+<nav aria-label="造形資料"><a href="index.html">製作ナビ</a><a href="#models">CAD・基板</a><a href="#manual">製作ガイド</a><a href="#figure">3D分解図</a><a href="#plates">プレート一覧</a><a href="#guide-parts">調達</a><a href="#guide-assembly">組立</a><a href="docs/main/wiring.pdf" rel="noopener" target="_blank">電装図</a><a href="#guide-printing">造形手順</a><a href="docs/main/leg-assembly.pdf" rel="noopener" target="_blank">脚の組立図 PDF</a><a class="action" download="tokoguma-a1-mini.3mf" href="docs/main/tokoguma-a1-mini.3mf" id="full-download">全13面の3MF ↓</a></nav>
+</header>
+<span id="pwr1"></span><span id="pdb1"></span><span id="spreader"></span>
+<span id="exploded"></span>
+<section aria-label="機体の構造" class="hero" id="chassis">
+<figure><a aria-label="図を原寸で開く" href="docs/main/img/robot_shell.png"><img alt="前後共通のボディを組んだ四脚ロボット" data-view="robot_shell" src="docs/main/img/robot_shell.png"/><span>01 / 14　拡大 ↗</span></a></figure>
+<div class="details">
+<div class="kicker">四脚ロボットの構造</div>
+<div aria-live="polite">
+<h1>前後共通のボディで組む</h1>
+<p id="description">股関節の取付面と側面、床を一体で造形します。同じ形を2個作り、片方を水平に180°回して、4本のミスミフレームの両端から差し込みます。</p>
+<dl class="specs"><div><dt>胴体の造形品</dt><dd>3種類・4個</dd></div><div><dt>モーター</dt><dd>RS02 × 12</dd></div></dl>
+</div>
+<div aria-label="表示する図" class="buttons" id="views"></div>
+<nav aria-label="主骨格の組立資料" class="frame-links">
+<a href="docs/main/fit.pdf#page=10" rel="noopener" target="_blank">原寸図 PDF</a>
+<a download="frame_slots.csv" href="docs/main/frame_slots.csv">溝の配置 CSV ↓</a>
+<a href="#frame-record">寸法を記録</a>
+</nav>
+</div>
+</section>
+<section aria-label="胴体の3D分解図" id="figure">
+<div class="bar"><div><h2>胴体の3D分解図</h2><p class="hint">つまみを左に動かすと組み上がります。図の色は部品の区別用です。</p></div>
+<nav><a href="#guide-body">胴体の組立手順</a><a href="#frame-trial">継ぎ目を試す</a></nav></div>
+<div class="panel">
+<div class="headbar"><div class="modes"><button aria-pressed="true" data-mode="frame">骨格と締結</button><button aria-pressed="false" data-mode="only">造形4点</button><button aria-pressed="false" data-mode="all">電装を搭載</button><button aria-pressed="false" data-mode="center">中央を拡大</button></div>
+<div class="zoom"><button aria-label="縮小" id="zoomOut">−</button><button aria-label="拡大" id="zoomIn">＋</button><button id="resetview">視点を戻す</button></div></div>
+<div class="stage"><canvas aria-label="胴体の3Dモデル。ドラッグまたは矢印キーで回転" id="cad" tabindex="0"></canvas><img alt="角材に前後の胴体を通す分解図" id="poster" src="docs/main/img/chassis_exploded_frame.png"/></div>
+<div class="range"><label for="scale">組立</label><input aria-label="分解量" id="scale" max="100" min="0" step="1" type="range" value="90"/><span>分解</span><output for="scale" id="percent">90%</output></div>
+<div class="legend"><p aria-live="polite" id="summary">橙はミスミの20角材です。中央のねじ4本で、前後の段を重ねて留めます。</p><span id="cadhint">ドラッグか矢印キーで回転できます。分解量は説明用です。着脱順は組立手順を参照してください。</span></div>
+</div>
+</section>
+<section id="plates">
+<div class="bar" id="legs">
+<div><h2>A1 mini の造形プレート</h2><p class="hint" id="plate-hint">1面につき1個です。下腿は左49.3°・右40.7°で配置済みです。</p></div>
+<div aria-label="見積もり範囲" class="buttons" id="scope">
+<button data-scope="leg">脚の試験片</button><button data-scope="fl">脚の試験片＋左前脚</button><button data-scope="legs">4脚分</button>
+<button data-scope="trial">胴体の試験片</button><button data-scope="frame">胴体 4個</button>
+<button aria-pressed="true" data-scope="all">1台分</button><button data-scope="samples">試験片込み</button>
+</div>
+</div>
+<div class="summary">
+<output aria-live="polite"></output>
+<div class="stock">
+<label><input id="reuse" type="checkbox"/>M03用の下腿を流用する</label>
+<div class="stock" hidden="" id="stock-legs">
+<label>左下腿の流用<select id="reuse-L"><option value="0">0本</option><option value="1">1本</option><option value="2">2本</option></select></label>
+<label>右下腿の流用<select id="reuse-R"><option value="0">0本</option><option value="1">1本</option><option value="2">2本</option></select></label>
+</div>
+</div>
+</div>
+<p hidden="" id="leg-guide"><strong>03～08の本体部品だけを集計。</strong> 試験片は01・02です。左前は03・04・05・06を各1個。後脚は内ヨークと下腿の左右記号が逆になります。<a href="docs/main/leg-assembly.pdf#page=1" rel="noopener" target="_blank">4脚の組み合わせ ↗</a></p>
+<p class="hint" id="leg-hint" style="margin-bottom:12px">流用できる下腿はレバー穴 Ø10.2 mm、樹脂の全長219 mmが目印です。<a href="docs/main/fit.pdf#page=7" rel="noopener" target="_blank">原寸図で照合する ↗</a></p>
+<article hidden="" id="trial-plate">
+<img alt="同じプレートにJ05とJ06を配置" src="docs/main/img/frame_trial_plate.png"/>
+<div>
+<h3>胴体の試験片を1枚で造形</h3>
+<p>J05 ＋ J06　各5周・支持材なし</p>
+<p class="hint">全13面の12・13と同じ形です。20角材2本にHNTJ5-5を各1個入れ、片方の試験片を水平に180°回してM5×12と座金で仮止めします。</p>
+</div>
+<a class="action" download="tokoguma-J05-J06.3mf" href="docs/main/tokoguma-J05-J06.3mf" id="trial-download">J05＋J06の3MFを保存 ↓</a>
+</article>
+<div id="grid"></div>
+<p class="hint" hidden="" id="trial-hint">ガイドが溝に通り、上下の重ね部とねじ穴が合うことを確認してから、09を2個、10と11を各1個造形します。<a href="docs/main/fit.pdf#page=11" rel="noopener" target="_blank">仮組みの図と記録欄 ↗</a></p>
+<details hidden="" id="frame-record">
+<summary>20角材の長さとボディ端面の締結寸法を記録する　M08・M09</summary>
+<p class="hint"><a href="docs/main/fit.pdf#page=11" rel="noopener" target="_blank">原寸図11枚目</a>と共通の記録です。単位は mm です。座の残厚はボディ端面の内側から座ぐり底までを測ります。掛かりは M5×16 と厚さ0.8の座金を仮定し、16 − 0.8 − 残厚で求めます。</p>
+<div class="bar">
+<label>測定箇所<select id="location"><option>左上</option><option>右上</option><option>左下</option><option>右下</option></select></label>
+<button disabled="" id="save-record" type="button">測定CSVを保存 ↓</button>
+</div>
+<div id="readings"></div>
+<p class="hint">前後のボディの端面に同じ高さで4つの基準点を決め、対角2本の長さを測ります。</p>
+<div class="readings" id="diagonals">
+<label>対角A　左前と右後<input inputmode="decimal" min="0.001" step="0.001" type="number"/></label>
+<label>対角B　右前と左後<input inputmode="decimal" min="0.001" step="0.001" type="number"/></label>
+</div>
+<p id="calculated" role="status"></p>
+<p class="hint">各箇所の入力は画面内だけに保持します。閉じる前にCSVを保存してください。寸法差は比較用です。底付き、座の浮き、割れは別途現物で確認します。</p>
+</details>
+<noscript>プレート番号と数量は<a download="a1-mini.csv" href="docs/main/a1-mini.csv">見積表</a>でも確認できます。</noscript>
+<p class="note">「1台分」は造形品20個です。「試験片込み」は01・02・12・13を各1回追加します。Bambu Studioでプロジェクトとして開きます。標準0.4 mmノズル、積層0.20 mm、外側ブリム3 mm。支持材はベッドからのみ生成します。</p>
+</section>
+<footer><strong>PETGは無通電での仮組み用です。機体を支持し、電池はダミーを使います。</strong>
+<p class="note">機体の推定質量は約12.47 kgです。回生時の電圧は部品の実効容量や応答遅れで変わります。電源・停止回路と部材強度は実機での確認が必要です。<a href="#pulse">回生計算と通電前の確認 ↗</a></p>
+<nav aria-label="関連資料"><a href="#guide-safety">安全と確認範囲</a><a download="a1-mini.csv" href="docs/main/a1-mini.csv">見積CSV ↓</a><a href="#guide-body">胴体の組み方</a><a href="#guide-assembly">組立手順</a><a href="docs/main/wiring.pdf" rel="noopener" target="_blank">電装図</a><a href="docs/main/inspection.pdf#page=2" rel="noopener" target="_blank">検査票</a></nav>
+</footer>
+<section id="manual"><h2>製作ガイド</h2><nav aria-label="ガイドの目次"><a href="#guide-about">概要</a><a href="#guide-safety">安全</a><a href="#guide-parts">調達</a><a href="#guide-printing">造形</a><a href="#guide-body">胴体</a><a href="#guide-assembly">全体の組立</a><a href="#guide-power">電源と回生</a><a href="#guide-simulation">回路シミュレーション</a><a href="#guide-battery">電池</a><a href="#guide-pwr1">PWR1</a><a href="#guide-pdb1">PDB1</a><a href="#guide-development">設計と再生成</a></nav><div class="models" id="models"><a download="tokoguma_assembly.step" href="out/main/step/tokoguma_assembly.step">機体 STEP</a><a download="robot.glb" href="out/main/glb/robot.glb">機体 GLB</a><a download="body.step" href="out/main/step/body.step">胴体 STEP</a><a download="body.glb" href="out/main/glb/body.glb">胴体 GLB</a><a download="chassis_exploded.glb" href="out/main/glb/chassis_exploded.glb">胴体分解 GLB</a><a download="skeleton.step" href="out/main/step/skeleton.step">主骨格 STEP</a><a download="skeleton.glb" href="out/main/glb/skeleton.glb">主骨格 GLB</a><a download="leg_module_left.step" href="out/main/step/leg_module_left.step">左前脚 STEP</a><a download="cassette.step" href="out/main/step/cassette.step">トレーと電池 STEP</a><a download="pwr1_module.step" href="out/main/step/pwr1_module.step">PWR1 STEP</a><a download="pdb1_module.step" href="out/main/step/pdb1_module.step">PDB1 STEP</a><a href="out/main/PWR1/PWR1-assembly.html#navi=1" rel="noopener" target="_blank">PWR1 実装照合図</a><a href="out/main/PWR1/layers.pdf" rel="noopener" target="_blank">PWR1 各層図</a><a href="out/main/PDB1/PDB1-assembly.html#navi=1" rel="noopener" target="_blank">PDB1 実装照合図</a><a download="catalog.json" href="catalog.json">部品・組立カタログ JSON</a><a download="placements.json" href="out/main/bom/placements.json">3D配置表 JSON</a></div><p>機体の購入表と図面はこのページの版を参照してください。KiCadプロジェクトは<a href="https://github.com/neka-nat/tokoguma/tree/main/electronics">GitHubの基板設計</a>で公開しています。</p><article class="document" id="guide-about"><h1>tokoguma</h1>
+<p>tokoguma は、RobStride RS02 を各脚に3台、合計12台使う四脚ロボットです。家庭用3Dプリンターで造形できる機構部品と、長さ指定で購入できるミスミのアルミフレームを組み合わせます。機体のCAD、専用基板2枚のKiCadデータ、部品表、組立図を公開しています。</p>
+<p><strong><a href="index.html">製作ナビで機体を3D表示</a></strong> ・ <a href="fl.html">左前脚を作る</a> ・ <a href="#models">CADと基板資料を探す</a></p>
+<p><a href="index.html"><img alt="tokoguma の全体図。4本の脚と胴体下の電池トレー" src="docs/main/img/robot_iso3.png"/></a></p>
+<p><strong>PWR1 Rev 0.5 と PDB1 Rev 0.4 に組み合わせる候補は10S1P・4.5 Ahの保護付き電池パックです。</strong> <a href="https://www.dnkpower.com/molicel-p45b-inr21700-p45b/">DNKのP45Bパック</a> のうち、<code>DNK-LTB10S1PC21P45B</code> の <strong>連続20 A・110 × 30 × 143 mm</strong> 仕様を想定しています。同一型番に別仕様があります。<a href="#guide-battery">選定理由と適合条件</a></p>
+<p><strong>製作範囲は無通電の仮組みです。</strong> メーカーによる保護仕様の確認と実機評価が済むまで、機体を支持台で支え、取付確認にはダミーを使ってください。実電池の接続は保留です。停止性能、耐荷重、発熱、歩行は未検証です。歩行制御ソフトは含みません。<a href="#guide-safety">安全上の注意と確認項目</a></p>
+<p>PWR1 Rev 0.5は主リレーK2の導通を<a href="#sim-charge">起動時の電流試験</a>で確認し、<a href="#sim-midpoint">2接点の中点電圧</a>も監視します。計算では試験後に両方の接点が開くとRUNを解除できました。片側だけの開放やPiの判定直前の開放には見逃しが残ります。</p>
+<p><a href="#guide-simulation">回路シミュレーション</a>では、<a href="#sim-local">脚の断線時</a>にモーター端が60 Vに達し、<a href="#sim-ripple">繰り返し回生</a>で電解コンデンサの定格電流を超える例があります。</p>
+<h2>最初に試す</h2>
+<p><a href="index.html">製作ナビ</a>をブラウザーで開きます。インストールは不要です。例えば<a href="index.html#view=cover&amp;part=cover/start">緑のSTART</a>と<a href="index.html#view=cover&amp;part=cover/reset">黒のRESET</a>を選ぶと、共通のスイッチ本体、色別のキャップ、回り止めと配線を確認できます。</p>
+<ul>
+<li><strong>部品を探す</strong>　機体をドラッグして回転し、部品を選ぶと、その位置での使用数、1台分の数量、購入候補や加工データを確認できます。検索欄には型番や <code>PWR1 D2</code> などの部品番号も入力できます。</li>
+<li><strong>組み方を見る</strong>　「組立手順」で図と確認事項を開き、「手順の原文」で製作ガイドに移動します。鎖のアイコンで選択中の部品や工程へのリンクをコピーできます。「資料一覧」には組立・単品CAD、基板資料、計算表を収録しています。</li>
+<li><strong>脚から試す</strong>　「左前脚を作る」では1本分の部材と試験片、6面の3MF、組立手順、測定記録、印刷用の作業票を使えます。記録を別の場所に移す前に「記録を保存（JSON）」で書き出してください。</li>
+</ul>
+<p>オフラインで使う場合は、<a href="#distribution">配布物の生成手順</a>で作成したCAD同梱ZIP（<code>tokoguma.zip</code>）をすべて展開し、<code>tokoguma/index.html</code> を開きます。販売店やメーカーのサイトを見るときはインターネット接続が必要です。</p>
+<p>GitHubのソース一式に含まれる図や試験片は次の手順でも確認できます。</p>
+<ol>
+<li>リポジトリを <strong>Code → Download ZIP</strong> で取得し、展開したフォルダーの <a href="#figure"><code>docs/main/shell.html</code></a> をブラウザーで開きます。胴体を回転・分解し、造形範囲を選んで所要時間を確認できます。HTMLは同じフォルダーの画像とJavaScriptを使います。</li>
+<li><a href="#guide-parts">必要な部品を確認</a>し、<a download="tokoguma-J05-J06.3mf" href="docs/main/tokoguma-J05-J06.3mf">継ぎ目の試験片 J05＋J06</a> を Bambu Studio で開きます。A1 mini の1面で約24 g、約1時間25分の見積もりです。</li>
+<li><a href="#guide-body">上下2本のフレームに試験片を通し</a>、ガイド、段の重なり、穴の位置を確認します。脚から試す場合は <a download="tokoguma-a1-mini.3mf" href="docs/main/tokoguma-a1-mini.3mf">13面の3MF</a> の01・02と<a href="docs/main/leg-assembly.pdf" rel="noopener" target="_blank">左前脚の組立図</a>を使います。</li>
+</ol>
+<h2>製作ガイド</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>手順とデータ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>部材をそろえる</td>
+<td><a href="#guide-parts">調達方法</a> ・ <a download="purchases.csv" href="docs/main/purchases.csv">購入品</a> ・ <a download="parts.csv" href="docs/main/parts.csv">製作部品</a> ・ <a download="machining.csv" href="docs/main/machining.csv">金属加工の寸法</a></td>
+</tr>
+<tr>
+<td>基板の実装を依頼する</td>
+<td><a href="#pcb-sourcing">実装前の部品確認</a> ・ <a href="#jlcpcb">JLCPCBでの指定</a> ・ <a href="#jlcpcb-export">入稿ファイルの作り方</a></td>
+</tr>
+<tr>
+<td>3Dプリントする</td>
+<td><a href="#guide-printing">プレート番号・数量・造形方向</a> ・ <a download="tokoguma-a1-mini.3mf" href="docs/main/tokoguma-a1-mini.3mf">A1 mini用3MF</a> ・ <a download="a1-mini.csv" href="docs/main/a1-mini.csv">スライス見積表</a></td>
+</tr>
+<tr>
+<td>胴体と脚を組む</td>
+<td><a href="#guide-body">胴体の組み方</a> ・ <a href="#guide-assembly">機体全体の組立手順</a> ・ <a href="docs/main/leg-assembly.pdf" rel="noopener" target="_blank">脚の組立図 7枚</a> ・ <a href="docs/main/fit.pdf" rel="noopener" target="_blank">原寸照合図 14枚</a></td>
+</tr>
+<tr>
+<td>電装を確認する</td>
+<td><a href="#guide-power">電源と回生</a> ・ <a href="docs/main/wiring.pdf" rel="noopener" target="_blank">電装図 8枚</a> ・ <a download="terminations.csv" href="docs/main/terminations.csv">端子表</a> ・ <a download="wire_stock.csv" href="docs/main/wire_stock.csv">線材表</a> ・ <a href="#guide-battery">電池の適合条件</a></td>
+</tr>
+<tr>
+<td>通電前に回路を検討する</td>
+<td><a href="#guide-simulation">回路シミュレーション</a> ・ 回生、予備充電、電池の投入と遮断の条件</td>
+</tr>
+<tr>
+<td>現物を測る</td>
+<td><a href="docs/main/inspection.pdf" rel="noopener" target="_blank">検査票</a> ・ <a download="inspection.csv" href="docs/main/inspection.csv">記入用CSV</a></td>
+</tr>
+<tr>
+<td>設計を変更する</td>
+<td><a href="#guide-development">プロジェクト構成と再生成手順</a> ・ 機体パラメーター ・ <a href="#guide-pwr1">PWR1</a> ・ <a href="#guide-pdb1">PDB1</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2>胴体の構造</h2>
+<p><a href="#guide-body"><img alt="共通のボディを前後に配置した胴体の分解図" src="docs/main/img/chassis_exploded_frame.png"/></a></p>
+<p>アルミフレームは <code>HFS5-2020-236-TPW</code> を4本使います。股関節の取付面、側面、床を一体で造形し、同じボディを前後に1個ずつ配置します。制御デッキと電池トレーを合わせて、<strong>胴体の造形部品は3種類、4個</strong>です。放熱板と耐熱ガード類には別途、金属と耐熱絶縁板を使います。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>設計値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>駆動・機構</td>
+<td>12自由度、各脚の大腿と下腿のリンク長は各180 mm</td>
+</tr>
+<tr>
+<td>基準姿勢</td>
+<td>前後の股軸間437 mm、左右の足先中心間211 mm、足先球中心から股軸まで310 mm</td>
+</tr>
+<tr>
+<td>造形品</td>
+<td>脚16個と胴体4個。PETGで約1.94 kg、約87時間20分。試験片を除くスライサーの見積もり</td>
+</tr>
+<tr>
+<td>制御</td>
+<td>Raspberry Pi 5、USB-CAN Hub、BNO085</td>
+</tr>
+<tr>
+<td>電源</td>
+<td>公称36 V、充電上限42.0 V、機体の入力予算は合計12 A。PWR1で電池端子の電圧と駆動許可を監視し、PDB1で脚ごとに回生を吸収。充電は機外のみ</td>
+</tr>
+<tr>
+<td>機体質量</td>
+<td>保護・保持材込みの電池を900 gと仮定した推定約12.47 kg</td>
+</tr>
+</tbody>
+</table></div>
+<h2>CADを生成する</h2>
+<p><a href="https://docs.astral.sh/uv/">uv</a> を導入し、リポジトリのルートで実行します。組立図や3MFを見るだけならこの作業は不要です。</p>
+<pre><code class="language-sh">uv run --locked tokoguma build
+uv run --locked tokoguma audit
+</code></pre>
+<p>全体のSTEPは <code>out/main/step/tokoguma_assembly.step</code>、胴体は <code>out/main/step/body.step</code>、個別の造形用STLは <code>out/main/stl/</code> に出力されます。<a href="#guide-development">設計変更・検査・配布用ZIPの作り方</a></p>
+<p>3D上の部品から製作資料を引くには、<code>out/main/bom/placements.json</code> の配置IDを使います。CAD同梱ZIPの <code>catalog.json</code> には、配置ごとの使用数、購入候補、組立図、検査票との対応も収録しています。</p>
+<h2>ライセンス</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>対象</th>
+<th>ライセンス</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>機構・回路設計、CAD、製作用データ</td>
+<td><a href="LICENSES/CERN-OHL-P-2.0.txt">CERN-OHL-P-2.0</a></td>
+</tr>
+<tr>
+<td>コード、ファームウェア、ツール</td>
+<td><a href="LICENSES/MIT.txt">MIT</a></td>
+</tr>
+<tr>
+<td>文書・説明図</td>
+<td><a href="LICENSES/CC-BY-4.0.txt">CC BY 4.0</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>対象が混在するファイルの扱いと第三者の権利については <a href="LICENSE">LICENSE</a> を参照してください。文書のクレジット例は「<a href="https://github.com/neka-nat/tokoguma">tokoguma</a> / neka-nat and tokoguma contributors / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>」です。変更した場合はその旨も明記してください。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-safety"><h1>安全上の注意と確認項目</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="#guide-assembly">組立手順</a> ・ <a href="docs/main/inspection.pdf" rel="noopener" target="_blank">検査票 PDF</a> ・ <a download="inspection.csv" href="docs/main/inspection.csv">記録用CSV</a> ・ <a href="#guide-power">電源と回生</a></p>
+<p>この設計で案内しているのは、<strong>電源を接続しない状態での造形・寸法確認・仮組み</strong>です。機体の強度、電池の保持、駆動中の保護、停止距離、熱、歩行性能は確認できていません。機体を自立させたり、実電池を載せたりする前に、実際の部品と使用環境に合わせた評価が必要です。</p>
+<h2>仮組みの前に</h2>
+<ul>
+<li>機体と脚を支え、関節が自重で動いたときに手を挟まないようにします。停止操作や電源の解除で姿勢を保持する機構はありません。</li>
+<li>電池の代わりにダミーを使い、トレー用の支持具を用意します。ベルトを緩めるとトレーが落下します。</li>
+<li>モーターを外力で回すと発電する場合があります。外部電源、USB、電池などすべての給電元を確認します。通電履歴がある機材は、蓄えられた電気と熱、可動部に残る力への対策が必要です。<a href="https://www.osha.gov/control-hazardous-energy/">危険なエネルギーの管理の考え方</a></li>
+<li>亀裂、極端な反り、浮き、底付き、配線の挟み込み、絶縁部の損傷が見つかったら作業を止めます。通電して原因を調べる手順はこのガイドに含めていません。</li>
+</ul>
+<h2>電池・モーター接続を保留する理由</h2>
+<ol>
+<li><a href="#guide-battery">電池候補</a>は保護仕様と機体への適合をパックメーカーに確認する必要があります。J1のU13が低電圧・過電圧で許可を取り消しても、電池を物理的に隔離する機能はありません。<a href="#guide-pwr1">入力保護</a>の検討で、短いサージやD8の開放時にU1の定格を超える例があります。D1がサージ後に導通し続けないことも要確認です。BMSの復帰、Q6・Q10の同時導通による突入、FMAINとF1～7の保護協調、主接点の正逆遮断を実負荷に照らして確認する必要があります。</li>
+<li><a href="#pulse">回生の計算</a>では、XT開放時に実効容量0.72 mF・応答遅れ250 µsが重なる例や5 msの短いパルスで55 Vの目標を超えます。<a href="#sim-local">W1～3が外れると</a>、PDB1側の放電回路が効かない軸があります。</li>
+<li>5個の温度スイッチと2か所のNTCの応答、遮断後の惰走、支えを失ったときの転倒、冷却後の再始動防止は実機で未確認です。温度スイッチの接点短絡、抵抗の断線、リレー溶着はそれぞれ別の故障として扱います。</li>
+<li><a href="#sim-charge">起動時の電流試験</a>は、K2に正方向の電流が流れたことを短時間だけ確認します。<a href="#sim-midpoint">中点監視</a>は両極が開いて電圧が下がるとRUNを解除します。片極だけの開放、短い瞬断、中点への給電やK3の単独溶着を見逃す場合があり、Piの認識にも遅れがあります。試験負荷の故障による発熱や、BMS遮断後に回り込み電流でU13の検出が遅れる場合もあります。電圧表示やRDYだけで電源の隔離を判断しないでください。</li>
+</ol>
+<p>故障条件は実電池や搭載機で再現せず、電源・負荷を模擬し、隔離と電流・エネルギー制限ができる設備で専門家が評価します。現行の公開データには通電や歩行を許可する判定は含みません。</p>
+<h2>設計データで確認できる範囲</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>確認方法</th>
+<th>確認できること</th>
+<th>現物で確認すること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3MFのスライス</td>
+<td>プレートへの配置、初層の余白、支持材、材料と時間の見積もり</td>
+<td>収縮、反り、積層強度、支持材の除去</td>
+</tr>
+<tr>
+<td>STEP・STL・DXFと部品表の照合</td>
+<td>部品の種類と数量、形状データ、取付位置</td>
+<td>加工精度、軸受やピンのはめ合い、ねじの保持、締付条件</td>
+</tr>
+<tr>
+<td>選んだ姿勢での干渉検査</td>
+<td>CAD上の部品の重なり、着脱経路、配線中心線の距離</td>
+<td>姿勢間の連続動作、変形、端子や工具の操作、線のたわみ</td>
+</tr>
+<tr>
+<td>回路図と基板の検査</td>
+<td>ネットの整合、設定した設計規則、部品表との対応</td>
+<td>実装品質、電流と温度、絶縁、回生時の電圧、異常時の挙動</td>
+</tr>
+<tr>
+<td>ngspiceと監視コード</td>
+<td>仮定した入力に対する電圧・電流の時間変化、誤判定の再現</td>
+<td>電池と負荷の特性、接点動作、保護の遅れ、温度依存とばらつき</td>
+</tr>
+</tbody>
+</table></div>
+<h2>記録を残す</h2>
+<p><a href="docs/main/inspection.pdf" rel="noopener" target="_blank">検査票</a>と<a download="inspection.csv" href="docs/main/inspection.csv">CSV</a>は同じ6区分、各16項目の空欄様式です。使用する部品の型式、版、造形条件、測定器、姿勢、測定者、日付を記録します。部品番号のM01などと区別し、検査欄は「検査 M01」のように読みます。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ページ</th>
+<th>記号</th>
+<th>記録の対象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/main/inspection.pdf#page=1" rel="noopener" target="_blank">1</a></td>
+<td>B</td>
+<td>パックメーカーの回答、主保護と出力停止</td>
+</tr>
+<tr>
+<td><a href="docs/main/inspection.pdf#page=2" rel="noopener" target="_blank">2</a></td>
+<td>M</td>
+<td>造形、脚、フレーム、締結、デッキと電池トレー</td>
+</tr>
+<tr>
+<td><a href="docs/main/inspection.pdf#page=3" rel="noopener" target="_blank">3</a></td>
+<td>E</td>
+<td>PWR1の主電源、予備充電、停止と再投入防止</td>
+</tr>
+<tr>
+<td><a href="docs/main/inspection.pdf#page=4" rel="noopener" target="_blank">4</a></td>
+<td>A</td>
+<td>PDB1の制御電源</td>
+</tr>
+<tr>
+<td><a href="docs/main/inspection.pdf#page=5" rel="noopener" target="_blank">5</a></td>
+<td>P</td>
+<td>PDB1の脚別放電回路。脚ごとに1枚</td>
+</tr>
+<tr>
+<td><a href="docs/main/inspection.pdf#page=6" rel="noopener" target="_blank">6</a></td>
+<td>R</td>
+<td>回生、停止、温度</td>
+</tr>
+</tbody>
+</table></div>
+<p>電気的な評価は、保護設備と専門知識のある環境で試験計画を立ててください。実電池や機体を使った故障の再現は避けます。検査票への記入や計算結果だけで運転の可否は判断できません。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-parts"><h1>部品のそろえ方</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="#guide-printing">3Dプリント</a> ・ <a href="#guide-assembly">組立手順</a> ・ <a href="#guide-power">電源</a> ・ <a href="#guide-battery">電池の適合条件</a></p>
+<p>最初は試験片と相手部品を用意し、寸法を確かめてから同じものを必要数そろえます。記載の型番は設計に使った候補です。購入時に現行図面、仕様、入手性を確認してください。電池と基板は仕様確認と見積もりの段階です。</p>
+<h2>どの表を使うか</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>入手方法</th>
+<th>1台分の一覧</th>
+<th>見方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>購入</td>
+<td><a download="purchases.csv" href="docs/main/purchases.csv">購入表 71項目</a></td>
+<td><code>id</code> が部品の識別子、<code>qty</code> が個数または組数。複数部品をまとめた行は仕様欄も読む</td>
+</tr>
+<tr>
+<td>造形・切削・板加工</td>
+<td><a download="parts.csv" href="docs/main/parts.csv">製作部品表 18種類</a> ・ <a download="machining.csv" href="docs/main/machining.csv">加工穴表</a></td>
+<td><code>print</code> は9種類20個、<code>cut</code> は金属座などの切削品3種類16個と平板6種類11枚</td>
+</tr>
+<tr>
+<td>基板製作・実装</td>
+<td><a download="PWR1-bom.csv" href="electronics/PWR1/bom.csv">PWR1のBOM</a> ・ <a download="PDB1-bom.csv" href="electronics/PDB1/bom.csv">PDB1のBOM</a></td>
+<td>購入表のPWR1とPDB1の内訳。実装済みで入手する場合は実装部品を重複して購入しない</td>
+</tr>
+<tr>
+<td>配線</td>
+<td><a download="wire_stock.csv" href="docs/main/wire_stock.csv">線材表 52区間</a> ・ <a download="terminations.csv" href="docs/main/terminations.csv">端子表 136行</a></td>
+<td>導体ごとの長さと両端の信号。USBは完成ケーブルで1行</td>
+</tr>
+</tbody>
+</table></div>
+<p>予備、工具、試験用の支持台、治具、試験片は別枠です。購入表の <code>review</code> 欄に、代替部品を選ぶ際の確認点を記載しています。単位は特記のない限りmmです。</p>
+<p><a id="frame-parts"></a></p>
+<h2>胴体から作る場合</h2>
+<p><a href="https://jp.misumi-ec.com/vona2/detail/110302683830/">ミスミの20角材</a>で5シリーズ、長さ236、両端タップ加工TPWを選び、型番と図面を照合します。ナットは同じ5シリーズの<a href="https://jp.misumi-ec.com/vona2/detail/110302246850/">先入れ短めタイプ</a>です。先に2本とナット・中央ねじ2組で<a href="#trial">試験片</a>を確認できます。この分は1台分の数量に含まれます。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>購入表ID</th>
+<th>1台分</th>
+<th>確認する箇所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hfs</code></td>
+<td><code>HFS5-2020-236-TPW</code> ×4</td>
+<td>20角、溝幅6、両端M5深さ15。長さ、直角度、実際に使えるねじ深さ</td>
+</tr>
+<tr>
+<td><code>slot5</code></td>
+<td><code>HNTJ5-5</code> ×4</td>
+<td><a download="frame_slots.csv" href="docs/main/frame_slots.csv">各角材に1個ずつ</a>。両端をふさぐ前に挿入</td>
+</tr>
+<tr>
+<td><code>end_fix</code></td>
+<td>ボタンM5×16と<a href="https://www.ikekin.co.jp/products/2291/">旧JIS平座金</a> 5.5×12×0.8を各8</td>
+<td>端面。頭径9.5、高さ2.75以内、座ぐりØ12.6深さ4</td>
+</tr>
+<tr>
+<td><code>join_fix</code></td>
+<td>ボタンM5×12と平座金5.3×10×1を各4</td>
+<td>中央。厚さ3の段2枚を重ねる</td>
+</tr>
+<tr>
+<td><code>deck_fix</code></td>
+<td>六角穴付M3×25、M3インサートL5.7を各4</td>
+<td>デッキの側面。頭径5.5</td>
+</tr>
+<tr>
+<td><code>hub_mount</code>、<code>pi_mount</code></td>
+<td>M3×6とM3インサートL5.7各4、M2.5×5とM2.5インサートL4各8</td>
+<td>デッキ上のHub、PiとIMU</td>
+</tr>
+<tr>
+<td><code>pwr_post</code>、<code>pwr_floor</code></td>
+<td>絶縁M3両メスL6、上M3×4、下M3×6を各6</td>
+<td>PWR1。一体床に固定し、上下のねじ先を照合</td>
+</tr>
+<tr>
+<td><code>pdb_insert</code>、<code>stack</code></td>
+<td>M3インサートL3.5、絶縁座、片オス支柱L32、上M3×8を各4</td>
+<td>PDB1から放熱板まで。取付座の厚さ3.55、圧入とねじ先の余裕</td>
+</tr>
+<tr>
+<td><code>belt</code>、<code>edge</code></td>
+<td>幅18・厚さ1.5の調整式ベルト2本、18×50×1の保護パッド4枚</td>
+<td>トレー用。バックル保持、ほつれ、擦れをダミーで確認</td>
+</tr>
+</tbody>
+</table></div>
+<p>インサートは公称長で選んだ候補です。外径、指定下穴、ボスの肉厚、圧入時の変形と引抜き強度を確認してから数量を確定します。寸法が異なる場合はモデルの下穴も変更してください。</p>
+<h2>先に左前脚と現物照合に使うもの</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>部位</th>
+<th>左前脚 / 機体全体</th>
+<th>共通化と照合項目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>駆動</td>
+<td>RS02 3 / 12台</td>
+<td>摩擦・ガタ、出力PCD、ピン出代、ねじ有効深さ、端子、FWと定格条件を記録</td>
+</tr>
+<tr>
+<td>リンク</td>
+<td><a href="https://tech.thk.com/en/products/pdf/en_a23_006.pdf">THK PHS6</a> 2 / 8個、<a href="https://www.monotaro.com/p/4219/8003/">大阪魂 平先全ねじ M6×1 L140（42198003）</a> 1 / 4本</td>
+<td>既成長をそのまま使用。右ねじを両端各10 mmねじ込み、治具J02で芯間180 mmとロックを確認。首振り範囲と潤滑、ナット高さを照合</td>
+</tr>
+<tr>
+<td>膝クランクの締結</td>
+<td><a href="https://www.tsurugacorp.co.jp/shop/g/gA000100T0040014000/">東工舎 SSS ボタンM4×14</a> 6 / 24本</td>
+<td>M02座ぐり深さ3.3と一組。外径8、厚さ0.8の座金、首下R、許容軸力、工具を照合</td>
+</tr>
+<tr>
+<td>リンクピン</td>
+<td><a href="https://www.nbk1560.com/products/machine_element/adjustbolt/SBSM/SBSM-M5-6-10/">NBK SBSM-M5-6-10</a> 2 / 8本</td>
+<td>平滑部Ø6×10、ねじ部M5。球幅9と厚さ1.6の座金を組み、肩の当たり、掛かり長、緩みを確認</td>
+</tr>
+<tr>
+<td>膝軸</td>
+<td><a href="https://www.ntn.co.jp/japan/products/catalog/pdf/8701.pdf#page=17">NTN 608ZZ</a> 2 / 8個、内輪用8×12×4カラー1 / 4個</td>
+<td>外側シムを<a href="https://www.iwata-fa.jp/products/shim_spacer/detail?code=RF008012050&amp;ids=020101">0.5</a>＋<a href="https://www.iwata-fa.jp/products/shim_spacer/detail?code=RF008012100&amp;ids=020101">1.0</a>に統一。内側も0.5。厚さは実測で選別</td>
+</tr>
+<tr>
+<td>足</td>
+<td><a href="https://lp.nok.co.jp/rs/875-KFG-767/images/519_Vibrationrubber_J.pdf#page=30">NOK RE4008A5</a> 1 / 4個</td>
+<td>入手先と図面のあるゴム部品を候補に指定。接地球半径10は仮定。床面との摩擦、摩耗、沈込み、引抜きを試験</td>
+</tr>
+</tbody>
+</table></div>
+<p>左前脚の数量は機体全体に含まれます。現物照合に使った部品を再使用する場合は、<a download="purchases.csv" href="docs/main/purchases.csv">本体購入表</a>から使用可能な数量を差し引きます。</p>
+<p><a id="process"></a></p>
+<h2>治具・試験片と機械加工</h2>
+<p><code>out/main/tooling/bom/parts.csv</code> に組立用の5点をまとめました。治具のSTEP・DXF・STLは <code>out/main/tooling/</code>、機体部品は <code>out/main/</code> の下にある <code>step/parts/</code>、<code>dxf/</code>、<code>stl/</code> に分かれます。J02のピンは別途用意します。</p>
+<p>単位はmmです。<code>parts.csv</code> は製作数、<a download="machining.csv" href="docs/main/machining.csv">加工穴表</a> はM01～M03の穴表です。<strong>穴表のX・Z・Yは単品STEPと同じ座標</strong>で、加工する面から反対の面へ <code>from_y_mm</code> → <code>to_y_mm</code> の向きです。タップのCAD穴はねじ外径相当です。下穴径、リーマ代、公差、表面処理、工具逃げは加工先と決めます。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>部品</th>
+<th>図面上の要点</th>
+<th>現物で決めること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J02</td>
+<td>アルミt8、Ø6ピン2本、芯間180</td>
+<td>ピンの実径と直角、芯間の実測値。ロッド長の基準</td>
+</tr>
+<tr>
+<td>J03</td>
+<td>M01ポケット、608座、M3とM6の止まり穴、M03の受け、M8通し穴をまとめた試験片</td>
+<td>同じ造形条件で乾燥・吸湿・温度による変化を記録。横向き穴、圧入時の周囲肉厚は本体でも再確認</td>
+</tr>
+<tr>
+<td>J04</td>
+<td>大腿中央を60切り出し、本体と同じ向きで造形</td>
+<td>空洞の最大幅11、高さ10。両肩を45°で絞り、天井幅3。天井の垂れ、層間の割れ、外壁厚、質量を測定。空洞を閉じる前に積層プレビューも確認</td>
+</tr>
+<tr>
+<td>J05・J06</td>
+<td>造形面12・13。共通ボディ左右の重ね継ぎ</td>
+<td>幅5.1のガイド、段の厚さ、M5×12と溝底の隙間を<a href="docs/main/fit.pdf#page=11" rel="noopener" target="_blank">原寸図の11枚目</a>で確認</td>
+</tr>
+</tbody>
+</table></div>
+<h3>金属部品を加工する</h3>
+<p><a href="#guide-development">CADの生成方法</a>に従い、見積先に単品STEP、数量、材質、<a download="machining.csv" href="docs/main/machining.csv">加工穴表</a>を渡します。M01は8個、M02とM03は各4個です。M04は4枚、板金用のDXFも使えます。寸法公差や仕上げは相手部品を測って指定してください。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>部品</th>
+<th>図面上の要点</th>
+<th>現物で決めること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M01</td>
+<td>A6061-T6候補。Ø29.5×3の凸部を含む厚さ10.2。外径46、二面幅41。PCD40のM3×0.5タップ4個</td>
+<td>大腿用・隔壁用共通。外周と平面で荷重を受ける。相手の二面幅41.10は仕上げ目標。ねじで樹脂を引き寄せて圧入しない</td>
+</tr>
+<tr>
+<td>M02</td>
+<td>A6061-T6候補。クランク半径40、腕厚9。ロッド穴はM5×0.8通しタップ、M4の座ぐりØ9×3.3</td>
+<td>ピン穴と座ぐりが投影上重なる。穴底間は公称2.8。工具先端の形状と加工誤差を含めた最小肉厚、面圧と疲労を確認</td>
+</tr>
+<tr>
+<td>M03</td>
+<td>鋼のレバー受け。二面幅14、つば厚3、Ø10×5.9、M5×0.8通しタップ</td>
+<td>外側から下腿に挿入。腕厚9に対して全長8.9。つばと樹脂の段差、座面の沈み込み、空転を確認</td>
+</tr>
+<tr>
+<td>M04</td>
+<td>アルミt1。外ヨークの平面に当て、KFEの9穴とブリッジの6穴を一枚で受ける。上に配線逃げ、下に放熱片</td>
+<td>平面度、接触面、導電部との絶縁、ねじの掛かりを確認</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>出力面は3軸とも同じ穴配列です。</strong> PCD24にØ4.1の通し穴6個とØ4の平底穴3個。ピンはØ4×10で、RS02の穴深さはモデル上5.5、M01・M02は5.4。モータからの出代が5.0なら残りはモータ側0.5、受け側0.4です。穴底に突き当てて出代を決めると、反対側の掛かりが変わります。ピン保持、3本同時の位置精度、面の密着、凸部外周の薄肉部を検査します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>箇所</th>
+<th>1脚分の締結</th>
+<th>呼び長さから計算した相手への入り量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HAA・HFE出力 → M01</td>
+<td>M4×16各6本、外径8の座金t0.8</td>
+<td>16 − 10.2 − 0.8 ＝ 5.0</td>
+</tr>
+<tr>
+<td>KFE出力 → M02</td>
+<td>SSSボタンM4×14を6本、同じ外径と厚さの座金</td>
+<td>14 − 8.2 − 0.8 ＝ 5.0</td>
+</tr>
+<tr>
+<td>M01の保持</td>
+<td>隔壁側M3×16、大腿側M3×10を各4本。外径6の座金t0.5</td>
+<td>隔壁側4.7、大腿側4.5</td>
+</tr>
+<tr>
+<td>モータ固定面</td>
+<td>ボタンM3×10を各9本</td>
+<td>頭下の積層3.1に対して6.9。KFEはM04込み</td>
+</tr>
+</tbody>
+</table></div>
+<p>入り量は公称値です。<a href="https://github.com/RobStride/Product_Information/blob/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/Product%20Literature/CAN2.0/RS02/RS02-20261030.stp">RS02のSTEP</a>のØ3.3部は深さ約6 mm、<a href="https://github.com/RobStride/Product_Information/blob/0291af58c431e41a5acc32768c5f3e6bb2cea0f1/%E7%81%B5%E8%B6%B3%E6%97%B6%E4%BB%A3RS%E7%B3%BB%E5%88%97%E4%BA%A7%E5%93%81%E8%A7%84%E6%A0%BC%E4%BB%8B%E7%BB%8D%282026.12.08%29.pdf">仕様図 p.10</a>はM4深さ7 MINの記載です。RS02のねじ深さ、面取り、不完全ねじ、底付き、ねじの強度区分と首下R、潤滑、緩み止め、樹脂のクリープを確認し、実物ごとに締付条件を決めます。M02は頭径7.5、頭高2.6±0.15、六角二面幅2.5を仮定します。ねじ頭と大腿のすき間も確認してください。</p>
+<h3>板材を切り出す</h3>
+<ul>
+<li><code>M04</code> は上記の4枚、<code>liner</code> は電池用絶縁緩衝材t2を1枚です。</li>
+<li><code>spreader</code> はアルミt4を1枚、<code>screen_side</code> と <code>screen_end</code> は耐熱絶縁板t1.6を各2枚、<code>guard</code> は耐熱絶縁板t2を1枚使います。<a href="docs/main/fit.pdf#page=4" rel="noopener" target="_blank">放熱板</a>と<a href="docs/main/fit.pdf#page=5" rel="noopener" target="_blank">上蓋</a>の穴、爪と溝、角の仕上げ、熱の影響を照合します。熱源の周りはPETGで代用しないでください。</li>
+</ul>
+<h2>専用基板と電池を見積もる</h2>
+<p><a href="#guide-pwr1"><img alt="下段PWR1。手前が機体右。リレー3個、分岐用の電解コンデンサ4個と上段への配線" src="docs/main/img/pwr1_plan.png"/></a></p>
+<p>機体には各基板を1枚使います。実装を委託する場合は、基板ごとに回路図、KiCadプロジェクト、BOMをそろえ、必要数と実装面を指定します。<strong>見積もりと製造承認は分けてください。</strong> <a href="#pcb">基板データの出力手順</a>で生成するファイルには、単独では実装に使えないものがあります。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>取付位置</th>
+<th>基板と実装範囲</th>
+<th>受入と分担</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>下段</td>
+<td><a href="#guide-pwr1">PWR1 Rev 0.5</a> 4層、表面実装190点、挿入18点、別に直付け線6組</td>
+<td><a href="docs/main/fit.pdf#page=3" rel="noopener" target="_blank">原寸3枚目</a>。K1～3、RS1・RS2、F1～7、補助電源、逆流抑制、予備充電、監視と書込み用ヘッダ。リレー端子・ヒューズ・引留め・裏面の突き出し・重量のある部品の振動対策を確認</td>
+</tr>
+<tr>
+<td>中段</td>
+<td><a href="#guide-pdb1">PDB1 Rev 0.4</a> 2層、表面実装93点、挿入7点、別に直付け線12組</td>
+<td><a href="docs/main/fit.pdf" rel="noopener" target="_blank">原寸1・2枚目</a>。脚別放電と5 V。C106～406の極性、THN単出力版の向き、JSTの1番、D²PAKの実装を照合。部分実装なら <code>PDB1-population.csv</code> の <code>M1_only</code> が左前24点、<code>5V_only</code> が制御4点</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>電池は <code>DNK-LTB10S1PC21P45B</code> の <strong>20 A・110×30×143 mm</strong> 仕様が第一候補です。<a href="#guide-battery">電池の適合条件</a>に沿ってBMS、主ヒューズFMAIN、出力停止、W10の電池側ハーネス、指定充電器を確認します。メーカーによる適合確認は済んでいません。</li>
+<li>PWR1の<a href="#k2-check">起動時の確認回路</a>はRev 0.5の監視コードと組にします。R98～105は各30 Ωです。</li>
+<li>予備充電用W11は <a href="https://www.vishay.com/docs/50052/lps300.pdf">LPS0300H4R70JB</a> 4.7 Ωを1個、各脚の回生用RD1～4は <a href="https://www.digikey.jp/ja/products/detail/vishay-sfernice/LPS0300H2R00FB/10719698">LPS0300H2R00FB</a> 2 Ωを4個。外形が同じなので抵抗値で識別します。M4丸端子はW11用16 AWGが2個、RD用14 AWGが8個です。端子ねじ・ブーツと固定ねじ・接触材の付属範囲を確認します。</li>
+<li>放熱板の表に103JT-025を1個、裏に常閉の <a href="https://www.digikey.com/en/products/detail/sensata-airpax/67L060/1631971">67L060</a> を5個使います。<strong>温度上昇で開く型</strong>を指定し、絶縁性の熱伝導接着材とリード用の絶縁スリーブを用意します。</li>
+<li>圧着相手はPDB1側のW12・W13だけを<a download="PDB1-bom.csv" href="electronics/PDB1/bom.csv">PDB1部品表</a>に記載。PWR1側のW12、W16・W18・W19、Piの共用ハウジングと端子は<a download="purchases.csv" href="docs/main/purchases.csv">本体購入表</a>に含めます。J9はXHP-7。J10の3・4番は空けます。SM3の共通線はハウジングから25 mm離して絶縁分岐します。</li>
+</ul>
+<p>見積先には両面の表面実装、挿入部品、直付け線、支給品、書き込み、検査をどこまで含めるか伝えてください。代替部品には型式、外形、定格と変更箇所の提示を求め、コネクタの相手側とケーブル加工を別項目にすると照合しやすくなります。</p>
+<p><a id="panel-switches"></a></p>
+<h3>START・RESETの押ボタンをそろえる</h3>
+<p>旧指定の緑 <code>MB2011SS1G01-CF</code> と黒 <code>MB2011SS1G01-CA</code> は<a href="https://www.nkkswitches.eu/documents/engineering/changenotices/CONTACT400_EU.pdf">NKKの生産終了通知（Contact 400）</a>の対象です。以下は<strong>図面と定格で選んだ代替候補で、実機未確認</strong>です。上蓋の2か所に同じ本体を使い、色は別売キャップで指定します。赤い停止ボタンは別系統です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>部品</th>
+<th style="text-align:right">1台分</th>
+<th>販売候補</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.nkkswitches.com/products/pushbutton-switches/mbn/mbn15ss4g01">NKK MBN15SS4G01</a> 金接点、はんだ端子、モーメンタリ</td>
+<td style="text-align:right">2個</td>
+<td><a href="https://www.mouser.jp/ProductDetail/NKK-Switches/MBN15SS4G01">Mouser 633-MBN15SS4G01</a> ・ <a href="https://www.digikey.jp/ja/products/detail/nkk-switches/MBN15SS4G01/20838621">DigiKey MBN15SS4G01</a></td>
+</tr>
+<tr>
+<td><a href="index.html#view=cover&amp;part=cover/start">START</a>用 AT407F 緑、Ø10ねじ込み</td>
+<td style="text-align:right">1個</td>
+<td><a href="https://jp.rs-online.com/web/p/push-button-caps/1817249">RS 181-7249</a></td>
+</tr>
+<tr>
+<td><a href="index.html#view=cover&amp;part=cover/reset">RESET</a>用 AT407A 黒、Ø10ねじ込み</td>
+<td style="text-align:right">1個</td>
+<td><a href="https://www.digikey.jp/ja/products/detail/nkk-switches/AT407A/1050328">DigiKey AT407A</a></td>
+</tr>
+<tr>
+<td>AT507M 回り止め、メートル用</td>
+<td style="text-align:right">2枚</td>
+<td><a href="https://www.digikey.jp/ja/products/detail/nkk-switches/AT507M/1046046">DigiKey AT507M</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://www.nkkswitches.com/pdf/MBN_PushbuttonSections_DP.pdf#page=4">NKKの外形図 C75～C78</a>で <strong>S4＋AT507M</strong> の取付穴を確認します。主穴Ø6.5とキー穴Ø2.2の中心間は6.5 mmで、<a href="docs/main/fit.pdf#page=5" rel="noopener" target="_blank">上蓋の原寸図</a>と同じです。インチ用S1＋AT507Hは中心間6.1 mmです。標準のナット2個と歯付き座金1枚は本体ごとに付属します。キャップ付き品や銀接点のW仕様と取り違えないでください。</p>
+<p>PWR1の各入力は公称5 V、R44・R45が各10 kΩで、押下中の定常電流は約0.5 mAです。<a href="https://www.nkkswitches.com/pdf/MBN_PushbuttonSections_DP.pdf#page=1">金接点の抵抗負荷範囲</a>内ですが、C38・C39各100 nFの放電時のピーク電流はこの計算では決まりません。<a href="#panel-wiring">上蓋の組立</a>で無通電の導通と端子の逃げを確認し、接点の過渡電流、チャタリング、温度、振動への適合は別途評価してください。</p>
+<p><a id="jlcpcb"></a></p>
+<h3>JLCPCBで全数実装を見積もる</h3>
+<p>組立図と3Dモデルでは、下段のPWR1を青、中段のPDB1を緑で描き分けています。発注時のレジスト色は両方とも緑を想定しています。</p>
+<p><a href="#jlcpcb-export">ファイルを生成</a>し、<code>out/JLCPCB/r05/index.html</code> を開きます。配布用の <code>Tokoguma-r05-JLCPCB.zip</code> は展開してから使います。組合せは <code>PWR1-r05</code> と <code>PDB1-r04</code> です。<strong>2種類を別々に見積もり、各フォルダのGerber ZIP、BOM、CPLを指定</strong>してください。機体1台に各1枚が必要です。製造数と実装数は別に設定するため、裸基板の受取を避けたい場合は全枚数実装か余剰分の扱いを確認します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>基板</th>
+<th><a href="https://jlcpcb.com/capabilities/pcb-assembly-capabilities">実装条件</a></th>
+<th style="text-align:right">Basic</th>
+<th style="text-align:right">Extended</th>
+<th style="text-align:right">品番の照合待ち</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PWR1</td>
+<td>Standard、両面、4層、t2.0、外層2 oz・内層1 oz</td>
+<td style="text-align:right">87</td>
+<td style="text-align:right">109</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>PDB1</td>
+<td>表側のみ、2層、t1.6、両面2 oz。仕様が合えばEconomicも比較</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">71</td>
+<td style="text-align:right">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>点数は各1枚あたりです。基板の製造枚数と実装枚数をそれぞれ指定します。部品番号は在庫や受注を保証しません。<a href="#pcb-sourcing">実装前の部品確認</a>を参照してください。</p>
+<ol>
+<li><a href="https://cart.jlcpcb.com/quote">見積画面</a>で外形、板厚、層数、銅厚を確認します。緑レジスト、白印字、ENIG、ビア両面テント、鉛フリー実装を想定。Standardの工程用レール、認識マーク、治具穴は製品外に工場側で追加し、<a href="https://jlcpcb.com/capabilities/pcb-assembly-capabilities">出荷前にレールを除去</a>する条件を確認してください。PDB1のØ13の開口は内周加工2か所です。</li>
+<li><strong>空欄の部品も実装します。</strong> <code>sourcing.csv</code> の <code>Check</code> はPWR1のC11～14、D1、D2、F7、K1～3、RS1・RS2と、PDB1のU1、C106・206・306・406です。メーカーと型番を照合し、見つからない場合は<a href="https://jlcpcb.com/help/article/what-is-jlcpcb-parts-pre-order-service">部品登録を申請</a>します。RS1は2.5 mΩ、RS2は4 mΩで、同じ外形です。取り違えに注意してください。D1はVishay XFD11K45CA-M3/I（DO-218AC）。放熱面の分割開口と向きを確認します。D2の末尾 <code>-L</code>、PDB1のCx06（1200 µF、80 V）、U1の出力電圧とピン配置も照合します。</li>
+<li><code>sourcing.csv</code> の表裏別の個数と実装枚数を基に、実装ロスを含む必要数を確認します。背の高い電解とリレーは挿入実装の可否も確認してください。</li>
+<li>挿入部品の調達・実装を含め、PWR1が208点、PDB1が100点になることを確認します。未選択、在庫不足、無断代替があれば決済を保留してください。SMDは2D、挿入部品は3Dの実装プレビューで、回転、極性、タブ、1番端子を照合します。直付け線の穴は空けておき、ハーネス加工とU9への書き込みは別に行います。</li>
+</ol>
+<p><a href="https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service">基板端から部品本体まで</a>と、<a href="https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht">噴流はんだ付け時のSMDと挿入部品の間隔</a>には、それぞれ2.5 mm以上を確保しています。PWR1は裏にもSMDがあります。工場の製造用データで裏面部品の保護方法と、直付け配線用の穴を塞がない処理を確認してください。入稿ガイド末尾の英文は製造備考の記入例です。</p>
+<p><a id="pcb-sourcing"></a></p>
+<h3>実装前の部品確認</h3>
+<p><a href="#jlcpcb-export">入稿データ</a>の <code>index.html</code> には部品番号が未確定の9品種、計17点を掲載しています。数量はPWR1とPDB1を各1枚実装した場合です。<code>sourcing.csv</code> にある全品種のメーカー・型番・実装面を、<a download="PWR1-bom.csv" href="electronics/PWR1/bom.csv">PWR1のBOM</a>、<a download="PDB1-bom.csv" href="electronics/PDB1/bom.csv">PDB1のBOM</a>、実装図と照合します。</p>
+<ol>
+<li><strong>表面のD2</strong> は<a href="https://www.littelfuse.com/assetdocs/tvs-diode-tpsmb-l-datasheet?assetguid=6984ae93-366c-4ab6-8b8a-967c2d463e54#page=2">Littelfuse TPSMB64A-L</a>を1枚に1個使います。単方向、逆スタンドオフ54.4 V、クランプ上限75 V（7 A、10/1000 µs）、刻印64AAL。帯のあるカソードをパッド1（BLOCK）に合わせます。<a href="https://www.lcsc.com/product-detail/C1977002.html">TPSMB64A-VR（C1977002）</a>はクランプ上限が103 V（5.9 A）で試験条件も異なるため、置換しません。</li>
+<li><strong>裏面のU5</strong> は<a href="https://jlcpcb.com/partdetail/C640923">Microchip MCP6549-I/SL（C640923）</a>を1枚に1個使います。チューブ品のSOIC-14（幅3.9 mm、ピッチ1.27 mm）です。梱包形態が実装設備に対応することと、1番ピンの向きを確認します。</li>
+<li><strong>RS1とRS2</strong> は同じ外形で、抵抗値はそれぞれ2.5 mΩと4 mΩです。実装図の位置と照合してください。電解の極性、リレーの端子、重量部品の保持方法も確認します。</li>
+</ol>
+<p>指定品を支給する場合は、開封前に実装先へ受入条件、梱包、余分に必要な数量を確認します。D2を含む保護部品の入手と実装の可否は未確認です。指定品を確保できない場合は発注を保留し、保護部品を省略した基板には通電しないでください。</p>
+<p><a id="wire"></a></p>
+<h2 id="task-wire">ハーネスの長さの見積もり</h2><a href="index.html#step=wire">この工程を3Dで見る</a>
+<p><a href="docs/main/wiring.pdf" rel="noopener" target="_blank">電装図</a> ・ <a download="wire_stock.csv" href="docs/main/wire_stock.csv">材料取り</a> ・ <a download="terminations.csv" href="docs/main/terminations.csv">端子ごとの結線</a></p>
+<p>長さは導体1本あたりのmmです。<code>stock_mm</code> はHAA −10～＋10°を1°ごとに調べた最長中心経路に端末・整備用の予長を加え、5 mm単位で切り上げた値です。経路は <code>out/main/bom/routes.csv</code>、端子と信号は <code>terminations.csv</code> を優先します。USBは完成ケーブルを1行で計上します。実物の線径・被覆、曲げと引留め、挿抜、脚の可動域、温度を確認してから切断します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>脚</th>
+<th>PWR1 → 中継</th>
+<th>中継 → PDB1</th>
+<th style="text-align:right">W1共通</th>
+<th style="text-align:right">W1P / W1C</th>
+<th style="text-align:right">W2 / W3</th>
+<th>Jx03 → 抵抗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FL</td>
+<td>J3 → XT1　245</td>
+<td>XT1 → J101　110</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">80 / 210</td>
+<td style="text-align:right">85 / 155</td>
+<td>RD1　255</td>
+</tr>
+<tr>
+<td>FR</td>
+<td>J4 → XT2　195</td>
+<td>XT2 → J201　110</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">80 / 220</td>
+<td style="text-align:right">85 / 155</td>
+<td>RD2　255</td>
+</tr>
+<tr>
+<td>RR</td>
+<td>J5 → XT3　210</td>
+<td>XT3 → J301　110</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">80 / 80</td>
+<td style="text-align:right">85 / 155</td>
+<td>RD3　255</td>
+</tr>
+<tr>
+<td>RL</td>
+<td>J6 → XT4　310</td>
+<td>XT4 → J401　110</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">80 / 190</td>
+<td style="text-align:right">85 / 155</td>
+<td>RD4　255</td>
+</tr>
+</tbody>
+</table></div>
+<p>電源はJx02からW1P、CANはハブからW1C、分岐点からHAAのA側までがW1です。W2はHAAのB側からHFEのB側、W3はHFEのA側からKFEのA側。給電線はRLが最長、CAN引出しはFRが最長です。XT1～4とモータの両側の発電・残留電圧に注意します。</p>
+<p>W10の機体側は170です。<strong>電池側の <code>W10_pack</code> はメーカーで端末処理した完成品を使い、切断しません。</strong> 85は端末用の仮予長を含む材料の見積もりです。<a href="#guide-battery">電池の取付寸法</a>に示す出口とコネクタの中心位置に合わせ、引留めと曲げを含む仕上がりを納入図で確認します。</p>
+<p>W11は510、W12は285、W13は135、W14は180。W16は460＋上蓋140、W17は80、W18は7芯390＋NTC 50・RESET 105・START 140、W19は230です。W15とCAN3は使いません。</p>
+<p>放熱板裏は24 AWGを1本ずつ使う区間で、TS_A～Fの順に115、65、100、100、65、85です。<a href="docs/main/wiring.pdf#page=8" rel="noopener" target="_blank">電装図8枚目</a>で結線を照合します。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-printing"><h1>A1 mini で造形する</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="#plates">造形量を計算する</a> ・ <a href="#guide-parts">部品調達</a> ・ <a href="#guide-assembly">組立手順</a></p>
+<p>Bambu Studio で下の3MFを<strong>プロジェクトとして</strong>開き、機種、ノズル、プレート、実際のフィラメントを確認してからスライスします。G-code は含みません。PETG は無通電の仮組み用です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>ファイル</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>まず胴体を試す</td>
+<td><a download="tokoguma-J05-J06.3mf" href="docs/main/tokoguma-J05-J06.3mf">J05＋J06の1枚版</a></td>
+<td>中央の継ぎ目を切り出した2個。合わせて23.95 g、1時間25分</td>
+</tr>
+<tr>
+<td>部品を選んで作る</td>
+<td><a download="tokoguma-a1-mini.3mf" href="docs/main/tokoguma-a1-mini.3mf">全13面版</a></td>
+<td>1面に1個。01・02・12・13が試験片、03～11が機体用</td>
+</tr>
+<tr>
+<td>数量と時間を調べる</td>
+<td><a download="a1-mini.csv" href="docs/main/a1-mini.csv">1個ごとのCSV</a> ・ <a download="frame-trial.csv" href="docs/main/frame-trial.csv">試験片2個同時のCSV</a></td>
+<td><code>qty</code> が必要個数、<code>g_each</code> と <code>minutes_each</code> が1個分の見積もり</td>
+</tr>
+</tbody>
+</table></div>
+<h2>試験片から始める</h2>
+<ul>
+<li><strong>胴体</strong>　1枚版を造形し、<a href="#trial">フレームと継ぎ目を確認</a>します。12と13を個別に造形した場合も同じ試験ができます。合えば09をまず1個作り、反り、端面、ガイド、通線口、インサートの下穴を確認します。</li>
+<li><strong>脚</strong>　01で大腿中空部の天井、02で軸受、金属座、ねじ穴のはめ合いを確認します。次に03～06を各1個作り、<a href="#leg">左前脚</a>が組めることを確認してから残りを造形します。</li>
+</ul>
+<p><img alt="1枚版の試験片 J05 と J06" src="docs/main/img/frame_trial_plate.png"/></p>
+<h2>プレートと必要数</h2>
+<p><a href="docs/main/img/a1-mini.png">13面の配置画像</a> は左上から右へ番号順です。必要数は1台分です。09は同じデータを2回出力し、組むときに前後を決めます。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>面</th>
+<th>モデル</th>
+<th style="text-align:right">個数</th>
+<th style="text-align:right">外周</th>
+<th>支持材</th>
+<th>用途・置き方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><code>J04</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+<td>なし</td>
+<td>大腿の断面。中空部に支持材を入れない</td>
+</tr>
+<tr>
+<td>02</td>
+<td><code>J03</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+<td>なし</td>
+<td>M01・M03、軸受、インサートの試験</td>
+</tr>
+<tr>
+<td>03</td>
+<td><code>yoke_in_L</code></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td>あり</td>
+<td>左前・右後の内ヨーク</td>
+</tr>
+<tr>
+<td>04</td>
+<td><code>yoke_out</code></td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>なし</td>
+<td>外ヨーク。M04に接する平面を下に置く</td>
+</tr>
+<tr>
+<td>05</td>
+<td><code>thigh</code></td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>あり</td>
+<td>大腿。プレビューで中空部を確認</td>
+</tr>
+<tr>
+<td>06</td>
+<td><code>shank_L</code></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td>なし</td>
+<td>左前・左後の下腿、49.3°</td>
+</tr>
+<tr>
+<td>07</td>
+<td><code>yoke_in_R</code></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td>あり</td>
+<td>右前・左後の内ヨーク</td>
+</tr>
+<tr>
+<td>08</td>
+<td><code>shank_R</code></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td>なし</td>
+<td>右前・右後の下腿、40.7°</td>
+</tr>
+<tr>
+<td>09</td>
+<td><code>body_half</code></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+<td>あり</td>
+<td>前後共通ボディ。股関節の外面を下に置く</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>deck</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+<td>なし</td>
+<td>制御デッキ。基板の取付ボスを上に向ける</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>battery_tray</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+<td>あり</td>
+<td>電池トレー。底面を下に置き、幅22 mmの溝を清掃する</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>J05</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">5</td>
+<td>なし</td>
+<td>ボディの片側の継ぎ目</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>J06</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">5</td>
+<td>なし</td>
+<td>反対側の継ぎ目</td>
+</tr>
+</tbody>
+</table></div>
+<h3>造形条件と見積もり</h3>
+<p><a href="https://cdn1.bambulab.com/documentation/quick-start-f507128172bdf/Quick%20start%20guide%20-%20A1%20mini-EN.pdf#page=14">A1 mini</a> の造形範囲は180 × 180 × 180 mmです。付属プロジェクトは0.4 mmノズル、テクスチャードPEI、Generic PETG、積層0.20 mm、ジャイロイド35%、上下各5層、外側ブリム3 mmで作成しています。支持材はビルドプレートからのみで、11の支持材の接触面間隔は0.2 mmです。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>範囲</th>
+<th style="text-align:right">個数</th>
+<th style="text-align:right">PETG</th>
+<th style="text-align:right">時間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>脚の試験片 01・02</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">65.24 g</td>
+<td style="text-align:right">3時間01分</td>
+</tr>
+<tr>
+<td>脚4本 03～08</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">1,097.70 g</td>
+<td style="text-align:right">50時間16分</td>
+</tr>
+<tr>
+<td>胴体 09～11</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">842.99 g</td>
+<td style="text-align:right">37時間04分</td>
+</tr>
+<tr>
+<td>機体1台 03～11</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">1,940.69 g</td>
+<td style="text-align:right">87時間20分</td>
+</tr>
+<tr>
+<td>試験片4個を含む全13面</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">2,029.95 g</td>
+<td style="text-align:right">92時間07分</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bambu Studio 02.07.01.62 による見積もりで、乾燥、段取り、交換や失敗の分は含みません。試験片込みでは2 kgを超えます。1枚版で継ぎ目を試したら、12・13は省けます。</p>
+<p><a id="shank"></a></p>
+<h2>下腿の向きと再利用</h2>
+<p>左右とも背面を下にして対角線に沿って置くと、分割せず約169 × 169 × 29 mmに収まります。3MFと生成したSTLはこの向きです。スライサーの自動回転や縮小を避け、ブリムまで含めてプレート内にあることを確認してください。</p>
+<p>手元の下腿を使う場合は<a href="docs/main/fit.pdf#page=7" rel="noopener" target="_blank">原寸図の7枚目</a>を実寸で印刷し、縦横100 mmの目盛りを確認してから背面を重ねます。M03用の下腿は樹脂単体の全長219 mm、膝軸中心から足先取付面まで167 mm、レバー穴Ø10.2 mm、六角座の二面幅14.3 mmです。<a href="#legs">造形量の計算画面</a>で再利用する左右の本数を指定できます。</p>
+<h2>造形後の確認</h2>
+<p>ブリムと支持材を外し、重ね部、配線の穴、ベルト通路、軸受座を確認します。5番の初層はスライス上の最小余白が1.5 mmです。設定を変えたら干渉やはみ出しを再確認してください。大きな反りや割れがある場合は、ねじで形を合わせずに造形条件を見直します。材料や造形方向を変更した場合は、同じ条件で試験片から確認してください。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-body"><h1>胴体を組む</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="#figure">3D分解図</a> ・ <a href="#guide-printing">造形</a> ・ <a href="#frame-parts">購入品</a> ・ <a href="#frame">脚と電装の組立</a></p>
+<p>胴体は4本のミスミフレームを主骨格にします。前後に同じ造形品を使い、その両端で脚の荷重を受けます。<code>body_half</code> の股関節側の端壁を、脚の図では「隔壁」と呼びます。側壁、床、基板の取付座もこの部品の一部です。</p>
+<p><a href="#figure"><img alt="前後ボディ、アルミフレームとねじ、上から取り付ける制御デッキ" src="docs/main/img/chassis_exploded_frame.png"/></a></p>
+<h2>部材を分ける</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>用意するもの</th>
+<th style="text-align:right">数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前後</td>
+<td>造形面09 <code>body_half</code></td>
+<td style="text-align:right">2個</td>
+</tr>
+<tr>
+<td>上下左右</td>
+<td>ミスミ <code>HFS5-2020-236-TPW</code>、両端M5タップ</td>
+<td style="text-align:right">4本</td>
+</tr>
+<tr>
+<td>端面の座ぐり</td>
+<td>ボタンM5×16、座金5.5 × 12 × 0.8</td>
+<td style="text-align:right">各8個</td>
+</tr>
+<tr>
+<td>中央の継ぎ目</td>
+<td><code>HNTJ5-5</code>、ボタンM5×12、座金5.3 × 10 × 1</td>
+<td style="text-align:right">各4個</td>
+</tr>
+<tr>
+<td>制御デッキ</td>
+<td>造形面10 <code>deck</code>、横方向の六角穴付M3×25とインサート</td>
+<td style="text-align:right">デッキ1枚、締結部品各4個</td>
+</tr>
+<tr>
+<td>電池トレー</td>
+<td>造形面11 <code>battery_tray</code>、調整ベルト、緩衝材、ダミー</td>
+<td style="text-align:right">トレー1個、ベルト2本、他各一式</td>
+</tr>
+</tbody>
+</table></div>
+<p>座金の寸法は内径 × 外径 × 厚さ、単位はmmです。デッキ上の電子機器、基板取付部品と放熱・保護部品は<a download="purchases.csv" href="docs/main/purchases.csv">購入表</a>と<a download="parts.csv" href="docs/main/parts.csv">製作部品表</a>で確認してください。仮組みには平らな作業台、機体とトレーを別々に支える台、ノギス、直角定規、深さの測れるゲージ、各ねじに合う六角レンチを用意します。</p>
+<p><a id="trial"></a></p>
+<h2>1　試験片で中央の継ぎ目を合わせる</h2>
+<p><a href="docs/main/fit.pdf#page=11" rel="noopener" target="_blank"><img alt="20角材2本にJ05とJ06を取り付ける位置" src="docs/main/img/frame_trial_corner.png"/></a></p>
+<ol>
+<li><a download="tokoguma-J05-J06.3mf" href="docs/main/tokoguma-J05-J06.3mf">J05とJ06</a> を1個ずつ造形します。片方を水平に180°回し、側壁が同じ側、狭い座が上になるように並べます。</li>
+<li>20角材を上下に2本、中心間79 mmで平行に置きます。上の角材では上面、下の角材では下面の溝に先入れナットを各1個入れます。</li>
+<li>片側ずつガイドを通してから、両端から寄せます。ガイド幅は5.1 mm、溝幅は公称6 mmです。ガイドが引っ掛かる場合は反り、バリ、支持材の残りを調べます。</li>
+<li>厚さ3 mmの段を重ね、上下のØ5.6穴から座金を介してM5×12を仮止めします。一般部の継ぎ目には公称0.7 mmの隙間があります。ねじで隙間をつぶさないでください。</li>
+<li><a href="docs/main/fit.pdf#page=11" rel="noopener" target="_blank">原寸図11枚目</a>に溝幅、重ね部の厚さ、ねじの入り方を記録します。この試験では全長の反りや締結強度までは分かりません。</li>
+</ol>
+<h2>2　端面と取付座を確認する</h2>
+<p>09を2個用意します。股関節の金属座、端面4か所の座ぐり、ベルトの通路と上部のPDB1取付座に残った支持材を取り除きます。<a href="docs/main/fit.pdf#page=10" rel="noopener" target="_blank">端面図</a>を実寸で印刷して穴位置を照合します。</p>
+<ul>
+<li>フレーム4本の長さ、直角度、両端の有効ねじ深さと、座ぐり下に残る樹脂の厚さを測ります。<a href="#frame-record">入力画面</a>で場所ごとに記録し、閉じる前にCSVを保存できます。</li>
+<li>端面ねじの公称掛かりは <code>16 − 0.8 − 4 = 11.2 mm</code> です。先端が底付きせず、座金が浮かず、角材の端面が樹脂に当たることを実物で確認します。</li>
+<li><a href="docs/main/fit.pdf#page=8" rel="noopener" target="_blank">PDB1の座</a>は厚さ3.55 mmです。長さ3.5 mmのM3インサートを想定しています。座の厚さとの差はわずか0.05 mmです。部品と造形のばらつき、下穴、熱圧入時の変形、角材との絶縁、保持力を端材で確認してから組みます。</li>
+</ul>
+<h2 id="task-spine">3　先入れナットを入れ、ボディを通す</h2><a href="index.html#step=spine">この工程を3Dで見る</a>
+<p><a href="docs/main/fit.pdf#page=14" rel="noopener" target="_blank"><img alt="橙色のアルミフレーム4本と中央に入れるナット4個" src="docs/main/img/skeleton_beams.png"/></a></p>
+<ol>
+<li>機体の前を＋X、左を＋Y、上を＋Zとします。角材の左右中心間は135 mm、上下中心間は79 mmです。基準の股軸から見て上の角材中心は＋43、下は−36 mmに置きます。</li>
+<li><a download="frame_slots.csv" href="docs/main/frame_slots.csv">溝ナット配置表</a>に従い、上2本は上向き、下2本は下向きの溝へ各1個を先に入れます。端面から118 mm、角材の中央です。</li>
+<li>一方のボディを水平に180°回し、前後両端からガイドを溝に沿わせて差し込みます。中央の段を交互に重ね、4か所の穴とナットを合わせます。</li>
+<li>端面8本をM5×16、中央4本をM5×12で仮止めします。座金を取り違えないようにします。端面の浮き、段の反り、溝底への接触、左右の股軸位置を確認します。</li>
+<li>前後の端面に同じ高さで基準点を取り、左右の対角差を記録します。タップや樹脂を傷める抵抗がある場合は分解して調べます。締付トルクと長期保持力は未確定です。</li>
+</ol>
+<h2>4　脚と電装を取り付ける</h2>
+<p>内側から股関節のねじに工具が届くうちに<a href="#frame">脚を取り付けます</a>。その後、PWR1、制御デッキ、PDB1、放熱板、ガード、ダミー入りトレーの順に仮組みします。ベルトは通路に手が届く間に通しておきます。取り外し順は<a href="#service">整備の手順</a>を参照してください。</p>
+<p><a href="docs/main/inspection.pdf#page=2" rel="noopener" target="_blank">検査票</a>のM08～M15に、長さ、締結、配線、トレーの保持や着脱の記録を残します。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-assembly"><h1>電池搭載機の組立と整備</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="docs/main/leg-assembly.pdf" rel="noopener" target="_blank">脚の組立図 PDF</a> ・ <a href="#guide-printing">造形と流用</a> ・ <a href="#guide-parts">部品表</a> ・ <a href="#guide-power">電源系統</a> ・ <a href="docs/main/fit.pdf" rel="noopener" target="_blank">原寸照合図</a> ・ <a href="docs/main/inspection.pdf" rel="noopener" target="_blank">検査票</a> ・ <a download="inspection.csv" href="docs/main/inspection.csv">記録CSV</a></p>
+<p>ここでは<strong>機体を別の支持台で支え、電池の代わりにダミーを使う無通電の仮組み</strong>を扱います。脚を外力で動かすと発電する場合があります。電源を隔離し、各分岐の残留電圧と抵抗の温度を確認します。支持台、落下防止、配線の固定具と個別の端子カバーは別手配です。電装部品は取付・干渉照合用の外形です。</p>
+<img alt="機体下側から電池トレー、荷重を受けるフレームと電源部、制御デッキ、中段、放熱板とガードの順に組み上がる分解配置" src="docs/main/img/layers_iso3.png" width="500"/>
+<h2>図の向きと記号</h2>
+<p><a href="docs/main/img/robot_left.png">機体を左から見た図</a>と<a href="#figure">全体の分解図</a>で向きを確認します。原点は4つの股軸の中央です。前方が＋X、左が＋Y、上が＋Zです。上面図では右が前、上が機体左です。寸法はmmで表します。<code>out/main</code> の同じビルドから取り出した部品を使います。基準の高さは足先球中心から股軸まで310です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>図の記号</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FL・FR・RL・RR</td>
+<td>機体の左前・右前・左後・右後。機体が進む向きを向いて左右を決める</td>
+</tr>
+<tr>
+<td>HAA・HFE・KFE</td>
+<td>脚を横に開く股関節、前後に振る股関節、膝を曲げ伸ばしする軸</td>
+</tr>
+<tr>
+<td>M01・M02・M03・M04</td>
+<td>金属の出力座、膝クランク、下腿のレバー受け、放熱を兼ねる外ヨークの板</td>
+</tr>
+<tr>
+<td>J02～J06</td>
+<td>機構図では治具と試験片。電装図のJは基板上の接続先を示す</td>
+</tr>
+<tr>
+<td>Ø・t・L</td>
+<td>直径、厚さ、長さ。M3×16などの表記はねじの呼び径と長さ</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="docs/main/fit.pdf" rel="noopener" target="_blank">原寸照合図</a>はA4の実寸指定で印刷し、各ページの縦横100 mmの目盛りを先に測ります。1枚目下段は2倍、6枚目下段は8倍、10枚目の断面は3倍です。実物との比較専用です。加工にはSTEP・DXFと製作先に確認した公差を使います。</p>
+<ul>
+<li><a href="docs/main/fit.pdf#page=7" rel="noopener" target="_blank">下腿</a> ・ <a href="docs/main/fit.pdf#page=8" rel="noopener" target="_blank">PDB1取付座とM04</a> ・ <a href="docs/main/fit.pdf#page=9" rel="noopener" target="_blank">電池トレー</a></li>
+<li><a href="docs/main/fit.pdf#page=10" rel="noopener" target="_blank">ボディ端面</a> ・ <a href="docs/main/fit.pdf#page=11" rel="noopener" target="_blank">試験片と測定記録</a> ・ <a href="docs/main/fit.pdf#page=12" rel="noopener" target="_blank">デッキ</a> ・ <a href="docs/main/fit.pdf#page=13" rel="noopener" target="_blank">床の穴</a> ・ <a href="docs/main/fit.pdf#page=14" rel="noopener" target="_blank">溝ナット</a></li>
+<li><a href="docs/main/fit.pdf#page=3" rel="noopener" target="_blank">下段基板</a> ・ <a href="docs/main/wiring.pdf" rel="noopener" target="_blank">電装の組立図と結線表</a></li>
+</ul>
+<p><a id="leg"></a></p>
+<h2>1　先に左前脚を1本作る</h2>
+<p><a href="docs/main/leg-assembly.pdf" rel="noopener" target="_blank">脚の組立図をまとめて開く（A4横・7枚）</a>　各図をクリックすると該当ページが開きます。分解図は部品の向きと重ねる順序を示します。実寸の照合には<a href="docs/main/fit.pdf" rel="noopener" target="_blank">原寸照合図</a>を使います。</p>
+<p><a href="docs/main/leg-assembly.pdf#page=1" rel="noopener" target="_blank"><img alt="左前脚の組立後と分解図。左前は内ヨークLと下腿L。後脚は内ヨークと下腿の左右記号が逆" src="docs/main/img/leg-01.png"/></a></p>
+<p>造形済みの下腿は<a href="#shank">レバー穴と取付面の位置</a>を先に照合します。<a href="#process">組立治具と造形試験片</a>を <code>out/main/tooling/</code> から製作します。脚の部品は <code>out/main/step/parts/</code>、タップや止まり穴の指定は <code>out/main/bom/machining.csv</code> です。M3熱圧入インサートは下穴Ø4.0、M6はØ8.0を仮定しています。試験片で抜け・割れを確認し、ロッド・軸受・出力面を実測してから残り3脚を製作します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>内ヨーク</th>
+<th>下腿</th>
+<th>PWR1出力 → 中継 → PDB1入力 / 脚出力 / 抵抗出力</th>
+<th>ハブ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FL 左前</td>
+<td>L</td>
+<td>L</td>
+<td>J3 → XT1 → J101 / J102 / J103 → RD1</td>
+<td>CAN5</td>
+</tr>
+<tr>
+<td>FR 右前</td>
+<td>R</td>
+<td>R</td>
+<td>J4 → XT2 → J201 / J202 / J203 → RD2</td>
+<td>CAN1</td>
+</tr>
+<tr>
+<td>RL 左後</td>
+<td>R</td>
+<td>L</td>
+<td>J6 → XT4 → J401 / J402 / J403 → RD4</td>
+<td>CAN4</td>
+</tr>
+<tr>
+<td>RR 右後</td>
+<td>L</td>
+<td>R</td>
+<td>J5 → XT3 → J301 / J302 / J303 → RD3</td>
+<td>CAN2</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="task-inner">内ヨークと大腿</h3><a href="index.html#step=inner">この工程を3Dで見る</a>
+<ol>
+<li>内ヨーク <code>yoke_in_L</code> にHAA、HFEの順に入れます。HAAの出力は胴体側、HFEは外向き、端子は上下です。モータ固定面にはボタンM3×10を各9本。ブリッジ両端にM3インサートを入れます。</li>
+<li>大腿のくぼみにM01の平面を合わせ、<strong>大腿側から六角穴付M3×10を4本</strong>、外径6・厚さ0.5の座金と一緒に取り付けます。ねじで無理に引き込みません。</li>
+<li>HFEの出力面とM01をØ4×10のピン3本で位置決めし、M4×16と外径8・厚さ0.8の座金を各6個使います。<a href="#process">ピンの出代とねじの掛かり</a>を確認します。</li>
+</ol>
+<p><a href="docs/main/leg-assembly.pdf#page=2" rel="noopener" target="_blank"><img alt="内ヨークのHAAとHFEの向き。HFEの出力面、位置決めピン、M01、大腿、保持ねじ、出力面のねじの分解図" src="docs/main/img/leg-02.png"/></a></p>
+<h3 id="task-outer">外ヨークとクランク</h3><a href="index.html#step=outer">この工程を3Dで見る</a>
+<p>M04の切欠きを上の配線溝に向けて平らな外ヨークに重ね、KFEの9穴とブリッジの6穴を合わせます。内側からボタンM3×10を9本入れてKFEを固定し、内向きの出力にM02を取り付けます。Ø4×10のピン3本と、<strong>深さ3.3の座ぐりに東工舎SSSボタンM4×14と外径8・厚さ0.8の座金を各6個</strong>使います。<a href="docs/main/fit.pdf#page=6" rel="noopener" target="_blank">原寸照合図6枚目の断面図</a>で座面を確認します。</p>
+<p><a href="docs/main/leg-assembly.pdf#page=3" rel="noopener" target="_blank"><img alt="KFE、M04、外ヨーク、M02の向き。M04上部のブリッジ両端2穴と中央4穴の位置" src="docs/main/img/leg-03.png"/></a></p>
+<h3 id="task-rod">ロッドの長さを合わせてヨークを閉じる</h3><a href="index.html#step=rod">この工程を3Dで見る</a>
+<ol>
+<li><a href="#guide-parts">既成のM6×1・L140全ねじ</a>にナットを先に通し、両端のPHS6に各10 mm程度ねじ込み、J02で芯間180を合わせます。両端とも右ねじです。ロックナット締結後に芯間と球の向きを再測定します。</li>
+<li><strong>ヨークを閉じる前にロッドをM02に取り付けます。</strong> 段付きねじの頭側から球、厚さ1.6の座金、M02の順です。締結後に合いマークと記録を残します。</li>
+<li>上の配線溝をそろえてヨークを合わせ、外側からブリッジのねじを通します。両端はM3×45を2本、中央はM3×50と外径7・厚さ0.5の座金・ナットを4組使います。</li>
+</ol>
+<p><a href="docs/main/leg-assembly.pdf#page=4" rel="noopener" target="_blank"><img alt="ロッド両端の球の芯間180。M02にロッドを固定した状態と、内外のヨークを合わせる向き" src="docs/main/img/leg-04.png"/></a></p>
+<h3 id="task-foot">下腿と足先</h3><a href="index.html#step=foot">この工程を3Dで見る</a>
+<p>下腿 <code>shank_L</code> のレバーに外側からM03を入れます。内側から段付きねじを球、厚さ1.6の座金の順に通してM03にねじ込みます。足先にはM6インサートを入れ、下腿とゴムの間に厚さ3の座を挟みます。</p>
+<p><a href="docs/main/leg-assembly.pdf#page=5" rel="noopener" target="_blank"><img alt="下腿の外側の六角座にM03を入れ、内側から段付きねじを通す。足先のインサートと座の位置" src="docs/main/img/leg-05.png"/></a></p>
+<h3 id="task-knee">膝の軸受とシム</h3><a href="index.html#step=knee">この工程を3Dで見る</a>
+<p>大腿の両側から608ZZを入れ、間に長さ4のカラーを収めます。内側は0.5のシム1枚、外側は0.5と1.0の2枚です。下腿の二股に大腿を収め、<strong>内側から半ねじM8×50</strong>を通します。外側で平座金を入れてナットを仮締めします。</p>
+<p><a href="docs/main/leg-assembly.pdf#page=6" rel="noopener" target="_blank"><img alt="膝軸と軸受の分解図。外側の0.5と1.0のシムは外頬の内側、外径16の平座金は外頬とナットの間" src="docs/main/img/leg-06.png"/></a></p>
+<p><img alt="膝内輪側の寸法合計20 mmとロッド取付部" src="docs/main/img/stack.svg"/></p>
+<p>膝は <code>0.5＋7＋4＋7＋0.5＋1.0＝20.0</code>。内径8、外径12のシムとカラーで内輪だけを押し、外径16の平座金はナット下に限ります。<a href="#guide-parts">608ZZと選択シム</a>を実測し、軸受座Ø22.05の収縮や圧入を前提にしません。内輪2個が平滑部に収まる長さ、外輪保持、シールドとの離隔、回転抵抗、軸方向ガタを仮締め前後に測ります。頬を曲げてガタを消す場合や外輪が歩く場合は中止して座を修正します。</p>
+<p>ロッド端はØ6の平滑部10に球幅9が乗り、M5ねじ部9.5は座金途中から始まります。頭下19.5 − 球9 − 座金1.6 ＝ 8.9。M02では先端と腕の反対面に公称0.1しか残りません。M03のねじ入口は樹脂面から0.1奥です。製造差、段部の隅R、面取りと不完全ねじを含めて、球を押せること、ねじ先が突き出しても周囲に当たらないことを確認します。<strong>M5ねじ谷の片持ち曲げ・疲労と緩みは未検証</strong>です。</p>
+<p><a id="frame"></a></p>
+<h2>2　胴体を組み、脚を取り付ける</h2>
+<p><a href="#figure"><img alt="前後の共通ボディと角材、デッキの位置関係" src="docs/main/img/chassis_exploded_frame.png"/></a></p>
+<p>先に<a href="#guide-body">胴体の組立手順</a>に従って、上下4本の20角材に先入れナットを各1個入れ、前後のボディを端面8本と中央4本のねじで仮止めします。フレームの長さとねじの掛かりを測定し、反りや浮きがないことを確認します。</p>
+<p>脚の図で「隔壁」と呼んでいる部分は、前後のボディと一体になった端壁です。図では取付部分だけを切り出しています。</p>
+<h3 id="task-attach">脚を隔壁に取り付ける</h3><a href="index.html#step=attach">この工程を3Dで見る</a>
+<p><strong>電源板とデッキを入れる前に</strong>、機体と脚を別々に支持して作業します。下記は1脚分です。</p>
+<ol>
+<li>隔壁の外側からM01をはめ、胴体内側から<strong>六角穴付M3×16を4本</strong>、外径6・厚さ0.5の座金と一緒に取り付けます。大腿側のM3×10と区別します。</li>
+<li>Ø4×10のピン3本でHAAとM01を位置決めし、胴体内側からM4×16と外径8・厚さ0.8の座金を各6個使います。対角・左右の違い、端子とリブ、ピンの底当たりと座面を確認します。締付け条件は実材・ねじ・相手部品で確定します。</li>
+</ol>
+<p><a href="docs/main/leg-assembly.pdf#page=7" rel="noopener" target="_blank"><img alt="左前脚と前側隔壁の分解図。M01を保持する外周のM3×16が4本、HAAの出力に取り付ける内周のM4×16が6本" src="docs/main/img/leg-07.png"/></a></p>
+<h2 id="task-pwr">3　下段の専用基板 PWR1 と制御デッキ</h2><a href="index.html#step=pwr">この工程を3Dで見る</a>
+<p><img alt="下段の上面図。前方が右。手前の4個の円が各分岐のコンデンサ" src="docs/main/img/lower_plan.png"/></p>
+<ol>
+<li><a href="docs/main/img/pwr1_plan.png">PWR1の部品面</a>と<a href="docs/main/img/pwr1_bottom.png">裏面</a>を<a href="docs/main/fit.pdf#page=3" rel="noopener" target="_blank">原寸図3枚目</a>と照合します。J1を機体前方の左寄り（＋X、＋Y）に置き、C11～14を機体右側（−Y）へ。回路図・基板図内の座標と機体上面図の向きを混同しないようにします。</li>
+<li>床上面はZ=−46。絶縁M3両メスL6を6本、下表の下ねじで床に固定します。基板下面が−40、部品面が−38です。上ねじは全てM3×4。厚さ4の一体床とt2の基板を通すとねじの入りは上下各2、ねじ先の隙間は公称2。実物の支柱の有効深さ、絶縁、ねじの公差を確認します。</li>
+</ol>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>支柱</th>
+<th style="text-align:right">X</th>
+<th style="text-align:right">Y</th>
+<th>下ねじと貫通部</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1・H2</td>
+<td style="text-align:right">−78</td>
+<td style="text-align:right">±40</td>
+<td>M3×6、床4</td>
+</tr>
+<tr>
+<td>H3・H4</td>
+<td style="text-align:right">＋22</td>
+<td style="text-align:right">±40</td>
+<td>M3×6、床4</td>
+</tr>
+<tr>
+<td>H5・H6</td>
+<td style="text-align:right">＋82</td>
+<td style="text-align:right">±51</td>
+<td>M3×6、床4</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li><a download="terminations.csv" href="docs/main/terminations.csv">結線表</a>でダミー線に両端の名称を付けます。電力線は事前に単体で接合・検査する設計です。J1～6は直付け、J7～10は差込式です。W10機体側は端末を取り付ける前に、一体床の左前の (102, 32) Ø14を通します。分割保護縁の内径、曲げと引留めを実物で確認します。プラグを外すときに＋Yへ20逃がせる余長を確保します。</li>
+<li>裏面部品と床の公称最小隙間は1。突出部、はんだ、反り、振動を含めて測ります。W11は右後ろの (−106, −38) 付近で上段に上げます。フレームの溝や切断面に被覆を当てないようにします。4個の電解コンデンサの上方5は配線禁止範囲です。W12はC13の上を避けます。</li>
+</ol>
+<p><img alt="制御デッキ上面。左からハブ、IMU、Pi。短辺の黄色がXT1～4の下側" src="docs/main/img/body_open_plan.png"/></p>
+<h3 id="task-deck">制御デッキを載せる</h3><a href="index.html#step=deck">この工程を3Dで見る</a>
+<ol>
+<li><a href="docs/main/fit.pdf#page=12" rel="noopener" target="_blank">制御デッキ</a>のボスを上にします。HubにはM3×6とM3インサートL5.7を4組、PiとIMUにはM2.5×5とM2.5インサートL4を計8組使います。ボスの上面はZ=19です。横ねじ用のM3インサートL5.7も4個、組み込み前に下穴と保持力を確かめます。</li>
+<li>W12は (−15, −44)、W19は (−70, ＋46) のØ13穴に通します。ハウジングが通らない箇所は通線後に端子を収めます。デッキを上から入れ、左右からX=±34、Z=21.35のM3×25を計4本仮止めします。フレームとの隙間は片側公称0.7です。ケーブルを挟んだまま押し込まないでください。</li>
+<li>下段からのXT1～4のF側を両端壁の内側に置きます。前は左が1、右が2、後ろは右が3、左が4。接合面はX=±105、Y=±8.25、Z=25です。端壁の結束穴に幅2.5の保持帯を通して、絶縁パッドで受けます。<strong>XT30Uは2極、モーター用は電源とCANを合わせた4極です。</strong></li>
+<li>Piの40極ハウジングにW13、W17、W19をまとめます。電源ピンの表裏、1番表示と空き極を<a href="docs/main/wiring.pdf" rel="noopener" target="_blank">電装図</a>で照合。W14はUSB、CANは表の4ポートです。W16は左前 (106, 38)、W18は左後ろ (−106, 38) から操作部へ上げます。右前のCAN線と上側フレーム、放熱板の裏に注意し、<code>out/main/bom/routes.csv</code> の経由点で取り回しを確認します。引留め、整備用余長、線種ごとの許容曲げ半径を確認してM14に記録します。</li>
+</ol>
+<h2 id="task-pdb">4　中段の専用基板 PDB1</h2><a href="index.html#step=pdb">この工程を3Dで見る</a>
+<p><img alt="PDB1上面。右上が左前、右下が右前。中央下は制御電源。中央上の予備穴は空けておく" src="docs/main/img/pdb1_plan.png"/></p>
+<ol>
+<li><a href="#guide-pdb1">基板の部品面と端子表</a>を<a href="docs/main/fit.pdf" rel="noopener" target="_blank">原寸照合図1・2ページ</a>と照合します。J1は−X、J2は＋X、Ø13の2つの配線穴は−Y側です。中央の4穴は使用しません。監視回路は下段のPWR1にあります。</li>
+<li>仮組みには同寸の絶縁板とダミー線束を使います。各区画の電解コンデンサC106・206・306・406は＋印と端子を照合し、上端と放熱板の間に5 mmを見込みます。各脚の電力線はJx01が入力、Jx02が脚、Jx03がRD抵抗。<strong>Jx03の2番はSWです。脚の戻り線から独立させます。</strong> Jx01の「PB M1～4」は基板上の表示です。対応するXT1～4のM側を取り付け、分岐番号と極性を確認します。 <a href="#wire">配線の長さ</a>を基に、直付け部に荷重が掛からないよう引留めと整備用着脱対の位置を決めます。はんだ接合と端末の検査は単体で行います。</li>
+<li>X=±60、Y=±76の一体座4か所に外径7・厚さ1の絶縁座を置き、PDB1をZ=58～59.6に載せます。上からM3六角片オスL32を使います。雄ねじ長6から基板1.6と座1を引くと入り量は3.4です。長さ3.5のインサートと座厚3.55には余裕が少ないため、底付き、角材との接触、樹脂の割れ、工具の進入を実物で確認します。</li>
+<li>W12とW13をそれぞれØ13の穴からJ1とJ2に導きます。上段を閉じる前にXT1～4を1組ずつ照合し、F側を支えながらM側を合わせます。外れ止めを付け、保持帯を外せることを確認します。W1PとCANは図の脚番号で照合します。各貫通部の保護縁、曲げ、引留め、端末を抜く空間、部品面と放熱板裏側のねじとの距離を確認します。端末全体が穴を通るとは限りません。放熱板を外してから基板を取り出せることを確認します。</li>
+<li><a href="docs/main/wiring.pdf#page=3" rel="noopener" target="_blank">電装図3枚目</a>の青い破線に沿って、放熱板の下でW11、W16、W18を電解コンデンサの内側に通します。線束中心の目安は機体座標 (X, Y, Z) でW11 (−45, −44, 74)、W16 (+55, +47, 74)、W18 (−53, +47, 74) mmです。電解コンデンサの上を空け、線束が側面やリード、放熱板のねじに触れないことを実物で確認します。</li>
+</ol>
+<p><a id="panel-wiring"></a></p>
+<h2 id="task-cover">5　放熱板と操作部</h2><a href="index.html#step=cover">この工程を3Dで見る</a>
+<p><img alt="上から見た放熱板。W11は中央下、RD1は右上、RD2は右下、RD3は左下、RD4は左上。中央上に停止ボタン背面の空間" src="docs/main/img/spreader_plan.png"/></p>
+<ol>
+<li>
+<p>アルミ <code>spreader</code> は240 × 166 × 4。放熱板を機体に載せる前に、抵抗5個、固定ねじ10本、裏ナット、ガード用M3両メスL45支柱4本と下ねじM3×8を取り付けます。抵抗中心はW11 (0, −33)、RD1～4 (±70, ±33)。2個の固定穴は中心からX方向に各28.5。対角の電極2か所と区別します。</p>
+</li>
+<li>
+<p><a href="https://www.vishay.com/docs/50052/lps300.pdf#page=2">LPS300取付条件 p.2</a>の平面度0.05～0.1 mm/100 mm、粗さ約6.3 µm、熱伝導材、M4×25強度区分8.8と接触座金、放熱器固定2 N·mの条件をメーカーと照合します。<strong>端子ねじは別部品</strong>です。端子への入り量、圧着端子、絶縁ブーツ、温度定格を確認します。</p>
+</li>
+<li>
+<p>下段J2からW11（4.7 Ω、16 AWG）、中段の各Jx03からRD1～4（各2 Ω、14 AWG）へ。各対を別の穴に通し、端末の向きとブーツの余裕を確認します。</p>
+<p><a href="docs/main/wiring.pdf#page=8" rel="noopener" target="_blank">電装図8枚目</a>と<a href="docs/main/fit.pdf#page=4" rel="noopener" target="_blank">原寸図4枚目</a>で放熱板の表裏を照合します。裏面はRD1～4の真下にTS1～4、W11の真下にTS5を絶縁接着し、リードをY=0側へ向けて個別に絶縁します。W18の7本のうちJ9.6とJ9.7は板の下で分岐させ、J9.6 → TS1 → TS2 → TS5 → TS3 → TS4 → J9.7の順に直列に結線します。各接点の常温導通、各区間を開いたときのループ断、板との絶縁を個別に照合します。</p>
+<p>W16は (＋13, 9)、W18の残り5本は (−13, 9) のØ13へ。板をZ=91.6～95.6に置き、L32支柱にM3×8で固定します。NTCは上面の中心線上、Y=23～48に絶縁接着し、J9.4とJ9.5に接続します。長穴に耐熱結束帯を通し、X=＋24にSM4、−24にSM3。ロックが操作でき、電線が高温部・ねじ先・穴縁に触れないようにします。</p>
+</li>
+<li>
+<p><code>screen_side</code> 2枚は長辺、<code>screen_end</code> 2枚は前後。爪の長い側2.4と配線逃げを下にして溝に入れます。板厚1.6、溝幅2.2、胴の高さ44.5、上爪1.6、上下遊び0.5の案です。加工の内角R・熱膨張・がたつき・防振材の厚さを試験片で確認します。</p>
+</li>
+<li>
+<p>上面の <code>guard</code> はZ=140.6～142.6のt2。停止操作部と黄色板の位置は (0, 33)。<a href="https://files.omron.eu/downloads/latest/datasheet/en/a165e_emergency_stop_switch_%2816mm_dia.%29_datasheet_en.pdf?v=10#page=5">オムロンの取付図 pp.5, 7–8</a>を基に主穴Ø16.1、回り止めØ3.05を＋Yに7.95寄せ、一体の開口としました。W16のSM4から独立した常閉接点2組へ結線し、端子ごとに絶縁。停止・復帰の両位置で2組を別々に照合します。</p>
+</li>
+<li>
+<p><a href="#panel-switches">押ボタン本体と回り止め</a>を、黒RESET (−24, 65) と緑START (＋24, 65) に各1組使います。主穴Ø6.5、キー穴Ø2.2は−Yへ6.5。板の裏に下ナットとAT507M、表に歯付き座金と上ナットを置き、キャップの全ストロークと裏側のはんだ端子・配線の逃げを確認します。</p>
+<p><strong>電池・外部電源と基板から切り離して</strong> <a href="docs/main/wiring.pdf#page=4" rel="noopener" target="_blank">配線図4枚目</a>と照合します。MBN15SS4G01の端子番号は本体に表示されません。テスターで通常時に2（COM）と3、押下中だけ2と1（NO）が導通することを確認します。3は絶縁します。</p>
+<p>SM3.1は1本だけ圧着し、25 mm先で分岐して両方の2（COM）へ。SM3.2（ARM_N）はRESETの1、SM3.3（START_N）はSTARTの1へ結線します。SM3の1–2は黒だけ、1–3は緑だけを押すと閉じ、放すと開くことを確認します。SM4・SM3を嵌合し、4枚の上爪を収めてL45支柱にM3×6の4本で固定します。配線の挟み込みと、停止ボタンを押したときに他のボタンへ手が触れないことを確認します。</p>
+</li>
+<li>
+<p>幅4の通風孔35本と側板を含め、指・工具・異物・外れた線の進入、熱源と端子への接触、覆いの脱落、操作力による板のたわみ、排熱を実機で確認します。保護等級・表面温度・安全機能はいずれも未確認です。</p>
+</li>
+</ol>
+<h2 id="task-tray">6　ダミー電池を載せる</h2><a href="index.html#step=tray">この工程を3Dで見る</a>
+<p><a href="docs/main/fit.pdf#page=9" rel="noopener" target="_blank"><img alt="ベルトで保持する電池トレーとダミー電池" src="docs/main/img/battery_iso3.png"/></a></p>
+<ol>
+<li>最大150 × 120 × 50 mmを想定した無通電ダミーを使います。最初は軽い模型で向きと隙間を確認します。候補の143 × 110 × 30 mmは内側の参考外形です。完成品には遊びを抑える保持材と外装が必要です。実電池の仕様と保持方法は<a href="#guide-battery">電池の適合条件</a>を参照してください。</li>
+<li>トレー底に厚さ2の絶縁緩衝材を置き、側面に保護パッド4枚を当てます。幅18、厚さ1.5のベルト2本をX=±42の床下とトレーの通路に通します。バックルとベルトが配線や角に当たらないことを確認します。</li>
+<li>機体とトレーを別々の台で支え、下から位置を合わせてベルトで保持します。W10のダミー端子は上を赤、下を黒にして極性、保持ピン、引留めを確認します。実物では片側が緩んだときの脱落や衝撃に対する保持が未検証です。</li>
+</ol>
+<p><a id="service"></a></p>
+<h2>7　分解して整備性を確かめる</h2>
+<p><img alt="電池トレーの底面とベルトの経路" src="docs/main/img/battery_isob2.png"/></p>
+<ul>
+<li><strong>トレーを下ろすとき</strong>　機体とトレーを個別に支え、ダミーの接続を外し、機体側のプラグを＋Yに20 mm逃がします。ベルトを緩めてトレーを真下へ下ろします。<strong>ベルトを外すと荷重を受ける独立した支えはありません。</strong></li>
+<li><strong>上部を開くとき</strong>　先にトレーを外します。上面を支え、SM4とSM3を外して上面と操作部、続いて耐熱スクリーンを取り外します。W11、RD1～4とW18を識別し、NTCとTSを板に残してJ9側でW18を解放し、放熱板を上に抜きます。</li>
+<li><strong>下段にアクセスするとき</strong>　W12、W13、各脚の配線とXT1～4を解除します。L32支柱、PDB1と絶縁座を外し、デッキを横から留めたM3×25の4本とデッキにつながる配線を外します。デッキを真上に抜くとPWR1に手が届きます。配線を引っ張って上の部品を外さないでください。</li>
+</ul>
+<p>通電履歴がある機材は電源を隔離し、各区間の残留電圧と熱源の温度が確認できるまで作業しないでください。<a href="#guide-safety">確認項目と検査票</a>に測定結果を残します。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-power"><h1>電源、駆動停止と回生</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="docs/main/wiring.pdf" rel="noopener" target="_blank">電装図と結線表</a> ・ <a href="#guide-battery">電池の仕様</a> ・ <a href="#wire">部品調達</a> ・ <a href="#guide-safety">安全上の注意</a></p>
+<p><strong>この機体は無通電での仮組みを対象にしています。</strong> 電池、保護回路、遮断時の挙動と放熱は実機で未検証です。モーターを外力で回すと電池を外していても発電する可能性があります。</p>
+<p><a href="docs/main/wiring.pdf" rel="noopener" target="_blank"><img alt="電池、主電源、制御電源、4脚の回生経路と停止回路の系統図" src="docs/main/power.svg"/></a></p>
+<h2>2枚の基板の役割</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>部位</th>
+<th>役割</th>
+<th>接続先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>電池パック</td>
+<td><a href="#guide-battery">P45Bの10S1P・20 A仕様</a>を候補とし、BMS、主ヒューズFMAIN、出力停止機能をパック側に配置</td>
+<td>W10でPWR1のJ1へ</td>
+</tr>
+<tr>
+<td><a href="#guide-pwr1">PWR1</a></td>
+<td>J1電圧の独立監視、逆接・逆流の抑制、電流検出、予備充電、駆動遮断、分岐保護、補助電源と停止監視</td>
+<td>J3～6からXT1～4を経てPDB1の各脚へ。J7からW12で制御電源へ</td>
+</tr>
+<tr>
+<td><a href="#guide-pdb1">PDB1</a></td>
+<td>脚ごとの分配と回生放電、Pi用5 V出力</td>
+<td>各脚の3台のモーター、放熱板のRD1～4、W13でPiへ</td>
+</tr>
+<tr>
+<td>放熱板</td>
+<td>予備充電用W11、回生放電用RD1～4、温度センサー1個と温度スイッチ5個を保持</td>
+<td>W11はPWR1のJ2、RDはPDB1の各Jx03、温度センサーはW18</td>
+</tr>
+</tbody>
+</table></div>
+<p>PDB1の各区画でJx01は入力、Jx02はモーター、Jx03は放電抵抗です。<strong>Jx03の2番はスイッチング端子SWです。</strong> 戻り線RTNに接続すると抵抗に電流が流れ続けます。PDB1で分けた4区画も、上流のPWR1や通信線を含めた機体全体では絶縁されているとは限りません。<a download="terminations.csv" href="docs/main/terminations.csv">端子表</a>で区画番号、極性、信号名を照合します。</p>
+<p><a id="pulse"></a></p>
+<h2>1　回生を脚ごとに吸収する</h2>
+<p>PDB1は各脚の電圧が公称45.78 Vに上がると、その脚のRD（2 Ω）へ電流を流し、44.09 Vまで下がると止めます。各脚の分岐ヒューズの先にはPWR1側の1500 µFとPDB1側の1200 µFがあり、それぞれに10 kΩの放電抵抗を付けます。中継XTを外しても後者はモーター側に残ります。W1～3が外れた先のモーターには、この吸収経路がありません。</p>
+<p>推定質量12.47 kgの機体が100 mm下がり、位置エネルギー12.23 Jがすべて電気に変わる例です。初期42 Vで電池への回生は見込まず、切り替えを47.0 Vと45.5 V、配線と素子を含む放電経路を2.2 Ωと置き、一定電力が1脚に集中した場合を計算しました。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align:right">回生時間</th>
+<th style="text-align:right">容量</th>
+<th style="text-align:right">応答遅れ</th>
+<th style="text-align:right">計算上の最高電圧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XT接続</td>
+<td style="text-align:right">20 ms</td>
+<td style="text-align:right">2.16 mF</td>
+<td style="text-align:right">50 µs</td>
+<td style="text-align:right">47.30 V</td>
+</tr>
+<tr>
+<td>XT接続</td>
+<td style="text-align:right">10 ms</td>
+<td style="text-align:right">2.16 mF</td>
+<td style="text-align:right">50 µs</td>
+<td style="text-align:right">51.81 V</td>
+</tr>
+<tr>
+<td>XT開放</td>
+<td style="text-align:right">10 ms</td>
+<td style="text-align:right">0.96 mF</td>
+<td style="text-align:right">50 µs</td>
+<td style="text-align:right">51.88 V</td>
+</tr>
+<tr>
+<td>XT開放、応答が遅い</td>
+<td style="text-align:right">10 ms</td>
+<td style="text-align:right">0.96 mF</td>
+<td style="text-align:right">250 µs</td>
+<td style="text-align:right">53.35 V</td>
+</tr>
+<tr>
+<td>XT開放、実効容量が公称の60%</td>
+<td style="text-align:right">10 ms</td>
+<td style="text-align:right">0.72 mF</td>
+<td style="text-align:right">250 µs</td>
+<td style="text-align:right"><strong>55.30 V</strong></td>
+</tr>
+<tr>
+<td>XT接続、短いパルス</td>
+<td style="text-align:right">5 ms</td>
+<td style="text-align:right">2.16 mF</td>
+<td style="text-align:right">50 µs</td>
+<td style="text-align:right">約1.53 msで60 Vに到達</td>
+</tr>
+<tr>
+<td>放電回路が開放</td>
+<td style="text-align:right">20 ms</td>
+<td style="text-align:right">2.16 mF</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">約3.24 msで60 Vに到達</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>設計目標は55 Vです。60 Vで計算を打ち切るため、実機ではさらに上昇する可能性があります。</strong> この表は抵抗へ結線された1区画の集中定数モデルです。ヒューズが閉じている間は複数の枝が上流でつながります。遠端のスパイク、低温や経年による容量低下、同時回生、<a href="#guide-pdb1">初期0 Vからの起動</a>を個別に評価します。</p>
+<p><code>rd_rms.csv</code> は放電経路とコンデンサ群のパルス電流を別々に見積もります。XT開放、0.96 mF、250 µsの例では、放電電流の最大値24.25 Aを切替時の変化幅と仮定すると、<a href="#guide-pdb1">コンデンサ</a>のESRが30 mΩなら約0.73 V、仮に60 mΩなら約1.46 Vの段差が生じます。後者はしきい値間隔の試算最小値1.16 Vを超えます。上表にはこの段差を含めていません。分流、周波数特性、発熱、切替時の発振は実測が必要です。</p>
+<p><a href="#sim-ripple">繰り返し回生</a>では、同じ12.23 Jを60 msかけて毎秒5回与えると、電圧が約45.5 Vに収まっても電解の周波数補正後の電流は約4.87 Aになり、3.35 Aの公称定格を超える例があります。実際の動作波形と温度で確認します。</p>
+<p>抵抗を1.9 Ωとした場合、55 Vで約29 Aのパルスになります。スイッチが短絡すると42 Vでも約22 Aが流れ続け得ます。逆に抵抗が断線すると、温度が上がらないまま吸収を失います。<strong>ヒューズ、温度監視、リレーのいずれにも、すべての故障で発電を止める能力はありません。</strong></p>
+<p><a href="#sim-regen">回路シミュレーション</a>では配線のインダクタンス、電解コンデンサのESR、比較器とゲートを含め、基板とモーター端を別々に計算しています。XT4だけを接続しPWR1側の電解4本が残る例でも、12.23 Jを5 msに集中させるとモーター端が約4.51 msで60 Vに達します。切替の頻度を抑えるため、PDB1の検出用コンデンサ4個を2.2 nFに変更しました。</p>
+<p><a href="#sim-local">脚の途中でW3が開放された場合</a>、膝のモーター端は250 Wの入力でも約18 µsで60 Vに達する計算です。PDB1の放電回路と切り離された軸では、基板側の電圧を見ても過電圧を検出できません。</p>
+<h2>2　主接点を閉じる前に充電する</h2>
+<p>K1で主電源をつなぎ、K3とW11（4.7 Ω）を通して駆動側を予備充電します。電圧差が4.57 V以内で12 ms続くと直列のQ6・Q10をオンにして、1.5 Ωを4本並列にした経路で補助します。U11も独立に電圧差を監視します。主接点K2の投入指令にはVB、MID、BUSの相互差が公称0.508 V以内で20 ms安定することなどが必要です。<a href="#guide-pwr1">PWR1の投入条件</a>を参照してください。</p>
+<ul>
+<li>4脚合計の基板容量は公称10.8 mF、部品公差だけで8.64～12.96 mFです。これにモーター、配線などの実測容量を加えます。負荷電流には12軸の待機電流と分岐側の消費を含めます。</li>
+<li>42 V、W11が＋5%、補助経路0.679 Ω（抵抗の上振れ1%と素子・配線などの0.30 Ωを含む）、待機負荷0.75 Aなら、K3指令からK2指令まで合計12.96 mFで344 ms、20 mFで492 msです。同じ抵抗条件で20 mF、1 Aに増やすと時間内に投入できません。計算した範囲の補機込みピークは約11.74 Aです。ADC誤差、電源降下、接点の跳ね返り、実負荷の起動は含みません。</li>
+<li>充電不足を80 msと160 msで判定し、補助要求から100 ms、全体で600 msの期限を設けます。Q6・Q10の一方だけが短絡しても他方で順方向の突入を抑える設計です。共通の制御線EN2の異常や両方の短絡では、K3投入時に過大な電流が流れ得ます。</li>
+<li>K2の指令から60 ms後にK3と補助を解除します。PWR1 Rev 0.5はK2の2接点の間に4 mΩのRS2を入れ、試験負荷を3回入れたときのRS2電流とRS1電流の増加を照合します。各試験の末尾ではPB3を取得時と出力直前に確認します。最初の2回と電圧差・変化量の確認を通ると解除指令から800 msでRDY列を開始。3回目の通電は1232～1336 msです。Piは<a href="#rdy">試験中の9区間に続き、試験後のHIGH 16 msと次のLOW 8 ms</a>を確認し、4 ms周期で同期する場合は解除から1360 msで準備完了を返します。</li>
+<li>K3解除後、K2を指令中に<a href="#k2-midpoint">U17</a>がK2の2接点間の電圧低下を検出すると、電流試験とは独立にRUNを解除します。両極開放と片極だけの開放では挙動が異なります。片極から電圧が残る場合は見逃し得ます。詳しくは<a href="#k2-check">起動時の電流試験</a>と<a href="#sim-charge">波形例</a>を参照してください。</li>
+<li>起動時の導通試験を通っても、接点抵抗が十分に低いことや負荷時の発熱が許容範囲であることは保証できません。両極それぞれの電圧降下と温度を確認します。</li>
+<li>12台の待機電流を計216 mAと置いた現行構成は、32・36・42 V、合計12.96・20・32 mFの9条件で準備完了となりました。起動時に各2 Wを仮定すると32 V・20 mFで時間切れとなる例があります。待機時の値から起動の可否は確定できません。</li>
+</ul>
+<h2>3　過電流・逆接・遮断を評価する</h2>
+<p>電池内のFMAINは20 A候補、各脚F1～4は5 A、制御F5は3.15 A候補、監視F6は1 A、補助F7は2 Aです。溶断までの時間や遮断能力は定格電流だけでは決まりません。F5の遅延特性、電池の推定短絡電流、配線・接点とBMSの保護協調を確認します。K1～3はHE-Vの2接点を直列に使います。投入時の実効差が1 V、経路が20 mΩなら50 Aとなり、容量性負荷の突入条件を外れます。</p>
+<p><strong>逆極性での挿抜、残電圧、サージには未解決の条件があります。</strong> 入力保護用D1・D2を回生吸収には使いません。PACKとBLOCKの間に150 VのQ1を置き、R76・D8でU1の検出端子KSとPACKの電圧差を抑えます。D1のサージ後の復帰を確認します。D8の開放時、短い入力サージやBLOCKの過電圧時にはU1の定格や推奨動作範囲を外れる条件が残ります。<a href="#guide-pwr1">保護回路の限界</a>と<a href="#guide-battery">電池の適合条件</a>を参照してください。</p>
+<p>PWR1の<a href="#pack-window">U13</a>は逆流防止用Q1の手前のPACKを監視します。回生で下流VBが高いままでも、PACKの電圧が監視範囲を外れると駆動許可を消去します。端子の電荷や外部からの給電で検出が遅れる場合があります。</p>
+<p>STOPの2接点がコイルへの給電を直接切り、監視回路も駆動許可を取り消します。復帰後はRESETとSTARTを別に操作する設計です。停止後もPi用5 V、監視用電源、補助給電、各脚の電荷や発電が残り得ます。機体を別に支持し、全電源を隔離してXTの両側とモーター端の残留電圧、熱源の温度を確認します。放電時間の計算値を作業開始の判定に使わないでください。</p>
+<h2>4　電池と各脚の電流を見積もる</h2>
+<p>電池の掲載値は連続20 Aです。保護・外装込みで連続16 A以上を要求し、機体の合計予算は12 A、動作の見積もりにはさらに15%を残した10.2 A、各脚は25 °Cで3.75 Aを仮の目安にします。36 V時の制御・監視・基板損失の予算は約43 W。モーター12軸に配分できる電力は合計12 Aで約389 W、10.2 Aで約324 Wです。過電流の判定は監視コードで公称14 A、比較器で公称14.39 A。比較器のばらつきの試算は13.06～15.79 Aです。</p>
+<p><a href="https://robstride.com/products/robStride02">RS02</a>のトルク定数1.22 N·m/Armsと線間抵抗0.58 Ωを用い、軸出力、巻線の銅損、機械効率90%、インバータ効率95%、待機2 W/軸で試算します。抵抗の基準を20 °C、巻線を80 °C、負荷時電圧を36 Vと仮定しています。モーターの相電流と電池電流を区別します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align:right">最大の脚の電流</th>
+<th style="text-align:right">電池入力</th>
+<th>設計上の見方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>軸高310 mm、胴体を横に20・30 mm移動、追加荷重なしの三脚支持</td>
+<td style="text-align:right">1.65 A</td>
+<td style="text-align:right">4.35 A</td>
+<td>計算した姿勢での最大値。膝は最大5.92 N·mで定格6 N·mに近い</td>
+</tr>
+<tr>
+<td>12軸が各2 N·m、50 rpm</td>
+<td style="text-align:right">1.46 A</td>
+<td style="text-align:right">6.97 A</td>
+<td>予算内の計算例</td>
+</tr>
+<tr>
+<td>12軸が各4 N·m、50 rpm</td>
+<td style="text-align:right">3.24 A</td>
+<td style="text-align:right">14.09 A</td>
+<td>合計予算を超え、遮断の可能性あり</td>
+</tr>
+<tr>
+<td>12軸が各6 N·m、50 rpm</td>
+<td style="text-align:right">5.53 A</td>
+<td style="text-align:right">23.24 A</td>
+<td>各脚・合計とも超過</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>開放電圧が33 Vでも、12 Aで合計250 mΩなら電池端子は30 Vです。</strong> ここから基板でさらに電圧が下がり、U9の駆動中の下限（VB公称30.02 V）を割ります。公称36 V × 4.5 Ahの80%を仮に利用でき、モーター入力200 Wと補機等43.39 Wが一定なら約32分です。電圧降下、残量、温度と待機時の損失で変わるため、歩行時間の保証には使えません。</p>
+<p>実際の歩容、モーターの効率、電池の内部抵抗・電圧降下を測り、同時動作する軸と速度・トルクの上限を決める必要があります。歩行制御や電力制限の制御器は含みません。</p>
+<h2>5　放熱板と抵抗ごとの温度を監視する</h2>
+<p>アルミ板は240 × 166 × 4 mm、上蓋に通風孔35本。表に計測用NTC、裏に<a href="https://www.farnell.com/datasheets/29932.pdf">常閉温度スイッチ</a>を抵抗ごとに1個置きます。<a href="docs/main/wiring.pdf#page=8" rel="noopener" target="_blank">TS1～5の直列回路</a>は公称60 ±5 °Cでの開放または断線によりマイコンを介さず駆動許可を解除する設計です。監視コードも放熱板約55 °C、主基板約48 °Cを目安に解除し、冷却と手動復帰を要求します。接触不良、熱遅れや接点短絡があると局所過熱を見逃す可能性があります。</p>
+<p>板単体の熱容量は約371 J/Kです。周囲40 °Cで上記12.23 Jが毎秒2回発生すると平均約24.5 W。板から空気までの熱抵抗が仮に1 K/Wなら、板の平均温度は1分後約44 °Cでも、定常時は約64.5 °Cです。<a href="https://www.vishay.com/docs/50052/lps300.pdf#page=2">抵抗の取付条件</a>を確認し、蓋を付けた状態で各ケース・端子・半導体・電解コンデンサ・樹脂の温度を記録します。</p>
+<h2>計算表と実測記録</h2>
+<p>計算コードと保護回路の計算から、<code>uv run --locked tokoguma build</code> で <code>out/main/analysis/</code> に表を生成します。いずれも設計値と仮定による試算です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>主なCSV名（拡張子省略）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>電池端子の負荷・監視・残留電圧</td>
+<td><code>pack_load_line</code>、<code>pack_window</code>、<code>pack_hold_up</code></td>
+</tr>
+<tr>
+<td>回生・故障</td>
+<td><code>regen</code>、<code>regen_sweep</code>、<code>pdb1_cold</code>、<code>rd_short</code>、<code>rd_rms</code>、<code>residual</code></td>
+</tr>
+<tr>
+<td>予備充電・保護</td>
+<td><code>precharge</code>、<code>u11_veto</code>、<code>assist_short</code>、<code>assist_gates</code>、<code>input_limits</code>、<code>input_stress</code>、<code>sense_clamp</code>、<code>fuses</code>、<code>pwr1_closure</code></td>
+</tr>
+<tr>
+<td>電流・機体姿勢</td>
+<td><code>supply</code>、<code>sag</code>、<code>holding</code>、<code>drive</code>、<code>peaks</code></td>
+</tr>
+<tr>
+<td>熱</td>
+<td><code>thermal_budget</code>、<code>plate</code>、<code>thermal_loop</code>、<code>ntc</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="docs/main/inspection.pdf" rel="noopener" target="_blank">検査票</a>に基板の版、部品ロット、条件と結果を記録します。<a href="#measurements">計測用CSV</a>は設計計算と分けて保管します。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-simulation"><h1>回路シミュレーション</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="#guide-power">電源と回生</a> ・ <a href="#guide-pwr1">PWR1 Rev 0.5</a> ・ <a href="#guide-pdb1">PDB1 Rev 0.4</a> ・ <a href="#sim-run">再計算</a></p>
+<p><strong>無通電での仮組みが対象です。</strong> 以下は回路の仮定に対する計算例です。実機の停止性能、許容電流、電池の適合は確認できていません。実電池を接続したり、実機で断線や短絡を起こしたりしないでください。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>確認事項</th>
+<th>モデルで見つかる限界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#sim-charge">起動時の電流試験</a></td>
+<td><a href="#sim-midpoint">片極だけの開放</a>と<a href="#sim-rdy">Piの読取り直前の開放</a>を見逃す場合がある</td>
+</tr>
+<tr>
+<td><a href="#sim-regen">回生</a></td>
+<td><a href="#sim-local">脚の断線</a>で膝の端子が60 Vに達する。基板の電圧だけでは判断できない</td>
+</tr>
+<tr>
+<td><a href="#sim-ripple">電解コンデンサ</a></td>
+<td>55 V未満でも繰り返し回生でリップル電流の定格を超える場合がある</td>
+</tr>
+<tr>
+<td><a href="#sim-pack">電池の投入と遮断</a></td>
+<td>突入電流は電源の立上りに依存する。残留電荷や回り込みで100 msの遮断を検出できない例がある</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="sim-charge"></a></p>
+<h2>予備充電と接点の確認</h2>
+<p>K1が閉じてK3を指令した瞬間を0 msとします。MIDとBUSの間にはK2のほか、K3とW11・補助回路を通る経路があります。K2が閉じなくてもK3が溶着したり、モーター側から電流が戻ったりすると、BUS電圧が保たれる場合があります。</p>
+<p><strong>Rev 0.5では起動時にK2の経路に電流が流れるかを3回確認します。</strong> <a href="#k2-check">RS2と試験負荷</a>でK2の両接点を通る電流を確認し、電池側のRS1の増分も照合します。K3解除指令から32～80、752～800、1232～1336 msに約240 Ωの負荷を入れます。3回目は1280 msでRS1を判定した後も56 ms間、負荷を維持してPB3を監視します。</p>
+<p>最初の2回を通るとRDYの送信が始まります。Piの処理は<a href="#rdy">LOW 36 msとHIGH 124 ms</a>を3回確認し、試験中のLOW 24 ms・HIGH 16 ms・LOW 16 msを受け取ります。最後のPB3照合の後にHIGH 16 ms、次のLOWを8 ms以上確認すると、電源の準備完了を返します。監視側と同期した4 ms周期ではK3解除の1360 ms後、最後の試験負荷を切ってから24 ms後です。3回分の通電時間は計200 msです。<strong>運動許可は別です。</strong> U9は導通を常時確認できず、Piが停止を認識するまでにも遅れがあります。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>波形の条件名</th>
+<th>仮定</th>
+<th>結果（K3指令からの時間）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nominal</code></td>
+<td>42 V、20 mF、モーター負荷なし</td>
+<td>K2指令316 ms、K3解除376 ms、RDY開始1176 ms、最終負荷解除1712 ms、Pi準備完了1736 ms。試験負荷は3回で約1.45 J</td>
+</tr>
+<tr>
+<td><code>weld_0</code>・<code>weld_1</code></td>
+<td>32 V、K2不導通とK3溶着。XT接続0組・1組、7.2・8.64 mF</td>
+<td>U9は220・236 msに停止。中点監視を切った比較では最初の電流試験で280・296 msに停止</td>
+</tr>
+<tr>
+<td><code>return_50</code>・<code>return_55</code>・<code>return_60</code></td>
+<td>32 V、32 mF、K2不導通。K3は開放。505～506 msにBUSへの給電を50・55・60 mAまで増加</td>
+<td>U9は3条件とも500 msに停止。中点監視を切ると560 msに停止。55 mAの場合も505 msより前にU17が作動</td>
+</tr>
+<tr>
+<td><code>return_55_healthy</code></td>
+<td>同じ55 mAでK2が導通</td>
+<td>判定点でRS2は最小約132 mA、PB3は最小約3.94 V。Pi準備完了1856 ms</td>
+</tr>
+<tr>
+<td><code>test_load_open_4</code></td>
+<td>Q12が導通しない。4組の定常負荷あり</td>
+<td>約78 mAでPB3はHIGH。RS1の増分が0のため380 msに停止指令</td>
+</tr>
+<tr>
+<td><code>late_1335</code> → <code>late_1337</code></td>
+<td>32 V・32 mF、55 mAの外部給電で最終負荷解除の前後1 msに両極開放</td>
+<td>両方とも開放開始から約8.1 µsでRUN解除。U9は1832・1836 msに停止。Pi準備完了なし</td>
+</tr>
+</tbody>
+</table></div>
+<p>試験負荷のR98～105は30 Ωを8個直列にしたものです。42 V、12.96 mFでR98が断線した <code>test_leg_open_4</code> は380 msに停止します。短絡した <code>test_leg_short_4</code> はR99の瞬時電力が約1.18 Wに増えても準備完了を返します。起動判定だけで抵抗器の健全性を確認することはできません。</p>
+<p><code>bypass_*</code> は同じ回路・ファームウェアでU17の出力だけを開放した比較です。電圧だけで見逃した5条件（<code>weld_0</code>、<code>weld_1</code>、<code>return_50</code>、<code>return_55</code>、<code>return_60</code>）は、U17がない場合も最初の電流試験で停止します。外部給電<strong>中</strong>に開く場合は <code>late_*</code> で比較します。</p>
+<p><a href="https://files.seeedstudio.com/products/RobStride/Product%20Literature/RS02/RS02User%20Manual251112.pdf#page=4">RS02取扱説明書</a>の待機電流を参考に、12台合計216 mAを仮定した <code>standby_*_*_0</code> は32・36・42 Vと合計12.96・20・32 mFの全9条件で準備完了となります。一方、起動時に各2 Wの負荷を仮定すると、<code>boot_32_0.3_0</code> は32 V・20 mFで600 msの期限に達して停止します。モーターの起動時の電流波形は未測定です。</p>
+<p><a id="sim-window"></a></p>
+<h3>判定に必要な電流と余裕</h3>
+<p><strong>K2の電流が約70 mAで検出できるのは公称値の場合です。</strong> 直流計算では、K2_OKの正帰還を含め、電源・抵抗・比較器・出力・漏れを独立に32,768通り組み合わせました。RS2の抵抗値、U14の利得と出力誤差には別途、両端の値を適用しました。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>U15の動作</th>
+<th style="text-align:right">U14の出力での境界</th>
+<th style="text-align:right">RS2の電流換算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>電流が増え、下限を通過</td>
+<td style="text-align:right">49.07～62.64 mV</td>
+<td style="text-align:right">30.6～110.8 mA</td>
+</tr>
+<tr>
+<td>電流が減り、下限を通過</td>
+<td style="text-align:right">45.18～58.48 mV</td>
+<td style="text-align:right">25.9～105.5 mA</td>
+</tr>
+<tr>
+<td>上限を通過</td>
+<td style="text-align:right">1.681～1.917 V</td>
+<td style="text-align:right">2.025～2.483 A</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>下限の上りと下りの差は同じ部品の組み合わせで最小3.51 mV。無電流でU14の出力を最大24 mVと置くと、下りの境界まで最小21.18 mVです。PB3ではLOW側1.24 V、HIGH側0.83 V以上の余裕があります。</li>
+<li>8個の試験抵抗を＋2%、Q12を1 Ωと仮定すると、BUSが32 Vで流れる電流は130.2 mAです。全部がK2を通るとき、上りの境界まで最小19.3 mA（U14出力で15.1 mV）の余裕があります。30 Vでは11.2 mA、42 Vでは60.0 mAです。電池端とBUSの電圧差、他の負荷や外部給電は別に扱います。</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/ina240.pdf#page=5">U14の利得誤差の規定</a>は出力50 mV以上で、下限付近には規定範囲外の推定を含みます。例えば同相電圧を12 Vから42 Vまで変え、CMRRを120 dBとすると、入力換算の変化は30 µV、出力換算で6 mVです。出力誤差±24 mVは感度を調べる仮定です。温度、銅箔の電圧降下、飽和からの回復、ゼロ電流での実際の出力を確認します。</li>
+<li>電源4.7～5.3 V、R89～92は±0.3%、R87・88・93～95とRS2は±2%、U14利得±0.3%、U15の比較誤差は各±3 mV。<a href="https://www.ti.com/lit/ds/symlink/tlv9022.pdf#page=11">U15</a>のLOW出力は4 mAでの仕様を参考に0～175 mV。出力開放時の漏れ合計と<a href="https://docs.arduino.cc/resources/datasheets/Atmel-42735-8-bit-AVR-Microcontroller-ATmega328-328P_Datasheet.pdf#page=366">PB3の入力電流</a>はそれぞれ±1 µAと置き、U15の入力電流は無視しました。</li>
+</ul>
+<p><strong>外部給電の影響</strong>　電源32 V・4組接続・32 mFの過渡試験では、K2を正常に閉じてもBUSへ電流を供給するとRS2を通る電流が減ります。下限を通りにくい側で、外部給電65 mA（<code>feed_-1_65</code>）では試験中の判定点で最小119.4 mAとなり、準備完了まで進みました。75 mA（<code>feed_-1_75</code>）では109.4 mAとなり、最初の試験で560 msに停止しました。公称条件（<code>feed_0_75</code>）では75 mAでも通過しました。最大刻み100・50 µsで同じ判定です。<strong>K2の導通試験で停止しても故障箇所は特定できません。</strong> 負荷、外部給電、RS2端子間の電圧とPB3を同時に調べます。</p>
+<p><a id="sim-midpoint"></a></p>
+<h3>試験後も両接点の間を監視する</h3>
+<p><strong>U17が<a href="#k2-midpoint">2接点の間の電圧</a>を監視し、U7のRUNを非同期に解除します。</strong> K3の駆動を切り、K2を指令中に中点電圧が下がると、U9の4 ms周期を待たずにコイル駆動とRDYを禁止します。ここでの解除時間は論理信号までです。接点の釈放、残留電圧や機体の停止に要する時間は別です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件名</th>
+<th>K2に与えた変化</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bypass_end_edge_2</code> → <code>end_edge_2</code></td>
+<td>32 V、32 mF、55 mA外部給電。最後の試験終了2 µs前に両極開放</td>
+<td>U17を切るとPiは1856 msで誤って準備完了、2200 msでも継続。U17ありでは開放から8.09 µsでRUN解除、準備完了なし</td>
+</tr>
+<tr>
+<td><code>mid_late_32_*</code>・<code>mid_late_42_*</code></td>
+<td>試験終了1 ms後に両極開放。電源、抵抗、容量、出力レベルの早い側・遅い側で比較</td>
+<td>4条件ともRUN解除。開放開始から6.28～22.56 µs</td>
+</tr>
+<tr>
+<td><code>mid_left_1161</code>・<code>mid_right_1161</code></td>
+<td>K3解除から1161 msで先段または後段の片極だけ開放</td>
+<td>中点は高いまま。3回目の電流試験で両例とも1760 msに停止</td>
+</tr>
+<tr>
+<td><code>mid_left_1321</code>・<code>mid_right_1321</code></td>
+<td>K3解除から1321 msで片極開放</td>
+<td>電流試験を1320 msで終える案は全36位相で見逃し。<strong>1336 msまで延長</strong>し、両例とも1820 msに電流不足で停止。Pi準備完了なし</td>
+</tr>
+<tr>
+<td><code>mid_left_1335</code>・<code>mid_right_1335</code></td>
+<td>試験終了1 ms前に片極開放</td>
+<td>両例とも1832 msに電流不足で停止。U17だけでは判別できない</td>
+</tr>
+<tr>
+<td><code>mid_left_1337</code>・<code>mid_right_1337</code></td>
+<td>試験終了1 ms後に片極開放</td>
+<td><strong>両例とも見逃し</strong>。残った接点から中点へ給電され、Piは全36位相で準備完了を返し、計算終了時も継続</td>
+</tr>
+<tr>
+<td><code>mid_bounce_2.2_5</code>・<code>mid_bounce_2.2_10</code></td>
+<td>C51＝2.2 nF。試験後に両極を5・10 µsだけ開く</td>
+<td>5 µsでは解除せず。10 µsでは解除し、接点が戻っても再投入しない</td>
+</tr>
+<tr>
+<td><code>mid_leak_100_150</code>、<code>mid_leak_39_300</code>・<code>mid_leak_39_330</code></td>
+<td>遅い側、R85＋2%、U14入力電流ゼロ。中点に電流を流入</td>
+<td>100 kΩで150 µAを加えると見逃し。<strong>39 kΩを採用</strong>。300 µAなら73.7 µsで解除、330 µAでは見逃し</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="sim-feedback"></a></p>
+<h3>導通の再確認とC50の選定</h3>
+<p><strong>C50は<a href="https://jlcpcb.com/partdetail/29010-CL21C222JBFNNNE/C28260">2.2 nF、C0G ±5%</a>を採用します。</strong> 遅れると開放を見逃し、小さくすると外乱で誤停止しやすくなります。U17が先に作動しても、U9が既にラッチ状態を読み終えている周期ではPB3の再確認で停止することがあります。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>edge_2.2_300</code></td>
+<td>RDY第6区間末の300 µs前に開放。最初のPB3取得はHIGH、直前の再確認はLOW。該当エッジを出さず停止</td>
+</tr>
+<tr>
+<td><code>edge_2.2_5</code>・<code>edge_2.2_2</code></td>
+<td>32 V・32 mF、55 mA外部給電。5 µs前はPB3の再確認で1776 msに停止。2 µs前はU17が解除しU9は1780 msに停止</td>
+</tr>
+<tr>
+<td><code>load_edge_670_2.31_10</code>・<code>load_edge_670_2.31_5</code></td>
+<td>42 V・20 mF、負荷670 mA、検出下限を通りやすい側、C50＋5%。10 µs前は1844 msにPB3で停止、5 µs前はU17が解除しU9は1848 msに停止</td>
+</tr>
+<tr>
+<td><code>end_edge_5</code>・<code>end_edge_2</code></td>
+<td>最後の負荷解除の5 µs前は29回目のPB3再確認で停止。2 µs前はU17が解除し、Piは準備完了を返さない</td>
+</tr>
+<tr>
+<td><code>mid_left_edge_5</code>・<code>mid_right_edge_5</code> → 末尾 <code>_2</code></td>
+<td>片極だけ開放。最後の負荷解除の5 µs前ならPB3の再確認で停止。2 µs前では両例とも見逃し</td>
+</tr>
+<tr>
+<td><code>notch_1_1</code>、<code>notch_2.09_1</code>、<code>notch_2.09_2</code></td>
+<td>32 V、XT接続なし、下限を通りにくい側。差動入力を1 mV下げる外乱で、1 nFでは1 µsで誤停止。2.09 nF（採用値の−5%）では1 µsを通過、2 µsで誤停止</td>
+</tr>
+</tbody>
+</table></div>
+<p>開放時刻は接点抵抗が変わり始める時刻で、制御波形の変化に1 µsを仮定しました。外乱は両端50 ns、RDY第6区間末の0.8 µs前まで一定としています。実機の検出限界や停止時間を決める値ではありません。</p>
+<p><a id="sim-rdy"></a></p>
+<h4>Piの読取りがずれた場合</h4>
+<p><code>polling.csv</code> は正常な <code>nominal</code> と途中で接点を開く条件で、同じU9出力とRUNによる遮断をPiの処理に入力した結果です。固定周期1～8 msと各整数位相を組み合わせた36通りです。RUNからQ8・U12を経たRDY遮断まで原則100 µs、U9の通常の反転は瞬時と仮定します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>開放条件</th>
+<th>U17切離し</th>
+<th>U17あり</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>end_edge_2</code></td>
+<td>36通りで誤判定、終了時も継続</td>
+<td>0通り</td>
+</tr>
+<tr>
+<td><code>pi_load_216_5</code></td>
+<td>36通りで誤判定、最長105 ms</td>
+<td>4通り、最長8 ms</td>
+</tr>
+<tr>
+<td><code>pi_load_670_5</code></td>
+<td>36通りで誤判定、最長64 ms</td>
+<td>4通り、最長8 ms</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>下2行はPi判定の5 µs前に開放。4 ms同期ではそれぞれ1780・1924 msに誤って準備完了を返し、4 ms後に取り消します。32 V・55 mAの <code>mid_delay_100_100</code> では判定100 µs前でも4通りで見逃し、<code>mid_delay_100_125</code> では125 µs前で0通りです。</li>
+<li><code>pi_ms</code> は初めての準備完了、<code>pi_drop_ms</code> は取消時刻です。開放後に初めて準備完了を返すと <code>false_ready</code> が真になります。準備完了後の開放も含め、開放中に準備完了が続いた長さが <code>exposed_ms</code> です。<code>censored</code> が真なら2200 msの観測終了時点の下限です。</li>
+<li>U9はRDYの最初の3周期をLOW 36 msとHIGH 124 msとし、第7～10区間のLOW 24 ms・HIGH 16 ms・LOW 16 ms・HIGH 16 msの後はLOW 40 msとHIGH 16 msを繰り返します（Pi側の極性）。<code>mid_after_*</code> の8例では、両極が開いてからPiが取り消すまで最長42 msでした。</li>
+<li>時計の感度試験では正常時のU9出力の時間軸を変えます。周波数を公称の90～110%で1%ずつ動かし、固定周期36通りと1・8・8・3・7・2・5・1 msを繰り返す読取り35位相で比較します。<a href="https://docs.arduino.cc/resources/datasheets/Atmel-42735-8-bit-AVR-Microcontroller-ATmega328-328P_Datasheet.pdf#page=369">内蔵RCの仕様</a>の校正条件と基板の動作条件は異なります。ADC、接点の動き、フォトカプラや実際のGPIOの遅延、HBをU9に戻したときの挙動は別です。</li>
+</ul>
+<p><strong>RDYの固着</strong>　<code>timing.csv</code> の1,491通りでは、試験中からのHIGH・LOW固着で準備完了を返す例はありません。試験終了後、第10区間のHIGHを読んだ後のLOW固着は、第11区間の正常な反転と区別できません。誤って準備完了を返し続ける時間は最長56 msです。実機での故障確率を表す値ではありません。</p>
+<h3>計算方法と誤差</h3>
+<p>監視コードは12 msの安定に4点、20 msに6点を要求します。K2指令の60 ms後にK3と補助を解除し、解除後1336 msまでVB・MID・BUSの相互差が8カウント以内（公称0.508 V）であることを確認します。解除時と800 ms後に直近5点でMID−BUSを平均し、両平均の差の絶対値が2カウント（約0.127 V）を超えても停止します。</p>
+<p>予備充電モデルの標準条件は電源側0.15 Ω、W11は4.7 Ωの＋5%（<code>nominal</code> は公称）、駆動側の合成ESRは10 mΩ、制御・補機は合計約40 Wです。母線容量は各基板とモーターを合わせた仮定値です。<a href="https://industry.panasonic.com/ac/cdn/e/control/relay/interception/catalog/mech_eng_hev.pdf">HE-V</a>の動作30 ms、復帰10 msを比較点に、復帰50 msも計算します。接点抵抗は2極合計12 mΩと仮定します。指定した瞬断以外の跳ね返りや逆起電力は含みません。補助側のゲートRC、U11の比較、F7、R53～56を含め、Q6・Q10はしきい値付きのスイッチに近似します。<a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf5210s-datasheet-en.pdf#page=2">IRF5210S</a>の出力容量を各800 pFとし、オフ時に両素子間の電荷を保持します。各200・3200 pFの比較（<code>coss_*</code>）でも、通常、670 mA負荷、最終試験後の両極開放の判定は同じです。電圧による容量変化やミラー効果は含みません。</p>
+<p>K2は2接点の抵抗を個別に変化させ、RS2の電圧を増幅したU14、U15の上下限、プルアップ・プルダウン、Q12と試験負荷を計算します。中点両端に各15 pF、<a href="https://www.ti.com/lit/ds/symlink/ina240.pdf#page=5">U14の各入力</a>に高い同相電圧で90 µAの吸込みを仮定します。U14は時定数398 ns、スルーレート2 V/µs、出力下限10 mVの近似です。感度試験ではRS2と試験抵抗を±2%、利得±0.3%、出力誤差±24 mV、比較しきい値の誤差±3 mV、検出部の電源±0.3 Vなどを組み合わせます。全公差を保証する上下限ではありません。PB3が<a href="https://docs.arduino.cc/resources/datasheets/Atmel-42735-8-bit-AVR-Microcontroller-ATmega328-328P_Datasheet.pdf#page=365">マイコン</a>の電源比30～60%の不定域に入る場合は、LOWとHIGHの両方で監視コードを動かし、出力や状態が変われば解析を中断します。</p>
+<p>ADC取得順に沿い、125 kHzで13クロックずつ計19回変換する想定で4 msごとに電圧と電流を量子化します。起動モデルのU5とU13の異常は最初のしきい値通過でラッチされる理想化で、短いパルスを実際より検出しやすくなります。監視コードが返す補助・K2・解除・試験負荷・停止の時刻を順に回路に反映し、指令が一致するまで再計算します。停止時刻は指令を取り下げた時刻です。接点開放や機体が停止した時刻は分かりません。Pi側の処理も4 msごとにRDYを読みます。HB、ボタン、停止ループ、温度は正常を仮定し、実GPIO、接点、機体は操作しません。</p>
+<p><a id="sim-avr"></a></p>
+<h3>ATmega328Pの出力を照合する</h3>
+<p>simavrによる試験では、8 MHz、5 V、BG_5V＝225のATmega328Pで実機用コードのELFを動かします。起動時の待ち時間を経てRESET・STARTを模擬し、K3指令後の2.2秒間は回路計算のADC値とPB3を与えます。1回目と再確認で値が違う場合は読取りの間にPB3を切り替えます。各周期のポート方向、ADCの順序、再確認の回数、コイル・試験負荷・RDY・禁止出力とウォッチドッグ信号を照合します。</p>
+<p><code>simulate</code> は代表波形、<code>simulate-all</code> は時間刻みを半分にした分も含めて <code>adc/</code> の全波形を照合します。手順は<a href="#guide-development">開発ガイド</a>を参照してください。仮想マイコンに渡すのは量子化済みの入力です。実機のADC誤差、発振器の変動、伝搬遅れは別途確認が必要です。</p>
+<p><a id="sim-regen"></a></p>
+<h2>回生と放電</h2>
+<p>回生モデルは、機体12.4711 kgが100 mm下がる位置エネルギー12.234 Jを基準に、標準条件では左後脚の膝モーター端（M4・RL・KFE）に集中させます。実際の歩行や転倒時の最大値は未測定です。42 Vから始め、電池への戻りや他モーターの消費は見込みません。立上りと立下りを各10 µsとし、台形の電力波形の面積を一定にします。冷間始動など30 V未満では電流を制限します。</p>
+<h3>同じ発電量で接続先を変えた場合</h3>
+<p>設計目標は55 Vです。<a href="https://files.seeedstudio.com/products/RobStride/Product%20Literature/RS02/RS02User%20Manual251112.pdf#page=2">RS02の動作電圧範囲</a>は24～60 Vです。いずれかの電源測定点が初めて60 Vに達したら、隣接する計算点から時刻を補間して集計と表示を止めます。到達後のピークや全パルスのエネルギーは不明です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件名</th>
+<th>回生時間と接続</th>
+<th style="text-align:right">PDB1側の最大</th>
+<th>モーター端の結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xt5</code></td>
+<td>5 ms、XT4開放、脚側の電解1本</td>
+<td style="text-align:right">58.74 V</td>
+<td><strong>0.774 msで60 V</strong></td>
+</tr>
+<tr>
+<td><code>one5</code></td>
+<td>5 ms、XT4接続、他3分岐のヒューズ開放</td>
+<td style="text-align:right">58.73 V</td>
+<td><strong>1.694 msで60 V</strong></td>
+</tr>
+<tr>
+<td><code>xt4_only</code></td>
+<td>5 ms、XT4だけ接続、PWR1の電解4本が有効</td>
+<td style="text-align:right">58.72 V</td>
+<td><strong>4.511 msで60 V</strong></td>
+</tr>
+<tr>
+<td><code>four5</code></td>
+<td>5 ms、4組のXT、電解8本と放電4系統が有効</td>
+<td style="text-align:right">46.83 V</td>
+<td>48.42 V。分岐ヒューズの最大38.78 A、積分4.39 A²s</td>
+</tr>
+<tr>
+<td><code>xt10</code></td>
+<td>10 ms、XT4開放</td>
+<td style="text-align:right">49.45 V</td>
+<td>50.22 V</td>
+</tr>
+<tr>
+<td><code>rd_open</code></td>
+<td>10 ms、XT4開放、RD4断線</td>
+<td style="text-align:right">59.39 V</td>
+<td><strong>0.725 msで60 V</strong></td>
+</tr>
+<tr>
+<td><code>lead_4.7_1</code></td>
+<td>10 ms、XT4開放、モーター側4.7 µF、2 µH/m、立上り1 µs</td>
+<td style="text-align:right">49.45 V</td>
+<td><strong>55.20 V</strong>。立上り10 µsなら50.37 V</td>
+</tr>
+</tbody>
+</table></div>
+<p>初期0 V、実効容量0.25 mFの <code>cold_small</code> は約0.549 msで60 Vに達します。電池が切り離されていてもモーターの回転が電源になるため、放電回路が起動するまでの遅れも確認します。</p>
+<p>XTの開放と上流ヒューズの開放では、回生を受けられるコンデンサが異なります。電流の分担やヒューズの耐量は保証できません。比較器、MOSFET、ゲート電源は近似です。誘導性の配線、温度による定数変化、各素子のパルス耐量を実機で検証する必要があります。</p>
+<p><a id="sim-local"></a></p>
+<h3>脚の途中で配線が切れた場合</h3>
+<p>左後脚の配線をPDB1 → W1P＋W1（185 mm）→ HAA → W2（85 mm）→ HFE → W3（155 mm）→ KFEに分け、各軸の端子に4.7 µFとESR 15 mΩを仮定しました。W1開放はW1Pも含む区間の開放です。断線は回生の前からあるとし、切り離された側にも初期電圧を設定します。切断の瞬間のアークやサージは対象外です。以降は特記しない限りXT4開放、初期42 V、立上り1 µs、2 µH/m、<code>width_fast_5</code> と同じ放電側の厳しい条件です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>PDB1のみ</th>
+<th>回生源と電力</th>
+<th>端子最大または60 V到達まで</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>work_kfe_250</code> → <code>work_cut_250</code></td>
+<td>膝250 W、W3接続 → 開放</td>
+<td>46.97 V → <strong>17.7 µs</strong></td>
+</tr>
+<tr>
+<td><code>work_cut_400</code>・<code>work_cut_700</code></td>
+<td>膝400 W・700 W、W3開放</td>
+<td><strong>11.24 µs・6.61 µs</strong></td>
+</tr>
+<tr>
+<td><code>work_kfe_700</code>・<code>work_all_700</code></td>
+<td>膝だけ、または3軸均等で計700 W</td>
+<td>47.57・47.45 V</td>
+</tr>
+<tr>
+<td><code>work_all_1200</code> → <code>work_all_1600</code></td>
+<td>3軸均等で計1200 → 1600 W</td>
+<td>52.04 V → <strong>4.485 ms</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>W3が開放されると膝の4.7 µFだけが残ります。42 Vから60 Vまでに蓄えられるのは <code>C × (60² − 42²) / 2</code> で <strong>4.315 mJ</strong> です。損失を無視し、1 µsで直線的に立ち上がる700 Wの入力なら、60 Vまでの時間は <code>4.315 mJ / 700 W + 0.5 µs</code> で約6.66 µsです。</p>
+<p>電力を変えるときも基準エネルギーは12.234 Jで固定し、時間を変えます。700 Wは発電の上限を探るために設定した比較点です。<a href="https://files.seeedstudio.com/products/RobStride/Product%20Literature/RS02/RS02User%20Manual251112.pdf#page=4">RS02の仕様</a>にあるピークトルク17 N·mと無負荷速度410 rpmは同時に出せる値とは限りません。相電流から直流端子に戻る電流も決められません。各軸の実際の発電量を測る必要があります。</p>
+<p><a id="sim-ripple"></a></p>
+<h3>繰り返し回生と電解の電流</h3>
+<p>繰り返し計算では初めだけ42 Vに充電し、電池から切り離して12.234 Jの回生を3回与えます。各周期の終わりで電圧は戻しません。XT開放でPDB1の1区画が受け持つ例です。10条件すべてで端子電圧は55 V未満でした。電解1本の換算電流は、周波数補正の補間で4条件、段階補正で5条件が定格を超えました。下表はその一部です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件名</th>
+<th>パルス幅・頻度</th>
+<th style="text-align:right">端子最大</th>
+<th style="text-align:right">放電抵抗の平均</th>
+<th style="text-align:right">1本の換算電流（補間／段階）</th>
+<th style="text-align:right">定格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter_90_2200</code></td>
+<td>20 ms・5 Hz</td>
+<td style="text-align:right">46.52 V</td>
+<td style="text-align:right">58.16 W</td>
+<td style="text-align:right">2.915／3.150 A</td>
+<td style="text-align:right">3.35 A</td>
+</tr>
+<tr>
+<td><code>low_20_190_5</code></td>
+<td>20 ms・5 Hz</td>
+<td style="text-align:right">46.01 V</td>
+<td style="text-align:right">58.78 W</td>
+<td style="text-align:right"><strong>3.557／3.729 A</strong></td>
+<td style="text-align:right">3.35 A</td>
+</tr>
+<tr>
+<td><code>low_20_200_5</code></td>
+<td>20 ms・5 Hz</td>
+<td style="text-align:right">46.01 V</td>
+<td style="text-align:right">58.86 W</td>
+<td style="text-align:right">3.325／<strong>3.475 A</strong></td>
+<td style="text-align:right">3.35 A</td>
+</tr>
+<tr>
+<td><code>low_40_200_5</code></td>
+<td>40 ms・5 Hz</td>
+<td style="text-align:right">45.62 V</td>
+<td style="text-align:right">58.74 W</td>
+<td style="text-align:right"><strong>4.520／4.714 A</strong></td>
+<td style="text-align:right">3.35 A</td>
+</tr>
+<tr>
+<td><code>low_60_200_5</code></td>
+<td>60 ms・5 Hz</td>
+<td style="text-align:right">45.48 V</td>
+<td style="text-align:right">58.74 W</td>
+<td style="text-align:right"><strong>4.866／5.071 A</strong></td>
+<td style="text-align:right">3.35 A</td>
+</tr>
+<tr>
+<td><code>low_60_200_2</code></td>
+<td>60 ms・2 Hz</td>
+<td style="text-align:right">45.48 V</td>
+<td style="text-align:right">23.30 W</td>
+<td style="text-align:right">3.075／3.206 A</td>
+<td style="text-align:right">3.35 A</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>filter_90_2200</code> は0.96 mF・90 mΩ、分圧は公称、C103は2.2 nFです。<code>low_*</code> は0.72 mF・30 mΩ、オフしきい値が低い側、C103は2.31 nFです。放電抵抗は表の <code>190</code> が1.90 Ω、<code>200</code> が2.00 Ωです。1.90～2.20 Ωは回路の感度を調べる設定で、<a href="https://www.vishay.com/docs/50052/lps300.pdf">LPS300</a>の発注公差とは異なります。</p>
+<p><a href="https://www.chemi-con.co.jp/en/faq/detail.php?id=alLifetime">日本ケミコンの式（16）</a>に従い、直流分を除き、各周波数の実効値を周波数補正係数で割って二乗和の平方根を取ります。<a href="https://www.chemi-con.co.jp/en/products/detail-condenser.php?part_number=EKYC800ELL122MM25S">日本ケミコン EKYC800ELL122MM25S</a> の定格は105 °C・100 kHzで3.35 Aです。120 Hz、1 kHz、10 kHz、100 kHzの係数を0.60、0.87、0.95、1.00としました。表の「補間」は対数周波数で補間した値、「段階」は低い側の周波数の係数を使った値です。範囲外には端の係数を使います。実際のスペクトルと温度上昇を確認してください。</p>
+<p><a id="sim-pack"></a></p>
+<h2>電池の投入と遮断</h2>
+<p>入力モデルでは、K1が開いたままでも給電される制御・補助電源を扱います。どのケースも電池の実測値は使っていません。</p>
+<h3>入力を立ち上げるとき</h3>
+<p>42 Vまで直線的に上昇する電圧源、電源側50 mΩ、配線ループ2 µHの例です。制御・補助の容量はコンバータの入力に追加した仮定値です。C1・C3・C5、W10、分岐と<a href="https://www.littelfuse.com/assetdocs/littelfuse-fuse-885-datasheet?assetguid=f4426cf6-2a53-41b3-b8da-211f7a44fad1">ヒューズの公称冷抵抗</a>を含めます。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件名</th>
+<th>制御＋補助</th>
+<th style="text-align:right">立上り</th>
+<th style="text-align:right">PACK最大</th>
+<th style="text-align:right">W10のピーク</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start_stiff_1</code></td>
+<td>10＋5 µF</td>
+<td style="text-align:right">1 µs</td>
+<td style="text-align:right">66.22 V</td>
+<td style="text-align:right">91.79 A</td>
+</tr>
+<tr>
+<td><code>start_large_1</code></td>
+<td>47＋10 µF</td>
+<td style="text-align:right">1 µs</td>
+<td style="text-align:right">56.15 V</td>
+<td style="text-align:right">142.06 A</td>
+</tr>
+<tr>
+<td><code>start_large_100</code></td>
+<td>47＋10 µF</td>
+<td style="text-align:right">100 µs</td>
+<td style="text-align:right">44.47 V</td>
+<td style="text-align:right">32.72 A</td>
+</tr>
+<tr>
+<td><code>start_large_1000</code></td>
+<td>47＋10 µF</td>
+<td style="text-align:right">1 ms</td>
+<td style="text-align:right">42.24 V</td>
+<td style="text-align:right">3.27 A</td>
+</tr>
+</tbody>
+</table></div>
+<p>これは<strong>クランプとBMSの電流制限を除いた場合に回路が要求する値</strong>です。Q1の経路は順方向の電圧降下0.75 Vと10 mΩで近似し、<a href="https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf#page=4">U1のポンプ動作</a>、<a href="https://www.vishay.com/docs/98838/xfd11k33ca_thru_xfd11k85ca.pdf#page=2">D1のスナップバックと復帰</a>、D2の導通、コンバータの制御は含みません。実装時のピーク、破壊の有無、保護協調を判定できません。立上り1 msは<a href="#guide-battery">電池パックの適合条件</a>で検討する値です。電池の活線挿抜や故障の再現に使わないでください。</p>
+<p><a id="sim-decay"></a></p>
+<h3>BMSが出力を止めたとき</h3>
+<p>回生でBLOCKと監視用電源が維持され、PACKだけが開放される場合を計算します。R84は10 kΩ、D10は順方向0.6 V、U13の低電圧しきい値は公称29.006 Vです。出力側の合計容量はC1を含みます。U7の変更に合わせ、5 Vの20%以下が11 ns以上続くパルスを集計します。電池断を検出しても、実機で接点が開き再投入が禁止されるかは別に確認します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件名</th>
+<th style="text-align:right">合計容量</th>
+<th style="text-align:right">回り込み電流</th>
+<th style="text-align:right">遮断幅</th>
+<th>CLEAR_Nが1.0 Vを下回るまで</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>brief</code></td>
+<td style="text-align:right">0.1 µF</td>
+<td style="text-align:right">0 mA</td>
+<td style="text-align:right">0.25 ms</td>
+<td>検出せず</td>
+</tr>
+<tr>
+<td><code>loss_10_0</code></td>
+<td style="text-align:right">10 µF</td>
+<td style="text-align:right">0 mA</td>
+<td style="text-align:right">100 ms</td>
+<td>34.27 ms</td>
+</tr>
+<tr>
+<td><code>loss_10_3</code></td>
+<td style="text-align:right">10 µF</td>
+<td style="text-align:right">3 mA</td>
+<td style="text-align:right">100 ms</td>
+<td><strong>検出せず</strong>。PACKは最低32.59 V</td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td style="text-align:right">10 µF</td>
+<td style="text-align:right">3 mA</td>
+<td style="text-align:right">300 ms</td>
+<td>225.61 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>しきい値でR84と監視分圧に流れる合計は約3.134 mAです。これ以上の給電が続くと、このモデルではPACKがしきい値を下回りません。<a href="#pack-window">U13の電池断監視</a>には、機体側C1を含む出力側の合計容量、遮断後の漏れと回り込み、復帰までの最短時間が影響します。電圧監視だけで電池が切り離されたと判断できません。</p>
+<p><a id="sim-run"></a></p>
+<h2>再計算と波形の見方</h2>
+<p><a href="#guide-development">開発環境</a>とngspice、C11対応の <code>cc</code> を用意します。プロジェクトのルートから実行し、再実行時は <code>--out</code> で未使用のフォルダーを指定してください。ハードウェアとの通信や書き込みは行いません。</p>
+<pre><code class="language-sh">uv run --locked python -m tools.spice --jobs 2
+uv run --locked python -m tools.spice.burst --jobs 2
+uv run --locked python -m tokoguma.onboard.contact
+</code></pre>
+<p>標準構成では860条件と、最大刻みを半分にした130条件の再計算を実行します。起動に関する波形は再計算分を含めて821本です。</p>
+<ul>
+<li><code>out/spice/quick.html</code> で代表例、<code>index.html</code> で全条件の波形を開きます。表の条件名で選択してください。表示は極値を残した間引きで、集計は間引き前の波形を使います。</li>
+<li><code>out/spice/</code> の <code>charge.csv</code>、<code>regen.csv</code>、<code>enable.csv</code>、<code>loss.csv</code> は予備充電、回生、電池投入、遮断の結果です。<code>polling.csv</code> はPiの読取り、<code>timing.csv</code> は時計のずれを変えた計算です。</li>
+<li><code>out/braking/</code> の <code>summary.csv</code> に繰り返し回生の条件別、<code>capacitors.csv</code> に電解別、<code>pulses.csv</code> にパルス別の結果を保存します。</li>
+<li>どちらも <code>run.json</code> に計算条件、ツールの版、入力ファイルのSHA-256を記録します。<code>decks/</code> で入力回路、<code>steps.csv</code> で刻みを変えたときの差を確認できます。判定は条件一覧と回帰試験を参照してください。</li>
+<li>標準ではTLV1805の近似モデルを使います。<a href="https://www.ti.com/lit/zip/snom764">TIの配布ファイル SNOM764</a>を使う場合は、提供条件を確認し、<code>tools.spice</code> の <code>--tlv1805</code> に展開した <code>tlv1805.lib</code> の場所を指定してください。モデル本体は同梱しません。</li>
+</ul>
+<p><a id="sim-measure"></a></p>
+<h3>実測で更新する項目</h3>
+<ol>
+<li><strong>電池とコンバータ</strong>　出力の立上り・遮断波形、電源抵抗、容量、漏れ、入力クランプの復帰条件をメーカーに確認します。検査 B13・E04・E09。</li>
+<li><strong>接点と予備充電</strong>　実効容量、起動負荷、ADCの誤差とノイズ、RS2の感度と試験負荷の電流、片極・両極開放時の中点電圧、CLEAR_NとRUN、G3、Piの認識時刻、接点の動作・復帰・跳ね返りを照合します。検査 E05・E06・E08・E10～E13・E16。</li>
+<li><strong>回生と発熱</strong>　脚の遠端と基板側で電圧と電流の時間差、パルスのエネルギーと繰返し、ゲート、電解のESR・温度、放電抵抗とMOSFETの温度を確認します。検査 P09～P13・R09～R15。</li>
+</ol>
+<p><a href="#measurements">測定記録</a>は計算結果と分けて保存します。<a href="#guide-safety">安全上の注意</a>に沿い、故障の検証には電源・負荷を模擬してエネルギーを制限できる隔離設備が必要です。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-battery"><h1>電池パックと充電器の適合条件</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="docs/main/fit.pdf#page=9" rel="noopener" target="_blank">トレー原寸図</a> ・ <a href="docs/main/wiring.pdf#page=7" rel="noopener" target="_blank">W10の配線</a> ・ <a href="#guide-power">電源と回生</a> ・ <a href="docs/main/inspection.pdf#page=1" rel="noopener" target="_blank">検査票B</a></p>
+<p><strong>PWR1 Rev 0.5の第一候補はDNK Powerの <code>DNK-LTB10S1PC21P45B</code>、10S1P・4.5 Ah・連続20 A・110 × 30 × 143 mm仕様です。</strong> 掲載重量は電線・端子を除いて800 gです。<a href="https://www.dnkpower.com/molicel-p45b-inr21700-p45b/">メーカーのパック一覧</a>には同一型番で外形と許容電流の異なる3種類があります。型番、電流、寸法を納入図と照合してください。</p>
+<p><strong>保護回路・出力停止・ハーネスを含む完成品と指定充電器は適合未確認です。</strong> 発注と実電池の接続は保留です。仮組みには無通電ダミーを使います。</p>
+<h2>20 A仕様を選んだ理由</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>DNK記載の外形 L × W × H（mm）</th>
+<th style="text-align:right">連続放電</th>
+<th>取付案 X × Y × Z（mm）</th>
+<th>機体への収まり</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>110 × 30 × 143</strong></td>
+<td style="text-align:right"><strong>20 A</strong></td>
+<td><strong>143 × 110 × 30</strong></td>
+<td>高さ方向に合計20 mmを残せる。完成品で連続16 A以上を要求</td>
+</tr>
+<tr>
+<td>118 × 48 × 90</td>
+<td style="text-align:right">45 A</td>
+<td>118 × 90 × 48</td>
+<td>高さの余りは合計2 mm。保持材・外装の制約が厳しい</td>
+</tr>
+<tr>
+<td>215 × 35 × 73</td>
+<td style="text-align:right">45 A</td>
+<td>最長辺215</td>
+<td>トレーの上限を超える</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://www.molicel.com/cn/wp-content/uploads/INR21700P45B_1.4_Product-Data-Sheet-of-INR-21700-P45B-80109.pdf">セルの仕様書</a>では公称3.6 V、充電4.2 V、容量標準4.5 Ah、最小4.3 Ahです。設計計算は10直列で公称36 V、上限42.0 V、標準162 Whとしました。DNKの公称37 V表記との差と、採用セル・BMSの実際の仕様を確認します。セル単体の放電定格を完成品に適用しません。</p>
+<p>機体全体で12 A、動作の見積もりでは余裕を残して10.2 Aが予算です。監視回路の過電流しきい値は感度計算で最大15.79 Aです。<strong>パックが20 A品でも機体の運転電流は増やせません。</strong> <a href="#guide-power">駆動負荷の計算例</a>も確認してください。</p>
+<p><img alt="電池トレー、2本のベルト、外形上限と前側のコネクタ" src="docs/main/img/battery_iso3.png"/></p>
+<h2>保護付きパックと充電器に必要な条件</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>要求と確認内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保護</td>
+<td>セル別過充電・過放電、バランス、温度、過電流、短絡保護と直流主ヒューズFMAIN。保護しきい値、遅延、復帰方法、故障時の状態を示す資料</td>
+</tr>
+<tr>
+<td>出力</td>
+<td>想定温度・残量で連続16 A以上。機体のJ1は30～42 Vが検討範囲。起動には下流VBが公称31.04 V以上、駆動維持に30.02 V以上必要。実機損失と測定誤差の余裕を別途確保</td>
+</tr>
+<tr>
+<td>遮断</td>
+<td>無電圧で着脱可能、保護作動・充電・復電後は手動で復帰。出力側の静電容量・漏れ・残留電圧の時間波形、満充電時やBMS開放時の逆流許容値。回生の吸収は電池に依存しない</td>
+</tr>
+<tr>
+<td>投入</td>
+<td>出力の電圧と電流の同時波形、許容容量負荷、立上りを1 ms以上に制御できるかを確認。実負荷での適合は別途確認</td>
+</tr>
+<tr>
+<td>充電</td>
+<td>パックメーカー指定の機外専用Li-ion 10S充電器。CC/CV、定電流1 A、誤差込み上限42.0 Vを想定。型式、端子図、充電温度・終了条件・BMSとの整合を確認。機上充電回路なし</td>
+</tr>
+<tr>
+<td>機械</td>
+<td>BMS・ヒューズ・出力停止・保持材・公差を含め150 × 120 × 50 mm以内。質量計算は掲載800 g＋外装・固定等の仮枠100 g。W10と端子は別枠。寸法、実質量、重心、向き、耐振・衝撃、放熱、安全弁、ベルト禁止域を図面で確認</td>
+</tr>
+<tr>
+<td>W10</td>
+<td>電池側はメーカーで端末処理し、引留め・絶縁キャップを含める。12 AWG、被覆外径4 mm以下、中心曲げ半径15 mmを仮定。<a href="https://docs.rs-online.com/01ab/A700000008592846.pdf">Anderson PP15/45 FP</a>の赤1327FP＋黒1327G6FP、保持ピン110G16、端子1331の案。赤が上でJ1.1（＋）、黒が下でJ1.2（−）。極性を機械的に固定し、相手側図面と<a download="terminations.csv" href="docs/main/terminations.csv">結線表</a>で照合</td>
+</tr>
+</tbody>
+</table></div>
+<h2>取付寸法と端子の位置</h2>
+<p>CADでは、完成品の上限外形の中央に <code>P45B_10S1P_20A_envelope</code> を配置しています。掲載寸法との差は片側X 3.5、Y 5、Z 10 mmです。外装、保持材、横置きの可否は未確認です。外形に余裕があっても、小さい電池をそのまま保持できるとは限りません。</p>
+<p>座標の単位はmmです。原点は完成品の上限外形の底面中心（機体Z＝−108）で、＋Xが前、＋Yが左、＋Zが上です。以下は取付確認用の仮寸法です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>部位</th>
+<th>位置と必要な空間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ベルト2本</td>
+<td>幅18、中心X＝−42、＋42。ケースの禁止域、配線、安全弁と干渉しないことを確認</td>
+</tr>
+<tr>
+<td>W10</td>
+<td>出口（75, −48, 30）、嵌合中心（90, 0, 30）、嵌合時11 × 50 × 18。機体側を＋Y方向に20 mm動かす空間を確保</td>
+</tr>
+<tr>
+<td>出力停止操作部</td>
+<td>中心（0, −60, 30）、28 × 16、外装から突出しないこと</td>
+</tr>
+</tbody>
+</table></div>
+<p>電池側の <code>W10_pack</code> は仮の余長を含む85 mmです。<a href="#wire">ハーネス長</a>と実物を照合し、電池側の線を切断・加工しないでください。</p>
+<h2>採用前に照合する記録</h2>
+<p><a href="#sim-pack">投入・遮断の過渡解析</a>では、同じ容量負荷でも1 µsと1 msの立上りで突入電流が大きく変わります。実際の立上り時間と許容容量を確認します。</p>
+<p><a href="#sim-decay">電池端の放電時間の比較</a>には、機体側C1を含む出力側の合計容量、J1へ流れ込む電流、遮断から復帰までの最短時間を使います。初期42 V、10 µF、3 mAの例では、100 msの遮断中にJ1が監視しきい値を下回りません。これは照合用の仮定です。メーカーには電池側の容量、遮断後の残留電圧・漏れ電流の波形と復帰条件を確認し、機体側の回り込みを別に確認します。</p>
+<ol>
+<li><strong>電圧降下</strong>　P45B単セルの直流抵抗は残量50%で代表15 mΩです。直列10セルだけで代表150 mΩに相当し、BMS、電線、端子の抵抗も加わります。合計200 mΩ、開放36 V、12 AならJ1は33.6 V、電源側損失は28.8 Wです。温度、残量、劣化別の負荷時電圧と温度を取得します。代表値は短絡電流の上限計算に使えません。</li>
+<li><strong>保護協調</strong>　<a href="https://www.littelfuse.com/assetdocs/littelfuse_fuse_463_datasheet?assetguid=88712508-4e84-47b4-8b7a-48de59683a3a">FMAIN候補 0463020.ER</a>は20 A、遮断試験条件は48 V DC・1400 A。42 Vを仮の合計30 mΩで割ると1400 Aです。最小内部抵抗、最大短絡電流と継続時間、ヒューズ両端の最大電圧、16 A時の温度低減、BMS・枝ヒューズとの遮断順序をメーカー資料で確認します。48 Vを超える場合や遮断能力が不足する場合は、この候補を使用できません。</li>
+<li><strong>基板との組合せ</strong>　<a href="#pack-window">PWR1の電池断監視</a>、入力サージとD1の復帰、突入、各脚の回生、停止と再投入を電流・エネルギー制限付きの模擬設備で評価します。<a href="#guide-safety">安全上の未確認事項</a>が残る間は実電池を接続しません。</li>
+<li><strong>記録</strong>　<a download="inspection.csv" href="docs/main/inspection.csv">検査票</a>に型式、図面の版、仕様の根拠を記録します。保管・輸送・廃棄条件を確認し、仕様変更時には取付・電源・荷重を再計算します。</li>
+</ol>
+<p>パックを分解・改造したり、コネクタの形だけで充電器を選んだりしないでください。異常時の取り扱いはメーカーの指示と<a href="https://www.nite.go.jp/jiko/chuikanki/mailmagazin/2025fy/vol481_250722.html">NITEのリチウムイオン電池搭載製品に関する注意</a>を確認してください。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-pwr1"><h1>PWR1 Rev 0.5　10S主電源・駆動遮断・停止監視</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="electronics/PWR1/PWR1.pdf" rel="noopener" target="_blank">回路図</a> ・ KiCad 9 ・ <a download="PWR1-bom.csv" href="electronics/PWR1/bom.csv">部品表</a> ・ <a href="docs/main/wiring.pdf#page=2" rel="noopener" target="_blank">電装と結線</a> ・ <a href="docs/main/fit.pdf#page=3" rel="noopener" target="_blank">原寸照合図</a> ・ <a href="docs/main/inspection.pdf#page=3" rel="noopener" target="_blank">検査票E</a></p>
+<p><strong>未製作・未通電の試作設計です。</strong> <a href="#guide-pdb1">中段のPDB1</a>と合わせて1機に各1枚。PWR1は10S入力を制御、監視、駆動の3系統に分け、停止要求時は駆動の励磁を外します。機械保持や停止距離は保証されません。保守時は機体を別に支持し、全電源を隔離して負荷側の発電と残電圧を確認します。</p>
+<p><a href="#pwr1"><img alt="機体上面から見たPWR1。右が前。右上が電池入力、下端の4組が脚への給電、中央にK3・K2・K1" src="docs/main/img/pwr1_plan.png"/></a></p>
+<h2>全数実装の指定</h2>
+<p><a href="#jlcpcb">JLCPCBの指定方法</a>、<a href="#pcb-sourcing">実装前の部品確認</a>、<a href="#jlcpcb-export">入稿ファイルの生成</a>を参照してください。表24点、裏166点、挿入18点です。J1～6はハーネスを直付けする穴です。</p>
+<ul>
+<li>表面のD2はLittelfuse <strong>TPSMB64A-L</strong> を指定します。帯のあるカソードを1番（BLOCK）に合わせます。末尾が違う品番に置換しないでください。未実装のままでは通電できません。</li>
+<li>裏面のU5は<a href="https://jlcpcb.com/partdetail/C640923">Microchip MCP6549-I/SL（C640923）</a>です。チューブ品のSOIC-14です。実装先の対応と1番ピンの位置を照合します。</li>
+<li>制御電源用のJ7とF5を内側に寄せました。W12はJ7の1番と2番を確認し、<a href="docs/main/fit.pdf#page=3" rel="noopener" target="_blank">原寸図</a>で外形と穴位置を照合します。</li>
+<li>裏面のF7、Q6、Q10と周辺部品を移動し、挿入部品のリードをはんだ付けする空間を確保しました。最も近いのはR79とC13のランドで、設計上の間隔は約2.55 mmです。リレーの重複端子を含む全極と、裏面部品に対するはんだブリッジの有無を検査します。</li>
+<li>0805の100 nFは<a href="https://jlcpcb.com/partdetail/C28233">100 V品</a>に統一しています。MLCCの実効容量は使用電圧・温度で確認します。R58・59・78・79は<a href="https://jlcpcb.com/partdetail/C51048234">2010、2.2 kΩ、1 W</a>、R76は<a href="https://www.te.com/en/product-5-2176231-3.html">2512、1.5 kΩ、3 W</a>です。基板上での許容損失とパルス耐量は別に評価します。</li>
+<li>D1は<a href="https://www.vishay.com/docs/98838/xfd11k33ca_thru_xfd11k85ca.pdf#page=4">DO-218ACの寸法図</a>から作成した専用フットプリントです。部品面でJ1に近い端子1をPACK、放熱面2をGNDに接続。パッドは2.15 × 2.60 mmと9.80 × 10.70 mm、間隔3.35 mmです。放熱面のペースト開口は9分割、面積率約68%の案です。ランドとリードの位置、印刷量、ボイド、温度プロファイルは実装先と照合します。旧版のSMC品は実装できません。</li>
+<li>調達確認が必要なC11～14、D1・2、F7、K1～3、RS1・RS2は全て実装します。保護素子はメーカー、末尾記号、パッケージを照合し、リレーと電解は端子のはんだ付け、重量物の保持と高さを確認してください。</li>
+</ul>
+<h2>取付と基板仕様</h2>
+<ul>
+<li>174 × 112 mm、角C3、FR-4 t2.0、4層。銅厚は部品面から70 / 35 / 35 / 70 µmを想定。In1はGND。主回路の幹に5.4 mm幅の区間を設けています。J1や半導体の端子付近には狭い区間があります。最小線幅・信号の間隔は0.20 mm、Powerクラスの間隔は0.45 mm。電流・温度・絶縁の適合は別に審査します。</li>
+<li>KiCadの表面から180°回転した向きで機体に装着します。機体座標は <code>X = 150 − Xpcb</code>、<code>Y = Ypcb − 100</code>。下面Z=−40、部品面Z=−38。ボディの<a href="docs/main/fit.pdf#page=13" rel="noopener" target="_blank">床にある6か所</a>に絶縁M3支柱L6を立てます。対称位置の予備穴は空けます。<a href="#guide-assembly">組立手順</a>と<a href="docs/main/img/lower_plan.png">搭載図</a>で前後を確認します。</li>
+<li>搭載質量は基板83 g、リレー3個で360 g、電解4個で58 g、ほか66 gを仮置きし、合計567 g。重量部品の衝撃による抜け・はんだ疲労、固定方法、圧力弁側の空間、底面の突出と絶縁を照合します。簡略形状は干渉検査用です。</li>
+<li>220参照のうち実装208点はSMD 190点と挿入18点。J1～6は直付け線、H1～6は非めっき穴。両面実装後に挿入、検査、線材の取付と引留めが必要です。実装座標はフットプリント原点です。大型端子のはんだ充填、吸着中心、回転角、ペースト、銅厚と穴径の製造公差を実装先と確認します。</li>
+</ul>
+<p><a href="electronics/PWR1/PWR1.pdf" rel="noopener" target="_blank"><img alt="裏面を下から見る。上側が機体右。左上の予備充電補助回路、中央の監視ICと論理回路" src="docs/main/img/pwr1_bottom.png"/></a></p>
+<h2>接続と保護の分担</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>部位</th>
+<th>実装と接続</th>
+<th>残る確認</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>電池側</td>
+<td><a href="#guide-battery">保護付きパックの適合条件</a>。BMS、FMAIN 20 A候補（0463020.ER）、出力停止をパック内に含める</td>
+<td><a href="https://www.littelfuse.com/assetdocs/littelfuse_fuse_463_datasheet?assetguid=88712508-4e84-47b4-8b7a-48de59683a3a">463シリーズ</a>等のDC遮断容量、推定短絡電流、ケーブル、BMSと枝の時間電流特性を供給元と照合</td>
+</tr>
+<tr>
+<td>J1とVB</td>
+<td>W10、1＝PACK＋、2＝GND。<a href="https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf">U1</a>＋<a href="https://www.infineon.com/part/IPB048N15N5LF">Q1</a>（150 V）で逆接・逆流を抑制。RS1 2.5 mΩ、<a href="https://www.ti.com/lit/ds/symlink/ina240.pdf">U2</a> 50倍、125 mV/Aで補機込みの放電電流を監視。J1直結のR84と監視分圧はRS1の手前</td>
+<td>逆流量は別の双方向計で測定。Q1の両端とU1の検出端子を別々に測る。D1・D2とD8の限界は下記を参照。TVSに回生を負担させない</td>
+</tr>
+<tr>
+<td>制御・監視</td>
+<td>VB → F5 3.15 A候補 → J7・W12でPDB1へ。VB → F6 1 A → <a href="https://www.tracopower.com/products/tel10wi.pdf">U3</a>でAUX12、<a href="https://www.ti.com/lit/ds/symlink/lm78m.pdf">U4</a>でU9用5 V。U3の一次・二次の戻りは共通</td>
+<td>F5・F6の突入と保護協調、K1～3の同時動作、U4発熱と電源降下。12 Vを失っても脚側の発電に備える</td>
+</tr>
+<tr>
+<td>主接点</td>
+<td>VB → K1 → MID → K2 → BUS。MID → K3 → PRE → J2.1 → W11 → J2.2 → BUS。各リレーは1 → 2、3 → 4の接点を直列化し、2と3の間はK1・K3では銅箔、K2ではRS2を通す。5は駆動FET、6は停止接点経由の12 V</td>
+<td><a href="https://industry.panasonic.com/ac/cdn/e/control/relay/interception/catalog/mech_eng_hev.pdf#page=5">HE-Vの底面図と使用上の注意</a>。1・3が順方向の電源側。各接点端子2穴、コイル各1穴。逆向きの開閉、遮断失敗、相互加熱、絶縁を評価</td>
+</tr>
+<tr>
+<td>予備充電</td>
+<td>K3が有効な間、直列の<a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf5210s-datasheet-en.pdf#page=2">Q6とQ10</a>、F7 2 Aと<a href="https://www.vishay.com/docs/20043/crcwhpe3.pdf">1.5 Ω ×4並列</a>でW11の最終段を補助。Q7・Q11が各ゲートを引き下げ、D7・D9が各VGSを制限。<a href="https://www.ti.com/lit/ds/symlink/tlv1701.pdf">U11</a>はPRE−BUSが公称1.2 × VCCを超えると補助を禁止</td>
+<td>ADCとは別の差電圧判定。開放・短絡、両MOSFETの過渡動作領域、F7のI²t、抵抗のパルス耐量、実負荷の突入を要確認</td>
+</tr>
+<tr>
+<td>J3～6</td>
+<td>各<a href="https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_885_datasheet.pdf.pdf">F1～4 5 A</a>の負荷側にC11～14と10 kΩを各1本。1＝脚＋、2＝GND。順にXT1～4を介してFL、FR、RR、RL</td>
+<td>XTを切るとPWR1側に1500 µFと10 kΩ、PDB1側に1200 µFと10 kΩが残る。1脚ずつ両側の電圧を確認。電解コンデンサと中継を含む配線の許容電流・リップル・温度を確認</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="#guide-power">電源経路と回生の計算</a>には機体へ搭載する際の条件と注意点を記載しています。</p>
+<p><a id="pack-window"></a></p>
+<h3>J1の電圧監視と再始動の防止</h3>
+<p>逆流防止用Q1より後のVBは、電池の出力が切れても回生で高いままになることがあります。Rev 0.4からJ1.1のPACKを<a href="https://www.ti.com/lit/ds/symlink/tps3700.pdf#page=6">U13（TPS3700DDCR）</a>で別に測ります。OUTAとOUTBのどちらもCLEAR_Nを下げられるようにし、U7のARMEDとRUNを非同期に消去します。U9はCLEAR_Nと両ラッチの戻りを確認します。復電のみでは再始動しません。</p>
+<ul>
+<li>PACK → <a href="https://assets.nexperia.com/documents/data-sheet/BAS21.pdf">D10</a> → R81（120 kΩ）→ S_UV → R82（560 Ω）→ S_OV → R83（1.13 kΩ）→ GND。C46はU13の5 Vバイパスです。R84（10 kΩ、1 W）はPACKからGNDへの放電用で、42 V時の損失は公称0.176 Wです。</li>
+<li>42 VでR84と監視分圧に流れる電流は、抵抗の下振れとD10の順電圧ゼロを仮定すると合計約4.59 mAです。U5の検出電流が試算最大15.792 Aなら、この2経路を含めて16 Aまでの差は約0.20 Aです。U1などの電流や過渡応答、測定誤差は別に見込みます。出力を切らずに保管すると待機時も電池を消耗します。</li>
+<li>U9が見るVBの下限はK1指令前が489カウント（31.04 V）、指令後は473（30.02 V）。上限はRUN前が685（43.48 V）、RUN中は回生を考慮し842（53.45 V）。いずれも公称換算です。<strong>電池の充電上限は42.0 V</strong>です。U13は充電制御やセル単位の保護を担いません。</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>PACKの変化</th>
+<th>U13の動作</th>
+<th style="text-align:right">D10を0.6 Vとした公称値</th>
+<th style="text-align:right">感度計算の範囲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低下</td>
+<td>OUTAが許可を消去</td>
+<td style="text-align:right">29.01 V</td>
+<td style="text-align:right">27.72～29.96 V</td>
+</tr>
+<tr>
+<td>上昇</td>
+<td>OUTAが開放</td>
+<td style="text-align:right">29.40 V</td>
+<td style="text-align:right">28.36～30.25 V</td>
+</tr>
+<tr>
+<td>上昇</td>
+<td>OUTBが許可を消去</td>
+<td style="text-align:right">43.68 V</td>
+<td style="text-align:right">42.42～44.74 V</td>
+</tr>
+<tr>
+<td>低下</td>
+<td>OUTBが開放</td>
+<td style="text-align:right">43.08 V</td>
+<td style="text-align:right">41.46～44.31 V</td>
+</tr>
+</tbody>
+</table></div>
+<p>計算は抵抗±0.1%と25 ppm/K × 65 K、入力上昇396～404 mV・下降387～400 mV、入力電流±25 / ±15 nA、D10順電圧0～1 Vの組合せです。D10の実電流・温度での降下や漏れ、基板汚染、遅延やノイズは実測が必要です。過電圧後は42 Vに戻っても再許可できない条件があります。起動時はVDDが1.8 Vに達してから最大450 µsの確定時間も見込みます。</p>
+<p>U13の<a href="https://www.ti.com/lit/ds/symlink/tps3700.pdf#page=5">入力推奨範囲は0～6.5 V、絶対最大定格は−0.3～7 V</a>です。逆接時にD10の逆漏れを仮に100 µAと置くと、S_UVは約−0.17 Vで推奨範囲外です。この漏れは<a href="https://assets.nexperia.com/documents/data-sheet/BAS21.pdf#page=4">D10の200 V・接合温度150 °Cでの試験値</a>を感度計算に使ったものです。R82やR83の開放時も入力が過電圧になり得ます。逆接時、単一故障時、5 V消失時にこの監視回路だけで安全を確保する設計ではありません。</p>
+<p>J1側が開放され、逆流も漏れによる給電もないとき、R84を＋1%として42 Vから27.72 Vまで下がる時間はC1だけの0.1 µFで約0.42 ms、出力側合計10 µFで約42 msです。これは遮断時間の保証値ではありません。<strong>出力容量、逆給電やBMSの自動復帰によって電池断を検出できない場合があります。</strong> PACK・VB・VCC・CLEAR_N・ARMED・RUN・各接点の同期波形と停止時間を確認します。U13とU9はVCCとGNDを共有し、U13だけで入力を隔離したりU1のサージを抑えたりはできません。</p>
+<h3>入力保護の限界</h3>
+<ul>
+<li>
+<p>PACKのD1は<a href="https://www.vishay.com/docs/98838/xfd11k33ca_thru_xfd11k85ca.pdf#page=2">Vishay XFD11K45CA-M3/I</a>です。双方向、スタンドオフ45 V。BLOCKのD2は<a href="https://www.littelfuse.com/assetdocs/tvs-diode-tpsmb-l-datasheet?assetguid=6984ae93-366c-4ab6-8b8a-967c2d463e54#page=2">単方向TPSMB64A-L</a>です。データシートの個別試験点を下表に示します。パルスの電流・幅は機体の想定値ではありません。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th style="text-align:right">波形（µs）</th>
+<th style="text-align:right">試験電流</th>
+<th style="text-align:right">クランプ電圧の上限</th>
+<th>確認項目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td style="text-align:right">10/1000</td>
+<td style="text-align:right">151.6 A</td>
+<td style="text-align:right">55.3 V</td>
+<td>25 °C。負側でU1のANODE絶対最大まで9.7 V</td>
+</tr>
+<tr>
+<td>D1</td>
+<td style="text-align:right">8/20</td>
+<td style="text-align:right">1773 A</td>
+<td style="text-align:right">78.9 V</td>
+<td>この試験点では正負ともU1の定格を超え得る</td>
+</tr>
+<tr>
+<td>D2</td>
+<td style="text-align:right">10/1000</td>
+<td style="text-align:right">7 A</td>
+<td style="text-align:right">75 V</td>
+<td>PACK＝42 VではKSがU1の推奨動作上限を超え得る</td>
+</tr>
+</tbody>
+</table></div>
+<p>D1は<a href="https://www.vishay.com/docs/98386/xclampr_tvs_applicationnote.pdf#page=4">スナップバック型</a>です。満充電パックのような低インピーダンス電源では、サージ後も電流が流れ続けないかを確認します。メーカーに温度別の保持電圧・保持電流と復帰条件を照会し、電源の負荷線、遮断条件、繰返し、発熱を評価します。電圧だけを見て復帰を仮定しません。</p>
+</li>
+<li>
+<p><a href="https://www.ti.com/lit/an/slyt872/slyt872.pdf#page=3">TIの回路例（図5）</a>を参考に、U1のCATHODE端子（KS）をR76（1.5 kΩ）経由でBLOCKに接続し、<a href="https://www.onsemi.com/pdf/datasheet/1smb5913bt3-d.pdf#page=3">D8</a>のカソードをKS、アノードをPACKに接続します。PACKが−42 V、BLOCKに＋42 Vが残る場合、Q1には84 Vかかります。D8を理想的な62 Vと仮定するとKSは＋20 V、電流14.7 mA、D8に0.91 W、R76に0.32 W。D8の58.9～65.1 Vは6 mAでの値です。実電流での電圧と過渡発熱を確認し、D8開放時にはU1にも84 Vがかかることを考慮します。</p>
+</li>
+<li>
+<p><a href="https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf#page=6">U1のCATHODE電流</a>を3.5 µAと置くと、R76によってKSはBLOCKより5.25 mV低くなります。逆流検出の遅れと逆電流は、D8の漏れ・容量、配線容量と温度を含めて評価します。</p>
+</li>
+<li>
+<p><a href="https://www.ti.com/lit/ds/symlink/lm74700d-q1.pdf#page=4">U1の絶対最大定格</a>はANODE対GNDが−65～70 V、CATHODE対ANODEが−5～75 Vです。従来の<a href="https://www.littelfuse.com/assetdocs/littelfuse_tvs_diode_5_0smdj_datasheet.pdf?assetguid=2b2f4a8c-2e81-4894-8d41-3d748bb79e68#page=2">5.0SMDJ43CA</a>の10/1000 µs・72.1 A試験点（69.4 V）では負側が範囲外でした。今回のD1でも、速い過渡現象や配線の寄生インダクタンスによるピークは別に確認が必要です。PACKが42 V、BLOCKが75 VならKSも約75 Vとなり、推奨動作上限65 Vを超えます。<strong>極性を機械的に制限し、出力停止と残電圧の確認が必要です。サージ対策が確定するまで電池接続は保留です。</strong></p>
+</li>
+<li>
+<p><a href="https://www.littelfuse.com/assetdocs/littelfuse-fuse-885-datasheet?assetguid=f4426cf6-2a53-41b3-b8da-211f7a44fad1">F1～7の885シリーズ</a>は電線、銅箔、端子の許容値、温度低減、BMSとの選択遮断、突入と反復パルスで選定します。<a href="https://www.tracopower.com/products/thn30wi.pdf#page=2">THNの推奨</a>は3 A遅延形です。F5候補の3.15 A品との同等性は未確認です。<a href="https://www.littelfuse.com/assetdocs/fuse-452-and-454-datasheet?assetguid=8c87aa93-80a7-4ea8-8749-a19ba03901c2">454シリーズ</a>の3 A遅延形は、ランド寸法と遮断能力が異なるためそのまま置換できません。FMAINも16 A連続で定格の80%となるため、パック内の温度で再評価します。</p>
+</li>
+<li>
+<p>K1～3はAHEV2291を各2極直列で使います。抵抗負荷25 Aと逆向きの遮断条件を区別します。逆方向の20 A、400 V DC、L/Rが1 ms以下という資料の条件、容量性負荷の突入上限、開放時の逆起電力を実負荷に照らして評価します。</p>
+</li>
+</ul>
+<h3>直流での遮断能力</h3>
+<p>下表は<a href="https://www.littelfuse.com/assetdocs/littelfuse_fuse_463_datasheet?assetguid=88712508-4e84-47b4-8b7a-48de59683a3a#page=1">主ヒューズ候補の463</a>と<a href="https://www.littelfuse.com/assetdocs/littelfuse-fuse-885-datasheet?assetguid=f4426cf6-2a53-41b3-b8da-211f7a44fad1#page=1">基板上の885</a>の資料に記載された、直流での試験条件の一例です。機体の短絡電流は未確定です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>場所</th>
+<th style="text-align:right">定格</th>
+<th style="text-align:right">遮断電流と試験電圧</th>
+<th style="text-align:right">公称溶断I²t（A²s）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>パック内 FMAIN</td>
+<td style="text-align:right">20 A</td>
+<td style="text-align:right">1400 A、48 V DC</td>
+<td style="text-align:right">433</td>
+</tr>
+<tr>
+<td>F1～4</td>
+<td style="text-align:right">5 A</td>
+<td style="text-align:right">1500 A、125 V DC</td>
+<td style="text-align:right">35</td>
+</tr>
+<tr>
+<td>F5</td>
+<td style="text-align:right">3.15 A</td>
+<td style="text-align:right">1500 A、125 V DC</td>
+<td style="text-align:right">13.35</td>
+</tr>
+<tr>
+<td>F6</td>
+<td style="text-align:right">1 A</td>
+<td style="text-align:right">1500 A、350 V DC</td>
+<td style="text-align:right">0.80</td>
+</tr>
+<tr>
+<td>F7</td>
+<td style="text-align:right">2 A</td>
+<td style="text-align:right">1500 A、350 V DC</td>
+<td style="text-align:right">4.70</td>
+</tr>
+</tbody>
+</table></div>
+<p>電池メーカーに最小内部抵抗、推定最大短絡電流とBMSの応答を照会し、配線やコンデンサも含めて各位置で評価します。公称溶断I²tにはアーク期間が含まれません。溶断特性のばらつき、全遮断時間、電線・銅箔の耐量と部品の認証条件を確認します。</p>
+<h3>予備充電の故障時</h3>
+<p>補助経路は PRE → Q6 → Q10 → F7 → R53～56 → BUS です。Q6・Q10は同じ向きで、どちらか1個が短絡しても、他方がオフなら順方向の補助電流を阻止できます。両方のドライバはEN2を共有します。共通の誤指令、両素子短絡、ボディダイオードを通る逆方向の電流を考慮します。</p>
+<p>42 V、未充電の20 mF、共通経路0～0.2 Ωの計算例では、K3の投入直後に単独短絡で約9 A、両素子短絡で約73～112 A、誤って両方を先にオンにすると約66～97 Aです。後の2例はHE-Vの容量性負荷の突入条件を外れます。F7の溶断前に接点や半導体が損傷する可能性があります。計算条件は 補助回路のモデル を参照してください。</p>
+<p><a id="k2-check"></a></p>
+<h3>K2の電流試験と中点監視</h3>
+<p><strong>PWR1 Rev 0.5、U9の監視処理、Piの処理は同じ版で使います。</strong> 旧版には下記の確認がありません。K2の両接点を直列のまま使うため、機械的な位置を返す補助接点はありません。起動中にK2を経由する正方向の電流を、K3や電池入力の電流と区別して測ります。</p>
+<ul>
+<li>
+<p>K2.2 → <a href="https://www.vishay.com/docs/30176/wslp3921-wslp5931.pdf#page=2">RS2（4 mΩ）</a> → K2.3。両ランドの内側から別々に<a href="https://www.ti.com/lit/ds/symlink/ina240.pdf#page=5">U14（INA240A4）</a>へ配線。公称0.8 V/Aです。RS2は14 Aで0.784 W、20 Aで1.6 W。パッドや銅箔の電圧降下、温度上昇、他の発熱源と近接したときの許容電力は実装後に評価します。</p>
+</li>
+<li>
+<p><a href="https://www.ti.com/lit/ds/symlink/tlv9022.pdf#page=11">U15（TLV9022）</a>の2出力が両方とも開放のときだけ、R93・94・95を経てU9のPB3がHIGHになります。下限はR87・<a href="https://jlcpcb.com/partdetail/29010-CL21C222JBFNNNE/C28260">C50</a>（1 kΩ・2.2 nF、C0G ±5%）を通したK2_F、上限は未フィルタのK2_Iで比較。5 V時の基準は約55.9 mVと1.799 V、電流換算で約70 mAと2.25 Aです。下限側にR88の正帰還があります。<a href="#sim-window">部品のばらつきを振った直流計算</a>では、下限を上回るのに最大約111 mA必要です。下限はU14の出力範囲の下端に近く、ゼロ付近の誤差、飽和からの復帰、共通モード変化時の応答を要確認です。運転時の過電流保護はRS1とU5の系統です。</p>
+</li>
+<li>
+<p>K3駆動中はPB5がU8を経て補助回路を制御し、DRV3がLOWの間は<a href="https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf#page=3">U16</a>を経て<a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlml0100-datasheet-en.pdf">Q12</a>を制御します。BUSから<a href="https://www.te.com/en/product-1-2176231-2.html">R98～105（各30 Ω）</a>を8個直列にしてGNDへ流す試験電流は32～42 Vで約133～175 mA。Q12が短絡すると42 Vで計7.35 W、1個あたり約0.92 Wが持続します。放熱、パルス耐量、隣接部品と床への熱の伝わり方を確認します。回生の吸収用には使いません。</p>
+<p><a href="https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&amp;DocFormat=pdf&amp;DocLang=English&amp;DocNm=9-1773463-7&amp;DocType=Data+Sheet&amp;PartCntxt=1-2176231-2#page=1">3522の仕様書</a>の定格は周囲70 °Cで3 Wです。試験指令は48＋48＋104＝200 ms。42 Vで抵抗値が公称なら、配線やQ12の損失を無視して1個あたり約0.184 Jです。1個が短絡して7個になると同じ仮定で約0.240 J、Q12も短絡すれば1個あたり1.20 Wの連続発熱です。端子温度、実装面、近接する8個の相互加熱と温度軽減を評価します。</p>
+</li>
+<li>
+<p><strong>J11のISPはPB3（MOSI）とPB5（SCK）を共用します。</strong> DRV3がLOWのまま書き込むとSCKが試験負荷を駆動し得ます。入力、コイル、外部給電、駆動負荷を切り離し、蓄電部の無電圧を確認した治具で扱います。R94経由の負荷とプログラマの信号レベルも確認します。</p>
+</li>
+</ul>
+<p>K2指令のサンプルまではPB3がLOWであることを要求します。K3解除の<strong>指令</strong>を0 msとして、次の各区間でPB3と電池側のRS1を照合します。U9は4 msごとに入力を読んでから出力を更新します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>試験</th>
+<th style="text-align:right">Q12をオンにする区間</th>
+<th style="text-align:right">PB3＝HIGHを要求する区間</th>
+<th>通過後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1回目</td>
+<td style="text-align:right">32～80 ms</td>
+<td style="text-align:right">64～80 ms</td>
+<td>電圧差の監視を継続</td>
+</tr>
+<tr>
+<td>2回目</td>
+<td style="text-align:right">752～800 ms</td>
+<td style="text-align:right">784～800 ms</td>
+<td>電圧の変化量も確認してRDY列を開始</td>
+</tr>
+<tr>
+<td>3回目</td>
+<td style="text-align:right">1232～1336 ms</td>
+<td style="text-align:right">1264～1336 ms</td>
+<td>1280 msにRS1を照合してRDYの第6区間を完了。さらに56 ms負荷を維持</td>
+</tr>
+</tbody>
+</table></div>
+<p>表の時刻は出力を更新する周期を指します。PB3の確認は1・2回目が各5周期、3回目が19周期です。ADC取得後にPB3を確認し、他の条件が揃った場合も、ポート出力処理でもう一度読みます。出力の直前に開放した場合は、増幅器・フィルター・入力の遅れで見逃す時間があります。<a href="#sim-feedback">C50の選定と外乱の比較</a>を参照してください。</p>
+<p>PB3が合わなければ <code>K2_FEEDBACK</code>（16）、各回の通電直前5点と開始32～48 ms後の5点でRS1の平均増分が2～7カウント（約78～273 mA）を外れれば <code>TEST_LOAD</code>（17）で停止します。試験負荷が断線しても待機電流だけでPB3がHIGHになるため、両方を要求します。実際の補機負荷の変動で正常時に停止する可能性があります。K3の溶着だけを識別する機能や運転中の連続した導通保証はありません。</p>
+<p><a id="k2-midpoint"></a></p>
+<h4>K2の両極が開いたときの解除</h4>
+<p>K2の両接点が開くと、電池側のMIDと駆動側のBUSの両方に電圧が残っても、2接点の間のLINK2BはR85（39 kΩ）で放電します。<a href="https://www.ti.com/lit/ds/symlink/tlv9021.pdf#page=3">U17（TLV9021DBVR）</a>が電圧低下を検出すると、オープンドレイン出力がCLEAR_Nを下げ、<a href="https://www.ti.com/lit/ds/symlink/sn74hcs74.pdf#page=5">U7（SN74HCS74DR）</a>のARMEDとRUNを解除します。U9の次の読取りやPB3の判定を待ちません。電圧が戻っても再始動には新たな操作が必要です。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>信号</th>
+<th>経路と働き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K2_P（U17の3番）</td>
+<td>LINK2B → R106・107（120 kΩずつ）→ K2_P。R108・113（17.8 kΩずつ）は並列でGNDへ。R109（100 kΩ）で待機時も正電圧にし、C51（2.2 nF）で短い変化を抑える</td>
+</tr>
+<tr>
+<td>K2_N（4番）</td>
+<td>CMD2をR111（47 kΩ）とR112（10 kΩ）で分圧。U8より前の指令を使い、RUNを落としても比較条件を維持</td>
+</tr>
+<tr>
+<td>DRV3</td>
+<td>R110（39 kΩ）を介してK2_Pへ。K3駆動中はK2の閉じ待ちを許容し、駆動指令を切ると監視開始。溶着など実際の接点の状態は別</td>
+</tr>
+<tr>
+<td>CLEAR_N（1番）</td>
+<td>R32（4.7 kΩ）で5 Vへ。U7はシュミット入力。RUNが下がるとU8のコイル駆動とQ8を介したU12のRDY出力を禁止</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><a href="#sim-midpoint">計算したしきい値と故障波形</a>は仮定した抵抗・電源・漏れ電流に依存します。<strong>片極だけの開放では残った接点から中点へ給電されます。</strong> 接点の導通、溶着、電源からの隔離をこれだけで判断できません。U7、5 V、配線の故障は他の停止系とも共通です。</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/tlv9021.pdf#page=22">U17の入力</a>は電源を失っても5.5 Vまでの印加に対応します。無給電で比較や解除ができるという意味ではありません。R110経由で<a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlml0100-datasheet-en.pdf#page=2">Q4</a>のゲートG3へ電圧が回り込むため、R6を47 kΩから4.7 kΩに下げました。VCCの残留、U8の出力、U16とQ4の挙動を実測します。</li>
+<li><a href="https://jlcpcb.com/partdetail/26569-0805W8F3902T5E/C25826">R85</a>の公称損失は42 Vで45 mW、60 Vなら92 mWです。連続使用、周囲温度と他部品からの熱の影響を確認します。60 Vは回生の計算を打ち切る電圧です。</li>
+</ul>
+<h2>パネルとPi</h2>
+<p><a download="terminations.csv" href="docs/main/terminations.csv">線ごとの端子表</a>と<a download="purchases.csv" href="docs/main/purchases.csv">機体側の購入表</a>に相手側の部品を記載しています。線番とハウジングの穴番号を区別します。特にJ10では端子間に空きがあります。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>端子</th>
+<th>ピン番号順</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J7・W12</td>
+<td>1 FCTRL、2 GND</td>
+<td>PDB1へ制御用電源</td>
+</tr>
+<tr>
+<td>J8・W16</td>
+<td>1 AUX12、2 NC_A、3 AUX12、4 NC_B</td>
+<td>SM4を経由。保持形STOPのNC接点AがK1、BがK2・K3のコイル正側を直接切る</td>
+</tr>
+<tr>
+<td>J9・W18</td>
+<td>1 GND、2 ARM_N、3 START_N、4 HOT、5 GND、6 TH_LOOP、7 GND</td>
+<td>1～3はSM3経由。<a href="#panel-switches">RESET、START</a>は別々のモーメンタリNO。<a href="#panel-wiring">端子の対応</a>を照合。4～5は放熱板の103JT-025。6～7は<a href="docs/main/wiring.pdf#page=8" rel="noopener" target="_blank">抵抗下の常閉温度スイッチ5個</a>を直列接続。RT1は基板用</td>
+</tr>
+<tr>
+<td>J10・W19</td>
+<td>1 PI_HB、2 PI_GND、3・4 空き、5 PI_3V3、6 PI_RDY</td>
+<td>Piの物理16（BCM23、出力）、14、空き2極、17、18（BCM24、入力）。U10・U12を介した往復。機体の電源系はGND共通</td>
+</tr>
+<tr>
+<td>J11</td>
+<td>1 MISO、2 VCC、3 SCK、4 MOSI、5 RESET_N、6 GND</td>
+<td>U9用2×3 ISP。2は電圧参照。電池、外部負荷、コイル給電を隔離した治具用。装着中の書換え禁止。PB3はK2の電流信号、PB4はRDY、PB5は予備充電補助と試験負荷を兼ねる</td>
+</tr>
+</tbody>
+</table></div>
+<h2>遮断と再投入の条件</h2>
+<p>監視処理とマイコンの入出力を分けています。時間は4 ms周期での指令値です。接点や機体が止まった時刻は別に計測します。</p>
+<p>R30＝17.8 kΩ、R31＝10 kΩの共通基準で、VCC＝5 VならU5の過電流は公称14.39 A、VB低下は23.38 V、STOP戻り低下は8.81 Vです。U9の電流判定は358カウント（約14 A）。U9の駆動中のVB下限は473カウント（約30 V）です。U5単独で電池の過放電は保護できません。</p>
+<p>TH_LOOPはR74（2.2 kΩ）でプルアップし、常閉時約2.27 mA。過熱または断線で開くとR75・C44を介してQ9がCLEAR_Nを下げます。U9を介さず許可を外しますが、接点短絡、接着の剥離、熱遅れは検出できません。STOPの2接点は温度監視と別にコイル給電を切ります。</p>
+<ol>
+<li>STOPの戻り2回路、低電圧、過電流をU5で判定。U5、<a href="https://www.st.com/resource/en/datasheet/stwd100.pdf">U6</a>、U13、U17、Q5、Q9が共通のCLEAR_Nを落とし、U7のARMEDとRUNを非同期に解除します。U8はRUNと個別指令の両方が揃ったコイルだけを駆動します。U6は71～142 ms品。U9のWDIは監視周期が完了したときだけ反転します。周期超過は出力を止め、内蔵ウォッチドッグも更新しません。</li>
+<li>起動後と駆動を試みた後の10秒間は再投入を禁止。HBの遷移間隔が12～56 msで6回続き、電源・停止・温度・電流が範囲内、両ボタンが解放、ラッチが解除、MIDが公称3.55～6.98 V、BUSが公称1.46 V以下の状態が200 ms続くことを要求します。MIDの小さい電圧はD3、R7、R8による診断用です。</li>
+<li>RESET → STARTの順に押下と解放を確認。各受付状態に入って160 ms以上経過後、80 ms以上2秒未満の押下と40 ms以上の解放が必要です。RESET解放の確定から10秒以内にSTARTを完了。ラッチ出力は次の周期で照合します。同時押し、貼り付き、駆動時の再押下は許可を取り消します。</li>
+<li>K1を指令し、60 ms後にMIDの上昇とBUSの低電位を確認。K3とW11（4.7 Ω）で充電を始めます。K3指令から80 msでBUSがMIDの20%未満、160 msで50%未満、または合計600 msに達すると中止します。</li>
+<li>K3指令後60 ms以降にBUSとVB・MIDの差がともに4.57 V以内で12 ms続くと補助を要求。R63～68の比較は EQN＝PRE / 14.2、EQP＝(BUS ＋ 1.2 × VCC) / 14.2 です。要求後20 ms経過し、VB・MID・BUSの相互差が0.508 V以内で20 ms安定したらK2を要求します。補助を要求して100 ms以内にこの判定が完了しない場合も中止します。K2指令後60 msでK3と補助を解除し、解除後1336 msにわたり相互差が0.508 V以内であることを確認します。並行して<a href="#k2-check">電流の確認</a>を行います。解除から800 msで<a href="#rdy">RDYの送信</a>を開始し、試験に失敗したら途中で打ち切ります。</li>
+<li>異常時はコイル指令と許可を撤回します。信号復帰やSTOP解除で自動復帰しません。接点の溶着・溶断、残留電荷、外部発電、入力の短絡、共通電源の故障をすべて識別できる構成ではありません。電位の観測は機械連動の補助接点の代用にはなりません。PL・SILや安全機能の認証はありません。</li>
+</ol>
+<p>K3解除の指令時と800 ms後のそれぞれ直近5点で、符号付きのMID−BUSを平均します。両平均の差の絶対値が2カウント（公称約0.127 V）を超えたら <code>BUS_DRIFT</code> で停止します。固定の測定オフセットが測定間に変化しなければ、その影響は差し引かれます。校正誤差、ノイズ、負荷の変化は別途評価します。</p>
+<p><a href="#sim-charge">回路波形とU9・Piの判定</a>では、電圧だけで見逃していたK2不導通の5条件で、U17により最初の電流試験の前にRUNが解除されました。U17の出力を切り離した比較では、同じ5条件を最初の電流試験で検出しました。片極の開放やPi判定直前の異常は見逃し得ます。<a href="docs/main/inspection.pdf#page=3" rel="noopener" target="_blank">検査票E05・E06・E08・E10・E11・E13</a>にRS2の感度、試験電流とタイミングを記録します。</p>
+<p><a id="rdy"></a></p>
+<h3>Piが準備完了と判断する条件</h3>
+<p>Pi側の参照処理は制御ループから <code>Link.update</code> を単調増加する整数msで8 ms以下の間隔で呼ぶ想定です。操作者の権限と制御処理の健全性を <code>healthy</code> に含めます。RDYが非アクティブで <code>begin</code> が250 ms以上下がった後、新たな要求でHBを20 ms間隔で反転します。</p>
+<p><strong>PWR1 Rev 0.5と対になるU9・Piの処理を同時に更新してください。</strong> 旧版の80 msごとの反転は、最初のLOWから区別できるようにしました。以下はPi側の極性で、LOWがアクティブです。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>区間</th>
+<th>U9が送る公称時間</th>
+<th>Piの受付範囲と判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1～6</td>
+<td>LOW 36 ms・HIGH 124 msを3回</td>
+<td>LOW 24～52 ms・HIGH 100～148 msを順に照合</td>
+</tr>
+<tr>
+<td>7～8</td>
+<td>試験負荷を維持したままLOW 24 ms・HIGH 16 ms</td>
+<td>LOW 12～36 ms・HIGH 4～28 ms。片方でも欠ければ拒否</td>
+</tr>
+<tr>
+<td>9～10</td>
+<td>負荷を維持してLOW 16 ms。最後のPB3再確認の後、負荷を切ってHIGH 16 ms</td>
+<td>LOW、HIGHを各4～28 ms。試験中からのLOW固着を拒否</td>
+</tr>
+<tr>
+<td>11以降</td>
+<td>LOW 40 ms・HIGH 16 msを繰り返す</td>
+<td>第11区間のLOWを8 ms以上確認したら準備完了。以後の反転時にはLOW 26～56 ms・HIGH 4～28 msを要求</td>
+</tr>
+</tbody>
+</table></div>
+<p>同期した4 ms周期ではK3解除指令から1360 ms、最後の試験負荷を切ってから24 ms後に初めて <code>bus_ready</code> を返します。初回LOWが要求から800 ms未満、準備完了前に60秒経過、区間の長さが範囲外、更新遅れ、権限喪失、パルス停止のいずれでもHBを止めます。独立した発振器でHBを継続させないでください。</p>
+<p><code>bus_ready</code> は電源の応答を示す信号です。接点が開放されても電圧が残る場合や、停止指令がRDYの非アクティブ区間に重なる場合は、判定を誤ったり、取消しが遅れたりします。<a href="#sim-rdy">第10区間のHIGHを観測した後のLOW固着</a>は正常な反転と区別できず、一時的に準備完了を返し得ます。GPIOへの出力、CAN、姿勢制御、運動の明示許可は上位系の担当です。</p>
+<p>ホスト結合テストは、Cの監視処理とPi側の参照処理を4 ms周期でつなぎます。ラッチの応答、接点側の電圧、信号の遅れを模擬し、STOP片側の一時開放、HB断、RDY断、操作権限の喪失、第7・8・9区間それぞれでのRDYのLOW固着とPB3の電流信号の消失を与えます。開始要求を保持した状態で遮断後も再投入しないことを確認します。RDY断は受信側の待ち時間に加え、HB停止をU9が検出するまで時間が掛かります。実機の停止時間の上限はこの試験から決められません。</p>
+<h2>校正と照合</h2>
+<ul>
+<li><a href="https://www.microchip.com/en-us/product/ATmega328P">ATmega328P-AU</a>の内蔵RC 8 MHzを想定。CKOUT無効、BOD 4.3 V、外部発振子とブートローダは使いません。クロック設定と実周期を確認します。PB6とPB7をコイル指令に使います。</li>
+<li>AVCC基準の10ビットADC。定数 <code>BG_5V</code> は個体ごとにAVCC実測5.000 Vで取得する内部基準のカウントです。下の225は計算例。204～246の範囲を受け付けます。推定AVCCが4.70～5.30 Vの範囲外なら許可を解除します。電圧・電流・停止入力は基準値で補正し、NTCは生の比率で判定します。運転中の許可範囲は放熱板265～760、基板313～760カウント。投入前の下限はそれぞれ320と365です。単一B定数3435 Kなら高温側で放熱板約55 °C、基板約48 °Cで解除、再投入の受付はそれぞれ約47 °C、41 °C以下が目安です。実装状態で校正します。</li>
+<li>基準のばらつき、分圧誤差、ADCのチャネル差、温度、配線降下、リレーの動作時間を含めた最悪条件を評価してください。公称の投入差0.508 Vでも経路が20 mΩなら25.4 Aです。差が1 Vなら50 Aとなり、HE-Vの容量性負荷の突入条件40 A未満を外れます。差電圧を指令時と接触時の両方で確認します。コイルの連続通電と過負荷時の遮断もメーカー条件に照らして判定します。</li>
+</ul>
+<p>リポジトリ直下で実行する、書込みを伴わない確認手順です。C11、avr-gcc・avr-libc、KiCad 9と標準ライブラリが必要です。</p>
+<pre><code class="language-bash">make -C electronics/PWR1/firmware test
+make -C electronics/PWR1/firmware avr BG_5V=225
+uv run --locked python -m unittest discover -s tests -p test_pwr1.py
+uv run --locked python tools/export_pwr1.py
+</code></pre>
+<p><a href="#sim-run">回路シミュレーションの出力</a>とlibsimavrがある環境では、<code>make -C electronics/PWR1/firmware simulate</code> で実機向けのELFにADCとPB3の値を入力し、出力を照合できます。全条件と時間刻みを半分にした再計算分の照合には <code>make -C electronics/PWR1/firmware simulate-all</code> を使います。外部の装置には接続しません。</p>
+<p>生成した <code>out/main/PWR1/PWR1-assembly.html</code> はオフラインで使えます。K2の2番はLINK2でRS2の1番とU14の8番、K2の3番はLINK2BでRS2の2番、U14の1番、R85とR106の各1番に接続します。2つのネットを切り替えて確認できます。表裏の切替時は前方が右。印字の向きに合わせて180°回転もできます。隣の面にある部品は投影枠で示し、ネット表示は表示面と両面合計のパッド数を分けています。</p>
+<p>照合ツールが回路図、基板、ピン割当、搭載座標、部品表、実装位置、穴とネットを比較します。<code>out/main/PWR1/</code> にERC・DRC結果、回路図、各層図、両面の裸基板画像、実装位置、IPC-D-356と <code>review.json</code> が生成されます。KiCadを変更したら機体側の座標・取付高さ・部品表も更新します。製造用のリリースと実機での受入れは別途必要です。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-pdb1"><h1>PDB1　脚別電源分岐・回生放電・5 V電源　Rev 0.4</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="electronics/PDB1/PDB1.pdf" rel="noopener" target="_blank">回路図 PDF</a> ・ KiCad 9 ・ <a download="PDB1-bom.csv" href="electronics/PDB1/bom.csv">部品表</a> ・ <a href="docs/main/fit.pdf#page=2" rel="noopener" target="_blank">取付照合図</a> ・ <a href="#guide-power">系統と回生計算</a> ・ <a href="docs/main/inspection.pdf#page=5" rel="noopener" target="_blank">検査票</a></p>
+<p>電池搭載機の中段基板です。制御用5 V電源と、脚ごとに独立した4系統の電源分岐・回生放電回路を1枚にまとめています。<strong>未製作・未通電の試作設計です。製造と機体接続の前に、下記の電気・熱・実装条件を確認してください。</strong> 10Sパック、<a href="#guide-pwr1">PWR1</a>との組合せ、分岐遮断後の容量・電流・回生波形、温度上昇は未確認です。</p>
+<p><img alt="部品面。図の右が機体前方。上下の取付耳、外側の配線穴、中央の制御電源と予備の4穴" src="docs/main/img/pdb1_plan.png"/></p>
+<h2>全数実装の指定</h2>
+<p><a href="#jlcpcb">JLCPCBの指定方法</a>、<a href="#pcb-sourcing">実装前の部品確認</a>、<a href="#jlcpcb-export">入稿ファイルの生成</a>を参照してください。表側にSMD 93点と挿入7点を実装します。U1とC106・206・306・406も調達・実装の対象です。Jx01～Jx03の穴に部品を載せず、配線できる状態で受け取ります。</p>
+<ul>
+<li>Ø18の電解4個を斜辺から離しました。基板中心から各電解中心までの距離は各軸の絶対値でX 44.75、Y 61.25 mm。プラス端子が脚側です。リードの下側と造形品の受け、上側の圧力弁とW11・W16・W18のすき間を確認します。</li>
+<li>各区画のR x01・R x02にはPWR1のR76と同じ<a href="https://www.te.com/en/product-5-2176231-3.html">TE Connectivity 35221K5FT</a>を使います。1.5 kΩ ±1%、2512、定格3 Wです。部品の定格だけでは実装後の許容損失は決まりません。連続負荷で温度を測定してください。</li>
+<li>H9とH10の配線用開口は完成径13 mm、非めっきです。JLCPCB用のGerber ZIPではこの2か所を外形層に収め、非めっきドリルは34穴です。</li>
+</ul>
+<h2>接続</h2>
+<p>図の上が機体左、右が前。<code>x</code> は脚番号です。各脚の入力とモータの間は基板の銅箔で直結します。停電時もその脚のモータ端子から放電回路までの経路を残します。<strong>入力保護と最後の遮断器はJx01より電源側</strong>に置く前提です。シルクの「PB M1～4」はこの版の入力表示です。下段PWR1から同じ番号のXT中継を介して接続します。<a href="docs/main/wiring.pdf#page=3" rel="noopener" target="_blank">電装図</a>で両端を照合します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>脚</th>
+<th>PWR1出力からの入力</th>
+<th>W1Pからモータ3台へ</th>
+<th>放熱板の専用抵抗</th>
+<th>CANハブ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FL 左前</td>
+<td>J3 → XT1 → J101</td>
+<td>J102</td>
+<td>J103 → RD1</td>
+<td>CAN5</td>
+</tr>
+<tr>
+<td>FR 右前</td>
+<td>J4 → XT2 → J201</td>
+<td>J202</td>
+<td>J203 → RD2</td>
+<td>CAN1</td>
+</tr>
+<tr>
+<td>RR 右後</td>
+<td>J5 → XT3 → J301</td>
+<td>J302</td>
+<td>J303 → RD3</td>
+<td>CAN2</td>
+</tr>
+<tr>
+<td>RL 左後</td>
+<td>J6 → XT4 → J401</td>
+<td>J402</td>
+<td>J403 → RD4</td>
+<td>CAN4</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>Jx01</code> と <code>Jx02</code> は1番が脚の正極BUS、2番が同じ脚の戻りRTN。<code>Jx03</code> は1番がBUS、**2番はSW（MOSFETのドレイン）**です。SWをRTNにつなぐと抵抗が常時通電します。角ランドが1番です。W11はPWR1のJ2に接続する予備充電抵抗専用で、この12組には含めません。</li>
+<li>4組のBUS、RTN、SWはそれぞれ基板内で分離。制御入力と5 V出力も別配線です。ハブ、CAN、USB、計測器、取付金具や上流側の共通線を介した機体全体の絶縁は未確認です。W1～3断線の先にはPDB1が効きません。</li>
+<li><code>J1</code> は駆動遮断器より上流のPWR1のF5からJ7を経たW12。1番入力＋、2番入力戻り。<code>J2</code> はPi専用のW13。1・2番は＋5 VをGPIOヘッダ物理2・4、3・4番は戻りを6・9へ。USB-C給電との並列、逆流、活線挿抜を避けます。<a href="https://www.tracopower.com/products/thn30wi.pdf">THN 30-4811WI</a>の<strong>単出力版</strong>を想定し、4番Trimと6番RCは開放します。入力印加で起動します。</li>
+<li>TP1～4は順にJ1＋、J1戻り、J2＋、J2戻り。各脚のTPx01～04はBIAS、RTN、G、REFです。基板の<code>12V</code> は局所バイアスの測定点です。外部への給電、K1や停止監視の電源には使いません。</li>
+</ul>
+<p>Jx03から <a href="https://www.vishay.com/docs/50052/lps300.pdf">RD1～4</a> へは各2 Ω、14 AWGの一対を使います。Jx01とJx02は16 AWG。入力中継XTを外しても、脚側にはCx06（<a href="https://www.chemi-con.co.jp/en/products/detail-condenser.php?part_number=EKYC800ELL122MM25S">1200 µF / 80 V</a>）とRx12（10 kΩ）が残ります。Cx06は＋側が外向き、リードピッチ7.5 mm。最大高さ27 mm、放熱板まで5 mmを見込み、<a href="https://www.chemi-con.co.jp/en/faq/detail.php?id=alVent">圧力弁の上部</a>を塞がないようにします。</p>
+<h2>回生時の動作と未確認事項</h2>
+<ol>
+<li>各BUSから1.5 kΩを2本直列に通し、<a href="https://assets.nexperia.com/documents/data-sheet/BZT52H_SER.pdf">BZT52H-B12</a>で比較器の電源を作ります。12 Vは公称。11.80～12.20 Vは5 mAでの規格です。低電圧・高温・ゲート駆動時は別途実測します。別の68 kΩから<a href="https://www.ti.com/lit/ds/symlink/lm4040.pdf">LM4040A25I</a>をバイアスし、2.5 Vを発生させます。</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/tps3700.pdf">TPS3700DDCR</a>のB入力でBIASを監視。261 kΩと10 kΩで公称 <code>0.400 × (1 + 261 / 10) = 10.84 V</code>。これより上でOUTBがSHDNを下げ、<a href="https://www.ti.com/lit/ds/symlink/tlv1805.pdf">TLV1805</a>を有効にします。無効時はゲートを22 kΩで引き下げます。監視器自身の起動中、基準電圧の欠落時、ゲート充電で電圧が落ちたときの動作は保証できません。独立した非常停止機能は含みません。</li>
+<li>TLV1805が検出電圧と基準を比較し、47 Ωを通じて<a href="https://www.st.com/resource/en/datasheet/stb100n10f7.pdf">STB100N10F7</a>を駆動します。オン時の経路はBUS → RDx → SW → Qx01 → RTN。オフ時には<a href="https://www.st.com/resource/en/datasheet/stps41h100c.pdf">STPS41H100CG-TR</a>の両アノードをSW、共通カソードをBUSとした経路で抵抗配線の誘導電流を還流させます。素子の100 V定格からモータ端の安全を推定できません。</li>
+<li>検出点の上側Rx04は180 kΩ、下側Rx05は10.5 kΩ、正帰還Rx06は1.5 MΩ。BIAS監視のRx10は10 kΩのままです。帰還はゲート抵抗の前です。切替時のBUS電圧は <code>Vth × (1 + 180/10.5 + 180/1500) − Vout × 180/1500</code>。内蔵ヒステリシスを典型14 mVとして基準の両側に振り、出力を0 / 12 Vとすると、開始45.78 V、終了44.09 Vです。Cx03は<a href="https://jlcpcb.com/partdetail/29010-CL21C222JBFNNNE/C28260">2.2 nF C0G</a>で検出点の時定数は約21.7 µs。ゲート充放電や起動の時間は別です。</li>
+</ol>
+<p>Rev 0.4ではXT開放時に電池に戻せない電力を早く吸収するため、検出と正帰還の抵抗を変更し、Cx06を<a href="https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/KYCLL-e.PDF">日本ケミコン KYC</a>に変更しました。容量公差±20%（20 °C・120 Hz）、公称Ø18 × 25 mm。105 °C・100 kHzの定格リップルは3.35 Arms、105 °Cの耐久性は5000時間です。旧KZNとは耐久条件も異なります。20 °C・100 kHzのESR上限30 mΩで電流が24 A変化すると瞬時の電圧差は約0.72 Vです。実波形の周波数分布・温度・経年、配線のインダクタンス、狭くなったヒステリシスによる発振と反復発熱を確認します。</p>
+<p>同じRev 0.4の基板で、実装するC103・C203・C303・C403を220 pFから2.2 nFに変更しました。旧BOMと混ぜず、4点ともCL21C222JBFNNNE（C28260）を選びます。<a href="#guide-simulation">回路シミュレーション</a>でオン回数の低減と、放電の開始・終了が遅れる影響を比較しました。</p>
+<p><a href="#sim-ripple">繰り返し回生時のリップル電流</a>では、電圧が55 V未満でも、1本ごとの周波数補正後の電流が定格を超える例がありました。</p>
+<p><a href="#sim-local">脚の断線時の解析</a>では、モーター端とPDB1側の電圧を別々に確認します。PDB1 Rev 0.4には脚ごとに1系統、計4系統の放電回路があります。PWR1 Rev 0.5の試験負荷は始動時の接点確認用で、回生放電には使いません。</p>
+<h3>計算条件とデータの読み方</h3>
+<p><code>tokoguma build</code> が出力する <code>out/main/analysis/pdb1_*.csv</code> は計算コードから再生成できます。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>前提と読み方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thresholds</code></td>
+<td>256条件。抵抗±0.1%と25 ppm/K × 65 K、基準±20 mV、入力オフセット±6.5 mV、内部ヒステリシス0～28 mV、出力L＝0～0.3 V・H＝10～13.5 V。開始44.91～46.63 V、終了43.08～45.17 V。同一条件での開始と終了の差は最小1.16 V。ヒステリシスや出力振幅は感度を見るための仮定を含みます。保証範囲ではありません</td>
+</tr>
+<tr>
+<td><code>uvlo</code>、<code>bias</code></td>
+<td>監視閾値と電流の内訳。監視の立上り規格396～404 mVを分圧に換算すると約10.67～11.01 V。電流表は12 V一定と仮定し各電流を差し引いた残りを示します。4脚のバイアス等は42 Vで約1.81 W。各区画の放電用10 kΩは別に4本で約0.71 W</td>
+</tr>
+<tr>
+<td><code>cold</code></td>
+<td>初期0 V、吸収なし、矩形の回生電力から求めた開放時BUSの上昇とバイアスRCを比較。1.8 V到達から450 µsの起動枠と、許可後50 µsの仮遅れを考慮。<code>NO_CREDIT</code> は放電を見込めない例、<code>CHECK_TIMING</code> も実測待ち。初期42 Vの<code>regen.csv</code>とは条件が異なります</td>
+</tr>
+<tr>
+<td><code>gate</code></td>
+<td>公称0.67 µFに80 nCなら供給低下は約0.12 V。監視の典型ヒステリシス換算約0.15 Vに近く、実効容量低下で再遮断の可能性があります。61 nCはMOSFETのデータシートの特定条件の典型値。80・120 nCは感度用です</td>
+</tr>
+<tr>
+<td><code>traces</code></td>
+<td>幅7 mm、長さ38 mmを往復する矩形銅箔の比較。厚さ70 µm、80 °C、仮に1脚16 Aで約54 mV・0.86 W。穴、パッドの狭まり、電流集中、裏面プレーン、接続部、放熱、短絡への耐量は別。許容電流を示す値ではありません</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>初期電圧が0 Vの場合、バイアス電源の立ち上がりを別に評価します。</strong> <a href="#pulse">機体が100 mm下がる例</a>で1脚に10 msで約1223 Wが戻るとします。実効容量2.16 mF、バイアス容量0.67 µFなら55 Vまで約2.67 ms、放電準備まで約1.25 ms。XTを外し0.96 mFだけになると各約1.19 ms、0.92 msで、余裕は約0.26 msしかありません。バイアス容量2.4 µFの仮定では間に合いません。配線・ESR、部品の温度・経年変化、電解コンデンサのパルス電流、ゲート波形は別に確認します。C104などの1 µFは近接バイパスです。</p>
+<h2>実装と製造データ</h2>
+<ul>
+<li>KiCad 9、標準ライブラリと同梱の<code>Tokoguma.pretty</code>、<code>Tokoguma.kicad_sym</code>を使用。FR-4、2層、仕上がり1.6 mm、両面各70 µm、外接183 × 164 mm。ボディ一体の取付座に合わせた4穴は120 × 152 mmピッチです。中央の予備4穴は使いません。機体への取付は<a href="#guide-assembly">組立手順</a>を参照してください。</li>
+<li>信号0.25 mm、BUS・SW等0.55 mmの銅箔間隔を設定。加工可能性、絶縁・汚損・振動環境での必要距離は製造先と照合します。Jx01～03は仕上がりØ3.2の直付け穴、ランド径または幅6 mm。隣のØ3の非めっき穴は引留め用。線材断面・被覆・引張り・はんだの充填・熱・整備用着脱対と曲げ空間を確認します。</li>
+<li>実装品100点（SMD 93、挿入7）。D²PAKは共通ランド。両素子の推奨寸法と照合します。放熱タブは9.75 × 12.2 mm、ペーストを4分割。<strong>実装座標CSVはフットプリントの原点です。D²PAKはタブ中心なので吸着中心・回転・ステンシルを実装先で再確認します。</strong> 温度プロファイル、ボイド、めっき厚、ビアの仕上がりとテント処理は未確定です。</li>
+<li>はんだがビアに流れ込むのを防ぐため、両面でビア穴とレジスト開口が重ならないことを出力時に確認します。R112・R212・R312・R412の各2番パッドでは、開口端から隣のビア穴の縁までの設計値は0.675 mmです。製造先にはレジストの位置公差とビアの被覆方法を確認してください。</li>
+</ul>
+<p>リポジトリのルートで次を実行します。</p>
+<pre><code class="language-bash">uv run --locked python tools/export_pdb1.py
+</code></pre>
+<p><code>out/main/PDB1/</code> にERC、全配線のDRCと回路図対応、54ネット・294ピンの照合、表裏の銅箔、108本のビアを含むめっき156穴・非めっき36穴、外形、BOM、93点の表面実装座標と開口数を検査した結果を出力します。<code>PDB1-r04-bare-review.zip</code> は裸基板用のGerber 7層とドリル2本だけを含みます。ペースト、実装原点、回路図、積層情報、ハッシュは別ファイルです。<code>review.json</code> の状態とハッシュを確認します。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>照合用の出力</th>
+<th>使い方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PDB1-assembly.html</code></td>
+<td>オフラインで開き、脚、部品、端子を選びます。選択した端子と同一ネットの点を強調します。裏銅箔も部品面からの透視です。全132項目のうち実装品が100点、直付け端子が12組、測定点が20点です</td>
+</tr>
+<tr>
+<td><code>PDB1-population.csv</code></td>
+<td><code>full</code> が全100点、<code>M1_only</code> が左前脚区画だけの24点、<code>5V_only</code> が制御区画だけの4点です。1は実装、0は未実装。端子への直付け線、相手端子、外付け抵抗と試験器は別に確認します。部分実装案は机上評価専用です</td>
+</tr>
+<tr>
+<td><code>PDB1-bare.step</code></td>
+<td>KiCadから出力した銅箔・レジスト込みの部品なしモデル。1.44 mmのFR-4芯材の体積、外形寸法、全192穴を照合します。芯材下面をZ=0とし、銅箔やマスクの描画上の厚さには微小な差があります。機体搭載位置の確認には <code>step/pdb1_module.step</code> を使います</td>
+</tr>
+<tr>
+<td><code>PDB1-F_Paste.gbr</code></td>
+<td>部品面に254開口。D²PAKのタブは各4分割で、中心間隔と開口寸法を照合します。表裏マスクは各ランドと機械穴の位置を照合します。ビアは両面テントの描画です</td>
+</tr>
+</tbody>
+</table></div>
+<h3>製作前の確認項目</h3>
+<ul>
+<li><strong>故障時の発熱</strong>を評価します。SWまたはMOSFETの短絡で、42 V、抵抗下限を1.9 Ωと置くと約22.1 A、約928 W。40 msでも約37 Jです。枝ヒューズとFMAINの溶断、温度スイッチやリレー開放の時間は保証されません。RD断線やMOSFETの開放は温度スイッチで検出できず、回生の吸収を失います。保護が機能しない場合も接点の両側と遠端に発電・残留電荷があり得ます。</li>
+<li><a download="inspection.csv" href="docs/main/inspection.csv">検査票P01～16</a>を各脚に複写。モータ側の容量、開放と通電時の過渡、MOSFET安全動作領域、電流・温度、最遠端電圧、基準断線、低電圧、PWR1の遮断前後と再投入時の挙動、計測絶縁を保護設備のある模擬系で評価します。実機・電池での故障模擬は避けます。</li>
+<li>FMAINはパック側、K1～3・補助電源・停止監視・枝保護はPWR1、W11・RD1～4は放熱板に置きます。上流の電源仕様、リレー開閉条件、配線と熱の評価が済むまで、電池を使う駆動試験に進めません。</li>
+</ul>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article><article class="document" id="guide-development"><h1>設計データの構成と再生成</h1>
+<p><a href="#guide-about">機体</a> ・ <a href="#guide-assembly">製作ガイド</a> ・ <a href="#guide-parts">部品調達</a> ・ <a href="LICENSE">ライセンス</a></p>
+<p>機体のCADは <a href="https://github.com/gumyr/build123d">build123d</a> を使うPythonコードから生成します。回路と基板はKiCadプロジェクトを編集します。組立図と3MFはそのまま利用できます。</p>
+<h2>ファイルの場所</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>場所</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/main/</code></td>
+<td><a href="#shell">構造とプレートの表示</a>、組立・調達手順、3MF、図面、CSV</td>
+</tr>
+<tr>
+<td><code>src/tokoguma/</code></td>
+<td>寸法と座標系、共通ボディ、制御デッキ、脚、治具</td>
+</tr>
+<tr>
+<td><code>src/tokoguma/onboard/</code></td>
+<td>全体組立、フレーム、電池候補とJ1監視、電池トレー、部品表、ハーネス</td>
+</tr>
+<tr>
+<td><code>electronics/PWR1/</code></td>
+<td><a href="#guide-pwr1">主電源・監視基板</a>、専用ライブラリ、BOM、<code>firmware/</code> の停止監視コードとホスト側サンプル</td>
+</tr>
+<tr>
+<td><code>electronics/PDB1/</code></td>
+<td><a href="#guide-pdb1">分配・放電基板</a>、専用ライブラリ、BOM</td>
+</tr>
+<tr>
+<td><code>tools/</code> ・ <code>tests/</code></td>
+<td>資料・基板データの出力ツールと自動テスト</td>
+</tr>
+<tr>
+<td><code>tools/catalog/</code> ・ <code>tools/navi/</code></td>
+<td>部品と工程の対応表、製作ナビの生成処理、画面と作業票のテンプレート</td>
+</tr>
+<tr>
+<td><code>out/main/</code></td>
+<td>ローカルで再生成できるCAD、部品表、計算と検査の出力。Git管理外</td>
+</tr>
+</tbody>
+</table></div>
+<h2>CADの生成と検査</h2>
+<p>Python 3.14 と <a href="https://docs.astral.sh/uv/">uv</a> を使います。以下はリポジトリを展開したディレクトリで実行してください。<code>uv.lock</code> を使って依存ライブラリを解決します。通常のCAD出力にBlenderやKiCadは不要です。</p>
+<pre><code class="language-sh">uv run --locked tokoguma info
+uv run --locked tokoguma build
+uv run --locked tokoguma audit
+uv run --locked tokoguma check
+uv run --locked python -m unittest discover -s tests -v
+</code></pre>
+<ul>
+<li><code>info</code> は寸法、質量、静的な荷重と回生の試算を表示します。</li>
+<li><code>build</code> は機体と治具を出力します。<code>audit</code> はそのファイルを読み戻して部品表と照合します。機体と放熱板の質量から電装の計算表も再計算し、各CSVを照合します。照合後に計算表が変わると配布用ZIPの生成を中止します。未使用の旧ファイルが混ざると照合に失敗するので、設計を切り替える場合は出力先を分けてください。例として <code>uv run --locked tokoguma build out/fit</code> を実行した場合、<code>audit out/fit</code> と <code>check out/fit</code> を使います。</li>
+<li><code>check</code> は現行ソースから選んだ姿勢の干渉と、取り外し経路などの距離を検査します。完了まで数十分かかる場合があります。成功時の <code>SAMPLES_ONLY</code> は指定したケースだけが対象です。<a href="#guide-safety">実機で必要な確認</a>も参照してください。</li>
+<li>ホスト上のファームウェア試験にはCコンパイラとMakeを使います。単独では <code>make -C electronics/PWR1/firmware test</code> を実行します。機体への書き込みは行いません。</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th><code>out/main/</code> からの相対パス</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>step/tokoguma_assembly.step</code> ・ <code>glb/robot.glb</code></td>
+<td>配線を含む機体全体</td>
+</tr>
+<tr>
+<td><code>step/body.step</code> ・ <code>glb/body.glb</code></td>
+<td>電池と電装を含む胴体。配線の経路は全体モデルを使用</td>
+</tr>
+<tr>
+<td><code>step/chassis.step</code> ・ <code>glb/chassis_exploded.glb</code></td>
+<td>機構部分と分解図</td>
+</tr>
+<tr>
+<td><code>step/skeleton.step</code> ・ <code>step/purchased/</code></td>
+<td>角材4本と先入れナット、購入材の照合形状</td>
+</tr>
+<tr>
+<td><code>step/parts/</code> ・ <code>dxf/</code> ・ <code>stl/</code></td>
+<td>単品、平板の輪郭、造形方向に合わせたメッシュ。単位はmm</td>
+</tr>
+<tr>
+<td><code>tooling/</code></td>
+<td>ロッド長治具J02と造形試験片J03～J06</td>
+</tr>
+<tr>
+<td><code>bom/</code></td>
+<td>数量、加工穴、溝、配線経路、端末。加工前に図面と公差を別途確認</td>
+</tr>
+<tr>
+<td><code>bom/placements.json</code></td>
+<td>機体の配置IDとGLBのノード、品目ID、使用数、工程IDの対応</td>
+</tr>
+<tr>
+<td><code>analysis/</code> ・ <code>check/</code> ・ <code>templates/</code></td>
+<td>計算値、干渉結果、計測用の空欄CSV。実測値は含まない</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3Dから品目と手順を引く</h3>
+<p><code>build</code> は脚と胴体の組立単位から <code>tokoguma.placements/1</code> を作ります。<code>audit</code> はCADの構成とGLBの全形状を読み直し、配置の重複・欠落、左右、数量、経路を検査します。<code>tools/package.py</code> は検査済みの配置表と公開資料を結合し、<code>out/catalog.json</code>、Web版、CAD同梱ZIPに同じカタログを出力します。</p>
+<p>製作ナビの「資料一覧」→「ガイド」で「部品・組立カタログ JSON」と「3D配置表 JSON」を保存できます。<code>tokoguma.catalog/1</code> のファイルパスは <code>index.html</code> からの相対パスです。例えば、左前脚のロッドは次の順で参照できます。</p>
+<ol>
+<li><code>modelSha256</code> と <code>model</code> の内容を照合します。<code>occurrences[].geometry[].node</code> はこのGLB内でのみ有効です。選択状態の保存やリンクには <code>occurrences[].id</code> を使います。</li>
+<li><code>FL/rod/stud</code> は全ねじと両端のナットをまとめた配置です。<code>partIds</code> から <code>parts[].id</code> が <code>tie_rod</code> の行を引くと、仕様、機体1台分の数量、治具ファイル、参照先が分かります。<code>quantities</code> はこの配置で使う数量です。</li>
+<li><code>stepIds</code> の先頭が主な工程です。<code>steps[].id</code> が <code>rod</code> の項目には原文の見出し <code>sourceAnchor</code>、図、PDF、検査番号 <code>inspectionIds</code>、関連する配置 <code>focusIds</code> があります。工程から開くときは <code>defaultFocusId</code>、脚を指定したときは <code>focusByLeg</code> で対象の配置を選びます。例えば左後脚の胴体取付部は <code>attach</code> の <code>focusByLeg.RL</code> から引けます。</li>
+<li><code>parts[].stockIds</code> から <code>legStock[].id</code> を引くと、胴体に付ける前の脚に使う部材と注文コードが分かります。<code>source</code> は部品表1単位あたりの内訳、<code>perLeg.FL</code> は左前脚の必要数です。ロッド1組には全ねじ1本とナット2個を使います。複数の組に共通の座金などは、<code>legStock</code> の行ごとに1回だけ数えます。<code>extra</code> は治具・試験用の別枠です。<code>pack</code> が0の品目は販売単位の確認が必要です。</li>
+</ol>
+<p><code>bomOnly</code> は独立した形状を持たない品目です。必要空間などの <code>datum</code> と、相手側で計上する <code>pairedWith</code> 付きの配置は数量に加えません。基板上の部品は参照記号ごとに1点とし、同じBOM行の点数は <code>groupQty</code> で示します。基板一式とは別集計です。購入先は照合用の候補です。<code>cplChecked: false</code> のカタログにはJLCPCBの実装位置ファイルとの照合結果を含みません。</p>
+<p>表示名と単位は <code>tools/catalog/parts.csv</code> と <code>scopes.csv</code>、購入候補は <code>links.csv</code> と <code>leg-stock.csv</code>、組立図と原文の対応は <code>steps.csv</code> にあります。型番を変えたら、購入先の仕様・入数を確認し、<code>linkedSpec</code> を新しい購入表の仕様に合わせます。工程の見出しを変えたら <code>heading</code> も更新します。<code>uv run --locked python -m unittest tests.test_catalog</code> で、配布物がない状態でも設計と対応表を検査できます。</p>
+<h2>回路の過渡解析</h2>
+<p><a href="#guide-simulation">回路シミュレーション</a>はCADの生成とは独立に実行できます。ngspiceとC11対応の <code>cc</code> を用意し、<code>uv run --locked python -m tools.spice</code> を実行すると、<code>out/spice/quick.html</code> に代表波形、<code>out/spice/index.html</code> に全波形、<code>out/spice.zip</code> に計算条件と結果がまとまります。K2の電流試験と中点監視、Piの読取周期・位相とU9の時計の感度、脚内の3軸の電源配線を含みます。検査対象と仮定は<a href="#sim-run">計算条件</a>を参照してください。再計算時は <code>--out out/spice-2</code> のように未使用の出力先を指定します。</p>
+<p><a href="#sim-ripple">繰り返し回生と電解コンデンサの負担</a>は計算時間とメモリが増えるため分けています。<code>uv run --locked python -m tools.spice.burst --jobs 3</code> で <code>out/braking/</code> に条件別・部品別・パルス別の結果、<code>out/braking.zip</code> に入力回路と結果を保存します。各条件を2通りの刻みで比較します。数値の差が許容範囲を超えた場合は刻みを半分にし、再計算の理由を <code>run.json</code> に記録します。定格超過の判定が刻みによって変わると停止します。</p>
+<p>各ディレクトリの <code>run.json</code> に入力ファイルのSHA-256と条件数、<code>steps.csv</code> に時間刻みを変えたときの数値差を記録します。各条件で使った回路は <code>decks/</code> にあります。</p>
+<p>起動時のK2導通試験の<a href="#sim-window">直流しきい値と電流の余裕</a>は、<code>uv run --locked python -m tokoguma.onboard.contact</code> で確認できます。過渡解析に使う相関した誤差とは別に、各抵抗・電源・出力などの上下限を独立に組み合わせます。</p>
+<p><code>uv run --locked python -m unittest -v tests.test_spice</code> で配線と定数、波形の欠落、判定、波形表示と出力ファイルの回帰試験を実施します。Node.jsがある場合は、波形画面のJavaScriptの構文も確認します。環境変数 <code>TOKOGUMA_CHROMIUM</code> にChromeかChromiumの実行ファイルの絶対パスを設定すると、代表波形の通常起動例をヘッドレスで開き、表示内容も照合します。外部ツールのない環境では該当試験がスキップされます。結果を公開する前にスキップの有無を確認してください。</p>
+<p>さらに、avr-gcc・avr-libc・libsimavrの開発用ヘッダとライブラリがある環境では、次のコマンドで<a href="#sim-avr">実機向けバイナリの照合</a>ができます。出力先を変えた場合は <code>SPICE</code> に絶対パスを指定します。通常のテストと分けて実行します。</p>
+<pre><code class="language-sh">make -C electronics/PWR1/firmware simulate SPICE="$PWD/out/spice"
+make -C electronics/PWR1/firmware simulate-all SPICE="$PWD/out/spice" REPLAY_JOBS=4
+</code></pre>
+<p><a id="measurements"></a></p>
+<h2>電源と熱の計測記録</h2>
+<p><code>analysis/pack_load_line.csv</code> は電池の開放電圧からJ1までの電圧降下、<code>pack_window.csv</code> はU13の上昇・下降しきい値、<code>pack_hold_up.csv</code> は孤立したJ1側の放電時間を示します。条件は<a href="#guide-battery">電池の適合条件</a>と<a href="#pack-window">PWR1の監視回路</a>を参照してください。いずれも計算例です。</p>
+<p><code>build</code> が <code>out/main/templates/</code> に列名だけのCSVを作ります。記録は別のディレクトリにコピーして使い、計測器の帯域、同期間隔、精度、プローブの位置、基板の版と試験条件を<a download="inspection.csv" href="docs/main/inspection.csv">検査票</a>に記入します。既存ファイルは上書きされません。列を更新したときは別の出力先で空欄CSVを再生成します。</p>
+<ul>
+<li><code>power.csv</code> は時刻をµsで記録します。<code>bat_v</code> はJ1のPACK、<code>block_v</code> はQ1のドレイン、<code>ks_v</code> はR76を介したU1のCATHODE端子、<code>mid_v</code> はK1とK2の間、<code>pre_v</code> はK3の下流です。<code>bus_v</code>、<code>branch_v</code>、<code>kfe_v</code> は共通バス、分岐、脚の遠端です。Q1の両端は <code>block_v - bat_v</code>、U1の検出差は <code>ks_v - bat_v</code> で求めます。区間ごとに戻り線を識別します。</li>
+<li>PACKの測定上限（誤差込み）が42.0 Vを超える場合と、駆動中の測定下限が30.02 Vを下回る場合は要確認です。測定上限が駆動下限を割るか、測定下限がU13の過電圧判定の試算上限（約44.74 V）を超えた区間では、停止と再投入の操作順も点検します。この範囲内でもU13は作動し得ます。実際の判定、CLEAR_N、U7の出力は同期波形で確認します。</li>
+<li><code>bat_a</code> と <code>branch_a</code> は電源から負荷を正とし、枝電流はヒューズを通る導体で記録します。<code>assist_a</code> はF7を通る電流、W11とRDの電圧・電流は抵抗で消費するときに積が正となる向きです。積算値は測定区間ごとに扱い、同じエネルギーを重複して足しません。</li>
+<li>末尾5列は0か1です。<code>ts_open</code> はTS直列回路の開放、<code>stop</code> は停止要求、<code>drive</code> は実測した駆動給電状態、<code>reset</code>、<code>start</code> は各操作を表します。給電の解除から機械的な停止までは別に測ります。</li>
+<li><code>thermal.csv</code> は時刻を秒、各温度を°Cで記録します。抵抗5個、温度スイッチ5個、板と基板、リレー、変換器、端子、電解コンデンサ、周囲を区別します。<code>leg.csv</code> は荷重、変位、関節の温度などを扱います。</li>
+</ul>
+<p><code>uv run --locked tokoguma inspect power --help</code> で指定方法を確認します。実際の電圧誤差上限を <code>--voltage-error-v</code>、許容サンプル間隔を <code>--max-gap-us</code>、事前に定めた遮断時間の評価には <code>--stop-limit-us</code> を指定します。温度は <code>uv run --locked tokoguma inspect thermal 記録.csv</code> で集計できます。いずれも <code>REVIEW_ONLY</code> で、空の指摘一覧は安全性を保証しません。</p>
+<p><a id="pcb"></a></p>
+<h2>KiCadデータの確認</h2>
+<p>KiCad 9 の <code>kicad-cli</code>、標準の回路記号とフットプリントを用意し、専用ライブラリはプロジェクトと同じ位置に置きます。初回起動時に標準のシンボルライブラリとフットプリントライブラリを登録してください。GUIを使わない環境ではKiCad 9に付属する <code>template/sym-lib-table</code> と <code>template/fp-lib-table</code> を、標準ライブラリを参照できるユーザー設定の <code>9.0/</code> に用意します。既存の設定がある場合は上書きせず、参照先を確認します。</p>
+<p>型番やピン割当を変更したら、BOM、基板の外形モデル、PWR1の搭載座標、配線も更新します。</p>
+<pre><code class="language-sh">uv run --locked python tools/export_pwr1.py
+uv run --locked python tools/export_pdb1.py
+</code></pre>
+<p>各基板の <code>out/main/PWR1/</code> または <code>out/main/PDB1/</code> に検査結果と実装照合図ができます。回路図の変更時は出力されたPDFも確認して <code>electronics/</code> の該当基板のPDFを更新します。PDB1で生成されるGerberとドリルのZIPは裸基板の照合用です。部品調達、実装、書き込みや検査の指示は別に必要です。</p>
+<p><a id="jlcpcb-export"></a></p>
+<h3>JLCPCB用の実装データを生成する</h3>
+<p>上の2つの検査に続き、KiCad 9.0のPythonモジュール <code>pcbnew</code> が使える環境で実行します。Linuxでは既定で <code>/usr/bin/python3</code> を使います。別環境では <code>--kicad-python</code> にそのPythonのパスを指定します。Gerberの読み取りと図形計算用の依存関係はuvが個別に用意します。</p>
+<pre><code class="language-sh">uv run --no-project tools/export_jlcpcb.py
+</code></pre>
+<ul>
+<li>以前の出力先に別のファイルがある場合は、<code>--out</code> に新しいディレクトリを指定してください。入稿用のZIPには今回生成したファイルとライセンスが入ります。</li>
+<li><code>out/JLCPCB/r05/index.html</code> で<a href="#jlcpcb">基板仕様と実装点数</a>を確認できます。<code>PWR1-r05</code> と <code>PDB1-r04</code> の各3ファイルが入力用です。保管用の一括ZIP、回路図、実装図、調達表、検査値、SHA-256も出力します。実行してもメーカーへの送信は行いません。</li>
+<li>BOMの <code>jlcpcb</code> と回路図・基板の <code>LCSC Part #</code> を照合します。CPLは表裏ともGerberと同じ絶対座標のmm表記です。部品の外形図の中心を使い、回転角を0°以上360°未満に変換します。銅箔GerberのX2属性を読み、1番端子の位置と面を照合します。挿入部品を含め、直付け線、測定点、取付穴を除きます。実装機のライブラリとの角度差はプレビューで確認してください。</li>
+<li>PWR1のD1は、専用フットプリントの銅箔2か所と接続先、レジスト開口、端子1と放熱面の3×3分割ペーストを出力済みGerberで照合します。裏面のRS2はランドの間隔、LINK2・LINK2Bへの接続、レジストとペーストの開口を照合します。ステンシルの厚さと印刷量、ボイドの許容範囲は実装先と調整してください。</li>
+<li>KiCadの原本は保持します。PDB1のH9・H10は加工用の複製でØ13の非めっき内周に変換し、外形と非めっきドリルだけを差し替えます。両基板のシルク出力では標準フットプリントの線幅0.12、0.14 mmを0.15 mmにします。生成後に外形、穴、レジスト幅、パッド開口と印字の間隔、部品と基板端の距離、<a href="https://jlcpcb.com/help/article/minimum-spacing-for-smd-components">SMD部品間隔表</a>の該当組合せを検査します。表にない組合せの0.2 mmはプロジェクトの検査下限です。</li>
+<li><a href="https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht">混載実装時の噴流はんだ付け</a>を想定し、表側のSMDと挿入部品の本体間隔、表裏でSMD本体とランドを囲む矩形から挿入部品のランド開口までを各2.5 mm以上とします。<code>review.json</code> の <code>print_mm</code> に面ごとの最小値と該当する部品を記録します。後付けの配線、取付穴、テストポイントは挿入部品の集計から除きます。治具の成立性やはんだ上がりは工場での確認が必要です。</li>
+</ul>
+<p>製造を依頼する前に、<a href="#pcb-sourcing">部品確認の手順</a>に沿って <code>sourcing.csv</code> と実装先の部品リストを照合してください。空欄の部品も実装対象です。</p>
+<h2>公開資料を更新する</h2>
+<p>以下の手順では標準出力先 <code>out/main/</code> を使います。</p>
+<ol>
+<li><code>build</code> と <code>audit</code> を実行し、<code>uv run --locked python tools/update_docs.py</code> で部品表6点とブラウザー表示用の <code>body.js</code> を更新します。確認だけなら <code>--check</code> を追加します。</li>
+<li><a href="https://bambulab.com/ja/download/studio">Bambu Studio</a> で造形ファイルを更新します。下記はLinux版AppImageの例です。実行ファイルを直接使う場合は <code>--profiles</code> で付属の <code>resources/profiles/BBL</code> を指定します。<code>--publish</code> は <code>docs/main/</code> の3MF、見積表とプレビューをローカルで更新します。スライスに用いた版は02.07.01.62です。</li>
+</ol>
+<pre><code class="language-sh">uv run --locked python tools/a1mini.py --studio /path/to/BambuStudio.AppImage --publish
+</code></pre>
+<p>左前脚用には <code>out/main/tooling/tokoguma-FL-A1-mini.3mf</code> を別に生成します。J04・J03と脚の4部品を各1個ずつ配置し、6面を再スライスします。<code>tooling/bom/FL-print.csv</code> にスライス見積もり、3MFと各STLのSHA-256を記録します。出力は編集用プロジェクトです。</p>
+<ol start="3">
+<li>BlenderとBashを用意し、<code>uv run --locked tokoguma guide</code> で組立画像を生成します。脚の組立図にもBlenderを使います。</li>
+<li>図面はReportLab 5.1.3 とIPAゴシックまたはIPA Pゴシックを使用します。Linuxでフォントの場所が異なる場合は各スクリプトの <code>--font</code> でTTFを指定します。</li>
+</ol>
+<pre><code class="language-sh">for name in fit_sheets leg_guide wiring_sheets inspection
+do
+  uv run --locked --with reportlab==5.1.3 python "tools/$name.py" || exit 1
+done
+</code></pre>
+<ol start="5">
+<li>更新後の数値、図中の向きと穴位置、3MFの各面、PDFの縮尺を確認します。SVGや画像の位置は設計寸法の変更に応じて調整してください。</li>
+</ol>
+<p><a id="distribution"></a></p>
+<h2>配布物を作る</h2>
+<p>機体の <code>audit</code> と <code>check</code>、両基板の出力、上記の資料更新が済んだら、次を実行します。作業票にはIPAゴシックを使います。必要なら <code>--font /path/to/ipag.ttf</code> を指定してください。配布処理はローカルで完結します。</p>
+<pre><code class="language-sh">uv run --no-project tools/package.py
+</code></pre>
+<ul>
+<li><code>out/tokoguma-source.zip</code> はソース、KiCadプロジェクト、文書、3MF、ライセンスを収録した履歴なしのソース一式です。これだけを作る場合は <code>uv run --no-project tools/package.py --source-only</code> で、CADや基板の出力を省略できます。</li>
+<li><code>out/tokoguma.zip</code> はオフライン用です。すべて展開して <code>tokoguma/index.html</code> を開きます。<code>guide.html</code> は従来の製作ガイド、<code>fl.html</code> は左前脚の作業画面です。<code>offline/</code> はブラウザーがローカルファイルを直接読めないときに使うため、同じ場所に残してください。</li>
+<li><code>out/web/</code> は静的なWebサイトです。<code>out/tokoguma-web.zip</code> はこのディレクトリの中身だけを収録し、ZIP直下に <code>index.html</code> があります。Web版とオフライン版ともに <code>index.html</code> のあるディレクトリで <code>sha256sum --check SHA256SUMS</code> を実行すると内容を照合できます。</li>
+<li><code>out/shell.html</code> は単独で開ける閲覧用ファイルです。モデルの回転にはWebGL 2とgzip展開に対応したブラウザーが必要です。非対応環境では静止画で構造を確認できます。</li>
+<li>収録するファイルは 公開ファイル一覧 で指定します。ファイルを追加したら一覧を見直し、個別の測定値や取引先とのやり取りが含まれていないことを確認してください。<code>uv run --locked python -m unittest tests.test_public tests.test_catalog tests.test_navi</code> で収録対象とソースの整合性を検査できます。</li>
+</ul>
+<h3>製作ナビを開く</h3>
+<p><a href="index.html">公開版の製作ナビ</a>では、選択した部品・工程をリンクで共有し、原本のCADや部品表を個別に保存できます。基板の設計ファイルや製造用の一式は配信対象に含めていません。</p>
+<p>Web版は <code>out/web/</code> だけをHTTPで配信します。手元で試すには次を実行し、<code>http://127.0.0.1:8000/</code> をブラウザーで開きます。相対パスを保てばサブディレクトリにも置けます。再生成時は既存の <code>out/web/</code> を照合し、追加や変更がある場合は置き換えを中止します。</p>
+<pre><code class="language-sh">python3 -m http.server 8000 --bind 127.0.0.1 --directory out/web
+</code></pre>
+<p>両方のZIPを作った後、ChromeまたはChromiumがあれば、次のコマンドで展開後の操作を確認できます。実行ファイルのパスは環境に合わせます。テストは一時フォルダーで動作し、外部サイトへのアクセスを遮断して、検索、部品リンクの再読込、実装図への移動と復帰、CSVの表示と保存、測定記録の復元を試します。</p>
+<pre><code class="language-sh">uv run --no-project tests/check_navi.py --browser /usr/bin/chromium
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>開きたい場所</th>
+<th><code>index.html</code> と同じ場所からのリンク</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左前脚のロッドと組立手順</td>
+<td><code>index.html#view=FL&amp;part=FL/rod/stud&amp;step=rod</code></td>
+</tr>
+<tr>
+<td>電源基板のD2と実装図へのリンク</td>
+<td><code>index.html#view=PWR1&amp;part=power/PWR1/D2</code></td>
+</tr>
+<tr>
+<td>上蓋のSTARTとRESET</td>
+<td><code>index.html#view=cover&amp;part=cover/start</code> ・ <code>index.html#view=cover&amp;part=cover/reset</code></td>
+</tr>
+<tr>
+<td>左前脚の芯間測定</td>
+<td><code>fl.html#page=inspect&amp;sub=M05</code></td>
+</tr>
+<tr>
+<td>原文とCAD一覧</td>
+<td><code>guide.html#models</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>3D表示にはWebGL 2とgzip展開に対応したブラウザーが必要です。3Dが使えないときも部品検索、図、手順を参照できます。表示用メッシュは選択のために部品単位でまとめています。製作には原本のCADと図面を使ってください。</p>
+<p>両方の版で、製作ナビ、左前脚の作業画面、カタログ、図面と加工データは共通です。Web版では、カタログが参照するMarkdownの文書間リンクを <code>guide.html</code> の該当箇所へ向けています。ソース一式を含むオフライン版では原文をそのまま収録します。</p>
+<p>左前脚の進捗と測定値はブラウザー内に保存します。別の端末や展開先へ移すときは、同じ設計版のJSONを読み込んでください。記録には氏名や所見が含まれるため、共有前に内容を確認してください。空欄の作業票は <code>output/pdf/tokoguma-FL-workbook.pdf</code> にあります。</p>
+<h3>GitHub Pagesに配置する</h3>
+<p>配信元は <code>gh-pages</code> ブランチの直下（<code>/</code>）です。<code>out/web/</code> の中身だけを配置し、直下に空の <code>.nojekyll</code> を置きます。<code>index.html</code> と <code>SHA256SUMS</code> は同じ階層です。作業ディレクトリ全体や配布ZIPはコピーしません。</p>
+<p>更新時は <code>out/web/</code> で <code>sha256sum -c SHA256SUMS</code> を実行し、配置先に旧版のファイルが残っていないことも確認します。公開後は部品への直リンクを再読み込みし、3D表示、組立手順、購入先、CSVとSTEPの保存を確認します。</p>
+<h2>変更を提案する</h2>
+<p>機構の変更には、対象の部品名、寸法、影響する相手部品と再生成した図を添えてください。基板では、変更した回路、部品番号、BOM、ERC・DRCの結果をそろえます。造形結果を共有する場合は機種、材料、スライス条件と測定箇所を明記し、計算値と実測値を分けてください。</p>
+<a href="index.html">製作ナビに戻る</a>　<a href="#manual">目次に戻る</a>　<a href="#shell">機体に戻る</a>　</article></section></main>
+<script id="slices" type="text/csv">
+plate,name,qty,support_on_bed,walls,first_layer_edge_mm,g_each,minutes_each
+1,J04,1,0,4,58.16,16.05,49
+2,J03,1,0,4,19.97,49.19,132
+3,yoke_in_L,2,1,4,16.6,104.9,287
+4,yoke_out,4,0,4,33.39,46.71,134
+5,thigh,4,1,4,1.5,58.63,157
+6,shank_L,2,0,4,2.66,64.17,176
+7,yoke_in_R,2,1,4,16.6,104.89,287
+8,shank_R,2,0,4,2.66,64.21,176
+9,body_half,2,1,5,3.14,326.32,872
+10,deck,1,0,4,4.14,56.11,139
+11,battery_tray,1,1,4,4.14,134.24,341
+12,J05,1,0,5,31.64,12.01,53
+13,J06,1,0,5,31.64,12.01,53
+</script>
+<script id="trial-slice" type="application/json">{"grams": 23.95, "minutes": 85, "edge_mm": 31.64, "gap_mm": 35.52}</script>
+<script>
+"use strict";
+const $ = (selector) => document.querySelector(selector);
+const first = ["筐体","robot_shell",$("h1").textContent,$("#description").textContent,
+               ...Array.from(document.querySelectorAll(".specs dt,.specs dd"),el=>el.textContent)];
+const views = [first,
+  ["全体","robot_iso3","左右で異なる下腿の配置","下腿は背面を下にし、左右別の角度で置くと、約169 mm四方に一体で収まります。","左の下腿","49.3°","右の下腿","40.7°"],
+  ["ボディ","body_shell","前後を中央で重ねる構造","ボディの側面は上部の放熱板近くまで続きます。中央の合わせ目を上下4本のねじで留め、デッキは左右から固定します。","一般部の隙間","0.7 mm","デッキ横ねじ","M3 × 25"],
+  ["主骨格","skeleton_beams","ミスミの20角材を4本並べる","橙はHFS5-2020-236-TPWです。上2本は上向きの溝、下2本は下向きの溝に先入れナットを1個ずつ入れます。","左右 × 上下","135 × 79 mm","HNTJ5-5","計4個"],
+  ["電装配置","layers_iso3","上から順に外せる電装","下から主電源基板PWR1、制御デッキ、分配基板PDB1、放熱板、ガードを重ねます。下のトレーには電池の代わりにダミーを載せます。","放熱板の厚さ","3 mm","専用基板","2枚"],
+  ["胴体分解","chassis_exploded_frame","ボディ両端と中央のねじを分ける","端面8本には薄い座金、中央4本には厚さ1 mmの座金を使います。先入れナットを端面から入れた後、前後のボディを通します。","端面","M5 × 16","中央","M5 × 12"],
+  ["仮組み","frame_trial_corner","上下の溝に通して継ぎ目を試す","J05とJ06を20角材2本の両端から入れます。側壁を同じ側に向けてガイドを通し、厚さ3 mmの段が重なる位置で穴を確認します。","ガイド幅","5.1 mm","上下の芯間","79 mm"],
+  ["内部","body_open_plan","制御デッキを真上に抜く","Pi、Hub、IMUを載せたデッキは横ねじ4本で固定します。取り外すときは上の基板と配線を先に外し、フレームとの狭い隙間に気をつけます。","デッキ","166 × 113.6 mm","片側の隙間","0.7 mm"],
+  ["電池","battery_iso3","トレーにダミーを載せる","絶縁緩衝材と側面のパッドを当て、ベルト2本で保持します。掲載外形143 × 110 × 30 mmのP45B候補を、保護・保持材を含む上限形状の中に配置しています。","ダミー上限","150 × 120 × 50 mm","質量の仮定","900 g"],
+  ["下面","battery_isob2","トレーを支えて下ろす","機体とトレーを別々に支えます。ダミー配線を外し、ベルトを緩めて下ろします。ベルトを外すとトレーを受ける部品はありません。","ベルト幅","18 mm","溝幅","22 mm"],
+  ["PWR1","lower_plan","下段に主電源と停止監視を集約","右が機体の前です。中央の黒い3個は左から予備充電のK3、駆動のK2、主遮断のK1です。前後の黄色い中継が中段へ続きます。","基板外形","174 × 112 mm","絶縁支柱","M3 6本"],
+  ["基板裏","pwr1_bottom","底面側の部品とねじを確認","PWR1の裏面を下から見た図です。基板を取り付ける前に、はんだ・リード・固定ねじの先端と絶縁距離を確認します。","基板の厚さ","2 mm","支柱長","6 mm"],
+  ["PDB1","pdb1_plan","中段で脚ごとに回生を処理","右上が左前脚です。各区画に1200 µFのコンデンサがあります。極性、下段からの給電、脚と放電抵抗への出力を照合します。","分岐","4脚分","Pi用出力","5 V"],
+  ["放熱板","spreader_plan","抵抗ごとに温度を監視","手前中央が予備充電用、四隅が各脚の放電用です。厚さ4 mmの板の表に温度センサーを1個、裏に温度スイッチを5個配置します。","予備充電","4.7 Ω × 1","回生","2 Ω × 4"]
+];
+function press(group, chosen) {
+  for (const b of group.children) b.setAttribute("aria-pressed",String(b === chosen));
+}
+views.forEach(([title,file,headline,copy,...values],i) => {
+  const b = document.createElement("button");
+  b.textContent=title;
+  b.dataset.view=file;
+  b.setAttribute("aria-pressed",String(i===0));
+  b.onclick=()=>{
+    press($("#views"),b);
+    $("figure img").dataset.view=file;$("figure a").href=$("figure img").src="docs/main/img/"+file+".png";
+    $("figure img").alt=$("h1").textContent=headline;
+    $("figure span").textContent=String(i+1).padStart(2,"0")+" / "+String(views.length).padStart(2,"0")+"　拡大 ↗";
+    $("#description").textContent=copy;
+    if(["skeleton_beams","chassis_exploded_frame"].includes(file)) $('#scope [data-scope="frame"]').click();
+    if(file==="frame_trial_corner") $('#scope [data-scope="trial"]').click();
+    document.querySelectorAll(".specs dt,.specs dd").forEach((el,j)=>el.textContent=values[j]);
+  };
+  $("#views").append(b);
+});
+const labels = {
+  J04:"大腿の断面", J03:"はめ合い", yoke_in_L:"内ヨーク L", yoke_out:"外ヨーク", thigh:"大腿",
+  shank_L:"左下腿 49.3°", yoke_in_R:"内ヨーク R", shank_R:"右下腿 40.7°",
+  body_half:"前後共通ボディ", deck:"制御デッキ", battery_tray:"電池トレー",
+  J05:"継ぎ目 J05", J06:"継ぎ目 J06"
+};
+const rows=$("#slices").textContent.trim().split("\n").slice(1).map(line=>line.split(","));
+const trialSlice=JSON.parse($("#trial-slice").textContent);
+const scopes = {
+  leg:["J04","J03"], fl:["J04","J03","yoke_in_L","yoke_out","thigh","shank_L"],
+  legs:["yoke_in_L","yoke_out","thigh","shank_L","yoke_in_R","shank_R"],
+  trial:[], frame:["body_half","deck","battery_tray"], samples:null,
+  all:rows.map(row=>row[1]).filter(name=>!name.startsWith("J"))
+};
+let selected="all";
+function estimate(){
+  let count=0,grams=0,time=0;
+  const scope=scopes[selected], four=selected==="legs";
+  const stock={shank_L:Number($("#reuse-L").value),shank_R:Number($("#reuse-R").value)};
+  const used=stock.shank_L+stock.shank_R;
+  $("#reuse").checked=selected==="fl"?stock.shank_L>0:used===4;
+  $("#reuse").indeterminate=selected!=="fl"&&used>0&&used<4;
+  $("#stock-legs").hidden=!["legs","all","samples"].includes(selected);
+  $("#leg-guide").hidden=!four;
+  const trial=selected==="trial", frame=trial || selected==="frame";
+  $("#trial-plate").hidden=!trial;
+  $("#plate-hint").hidden=trial;
+  $("#full-download").classList.toggle("action",!trial);
+  if(trial){
+    count=2; grams=trialSlice.grams; time=trialSlice.minutes;
+  }
+  $("#reuse").closest("label").hidden=$("#leg-hint").hidden=frame || selected==="leg";
+  $("#trial-hint").hidden=!frame;
+  $("#frame-record").hidden=!frame && !$("#frame-record").open;
+  $("#grid").replaceChildren();
+  for(const [plate,key,qty,support,walls,edge,g,min] of rows){
+    const i=Number(plate)-1;
+    if(scope && !scope.includes(key)) continue;
+    const need=selected==="fl"||selected==="leg"?1:Number(qty);
+    const kept=Math.min(need,stock[key]||0), n=need-kept;
+    const skip=n===0;
+    count+=n; grams+=n*Number(g); time+=n*Number(min);
+    const card=document.createElement("article");
+    card.className="item"+(skip?" off":"");
+    card.innerHTML='<div class="bed"></div><div><div class="id"></div><h3></h3><small></small><div class="copies"></div></div>';
+    card.firstChild.style.backgroundPosition=(i%4*100/3)+"% "+(Math.floor(i/4)*100/3)+"%";
+    card.querySelector(".id").textContent=plate.padStart(2,"0")+"  /  "+key;
+    card.querySelector("h3").textContent=labels[key];
+    card.querySelector("small").textContent=walls+"周・支持材"+(support==="1"?"あり":"なし");
+    card.querySelector(".copies").textContent=skip?"流用":n+" 個"+(kept?"（"+kept+"本流用）":"");
+    $("#grid").append(card);
+  }
+  const estimateTime=time<60 ? time+"分" : Math.floor(time/60)+"時間"+String(time%60).padStart(2,"0")+"分";
+  $(".summary output").innerHTML="<strong>"+count+" 個</strong><span>PETG 約"+Math.round(grams).toLocaleString("ja-JP")+" g</span><span>"+estimateTime+"</span>";
+}
+document.querySelectorAll("#scope button").forEach(b=>{
+  b.onclick=()=>{selected=b.dataset.scope;press($("#scope"),b);estimate()};
+});
+$("#reuse").onchange=()=>{
+  $("#reuse-L").value=$("#reuse").checked?(selected==="fl"?"1":"2"):"0";
+  if(selected!=="fl")$("#reuse-R").value=$("#reuse-L").value;
+  estimate();
+};
+$("#reuse-L").onchange=$("#reuse-R").onchange=estimate;
+estimate();
+
+// Arithmetic in micrometres. Keep unmeasured entries empty in the CSV.
+const site=$("#location"), save=$("#save-record"), result=$("#calculated");
+const diagonals=[...document.querySelectorAll("#diagonals input")];
+const fields=["長さ","前・有効深さ","後・有効深さ","前・座の残厚","後・座の残厚"];
+const records=Array.from(site.options, option=>{
+  const group=document.createElement("div");
+  group.className="readings";
+  const inputs=fields.map(caption=>{
+    const label=document.createElement("label"), input=document.createElement("input");
+    label.textContent=caption;
+    input.type="number"; input.inputMode="decimal"; input.step="0.001"; input.min="0.001";
+    input.oninput=calculate;
+    label.append(input); group.append(label);
+    return input;
+  });
+  $("#readings").append(group);
+  return {name:option.text,group,inputs};
+});
+const microns=e=>e.value===""?null:Math.round(e.valueAsNumber*1000);
+const display=v=>v===null?"未測定":(v/1000).toFixed(3)+" mm";
+const minus=(a,b)=>a===null||b===null?null:a-b;
+function reduceReadings(row){
+  const values=row.inputs.map(microns);
+  const engagement=values.slice(3).map(t=>minus(15200,t));
+  const margins=engagement.map((v,i)=>minus(values[i+1],v));
+  return {values,engagement,margins};
+}
+function calculate(){
+  const data=records.map(reduceReadings);
+  const current=site.selectedIndex;
+  records.forEach((r,i)=>r.group.hidden=i!==current);
+  const inputs=records.flatMap(r=>r.inputs).concat(diagonals);
+  const bad=inputs.find(e=>!e.validity.valid || (microns(e)!==null && !Number.isSafeInteger(microns(e))));
+  save.disabled=!!bad || inputs.every(e=>e.value==="");
+  const lengths=data.map(d=>d.values[0]).filter(n=>n!==null);
+  const spread=lengths.length<2?null:Math.max(...lengths)-Math.min(...lengths);
+  const diff=minus(...diagonals.map(microns));
+  const a=diff===null?null:Math.abs(diff);
+  const pair=list=>list.map(display).join(" / ");
+  const {engagement,margins}=data[current];
+  const issues=data.flatMap((row,i)=>row.engagement.map((v,j)=>{
+    const key=records[i].name+["前","後"][j];
+    if(v!==null && v<=0)return key+"のねじが届きません。";
+    if(row.margins[j]!==null && row.margins[j]<=0)return key+"の底付きを確認してください。";
+    return "";
+  })).filter(Boolean);
+  result.classList.toggle("warn",!!bad || issues.length>0);
+  result.textContent=bad?"全箇所とも正の数を小数第3位までで入力してください。":
+    "掛かり（前 / 後） "+pair(engagement)+"　ねじ先の余裕 "+pair(margins)+
+    "　長さ差（"+lengths.length+"本測定） "+display(spread)+"　対角差 "+display(a)+"　"+issues.join(" ");
+  return {data,spread,a};
+}
+site.onchange=calculate;
+diagonals.forEach(d=>d.oninput=calculate);
+calculate();
+save.onclick=()=>{
+  const {data,spread,a}=calculate();
+  if(save.disabled)return;
+  const header=["M08・M09","位置",...fields,"前・掛かり","後・掛かり","前・ねじ先余裕","後・ねじ先余裕","長さ差","対角A","対角B","対角差","単位"];
+  const number=v=>v===null?"":(v/1000).toFixed(3);
+  const lines=[header,...data.map(({values,engagement,margins},i)=>[
+    "HFS5-2020-236-TPW",records[i].name,...[...values,...engagement,...margins].map(number),"","","","","mm"
+  ])];
+  lines.push(["胴体","全体",...Array(9).fill(""),...[spread,...diagonals.map(microns),a].map(number),"mm"]);
+  const csv="\uFEFF"+lines.map(cols=>cols.join(",")).join("\r\n")+"\r\n";
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  link.download="tokoguma-M08-M09.csv";link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+function openView(){
+  if(location.hash==="#legs") $('#scope [data-scope="legs"]').click();
+  const picture={"#chassis":"skeleton_beams","#exploded":"chassis_exploded_frame","#pwr1":"lower_plan","#pdb1":"pdb1_plan","#spreader":"spreader_plan"}[location.hash];
+  if(picture) $('#views [data-view="'+picture+'"]').click();
+  if(location.hash==="#frame-trial") $('#views [data-view="frame_trial_corner"]').click();
+  if(location.hash==="#frame-record"){
+    $('#scope [data-scope="frame"]').click();
+    $("#frame-record").open=true;
+    $("#frame-record").scrollIntoView();
+  }
+}
+openView();
+window.addEventListener("hashchange",openView);
+</script>
+<script src="docs/main/body.js"></script>
+<script src="docs/main/viewer.js"></script>
+<script>
+(() => {
+  const pages = [...document.querySelectorAll('#manual .document')];
+  const manual = document.getElementById('manual');
+  function showPage() {
+    const target = document.getElementById(location.hash.slice(1));
+    const current = target?.closest('.document') || pages[0];
+    for (const section of pages) section.hidden = section !== current;
+    for (const link of document.querySelectorAll('#manual>nav a')) {
+      if (link.hash === '#' + current.id) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    if (target && current.contains(target)) {
+      (target === current ? manual : target).scrollIntoView();
+    }
+  }
+  addEventListener('hashchange', showPage);
+  showPage();
+})();
+
+/* Web requests load original files on demand. Local browsers restrict fetch between files.
+   There the archive supplies one compressed script per distinct download, shared by all pages. */
+const fileHashes = {"FL/FL-bom.csv":"e0128da12c27d0d7501dc678bd50716be654755f508f718a7f8868ceb91ca4df","FL/FL-inspection.csv":"a531d1103b9a17e60a8696928a9413e484cbab3c01dbb02654002124abff1ea2","FL/FL-metal.csv":"bc6c4790365d16aa45a5ea383400a43b7ca97cc4d9f7d2aa7d4202d1f4fa6ade","FL/FL-stock.csv":"756a1cebd9b3754927bd00765e58815c03f1ebac306f711bfbd95bc55525e682","LICENSE":"3cedf514c47eb895e845578843c261f9c0007b2b703342d0d79824445d0d4030","LICENSES/CC-BY-4.0.txt":"d557539df68e771cc1eedcc91d13f70fca930e508d11eedcafa4b15db49e3744","LICENSES/CERN-OHL-P-2.0.txt":"eeecc593866fa1c3b80189c7e3dc0ceb77740557fa92f81771f891cc54c579cb","LICENSES/MIT.txt":"ca0be82a89dff6184d97fa4123554b266f05098d220d4baadaa43351ddf2520b","catalog.json":"4b346aaeb3950e5504b697f87cdc239a3231a336522a824748b8d080429dbaba","docs/main/a1-mini.csv":"0a41e40b78756d215615e69967cc685c1ff5007661a9d45b1da4efca68a272cd","docs/main/frame-trial.csv":"06defae2b95be38bee9ed17a8230d1a81640fb8148d9af72c26aecf7b22248ab","docs/main/frame_slots.csv":"96a24c8046ec348a9386a5dfdbc60202f433d3aa443fcd7d49ad1891e3c89dd1","docs/main/inspection.csv":"4a3389bdc8e30a747c8869238cf78ad3f6a16b90ec151377ca40df57b6bc4ef8","docs/main/machining.csv":"3a78dde1f0be752f7a8502cba347a882038e04fec39e77fc83b78894888e1453","docs/main/parts.csv":"ffe9e3a7d2825a294e7bacb29bc3f748c50f4b1c1634e026d4a45e470a272793","docs/main/purchases.csv":"5b6e17cba72755c9aa01dcdeb16fa4b9a033ca4fd332e5db6d7c7812db4979a5","docs/main/terminations.csv":"2a81e54ef7ecfe17c2be0b199f930985529c105c1bc263a8a4fdcc410ef136d8","docs/main/tokoguma-J05-J06.3mf":"e38c649286616aed77d0cd5f396690bbc7efda312cc862319e1e2ab00fc06758","docs/main/tokoguma-a1-mini.3mf":"229706ea3d2dfb91b41612e05858bfac696dc3fb37f1b476daef1085f30be855","docs/main/wire_stock.csv":"dad5ef20221e7a2890e52e230a7cc3e6c6e9b842a47a5b8e15b9b16791e7f547","electronics/PDB1/bom.csv":"d9a095c7a10e34928ef72802f012734ff2b5d1c06c415be48123818d97aaa83e","electronics/PWR1/bom.csv":"96096cebf457e42c4dca831bb4aa1db3003d51bd60fe9cd5d8a0ad76ddc7d4ee","out/main/analysis/W13_drop.csv":"afbda591e58b9c0fd5ed4bd3200160b02704860c61b0d937545c39156be91f42","out/main/analysis/assist_gates.csv":"878ff24ed484924e87eebc86ef4357b41d30ba1baa28c491962fc75fcc32a2be","out/main/analysis/assist_short.csv":"d9f07cd4be347a04f2dbe86ac39a8fe39a84cc137e4137bb357f0ccb82d612d1","out/main/analysis/discharge_budget.csv":"dcdc76f5b349c6e8c2ad5ba6abae6cc7b5ede9fab65f5e4a46c70e4e81d4c6aa","out/main/analysis/drive.csv":"6728cb82ecc7291681d8ab0580600f9ec1bb4a7c58f3f4372b6b8a9a58f23d33","out/main/analysis/fuses.csv":"d8ea423080b07fa73f813d066820e470ee04617733c42ed482cc2118649ef8e7","out/main/analysis/holding.csv":"5a2967270f5e47fb9a2095f0ec6df1caf26ca16e25a8f0163b6d2679a00ac0c4","out/main/analysis/input_limits.csv":"554ab5bde943a601bd274f893aaaa532e10d0aca67f5a5a20438d9ed1d988429","out/main/analysis/input_stress.csv":"0455fbbfccdbb19d4679055cd0ec95d3fdeecf49a8ecdb8cbf3476919ce62501","out/main/analysis/mass.csv":"416741b74dffd9447eea2646687d7f9aa59be3dec5c1d9cef7fb4ed651a21399","out/main/analysis/ntc.csv":"1f0a160a212750fe63033254e07ba01a73895cba4d145f2768fdb6d7f2757487","out/main/analysis/pack_hold_up.csv":"574ddfc4f3d91329fbac75b7a360d177895e79f5b2ae6b8a42e3f272786fd914","out/main/analysis/pack_load_line.csv":"69344cf1f5185d0ce9b5efedbaa8030829a004f7b2b22ab35b728f52c1337e95","out/main/analysis/pack_window.csv":"418986e31ec0558e04e42d4110c5829b1096bf00f9b1e0f7848ee654e86b002c","out/main/analysis/pdb1_bias.csv":"d2aabd0b20c57b4d73bade7ac50f716c102c625b7f50f7686d5ca35ab0f001fb","out/main/analysis/pdb1_cold.csv":"a76ddb7839c5c4bd76c5c1099bafbea0332b58de6203ac4df4c7db1736df433e","out/main/analysis/pdb1_gate.csv":"898c854faa0bb28516404a16925a8ace21ca1f91af8c71e8b6eedb644a9a4133","out/main/analysis/pdb1_thresholds.csv":"7142733e49d7d88d18b548969ac486af6069b2798328bb3691115b536ded221f","out/main/analysis/pdb1_traces.csv":"7995176bf70ab87444eefe042955f186f054c2c3b7197f9f13f45414756a5ef4","out/main/analysis/pdb1_uvlo.csv":"c69df9d47e84695717dbb26ba31cf1834a2b536ed2bc3b633b0086c52d2fa0e9","out/main/analysis/peaks.csv":"f58aa9d2c3be8145de9921d4c72406b98c5d3717b08d644eae7785efddab62b3","out/main/analysis/plate.csv":"33f72140982034c122b64d8ea140a74af474da2e0bc5bc7a6f147ce1231dad90","out/main/analysis/precharge.csv":"2b23ce0075dfa7b036e0420936e4d4859d68475f04684de4c0ba15f1e47251d5","out/main/analysis/pwr1_closure.csv":"f31d89b4c8d63f225fe83398426d57229533c5ab50a19d4dc6e532798b9cc7d2","out/main/analysis/pwr1_coils.csv":"88b8b6355359d2bdec4af4e55084fb730e59e33ec42e4fc73ed91daa19a2a79d","out/main/analysis/pwr1_sense.csv":"bc07130aa3f42a41b226d3fb744af8543deffcdc5eb1b0760cfd2cc9418286e2","out/main/analysis/rd_rms.csv":"637565c2bfec95013be06a21ca8c15c9843349a20e77f0026ad9a21cc60b2e1c","out/main/analysis/rd_short.csv":"a20b747cc42e801a3a5badf2bdafc3e95bb4ae745bf3368fbb2df4ca00653b2b","out/main/analysis/regen.csv":"46cddcabc63c1cb6e2778a1bcd427a6ec874ef5901fbf8826d78dd6879a1db9d","out/main/analysis/regen_events.csv":"d3d877abafa6820a5b2130fe5e34a509e0b2c36512f65e70928daa70cafb9f24","out/main/analysis/regen_sweep.csv":"4fd21aa6e9b12372ddb05725c32f9f4bdb247488e2b048eec641622d6adbd611","out/main/analysis/residual.csv":"e07e6dd91ef543393520037ac068469e1a566b622327cac7fffb44256af51468","out/main/analysis/sag.csv":"c221757b8aee9110436c13610cb2c6a8e5d4b7c7fff1ce4e8d248cb96b5fc52d","out/main/analysis/sense_clamp.csv":"e4cb7c391a3f43e44326d9ece683899c16dd90f1ba8bdd2a557f6384c1a12c65","out/main/analysis/supply.csv":"6ece10d80be27a463077f4f35a752d91c0c75c7af006a08a8dd6f2b753fe6c72","out/main/analysis/thermal_budget.csv":"c2ac242a7c01f1b8a2f1ec08632937cfa0a941c0ea5c698b95ba017ff297bb24","out/main/analysis/thermal_loop.csv":"78174bb532d2d15016fa7bc46e1a08335851ec3014af4be8cc28de5872fcefef","out/main/analysis/tripod.csv":"a8f026a9413b9a1d5a46e0c82d09b30993b23eafcb55a2496b574bc881e6e0f4","out/main/analysis/u11_veto.csv":"a093ee2cafad49a0f820716ff4bb13b4fa5bc55b48bb071cfaba3fdaec6dc75f","out/main/bom/a1-mini.csv":"0a41e40b78756d215615e69967cc685c1ff5007661a9d45b1da4efca68a272cd","out/main/bom/assemblies.json":"7676fe551db682128b2d5df683f0dc6d890d2ea1a02054ffbc64145e97bb3c4d","out/main/bom/frame_slots.csv":"96a24c8046ec348a9386a5dfdbc60202f433d3aa443fcd7d49ad1891e3c89dd1","out/main/bom/machining.csv":"3a78dde1f0be752f7a8502cba347a882038e04fec39e77fc83b78894888e1453","out/main/bom/parts.csv":"ffe9e3a7d2825a294e7bacb29bc3f748c50f4b1c1634e026d4a45e470a272793","out/main/bom/placements.json":"72fcb132bbff46897fbde3ef31c3402c82c4e7dcee66e423f6ff62eafa074ea1","out/main/bom/purchases.csv":"5b6e17cba72755c9aa01dcdeb16fa4b9a033ca4fd332e5db6d7c7812db4979a5","out/main/bom/routes.csv":"4abc5d6261f395e4a68e66c3151f4fd8403c938099e004f55ad59818c5e13d91","out/main/bom/terminations.csv":"2a81e54ef7ecfe17c2be0b199f930985529c105c1bc263a8a4fdcc410ef136d8","out/main/bom/wire_stock.csv":"dad5ef20221e7a2890e52e230a7cc3e6c6e9b842a47a5b8e15b9b16791e7f547","out/main/dxf/M04.dxf":"d2c8b02b5fa540aa42cefe13b4abef8edce7563afa0b18418732ceca7fa5412a","out/main/dxf/guard.dxf":"d17ef0d02e744f4669bcc5837c2b3c60ec21b0b6c553b03133a08a9ce16392e3","out/main/dxf/liner.dxf":"0fc4ab9c516ce204a709e28e56f0fc8185ddbc776496dbe7c5a4e7e5e2445d36","out/main/dxf/screen_end.dxf":"5428b43dd2388ecb0dbf19d1ae3905e64b107bc8349d010a94e78d17742d620f","out/main/dxf/screen_side.dxf":"a6b5e5c59f0fec48a62aa3e0673c0bfeeb27d8c2f0daac638f1cfcbc2ded2fd5","out/main/dxf/spreader.dxf":"887f2882455b0a1cce0fbef62a007826e66fa68a043a20f85a0d411e3a1c2683","out/main/glb/battery.glb":"2c54ecba93fb86d3748bd2a60f0b1a089e96e2e4b872fc136f25f34d5843ec61","out/main/glb/body.glb":"452079db5ec8d31515a6ca579b35b591ec62f5630aaa19523b093188ae954e21","out/main/glb/body_open.glb":"f8f1aa1bce903bc10bf26391d7087c474d5f5d949d33e1aa8e93765a155cddb3","out/main/glb/chassis.glb":"a90e97b11ed54e1799e36949fcf58761ff0fc1883d247a226cd25545efd35389","out/main/glb/chassis_exploded.glb":"179b364856f225b1212b61ca098b9b78844cd6b417696c16a6208e41e74d21e2","out/main/glb/layers.glb":"8f820de68f5677312851ada5618071bc4875fc6e3fd8bd32d847e27ed361eca4","out/main/glb/leg_module.glb":"5e1505bb29c4d7688365a0254f53fdf787912644606dcfb16f7ebe24af956ebf","out/main/glb/lower.glb":"c482edca863616c9e49a797e6e660c7b03b6eb3f7a610eeb6a86a4bc419f4f26","out/main/glb/pdb1.glb":"586a02cf39a7e02edf12cd375282175acd44d8907e577fe115e935330ff7ad80","out/main/glb/pwr1.glb":"33741d163e798fb18406fb0958131d7257083a14a67be1e8ddbbe13381ec037a","out/main/glb/robot.glb":"b1a0863e0af2495cfb5f2a6d5fc611deb7a3e916a3ff64f9f7a1ea978140c1e2","out/main/glb/robot_crouch.glb":"7ff8b600f3cdd75a38f362e71843eb1b33c58d8e710f172d9cd40be8fe74c84d","out/main/glb/robot_open.glb":"156f377d8d38fd921843a7743f32f4308f5cb0ad442c35b54dcfb780ca48378c","out/main/glb/skeleton.glb":"49f099d66b55436f0e5de30cc92f3b5b7249934691a9986e4699bf805e41759b","out/main/glb/spreader.glb":"7bbfce2730be178f28a5773145d5510ca095fd08a83ff6f17b6ea640287be7e6","out/main/step/body.step":"5129bc61aef6effb4b8afa730a865bcd83326003801d84010f7c2fe38dc6724c","out/main/step/cassette.step":"764d84329029024be75d3195b11b600d5b7ad239223d3557f214dc355770ad4d","out/main/step/chassis.step":"3beb7c214d40e3138defd10b3d9b90da6e6acbf000afa12fd1e3888bfa2fa68e","out/main/step/leg_module_left.step":"a43bad643d0f7f842d39a6c7968fa4d01abba8488d073e96523b7c32dfd50a9c","out/main/step/parts/M01.step":"e09b493a8f903bb5848d3c382fbb6fbb2789ee6a3beaf6605124caab3a1919ca","out/main/step/parts/M02.step":"f35d818cfa8f887f392379c45985d6bc2ff2b4dc9875d4d369bfc628feb37545","out/main/step/parts/M03.step":"046bc53082e6f4afb93674a8d7d3222ceffdabf89136bf79d053c3fe7b511f7c","out/main/step/parts/M04.step":"580f8c5bc509b09678f5033328014899040fd3327a2ed40396f2b29e8313edd1","out/main/step/parts/battery_tray.step":"7cd4ec0094f234e873a6d27d08040d3f7d7981d8935cd07beca6a962698805f0","out/main/step/parts/body_half.step":"901bea7213f9c906a2b65ffa383a6a943532a441ce0b55fc72968926c5a26bd6","out/main/step/parts/deck.step":"1db1fbc0700b7d362a6b2c6c5b2f3bc9ecfec9a2408e70259e7c6bbdc2a4accc","out/main/step/parts/guard.step":"b959d09fa249f046a71920a3891abbe5811b0c28b78355e2bee5f2aac9c80058","out/main/step/parts/liner.step":"746284325f3904b8a06e27264155042cee9456ffb3790633291eb7bb7da8d705","out/main/step/parts/screen_end.step":"ceb441695ec376c466bc5896c0b2d1ce724e0761f226c3e19d673ae3e6ec180e","out/main/step/parts/screen_side.step":"4a670a55802c1814f9513cdfc7dd06bb7ca9f7c42b1bd35226e36a488b755bb7","out/main/step/parts/shank_L.step":"dfa8fff30e0f5df6310b5a4fd5e6dfa943e8f71a7fe9641511f7e34ebb3f0264","out/main/step/parts/shank_R.step":"beaf166852f648c3c6241c9b15a2f20f5bf7c7e36c24f7ffa93e62de3adcb11b","out/main/step/parts/spreader.step":"6d1b61b7b95d468788ed0d3ee5c1f1a9b5f05e83bcac39a4b85e0a8acd59bf82","out/main/step/parts/thigh.step":"4eae1ea2195cf905afaeedd3ff6114affced0a6e8f07c8fa02fe3af917452b98","out/main/step/parts/yoke_in_L.step":"15710f9a89dcb3e1b7f01c9f497d36030ac9b14ee7b9654e933cd6277fbfd69f","out/main/step/parts/yoke_in_R.step":"5276c2173e60a3be5470d1160cb5aabe180e5c2ab7b7e8677a6cc3b28cd60c9d","out/main/step/parts/yoke_out.step":"596848468e806f9f4669068672ea584fbbd6e2b2181303c8f3009b44484812fd","out/main/step/pdb1_module.step":"ed6f5ef2a6cf11d537699882caf82c5c2fb00d775d5fdab54ed726aca2b9317e","out/main/step/purchased/HFS5-2020-236-TPW.step":"670e8f2f169fce731a17272cdeadd6d6d6eed402dbbaa98df609e1d6b4b43a1d","out/main/step/pwr1_module.step":"97d4aa2b687c35158d7d1ba56c062714fa61bfbb8263239ad9a566728df5004f","out/main/step/radiator_module.step":"e42e00d40a04583c565e283f21532df881551323e91015e96b28372396bc278f","out/main/step/skeleton.step":"5012b2078914cc575692a2889550c22fde9d97e5b1439742309d25ea44e7c786","out/main/step/tokoguma_assembly.step":"edea1dd01528363937f9bddd7c2567da0b7acdfe3fff7a6d05a631d370566af5","out/main/stl/battery_tray.stl":"b019cd53275a19617a2c19c5deccfea61805c6d19f557367a6b1436294905251","out/main/stl/body_half.stl":"086ba8d33b3b68fb47d1c454f026b567c007eb15ef2138b75c99e0f6cc76754a","out/main/stl/deck.stl":"f9fce53d67b98873d3863ef02bc34830bb14433f91d68727a48510a05db476ad","out/main/stl/shank_L.stl":"ce115fbefaa06e169fd9cee2d5693b22ecaa28de7a889332dead81169f161d60","out/main/stl/shank_R.stl":"6df135ea87a2f188ce8ba81d9e92a29b4309a512a06608b0fc2efc389437cf19","out/main/stl/thigh.stl":"7ae1f028ad31f058a7bf1b4f0cb2affb13a3d750909f60177fd16b1fb9c22259","out/main/stl/yoke_in_L.stl":"f3f0c4cf870dfd1cb69f08387a84e308c42312f599db59e345527c87c9ae64b1","out/main/stl/yoke_in_R.stl":"7960f94ddf8b5910dea157251c7db9df860b00757ad79c5b2ce8f22c2f329432","out/main/stl/yoke_out.stl":"251fe3759732e5ae0ba2b6136943a0331a43fba9c6286ba7722a77aa394d7cc1","out/main/tokoguma-a1-mini.3mf":"229706ea3d2dfb91b41612e05858bfac696dc3fb37f1b476daef1085f30be855","out/main/tooling/bom/FL-print.csv":"e598a3242d8e8f36972709e1272b8c8f52c7d4cfecfa422c5d285418e5c4d913","out/main/tooling/bom/frame-trial.csv":"06defae2b95be38bee9ed17a8230d1a81640fb8148d9af72c26aecf7b22248ab","out/main/tooling/bom/parts.csv":"14e7ce1da8e66442396af607ad6f47afed09654e75543f9f13c645354e94a6e7","out/main/tooling/dxf/J02.dxf":"6e1f24d4dc2929a28f66fd3ff11612d64d47449bb2b48d711d741509438cf307","out/main/tooling/glb/J02.glb":"46384b147ee1703577b9300877d79e82ac2b954b098cb561bdf443a954493048","out/main/tooling/glb/frame_trial.glb":"fadc0c19afc9dc577b7b4b6c3608a7e02c4708ea28b963ad395a9edc5e6a1e4b","out/main/tooling/step/parts/J02.step":"4ddf3681a36de0873291b28741d51b27210e82f27c326b3f5b35a81c66cbf184","out/main/tooling/step/parts/J03.step":"c5e0510d61ad35d3a56a4a6ea63b7799906ae8bac5579514cc3b64ff4d91cdc9","out/main/tooling/step/parts/J04.step":"dd9ad4f2bfca04df2795339feb720df419884da1c5e37ba545cb5c3d05fa1c1e","out/main/tooling/step/parts/J05.step":"3ca221f39e907b8cc5197204a13a6631e8f7fdc79c77af0f7fcab10ac5ab258b","out/main/tooling/step/parts/J06.step":"c46b70039bf0001c5e801244c743c09cfead5f8d232cd38e468993a9cc413b52","out/main/tooling/stl/J03.stl":"1650bf502f5bf29fc27406036199c6584a3843ecebbadf6d7951ed5d59876b22","out/main/tooling/stl/J04.stl":"7e4d40418a7c9a70ed618b9afbe4d295d51ada3f2482acc837c4ce2b02687706","out/main/tooling/stl/J05.stl":"450520b42eabdf1fcde5f1a9dc087b7a176d79b67c26364d824f1e74bc37a4be","out/main/tooling/stl/J06.stl":"607f1809c09c8842eaf92607650efa350c2b15efbedf3a9e6bc9a39d8b72b156","out/main/tooling/tokoguma-FL-A1-mini.3mf":"05d0da6d49a04a0c9832b7cd5d4ba97251de596b0bf0d31e8f816599475731cc","out/main/tooling/tokoguma-J05-J06.3mf":"e38c649286616aed77d0cd5f396690bbc7efda312cc862319e1e2ab00fc06758"};
+const offlineFiles = location.protocol === 'file:' && !!globalThis.DecompressionStream;
+const pendingFiles = new Map();
+function tokogumaFile(sha, data) {
+  pendingFiles.get(sha)?.resolve(data);
+}
+async function localBytes(sha) {
+  if (!pendingFiles.has(sha)) {
+    const script = document.createElement('script');
+    const job = {};
+    job.promise = new Promise((resolve, reject) => {
+      job.resolve = resolve;
+      script.onload = script.onerror = () => reject(Error('missing or invalid offline file'));
+    }).finally(() => {
+      pendingFiles.delete(sha);
+      script.remove();
+    });
+    pendingFiles.set(sha, job);
+    script.src = 'offline/' + sha + '.js';
+    document.head.appendChild(script);
+  }
+  const text = await pendingFiles.get(sha).promise;
+  let bytes;
+  if (typeof Uint8Array.fromBase64 === 'function') bytes = Uint8Array.fromBase64(text);
+  else {
+    const raw = atob(text);
+    bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; ++i) bytes[i] = raw.charCodeAt(i);
+  }
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+async function readResource({ path, size }) {
+  if (!Object.hasOwn(fileHashes, path)) throw Error('file not in this release');
+  const sha = fileHashes[path];
+  let bytes;
+  if (offlineFiles) bytes = await localBytes(sha);
+  else {
+    const response = await fetch(path, { mode: 'same-origin', redirect: 'error' });
+    if (!response.ok) throw Error('missing file');
+    bytes = await response.arrayBuffer();
+  }
+  if (size !== undefined && bytes.byteLength !== size) throw Error('size');
+  if (globalThis.crypto?.subtle) {
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+      (x) => x.toString(16).padStart(2, '0')).join('');
+    if (hash !== sha) throw Error('checksum');
+  }
+  return bytes;
+}
+function saveFile(bytes, name) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+if (offlineFiles) document.addEventListener('click', async (event) => {
+  const link = event.target.closest('a[download]');
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const path = link.getAttribute('href');
+  if (!Object.hasOwn(fileHashes, path)) return;
+  event.preventDefault();
+  if (link.hasAttribute('aria-busy')) return;
+  link.setAttribute('aria-busy', 'true');
+  try {
+    saveFile(await readResource({ path }), link.download || path.split('/').at(-1));
+  } catch {
+    const message = document.createElement('p');
+    message.className = 'notice';
+    message.setAttribute('role', 'alert');
+    message.textContent = '保存できません。Web版はHTTPで、オフライン版はZIPをすべて展開して開いてください。元ファイルは ' + path + ' です。';
+    link.after(message);
+  } finally {
+    link.removeAttribute('aria-busy');
+  }
+});
+</script></body>
+</html>

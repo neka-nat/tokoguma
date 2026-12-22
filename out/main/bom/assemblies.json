@@ -1,0 +1,77 @@
+{
+  "robot": {
+    "solids": 1213,
+    "volume_mm3": 7060091.635325721,
+    "leaves": 900
+  },
+  "body": {
+    "solids": 773,
+    "volume_mm3": 3180455.88010596,
+    "leaves": 664
+  },
+  "chassis": {
+    "solids": 48,
+    "volume_mm3": 1029769.5585929904,
+    "leaves": 48
+  },
+  "skeleton": {
+    "solids": 8,
+    "volume_mm3": 171107.60071962082,
+    "leaves": 8
+  },
+  "chassis_exploded": {
+    "solids": 48,
+    "volume_mm3": 1029769.5585929904,
+    "leaves": 48
+  },
+  "leg_module": {
+    "solids": 97,
+    "volume_mm3": 935664.5030966185,
+    "leaves": 46
+  },
+  "body_open": {
+    "solids": 508,
+    "volume_mm3": 2462697.386587399,
+    "leaves": 432
+  },
+  "robot_open": {
+    "solids": 896,
+    "volume_mm3": 6205355.398973873,
+    "leaves": 616
+  },
+  "robot_crouch": {
+    "solids": 1213,
+    "volume_mm3": 7060091.635325721,
+    "leaves": 900
+  },
+  "battery": {
+    "solids": 15,
+    "volume_mm3": 1124880.8294190117,
+    "leaves": 13
+  },
+  "lower": {
+    "solids": 436,
+    "volume_mm3": 1225421.2081214383,
+    "leaves": 374
+  },
+  "pwr1": {
+    "solids": 320,
+    "volume_mm3": 338557.9434545023,
+    "leaves": 308
+  },
+  "pdb1": {
+    "solids": 173,
+    "volume_mm3": 88099.61586521273,
+    "leaves": 149
+  },
+  "spreader": {
+    "solids": 49,
+    "volume_mm3": 483347.2272518502,
+    "leaves": 44
+  },
+  "layers": {
+    "solids": 773,
+    "volume_mm3": 3180455.88010596,
+    "leaves": 664
+  }
+}
