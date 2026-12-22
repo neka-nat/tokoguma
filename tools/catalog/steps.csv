@@ -1,0 +1,14 @@
+id,title,document,heading,diagram,pdf,inspection,defaultFocusId
+inner,内ヨークと大腿,assembly,内ヨークと大腿,leg-02.png,leg-assembly.pdf#page=2,M03,FL/thigh
+outer,外ヨークとクランク,assembly,外ヨークとクランク,leg-03.png,leg-assembly.pdf#page=3,M04,FL/crank
+rod,ロッドの長さ調整,assembly,ロッドの長さを合わせてヨークを閉じる,leg-04.png,leg-assembly.pdf#page=4,M05,FL/rod/stud
+foot,下腿と足先,assembly,下腿と足先,leg-05.png,leg-assembly.pdf#page=5,M07,FL/shank
+knee,膝の軸受とシム,assembly,膝の軸受とシム,leg-06.png,leg-assembly.pdf#page=6,M06,FL/608_0
+spine,胴体と角材,frame,3　先入れナットを入れ、ボディを通す,chassis_exploded_frame.png,fit.pdf#page=14,M08,frame/left_upper_rail
+attach,脚を胴体に取り付ける,assembly,脚を隔壁に取り付ける,leg-07.png,leg-assembly.pdf#page=7,M09,frame/front_1_HAA_shoe
+pwr,下段の電源基板,assembly,3　下段の専用基板 PWR1 と制御デッキ,lower_plan.png,fit.pdf#page=3,E01,power/PWR1
+deck,制御デッキ,assembly,制御デッキを載せる,body_open_plan.png,fit.pdf#page=12,M15,frame/deck
+pdb,中段の分配基板,assembly,4　中段の専用基板 PDB1,pdb1_plan.png,fit.pdf#page=1,A01,electronics/PDB1
+cover,放熱板と操作部,assembly,5　放熱板と操作部,spreader_plan.png,fit.pdf#page=4,E07,radiator/spreader
+tray,ダミー電池とトレー,assembly,6　ダミー電池を載せる,battery_iso3.png,fit.pdf#page=9,M11,cassette/battery_tray
+wire,配線経路の照合,parts,ハーネスの長さの見積もり,,wiring.pdf,M14,routing_datums/W3_FL

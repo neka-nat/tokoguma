@@ -1,0 +1,58 @@
+id,kind,label,urlOrHeading,note
+motor,販売候補,スイッチサイエンス,https://www.switch-science.com/products/11442,標準のRS02を照合。防水版とは区別。
+rod_end,販売候補,モノタロウ,https://www.monotaro.com/p/0629/8153/,THK製・右ねじ。1個単位。
+rod_end,メーカー資料,THK,https://www.thk.com/jp/ja/products/joints/rod_end/phs/phs/,PHS形の仕様を確認。
+tie_rod,販売候補,モノタロウ,大阪魂 平先全ねじ M6×1 L140（42198003）,全ねじ1本のページです。ナットは1本につき2個を別途用意。
+shoulder,メーカー資料,NBK,https://www.nbk1560.com/products/machine_element/adjustbolt/SBSM/SBSM-M5-6-10/?SelectedLanguage=ja-JP,SBSM-M5-6-10 を指定。
+608,販売候補,モノタロウ,https://www.monotaro.com/p/0032/9384/,NTNの標準形 608ZZ。
+shim05,メーカー資料,岩田製作所,0.5,RF008012050
+shim10,メーカー資料,岩田製作所,1.0,RF008012100
+foot,メーカー資料,NOK,NOK RE4008A5,ゴム部品の仕様を照合。
+M4_14,販売候補,ネジクル,東工舎 SSS ボタンM4×14,ボタンねじのみ。座金は別途。
+IMU,販売候補,Adafruit,https://www.adafruit.com/product/4754,BNO085 #4754 本体。W17の線材は別途。
+hfs,型番選択,ミスミ,ミスミの20角材,長さ236 mm、両端タップTPWを指定。
+end_fix,メーカー資料,池田金属工業,旧JIS平座金,座金のみ。ねじは別途。
+slot5,型番選択,ミスミ,先入れ短めタイプ,5シリーズのHNTJ5-5を指定。
+pack,メーカー資料,DNK,メーカーのパック一覧,完成品候補の参照仕様です。購入と通電は保留です。
+W10,メーカー資料,Anderson Power,Anderson PP15/45 FP,PP15/45 FPの仕様と嵌合を確認。
+stop,販売候補,DigiKey · A165E-S-02,https://www.digikey.jp/ja/products/detail/omron-automation-and-safety/A165E-S-02/456234,2NCのスイッチ本体を1個。表示付きや端子違いと区別。
+stop,販売候補,DigiKey · A16Z-5070,https://www.digikey.jp/ja/products/detail/omron-automation-and-safety/A16Z-5070/456235,イエロープレートを1枚。スイッチとは別に確認。
+stop,メーカー資料,オムロン,"オムロンの取付図 pp.5, 7–8",取付図。接点と付属品を個別に確認。
+W19,販売候補,DigiKey,https://www.digikey.jp/ja/products/detail/molex/0901420040/760765,Molex 90142-0040。ハウジングのみ。
+W19,メーカー資料,Molex,https://www.molex.com/en-us/products/part-detail/901420040,端子との組合せを照合。
+gpio_crimp,販売候補,DigiKey,https://www.digikey.jp/ja/products/detail/molex/0901190109/503070,Molex 90119-0109。販売単位を照合。
+gpio_crimp,メーカー資料,Molex,https://www.molex.com/en-us/products/part-detail/901190109,線径と圧着工具を照合。
+Pi,販売候補,スイッチサイエンス,https://www.switch-science.com/products/9249,Raspberry Pi 5 本体。4 GBは一例で、メモリー容量の指定はありません。
+Pi,販売候補,スイッチサイエンス,https://www.switch-science.com/products/9253,Active Cooler。microSDは別途。
+W11,メーカー資料,Vishay,LPS0300H4R70JB,LPS300シリーズ。
+RD,販売候補,DigiKey,LPS0300H2R00FB,2 Ωを照合。
+TS,販売候補,DigiKey,67L060,67L060を照合。
+XT,販売候補,LCSC · XT30(2+2)-F.G.B,https://www.lcsc.com/product-detail/C19268028.html,AMASS製の黒・F側。機体の2極品とは別。信号端子の付属範囲、嵌合と通過電流を照合。
+W10_crimp,販売候補,DigiKey · 1331,https://www.digikey.jp/ja/products/detail/anderson-power-products-inc/1331/10650319,Andersonの銀めっき端子。電池メーカーが手配する分と重複させない。
+button,販売候補,Mouser · 633-MBN15SS4G01,Mouser 633-MBN15SS4G01,末尾に色記号のない本体。キャップと回り止めは別売。
+button,販売候補,DigiKey · MBN15SS4G01,DigiKey MBN15SS4G01,在庫と最小数量を確認。銀接点のW仕様は対象外。
+button,メーカー資料,NKK · MBN15SS4G01,NKK MBN15SS4G01,モーメンタリの金接点。S4はM6×0.75の取付ねじ。
+reset,販売候補,DigiKey · AT407A,DigiKey AT407A,黒いねじ込みキャップ。本体は含まない。
+reset,メーカー資料,NKK · AT407A,https://www.nkkswitches.com/products/accessories-hardware/at407a,S形プランジャ用。スナップ式と区別。
+start,販売候補,RS · AT407F,RS 181-7249,緑のねじ込みキャップ。本体は含まない。
+start,メーカー資料,NKK · AT407F,https://www.nkkswitches.com/products/accessories-hardware/at407f,S形プランジャ用。スナップ式と区別。
+ring,販売候補,DigiKey · AT507M,DigiKey AT507M,スイッチ1個につき1枚。メートルねじ用。
+ring,メーカー資料,NKK · AT507M,https://www.nkkswitches.com/products/accessories-hardware/at507m,S4のキー穴用。インチねじ用のAT507Hとは穴位置が異なる。
+hot_ntc,販売候補,秋月電子 · 103JT-025,https://akizukidenshi.com/catalog/g/g110160/,SEMITECのサーミスター単体。絶縁接着材は別途。
+feed_link,販売候補,Comet · XT30U-F.G.Y,https://store.comet.rs/en/Catalogue/Product/5521133/,下段用のF側を4個。国内配送と販売単位を確認。
+feed_link,販売候補,Comet · XT30U-M.G.Y,https://store.comet.rs/en/Catalogue/Product/5521134/,中段用のM側を4個。スリーブ、保持帯と絶縁パッドは別途。
+feed_link,メーカー資料,AMASS · XT30U,https://www.china-amass.com/public/upload/20240608/810c62b3f7ace2287989748538eb2a6b.pdf,2極のFとMの組合せ、外形、線径を照合。
+W12_aux,販売候補,秋月電子 · VHR-2N,https://akizukidenshi.com/catalog/g/g112811/,J7用2極ハウジングを1個。PDB1側は基板の部品表を参照。
+W12_aux,販売候補,秋月電子 · SVH-21T-P1.1,https://akizukidenshi.com/catalog/g/g112819/,J7用の端子を2個使用。10個入り。
+XH,販売候補,秋月電子 · XHP-4,https://akizukidenshi.com/catalog/g/g112257/,J8用の4極を1個。端子は制御端子に計上。
+XH,販売候補,秋月電子 · XHP-7,https://akizukidenshi.com/catalog/g/g112260/,J9用の7極を1個。
+XH,販売候補,秋月電子 · XHP-6,https://akizukidenshi.com/catalog/g/g112259/,J10用の6極を1個。3・4番は空き。
+XH_crimp,販売候補,秋月電子 · SXH-001T-P0.6,https://akizukidenshi.com/catalog/g/g112264/,10個入り。J8～J10に計15個使うため2袋。
+stop_link,販売候補,DigiKey · SMP-04V-BC,https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMP-04V-BC/7230521,W16のソケット側。4極ハウジングのみ。端子は中継端子に計上。
+stop_link,販売候補,DigiKey · SMR-04V-B,https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMR-04V-B/2137107,W16のピン側。4極ハウジングのみ。
+panel_link,販売候補,DigiKey · SMP-03V-BC,https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMP-03V-BC/2514249,W18のソケット側。3極ハウジングのみ。端子は中継端子に計上。
+panel_link,販売候補,DigiKey · SMR-03V-B,https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMR-03V-B/5702345,W18のピン側。3極ハウジングのみ。
+SM_crimp,販売候補,秋月電子 · SHF-001T-0.8BS,https://akizukidenshi.com/catalog/g/g114406/,SMP用ソケットを7個使用。10個入り。販売名はNHのためJSTのSM資料でも型番を確認。
+SM_crimp,販売候補,秋月電子 · SYM-001T-P0.6,https://akizukidenshi.com/catalog/g/g113902/,SMR用ピンを7個使用。10個入り。
+SM_crimp,メーカー資料,JST · SM,https://www.jst.com/wp-content/uploads/2025/06/eSM.pdf,各ハウジングに対応する端子、適用電線と工具を照合。
+Hub,販売候補,RCDrone · USB-CAN HUB,https://rcdrone.top/ja/products/robstride-usb-can-hub-module,基板のUSB-can V03表記と5系統の端子を確認。OSから見えるポート数とケーブルは別途照合。

@@ -1,18 +1,21 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["beautifulsoup4==4.15.0", "markdown-it-py==4.3.0", "pypdf==7.3.1"]
+# dependencies = [
+#   "beautifulsoup4==4.15.0", "markdown-it-py==4.3.0", "pypdf==7.3.1", "reportlab==5.1.3",
+#   "numpy==2.5.4; python_version >= '3.12'", "numpy==2.4.4; python_version < '3.12'",
+# ]
 # ///
-"""Build the offline manual and the public source + CAD ZIP. No network upload."""
+"""Build a static site, offline CAD kit and source ZIP. No network upload."""
 
 import argparse
 import base64
 import csv
-import gzip
 import hashlib
 import json
 import os
 import re
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -21,7 +24,14 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 DOC = Path("docs/main")
 CAD = Path("out/main")
+CATALOG = Path("catalog.json")
 SHELL = DOC / "shell.html"
+FONT = Path("/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf")
+SUMS = Path("SHA256SUMS")
+GUIDE = Path("guide.html")
+INDEX = Path("index.html")
+WEB = "web"
+PAGES_URL = "https://neka-nat.github.io/tokoguma/"
 GUIDES = {
     Path("README.md"): ("about", "概要"),
     DOC / "safety.md": ("safety", "安全"),
@@ -151,6 +161,7 @@ def validate():
     ]:
         for name in names:
             require(sha(docs / name) == sha(cad / directory / name), name)
+    require(sha(cad / "tooling/glb/J02.glb") == audit.get("jig_sha256"), "run tokoguma audit (J02)")
     model = (docs / "body.js").read_text().split("window.tokogumaBody=")[1].strip().removesuffix(";")
     require(json.loads(model)["source"] == sha(cad / "glb/body.glb"), "run tools/update_docs.py")
     for name, digest in audit["analysis_sha256"].items():
@@ -299,39 +310,6 @@ ROUTER = """
   showPage();
 })();
 """
-# Some browsers display a local STEP as plain text and ignore its download attribute.
-# Decompress only the requested assembly. Keep the original links as a fallback.
-STEP_DOWNLOADS = """
-(() => {
-  if (location.protocol !== "file:" || !("DecompressionStream" in window)) return;
-  const models = document.getElementById("models");
-  models.addEventListener("click", async (event) => {
-    const link = event.target.closest("a[data-step]");
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    if (link.hasAttribute("aria-busy")) return;
-    const name = link.download;
-    const original = link.textContent;
-    link.setAttribute("aria-busy", "true");
-    link.textContent = "展開中…";
-    try {
-      const encoded = document.getElementById(link.dataset.step).textContent;
-      const stream = new Blob([Uint8Array.from(atob(encoded), v => v.charCodeAt(0))]).stream();
-      const bytes = await new Response(stream.pipeThrough(new DecompressionStream("gzip"))).blob();
-      const out = document.createElement("a");
-      out.download = name;
-      out.href = URL.createObjectURL(new Blob([bytes], {type:"application/octet-stream"}));
-      out.click();
-      setTimeout(() => URL.revokeObjectURL(out.href), 30000);
-      link.textContent = original;
-    } catch {
-      link.textContent = "CADで開くファイル　" + link.getAttribute("href");
-    } finally {
-      link.removeAttribute("aria-busy");
-    }
-  });
-})();
-"""
 # Standalone mode uses object URLs, avoiding local fetches and data URL navigation.
 BOOT = """
 const files = {};
@@ -355,7 +333,32 @@ def resolve(origin, url):
     return Path(os.path.normpath(origin.parent / unquote(url.path)))
 
 
-def manual(root, files, *, standalone):
+def guide_anchor(path, fragment):
+    return fragment or ("shell" if path == SHELL else "guide-" + GUIDES[path][0])
+
+
+def web_source(text, origin, files, anchors):
+    """Keep the Markdown cited by the catalog readable without a source checkout."""
+    guide = Path(os.path.relpath(GUIDE, origin.parent)).as_posix()
+
+    def destination(match):
+        url = urlsplit(match[0])
+        if url.scheme in ("https", "http"):
+            return match[0]
+        require(not url.scheme and not url.netloc, (origin, match[0]))
+        path = resolve(origin, url)
+        if path in GUIDES or path == SHELL:
+            target = guide_anchor(path, unquote(url.fragment))
+            require(target in anchors, (origin, target))
+            return guide + "#" + target
+        require(path in files, (origin, path))
+        return match[0]
+
+    # The step documents use inline destinations for all relative links.
+    return re.sub(r"(?<=\]\()[^\s()]+(?=\))", destination, text)
+
+
+def manual(root, files, *, standalone, steps=(), web=False):
     """Compose the guide without rewriting a single source file in the distribution."""
     from bs4 import BeautifulSoup
     from markdown_it import MarkdownIt
@@ -383,8 +386,8 @@ def manual(root, files, *, standalone):
             pages[path] = len(PdfReader(root / path).pages)
         if fragment:
             require(fragment.startswith("page=") and 1 <= int(fragment[5:]) <= pages[path], (path, fragment))
-        if standalone and path.suffix == ".kicad_pro":
-            # A single KiCad project file is of no use without its board and libraries.
+        if (standalone and path.suffix == ".kicad_pro") or (web and not site_file(path)):
+            # The full KiCad and software trees are distributed in the source and CAD kits.
             node.unwrap()
             return
         url = asset(path) + ("#" + fragment if fragment else "")
@@ -392,7 +395,9 @@ def manual(root, files, *, standalone):
             node["data-file"], node["href"] = url, "#"
         else:
             node["href"] = url
-        if path.suffix in {".csv", ".3mf", ".glb", ".step"}:
+            if path.name.endswith("-assembly.html"):
+                node["href"] += "#navi=1"
+        if path.suffix in {".csv", ".3mf", ".glb", ".step", ".json"}:
             node["download"] = path.parent.name + "-bom.csv" if path.name == "bom.csv" else path.name
         elif standalone or path.suffix in {".html", ".pdf"}:
             node["target"], node["rel"] = "_blank", "noopener"
@@ -407,13 +412,21 @@ def manual(root, files, *, standalone):
                 image["src"] = key
         for a in block.select("a[href]"):
             url = urlsplit(a["href"])
+            if not standalone and a["href"].startswith(PAGES_URL):
+                # Even links from the repository README must work inside an extracted kit or a mirror.
+                dest = url.path.removeprefix(urlsplit(PAGES_URL).path) or INDEX.name
+                require(dest in (INDEX.name, "fl.html", GUIDE.name) and not url.query, a)
+                a["href"] = ("" if dest == GUIDE.name and url.fragment else dest) + (
+                    "#" + url.fragment if url.fragment else ""
+                )
+                continue
             if url.scheme in ("https", "http"):
                 continue
             require(not url.scheme and not url.netloc, (origin, a["href"]))
             target = resolve(origin, url)
             fragment = unquote(url.fragment)
             if target in GUIDES or target == SHELL:
-                a["href"] = "#" + (fragment or ("shell" if target == SHELL else "guide-" + GUIDES[target][0]))
+                a["href"] = "#" + guide_anchor(target, fragment)
             else:
                 link(a, target, fragment)
 
@@ -443,20 +456,18 @@ def manual(root, files, *, standalone):
     section.append(nav)
     box = soup.new_tag("div", attrs={"class": "models", "id": "models"})
     section.append(box)
-    for label, name in {**MODELS, **BOARD_VIEWS}.items():
-        if standalone and label in MODELS and not label.startswith("主骨格"):
-            continue
+    downloads = {
+        label: CAD / name
+        for label, name in {**MODELS, **BOARD_VIEWS}.items()
+        if not standalone or label not in MODELS or label.startswith("主骨格")
+    }
+    if not standalone:
+        downloads["部品・組立カタログ JSON"] = CATALOG
+        downloads["3D配置表 JSON"] = CAD / "bom/placements.json"
+    for label, path in downloads.items():
         a = soup.new_tag("a")
         a.string = label
-        link(a, CAD / name)
-        if not standalone and name.endswith(".step"):
-            path = root / CAD / name
-            a["data-step"] = "step-" + path.stem
-            a["title"] = (CAD / name).as_posix()
-            payload = soup.new_tag("script", id=a["data-step"], type="application/octet-stream")
-            packed = gzip.compress(path.read_bytes(), compresslevel=5, mtime=0)
-            payload.string = base64.b64encode(packed).decode("ascii")
-            soup.body.append(payload)
+        link(a, path)
         box.append(a)
     for path, (key, label) in GUIDES.items():
         slug = "guide-" + key
@@ -468,6 +479,20 @@ def manual(root, files, *, standalone):
         for table in block.select("table"):
             table.wrap(soup.new_tag("div", attrs={"class": "scroll"}))
         rewrite(block, path)
+        for step in steps:
+            if step["source"] != path.as_posix():
+                continue
+            (target,) = [h for h in block.select("h2,h3") if h.get_text(strip=True) == step["sourceAnchor"]]
+            require(not target.has_attr("id"), step["sourceAnchor"])
+            target["id"] = "task-" + step["id"]
+            anchor = soup.new_tag("a", href="index.html#step=" + step["id"])
+            anchor.string = "この工程を3Dで見る"
+            target.insert_after(anchor)
+        if not standalone:
+            a = soup.new_tag("a", href="index.html")
+            a.string = "製作ナビに戻る"
+            block.append(a)
+            block.append("　")
         for ref, text in [("#manual", "目次に戻る"), ("#shell", "機体に戻る")]:
             a = soup.new_tag("a", href=ref)
             a.string = text
@@ -478,7 +503,19 @@ def manual(root, files, *, standalone):
         a = soup.new_tag("a", href=ref)
         a.string = text
         soup.header.nav.insert(0, a)
+    if not standalone:
+        home = soup.new_tag("a", href="index.html")
+        home.string = "製作ナビ"
+        soup.header.nav.insert(0, home)
+        if web:
+            hint = soup.new_tag("p")
+            hint.string = "機体の購入表と図面はこのページの版を参照してください。KiCadプロジェクトは"
+            repo = soup.new_tag("a", href="https://github.com/neka-nat/tokoguma/tree/main/electronics")
+            repo.string = "GitHubの基板設計"
+            hint.extend([repo, "で公開しています。"])
+            box.insert_after(hint)
     ids = [tag["id"] for tag in soup.select("[id]")]
+    require({"task-" + s["id"] for s in steps} <= set(ids), "missing assembly step anchors")
     require(len(ids) == len(set(ids)), "duplicate document anchors")
     for a in soup.select('a[href^="#"]'):
         require(a.has_attr("data-file") or a["href"][1:] in ids, a)
@@ -486,7 +523,7 @@ def manual(root, files, *, standalone):
     style.string = EXTRA
     soup.head.append(style)
     router = soup.new_tag("script")
-    router.string = ROUTER if standalone else ROUTER + STEP_DOWNLOADS
+    router.string = ROUTER if standalone else ROUTER + "\n/* FILES */"
     soup.body.append(router)
 
     data = str(soup)
@@ -506,27 +543,118 @@ def manual(root, files, *, standalone):
         require(data.count('"use strict";') == 1, "script entry point")
         data = data.replace('"use strict";', '"use strict";' + BOOT.replace("ASSETS", json.dumps(assets)))
         print(f"{len(assets)} embedded assets in standalone manual")
-    return data
+    return data, ids
 
 
-def write_archive(archive, root, checksums):
+def write_archive(archive, root, checksums, *, prefix="tokoguma"):
     """Round-trip every member before making the ZIP available."""
-    with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=6) as z:
-        for path in checksums:
-            z.write(root / path, Path(root.name) / path)
+    from zipfile import ZipInfo
+
+    with ZipFile(archive, "w", compression=ZIP_DEFLATED) as z:
+        for path in sorted(checksums):
+            # Keep packages identical across successive runs on the same inputs.
+            member = ZipInfo((Path(prefix) / path).as_posix())
+            member.create_system = 3
+            member.external_attr = (0o100755 if path.suffix == ".sh" else 0o100644) << 16
+            z.writestr(member, (root / path).read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=6)
     with ZipFile(archive) as z:
         require(len(z.namelist()) == len(checksums), "ZIP inventory")
         for path, digest in checksums.items():
-            with z.open((Path(root.name) / path).as_posix()) as item:
+            with z.open((Path(prefix) / path).as_posix()) as item:
                 require(hashlib.file_digest(item, "sha256").hexdigest() == digest, path)
     print(f"{len(checksums)} files verified in out/{archive.name}")
 
 
-def package(stage, *, source_only=False):
+def site_file(path):
+    """Narrow the public source and CAD inventory to the files used by the static site."""
+    if not public_path(path.as_posix()):
+        return False
+    return (
+        path in {Path("LICENSE"), INDEX, GUIDE, CATALOG, Path("fl.html"), Path("output/pdf/tokoguma-FL-workbook.pdf")}
+        or (path.parent == Path("LICENSES") and path.suffix == ".txt")
+        or (path.is_relative_to(CAD) and path.suffix in {
+            ".3mf", ".csv", ".dxf", ".glb", ".html", ".json", ".pdf", ".step", ".stl",
+        })
+        or (path.is_relative_to(DOC) and path.suffix in {".3mf", ".csv", ".js", ".pdf", ".png", ".svg"})
+        # Preserve the literal source locations referenced by catalog.steps.
+        or (path.parent == DOC and path.name in {"assembly.md", "frame.md", "parts.md"})
+        or (path.parent == Path("FL") and path.suffix in {".csv", ".png"})
+        or (path.parent in {Path("electronics/PWR1"), Path("electronics/PDB1")}
+            and path.name in {"bom.csv", path.parent.name + ".pdf"})
+    )
+
+
+def add_file(root, path, content, hashes):
+    """Generated files may only extend the inventory in the clean staging directory."""
+    require(public_path(path.as_posix()) and path not in hashes, path)
+    target = root / path
+    require(target.resolve() == target and not target.exists(), path)
+    if path.suffix in {".html", ".csv", ".json", ".js"}:
+        require(not LOCAL_PATH.search(content), path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(content)
+    hashes[path] = sha(target)
+
+
+def seal(root, hashes):
+    contents = "".join(f"{hashes[p]}  {p.as_posix()}\n" for p in sorted(hashes))
+    add_file(root, SUMS, contents.encode(), hashes)
+
+
+def check_previous_site(root):
+    """Only replace our own unchanged output. Never merge a site with other files."""
+    require(not root.is_symlink(), root)
+    if not root.exists():
+        return
+    require(root.is_dir(), root)
+    paths = list(root.rglob("*"))
+    if not paths:
+        return
+    manifest = root / SUMS
+    require(all(not p.is_symlink() for p in paths) and manifest.is_file(), root)
+    require(all(p.is_file() or p.is_dir() for p in paths), root)
+    records = [line.split("  ", 1) for line in manifest.read_text(encoding="utf-8").splitlines()]
+    expected = {Path(name): digest for digest, name in records}
+    actual = {p.relative_to(root) for p in paths if p.is_file()}
+    directories = {p.relative_to(root) for p in paths if p.is_dir()}
+    require(directories == {d for p in actual for d in p.parents if d.parts}, f"unexpected directories in {root}")
+    require(len(expected) == len(records) and INDEX in expected and SUMS not in expected
+            and actual == expected.keys() | {SUMS}, f"unexpected files in {root}")
+    for path in actual - {SUMS}:
+        require(site_file(path) and sha(root / path) == expected[path], f"modified site: {path}")
+
+
+def install(stage, names):
+    """Publish local artifacts only after every archive has passed its read-back."""
+    out = ROOT / "out"
+    if WEB in names:
+        check_previous_site(out / WEB)
+    previous = stage / "previous"
+    previous.mkdir()
+    moved, installed = [], []
+    try:
+        for name in names:
+            dest = out / name
+            require(not dest.is_symlink() and (not dest.exists() or dest.is_file() or name == WEB), dest)
+            if dest.exists():
+                dest.replace(previous / name)
+                moved.append(name)
+            (stage / name).replace(dest)
+            installed.append(name)
+    except BaseException:
+        for name in reversed(installed):
+            (out / name).replace(stage / name)
+        for name in moved:
+            (previous / name).replace(out / name)
+        raise
+
+
+def package(stage, *, source_only=False, font=FONT):
     files = set(inventory(source_only=source_only))
     check_inventory(files)
     if not source_only:
-        check_cad_files(files, validate())
+        audit = validate()
+        check_cad_files(files, audit)
     root = stage / "tokoguma"
     for path in sorted(files):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
@@ -538,28 +666,57 @@ def package(stage, *, source_only=False):
     write_archive(stage / outputs[0], root, sources)
 
     if not source_only:
-        index = Path("index.html")
-        (root / index).write_text(manual(root, files, standalone=False), encoding="utf-8")
-        (stage / "shell.html").write_text(manual(root, files, standalone=True), encoding="utf-8")
+        sys.path[:0] = [str(ROOT), str(ROOT / "src")]
+        from tools import catalog, navi
+
+        data = catalog.build(root, audit.get("placements_sha256"), PAGES)
+        (root / CATALOG).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        require(not LOCAL_PATH.search((root / CATALOG).read_bytes()), CATALOG)
+        hashes[CATALOG] = sha(root / CATALOG)
+        shutil.copyfile(root / CATALOG, stage / CATALOG)
+        print(f"{len(data['occurrences'])} placements, {len(data['parts'])} part and route entries")
+        guide, anchors = manual(root, files | {CATALOG}, standalone=False, steps=data["steps"])
+        web_guide, web_anchors = manual(root, files | {CATALOG}, standalone=False, steps=data["steps"], web=True)
+        require(anchors == web_anchors, "guide anchors")
+        generated, loader, downloads = navi.build(root, data, hashes, anchors, font)
+        for path, content in generated.items():
+            add_file(root, path, content, hashes)
+        require(all(site_file(Path(p)) for p in downloads), "non-Web download")
+        site = stage / WEB
+        website = {p: h for p, h in hashes.items() if site_file(p)}
+        require({Path(s["source"]) for s in data["steps"]} <= website.keys(), "missing step sources")
+        for path in website:
+            (site / path).parent.mkdir(parents=True, exist_ok=True)
+            if path.suffix == ".md":
+                text = web_source((root / path).read_text(encoding="utf-8"), path, website, web_anchors)
+                (site / path).write_bytes(text.encode("utf-8"))
+                website[path] = sha(site / path)
+            else:
+                shutil.copyfile(root / path, site / path)
+        for dest, html, sums in ((root, guide, hashes), (site, web_guide, website)):
+            require(html.count("/* FILES */") == 1, "guide file loader")
+            add_file(dest, GUIDE, html.replace("/* FILES */", loader).encode(), sums)
+
+        standalone, _ = manual(root, files, standalone=True)
+        (stage / "shell.html").write_text(standalone, encoding="utf-8")
         shutil.copyfile(root / DOC / "img/robot_shell.png", stage / "shell.png")
-        hashes[index] = sha(root / index)
-        sums = Path("SHA256SUMS")
-        (root / sums).write_text(
-            "".join(f"{digest}  {p.as_posix()}\n" for p, digest in hashes.items()), encoding="utf-8"
-        )
-        hashes[sums] = sha(root / sums)
+        for path, content in navi.offline(root, downloads):
+            add_file(root, path, content, hashes)
+        seal(site, website)
+        seal(root, hashes)
+        write_archive(stage / "tokoguma-web.zip", site, website, prefix="")
         write_archive(stage / "tokoguma.zip", root, hashes)
-        outputs.extend(["shell.html", "shell.png", "tokoguma.zip"])
-    for filename in outputs:
-        (stage / filename).replace(ROOT / "out" / filename)
+        outputs.extend(["shell.html", "shell.png", CATALOG.name, "tokoguma.zip", "tokoguma-web.zip", WEB])
+    install(stage, outputs)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--font", type=Path, default=FONT, help="Japanese TrueType font for the FL workbook")
     parser.add_argument(
         "--source-only", action="store_true", help="Package a clean source tree without CAD builds"
     )
     args = parser.parse_args()
     (ROOT / "out").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "out", prefix=".package-") as temp:
-        package(Path(temp), source_only=args.source_only)
+        package(Path(temp), source_only=args.source_only, font=args.font)

@@ -1,12 +1,14 @@
 """Make editable A1 mini projects. Re-open and slice in a temporary directory.
 
 The main project keeps one part per plate with repeat counts from the BOM.
+The left-front project uses one copy of each of its six parts and coupons.
 The frame trial groups the same J05 and J06 on one bed, preserving both print
 orientations. No machine connection or sliced job is part of the deliverable.
 """
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import math
@@ -59,6 +61,8 @@ SETTINGS = {
 }
 PROJECT = "tokoguma-a1-mini.3mf"
 TRIAL = "tokoguma-J05-J06.3mf"
+LEG = "tokoguma-FL-A1-mini.3mf"
+LEG_ORDER = ORDER[:6]
 # Local plate coordinates. The two pieces have identical bed orientations. Separate along Y.
 TRIAL_CENTRES = {"J05": (90, 58), "J06": (90, 122)}
 
@@ -348,10 +352,10 @@ def slice_project(project, folder, command):
     return result["sliced_plates"]
 
 
-def verify(project, items, temp, command):
+def verify(project, items, temp, command, order=ORDER):
     folder = temp / "check"
     plates = slice_project(project, folder, command)
-    for index, (name, plate) in enumerate(zip(ORDER, plates, strict=True), 1):
+    for index, (name, plate) in enumerate(zip(order, plates, strict=True), 1):
         (obj,) = plate["objects"]
         n = plate["id"]
         path, qty, dims = items[name]
@@ -434,11 +438,28 @@ def make_project(root, temp, command, profiles):
     singles = [{key: (BED / 2, BED / 2)} for key in ORDER]
     export_project(temp / PROJECT, singles, items, temp, command)
     report = list(verify(temp / PROJECT, items, temp, command))
+    # The bench prints one of each coupon and left-front part, irrespective of
+    # the repeat count on the full robot. Re-slice this exact six-plate file.
+    loose = {key: (items[key][0], 1, items[key][2]) for key in LEG_ORDER}
+    export_project(temp / LEG, singles[: len(LEG_ORDER)], loose, temp, command)
+    leg_work = temp / "leg"
+    leg_work.mkdir()
+    leg_report = list(verify(temp / LEG, loose, leg_work, command, LEG_ORDER))
+    # These six estimates travel separately from the 13-plate project.
+    # Bind them to the exact project just sliced and the original print meshes.
+    project_hash = hashlib.sha256((temp / LEG).read_bytes()).hexdigest()
+    for row in leg_report:
+        source = loose[row["name"]][0]
+        row["project_sha256"] = project_hash
+        row["stl_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     write_csv(root / "bom/a1-mini.csv", report)
     write_csv(root / "tooling/bom/frame-trial.csv", [trial])
+    write_csv(root / "tooling/bom/FL-print.csv", leg_report)
     shutil.copyfile(temp / PROJECT, root / PROJECT)
     shutil.copyfile(temp / TRIAL, root / "tooling" / TRIAL)
+    shutil.copyfile(temp / LEG, root / "tooling" / LEG)
     print(f"{len(report)} plates sliced locally. Fit check only. {root / PROJECT}")
+    print(f"{len(leg_report)} single-leg plates sliced. {root / 'tooling' / LEG}")
     print(f"Combined frame trial: {trial} {root / 'tooling' / TRIAL}")
     return trial
 

@@ -42,6 +42,16 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(parts["C11"]["value"], f"{1000 * shunt.PWR_MF:g}u 80V")
         self.assertEqual((power.MIN_MF, power.MAX_MF), (2.16, 3.24))
         self.assertEqual(parts["RT1"]["value"], "10k B3435")
+        # W18 switches use the local 5 V rail and pull-ups. Each NO contact also discharges a capacitor.
+        self.assertEqual(parts["U4"]["value"], "LM78M05")
+        self.assertEqual(pwr1.LAYOUT["U4"].pins()[3], "VCC")
+        self.assertEqual(pwr1.LAYOUT["J9"].pins()[1], "GND")
+        for pin, net, resistor, cap in ((2, "ARM_N", "R44", "C38"), (3, "START_N", "R45", "C39")):
+            self.assertEqual(pwr1.LAYOUT["J9"].pins()[pin], net)
+            self.assertEqual(set(pwr1.LAYOUT[resistor].nets), {"VCC", net})
+            self.assertEqual(set(pwr1.LAYOUT[cap].nets), {net, "GND"})
+            self.assertEqual(parts[resistor]["value"], "10k")
+            self.assertEqual(parts[cap]["value"], "100n 100V")
         holes = list(pwr1.bores())
         self.assertEqual(len(holes), len({(x, y) for _, _, x, y, _ in holes}))
         self.assertEqual(sum(pin == 0 for _, pin, *_ in holes), 7)

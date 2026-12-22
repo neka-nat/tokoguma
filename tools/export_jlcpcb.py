@@ -17,6 +17,7 @@ import math
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 from collections import Counter
@@ -24,6 +25,9 @@ from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from tokoguma.onboard import boards
+
 REV = "r05"
 BOARD_REV = {"PWR1": REV, "PDB1": "r04"}
 BOM_HEADER = ("Comment", "Designator", "Footprint", "JLCPCB Part #")
@@ -123,6 +127,11 @@ def review(name, source, folder, version):
     for key, checksum in report["outputs"].items():
         require(digest(folder / key) == checksum, f"Stale {name} output {key}")
     require((source / "bom.csv").read_bytes() == (folder / "bom.csv").read_bytes(), f"Stale {name} BOM")
+    rev = boards.revision(source, name)
+    require(BOARD_REV[name] == "r" + rev.replace(".", ""), f"{name} kit revision")
+    drawing = f"{name}-assembly.html"
+    require(drawing in report["outputs"], f"Missing assembly drawing: {name}")
+    boards.drawing_parts((folder / drawing).read_text(encoding="utf-8"), name, rev)
     return report["sha256"]
 
 

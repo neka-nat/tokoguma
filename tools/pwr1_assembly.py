@@ -108,4 +108,4 @@ def generate(src, board, cli, ipc, parts):
     cli("pcb", "export", "svg", "-l", ",".join(LAYERS), "--mode-multi", "--page-size-mode", "1",
         "--exclude-drawing-sheet", "--drill-shape-opt", "0", "-o", plots, board)
     data["layers"] = {k: viewer.plot(plots / ("PWR1-" + k.replace(".", "_") + ".svg")) for k in LAYERS}
-    viewer.write_view(ipc.with_name("PWR1-assembly.html"), "PWR1", "174 × 112", data)
+    viewer.write_view(ipc.with_name("PWR1-assembly.html"), "PWR1", "174 × 112", data, src)

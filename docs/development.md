@@ -14,6 +14,7 @@
 | `electronics/PWR1/` | [主電源・監視基板](../electronics/PWR1/README.md)、専用ライブラリ、BOM、`firmware/` の停止監視コードとホスト側サンプル |
 | `electronics/PDB1/` | [分配・放電基板](../electronics/PDB1/README.md)、専用ライブラリ、BOM |
 | `tools/` ・ `tests/` | 資料・基板データの出力ツールと自動テスト |
+| `tools/catalog/` ・ `tools/navi/` | [部品と工程の対応表](../tools/catalog.py)、[製作ナビの生成処理](../tools/navi/__init__.py)、画面と作業票のテンプレート |
 | `out/main/` | ローカルで再生成できるCAD、部品表、計算と検査の出力。Git管理外 |
 
 ## CADの生成と検査
@@ -42,7 +43,23 @@ uv run --locked python -m unittest discover -s tests -v
 | `step/parts/` ・ `dxf/` ・ `stl/` | 単品、平板の輪郭、造形方向に合わせたメッシュ。単位はmm |
 | `tooling/` | ロッド長治具J02と造形試験片J03～J06 |
 | `bom/` | 数量、加工穴、溝、配線経路、端末。加工前に図面と公差を別途確認 |
+| `bom/placements.json` | 機体の配置IDとGLBのノード、品目ID、使用数、工程IDの対応 |
 | `analysis/` ・ `check/` ・ `templates/` | 計算値、干渉結果、計測用の空欄CSV。実測値は含まない |
+
+### 3Dから品目と手順を引く
+
+`build` は[脚](../src/tokoguma/leg.py)と[胴体の組立単位](../src/tokoguma/onboard/assembly.py)から `tokoguma.placements/1` を作ります。`audit` はCADの構成とGLBの全形状を読み直し、配置の重複・欠落、左右、数量、経路を検査します。`tools/package.py` は検査済みの配置表と公開資料を結合し、`out/catalog.json`、Web版、CAD同梱ZIPに同じカタログを出力します。
+
+製作ナビの「資料一覧」→「ガイド」で「部品・組立カタログ JSON」と「3D配置表 JSON」を保存できます。`tokoguma.catalog/1` のファイルパスは `index.html` からの相対パスです。例えば、左前脚のロッドは次の順で参照できます。
+
+1. `modelSha256` と `model` の内容を照合します。`occurrences[].geometry[].node` はこのGLB内でのみ有効です。選択状態の保存やリンクには `occurrences[].id` を使います。
+2. `FL/rod/stud` は全ねじと両端のナットをまとめた配置です。`partIds` から `parts[].id` が `tie_rod` の行を引くと、仕様、機体1台分の数量、治具ファイル、参照先が分かります。`quantities` はこの配置で使う数量です。
+3. `stepIds` の先頭が主な工程です。`steps[].id` が `rod` の項目には原文の見出し `sourceAnchor`、図、PDF、検査番号 `inspectionIds`、関連する配置 `focusIds` があります。工程から開くときは `defaultFocusId`、脚を指定したときは `focusByLeg` で対象の配置を選びます。例えば左後脚の胴体取付部は `attach` の `focusByLeg.RL` から引けます。
+4. `parts[].stockIds` から `legStock[].id` を引くと、胴体に付ける前の脚に使う部材と注文コードが分かります。`source` は部品表1単位あたりの内訳、`perLeg.FL` は左前脚の必要数です。ロッド1組には全ねじ1本とナット2個を使います。複数の組に共通の座金などは、`legStock` の行ごとに1回だけ数えます。`extra` は治具・試験用の別枠です。`pack` が0の品目は販売単位の確認が必要です。
+
+`bomOnly` は独立した形状を持たない品目です。必要空間などの `datum` と、相手側で計上する `pairedWith` 付きの配置は数量に加えません。基板上の部品は参照記号ごとに1点とし、同じBOM行の点数は `groupQty` で示します。基板一式とは別集計です。購入先は照合用の候補です。`cplChecked: false` のカタログにはJLCPCBの実装位置ファイルとの照合結果を含みません。
+
+表示名と単位は `tools/catalog/parts.csv` と `scopes.csv`、購入候補は `links.csv` と `leg-stock.csv`、組立図と原文の対応は `steps.csv` にあります。型番を変えたら、購入先の仕様・入数を確認し、`linkedSpec` を新しい購入表の仕様に合わせます。工程の見出しを変えたら `heading` も更新します。`uv run --locked python -m unittest tests.test_catalog` で、配布物がない状態でも設計と対応表を検査できます。
 
 ## 回路の過渡解析
 
@@ -124,6 +141,8 @@ uv run --no-project tools/export_jlcpcb.py
 uv run --locked python tools/a1mini.py --studio /path/to/BambuStudio.AppImage --publish
 ```
 
+   左前脚用には `out/main/tooling/tokoguma-FL-A1-mini.3mf` を別に生成します。J04・J03と脚の4部品を各1個ずつ配置し、6面を再スライスします。`tooling/bom/FL-print.csv` にスライス見積もり、3MFと各STLのSHA-256を記録します。出力は編集用プロジェクトです。
+
 3. BlenderとBashを用意し、`uv run --locked tokoguma guide` で組立画像を生成します。脚の組立図にもBlenderを使います。
 4. 図面はReportLab 5.1.3 とIPAゴシックまたはIPA Pゴシックを使用します。Linuxでフォントの場所が異なる場合は各スクリプトの `--font` でTTFを指定します。
 
@@ -136,18 +155,57 @@ done
 
 5. 更新後の数値、図中の向きと穴位置、3MFの各面、PDFの縮尺を確認します。SVGや画像の位置は設計寸法の変更に応じて調整してください。
 
+<a id="distribution"></a>
+
 ## 配布物を作る
 
-機体の `audit` と `check`、両基板の出力、上記の資料更新が済んだら、次を実行します。
+機体の `audit` と `check`、両基板の出力、上記の資料更新が済んだら、次を実行します。作業票にはIPAゴシックを使います。必要なら `--font /path/to/ipag.ttf` を指定してください。配布処理はローカルで完結します。
 
 ```sh
 uv run --no-project tools/package.py
 ```
 
 - `out/tokoguma-source.zip` はソース、KiCadプロジェクト、文書、3MF、ライセンスを収録した履歴なしのソース一式です。これだけを作る場合は `uv run --no-project tools/package.py --source-only` で、CADや基板の出力を省略できます。
-- `out/tokoguma.zip` はソース、ライセンス、製作資料、CADを含みます。展開して `tokoguma/index.html` を開くと、ガイドとファイル一覧をオフラインで参照できます。展開後は `tokoguma/` で `sha256sum --check SHA256SUMS` を実行すると内容を照合できます。
+- `out/tokoguma.zip` はオフライン用です。すべて展開して `tokoguma/index.html` を開きます。`guide.html` は従来の製作ガイド、`fl.html` は左前脚の作業画面です。`offline/` はブラウザーがローカルファイルを直接読めないときに使うため、同じ場所に残してください。
+- `out/web/` は静的なWebサイトです。`out/tokoguma-web.zip` はこのディレクトリの中身だけを収録し、ZIP直下に `index.html` があります。Web版とオフライン版ともに `index.html` のあるディレクトリで `sha256sum --check SHA256SUMS` を実行すると内容を照合できます。
 - `out/shell.html` は単独で開ける閲覧用ファイルです。モデルの回転にはWebGL 2とgzip展開に対応したブラウザーが必要です。非対応環境では静止画で構造を確認できます。
-- 収録するファイルは [公開ファイル一覧](../tools/public-files.txt) で指定します。ファイルを追加したら一覧を見直し、個別の測定値や取引先とのやり取りが含まれていないことを確認してください。`uv run --locked python -m unittest tests.test_public` で収録対象とソースの整合性を検査できます。このコマンドは外部への送信を行いません。
+- 収録するファイルは [公開ファイル一覧](../tools/public-files.txt) で指定します。ファイルを追加したら一覧を見直し、個別の測定値や取引先とのやり取りが含まれていないことを確認してください。`uv run --locked python -m unittest tests.test_public tests.test_catalog tests.test_navi` で収録対象とソースの整合性を検査できます。
+
+### 製作ナビを開く
+
+[公開版の製作ナビ](https://neka-nat.github.io/tokoguma/)では、選択した部品・工程をリンクで共有し、原本のCADや部品表を個別に保存できます。基板の設計ファイルや製造用の一式は配信対象に含めていません。
+
+Web版は `out/web/` だけをHTTPで配信します。手元で試すには次を実行し、`http://127.0.0.1:8000/` をブラウザーで開きます。相対パスを保てばサブディレクトリにも置けます。再生成時は既存の `out/web/` を照合し、追加や変更がある場合は置き換えを中止します。
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory out/web
+```
+
+両方のZIPを作った後、ChromeまたはChromiumがあれば、次のコマンドで展開後の操作を確認できます。実行ファイルのパスは環境に合わせます。テストは一時フォルダーで動作し、外部サイトへのアクセスを遮断して、検索、部品リンクの再読込、実装図への移動と復帰、CSVの表示と保存、測定記録の復元を試します。
+
+```sh
+uv run --no-project tests/check_navi.py --browser /usr/bin/chromium
+```
+
+| 開きたい場所 | `index.html` と同じ場所からのリンク |
+|---|---|
+| 左前脚のロッドと組立手順 | `index.html#view=FL&part=FL/rod/stud&step=rod` |
+| 電源基板のD2と実装図へのリンク | `index.html#view=PWR1&part=power/PWR1/D2` |
+| 上蓋のSTARTとRESET | `index.html#view=cover&part=cover/start` ・ `index.html#view=cover&part=cover/reset` |
+| 左前脚の芯間測定 | `fl.html#page=inspect&sub=M05` |
+| 原文とCAD一覧 | `guide.html#models` |
+
+3D表示にはWebGL 2とgzip展開に対応したブラウザーが必要です。3Dが使えないときも部品検索、図、手順を参照できます。表示用メッシュは選択のために部品単位でまとめています。製作には原本のCADと図面を使ってください。
+
+両方の版で、製作ナビ、左前脚の作業画面、カタログ、図面と加工データは共通です。Web版では、カタログが参照するMarkdownの文書間リンクを `guide.html` の該当箇所へ向けています。ソース一式を含むオフライン版では原文をそのまま収録します。
+
+左前脚の進捗と測定値はブラウザー内に保存します。別の端末や展開先へ移すときは、同じ設計版のJSONを読み込んでください。記録には氏名や所見が含まれるため、共有前に内容を確認してください。空欄の作業票は `output/pdf/tokoguma-FL-workbook.pdf` にあります。
+
+### GitHub Pagesに配置する
+
+配信元は `gh-pages` ブランチの直下（`/`）です。`out/web/` の中身だけを配置し、直下に空の `.nojekyll` を置きます。`index.html` と `SHA256SUMS` は同じ階層です。作業ディレクトリ全体や配布ZIPはコピーしません。
+
+更新時は `out/web/` で `sha256sum -c SHA256SUMS` を実行し、配置先に旧版のファイルが残っていないことも確認します。公開後は部品への直リンクを再読み込みし、3D表示、組立手順、購入先、CSVとSTEPの保存を確認します。
 
 ## 変更を提案する
 

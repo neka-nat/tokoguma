@@ -36,21 +36,23 @@
   .row small{color:var(--muted);text-align:right}.row[aria-current=true]{background:#ddf4ee;box-shadow:inset 4px 0 var(--accent);color:#04594d}
   #detail{padding:16px 18px 18px;max-height:46%;overflow:auto}
   #ref{font-size:20px;color:#006657}#value{font-weight:650}
+  #jump3d{font-size:13px;font-weight:650;color:#006f61;text-underline-offset:3px}
   #meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin:4px 0 8px}
   #note{font-size:14px}#note.warn{color:#88360d;background:#fff1da;padding:8px 10px;border-radius:5px}
   #pins{margin-top:11px;display:flex;flex-wrap:wrap;gap:6px}#pins button{font:13px ui-monospace,monospace}
   #pins button b{margin-right:8px}#pins button[aria-pressed=true]{background:#9d4114;border-color:#9d4114}
   #tip{font-size:12px;color:var(--muted);margin-top:8px}
-  @media(max-width:940px){main{grid-template-columns:minmax(0,1fr) 344px}header{gap:9px}header small{display:none}aside .bar button{padding:5px}}
+  @media(max-width:940px){main{grid-template-columns:minmax(0,1fr) 344px}header{gap:6px 15px}header small{font-size:12px}aside .bar button{padding:5px}}
   @media(max-width:760px){header{padding:10px 13px}h1{font-size:17px}h1 strong{font-size:21px}header b{margin-left:0}
     main{display:flex;flex-direction:column;height:auto;min-height:auto}aside{height:660px;border:0;border-top:1px solid var(--edge)}
     .board{min-height:min(91vw,520px)}section .bar{padding:10px 12px}footer{padding:3px 12px 10px;font-size:12px}
     button{padding:6px 8px}#detail{order:-1;border-bottom:1px solid var(--edge);max-height:270px}.wrap,#detail{padding:12px}}
-  @media(max-width:510px){section .bar{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr}.spacer{display:none}#zoom,#reset{grid-column:span 2}}
+  @media(max-width:510px){section .bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.spacer{display:none}
+    section .bar button{padding:5px 2px;overflow-wrap:anywhere}#zoom,#reset{grid-column:span 2}}
 </style>
 </head>
 <body>
-<header><h1><strong>{{BOARD}}</strong>基板と実装の照合</h1><small>tokoguma　/　Rev 0.4　/　{{SIZE}} mm</small><b>設計審査用　未通電</b></header>
+<header><h1><strong>{{BOARD}}</strong>基板と実装の照合</h1><small>tokoguma　/　Rev {{REVISION}}　/　{{SIZE}} mm</small><b>設計審査用　未通電</b></header>
 <main>
 <section aria-label="基板表示">
   <div class="bar">
@@ -74,7 +76,8 @@
   </div>
   <div id="parts"></div>
   <div id="detail" aria-live="polite">
-    <div class="title"><b id="ref"></b><span id="value"></span></div>
+    <div class="title"><b id="ref"></b><span id="value"></span><a id="jump3d" hidden></a></div>
+    <p id="unknown" role="status" hidden>この版に指定された部品がありません。部品番号を確認してください。</p>
     <p id="meta"></p><p id="note"></p><div id="pins"></div><p id="tip"></p>
   </div>
 </aside>
@@ -89,7 +92,8 @@ function svg(tag,attrs,parent){
   for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
   parent.append(e);return e;
 }
-let selected=all.find(p=>p.ref===(data.focus||"J103")), net="", section="", mode="top";
+const initial=all.find(p=>p.ref===(data.focus||"J103"));
+let selected=initial, net="", section="", mode="top";
 const dual=!!data.dual,full=data.view||[54,14,192,172];
 let bottom=false, turned=false;
 if(dual){
@@ -216,6 +220,7 @@ for(const p of all){
 }
 function paint(){
   $("marks").replaceChildren();
+  if(!selected)return;
   const physical=mode==="top"||mode==="bottom";
   const ink=physical?"#63ffec":"#0b4c5c",lit=physical?"#ff866a":"#af310b";
   svg("rect",{...selected.bounds,width:selected.bounds.w,height:selected.bounds.h,rx:.7,fill:ink,"fill-opacity":.15,stroke:ink,"stroke-width":.54},$("marks"));
@@ -257,6 +262,22 @@ function show(){
 }
 function select(p,fromBoard=false){
   selected=p;net="";
+  $("unknown").hidden=true;
+  $("zoom").disabled=false;
+  const link=$("jump3d");
+  const hash=new URLSearchParams(location.hash.slice(1));
+  // Standalone drawings and fabrication kits have no parent application.
+  link.hidden=hash.get("navi")!=="1";
+  if(!link.hidden){
+    const parent="{{BOARD}}"==="PWR1"?"power/":"electronics/";
+    const part=parent+"{{BOARD}}"+(p.mpn?"/"+encodeURIComponent(p.ref):"");
+    link.href="../../../index.html#view={{BOARD}}&part="+part;
+    link.textContent=(p.mpn?p.ref:"基板")+" を3Dで見る";
+  }
+  if(hash.get("ref")!==p.ref&&(hash.has("ref")||hash.has("navi"))){
+    hash.set("ref",p.ref);
+    try{history.replaceState(null,"","#"+hash)}catch{}
+  }
   if(dual&&!fromBoard&&p.side!==(bottom?"B":"F"))layer(p.side==="B"?"bottom":"top");
   show();list();
   if(!fromBoard&&board.viewBox.baseVal.width<150)zoom();
@@ -291,7 +312,23 @@ for(const name of ["",...data.sections]){
   $("regions").append(b);
 }
 $("query").oninput=filter;
-layer("top");select(selected);
+function restoreSelection(){
+  const ref=new URLSearchParams(location.hash.slice(1)).get("ref");
+  const target=all.find(p=>p.ref===ref);
+  section="";$("query").value="";
+  // A stale reference must never be replaced with a plausible but unrelated part.
+  if(ref&&!target){
+    selected=null;net="";
+    $("unknown").hidden=false;$("jump3d").hidden=true;$("zoom").disabled=true;
+    for(const key of ["ref","value","note","meta","tip","pins"])$(key).replaceChildren();
+    view(full);paint();list();
+    return;
+  }
+  select(target||initial);
+  if(target)zoom();
+}
+window.addEventListener("hashchange",restoreSelection);
+layer("top");restoreSelection();
 </script>
 </body>
 </html>

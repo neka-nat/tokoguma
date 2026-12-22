@@ -1,0 +1,14 @@
+id,name
+FL,左前脚
+FR,右前脚
+RL,左後脚
+RR,右後脚
+frame,胴体・制御デッキ
+power,下段・PWR1
+battery_mounts,電池受け
+cassette,電池トレー
+columns,支柱
+electronics,中段・PDB1
+radiator,放熱板
+cover,上面ガード
+routing_datums,配線経路

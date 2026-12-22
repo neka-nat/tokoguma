@@ -20,6 +20,7 @@ from .geom import (
     pol,
 )
 from .kin import leg_points
+from .onboard.placements import Place
 from .params import P
 from .parts_leg import spreader, yoke_in, yoke_out
 
@@ -118,8 +119,59 @@ def frames(theta, gamma, knee_sign=1, side=1):
 def local(theta, gamma, knee_sign=1, side=1):
     parts = {}
     for T, subgroup, prefix in frames(theta, gamma, knee_sign, side):
-        parts.update({prefix + k: T * obj for k, obj in subgroup.items()})
+        for k, obj in subgroup.items():
+            if prefix + k in parts:
+                raise ValueError(f"duplicate leg member {prefix + k}")
+            parts[prefix + k] = T * obj
     return parts
+
+
+def placements(name):
+    """Registered selections in the same local frames as placed(), plus the hip interface."""
+    side, yaw = a.LEG_CFG[name]
+    _, _, knee_sign = a.leg_local_angles(name, 0, 0)
+
+    def part(key, code, steps, *members):
+        return Place(name, key, code, steps, members, leg=name)
+
+    yield part("yoke_in", "yoke_in_L" if side > 0 else "yoke_in_R", "inner rod")
+    yield part("yoke_out", "yoke_out", "outer rod")
+    yield part("KFE_fin", "M04", "outer")
+    ends = len(lg.bridge_insert_angles)
+    yield part("bridge", {"bridge_end": ends, "bridge_inner": len(lg.bridge_bolt_angles) - ends}, "rod inner")
+    for joint in a.motor_frames(side):
+        step = "outer" if joint == "KFE" else "inner"
+        yield part(f"M_{joint}", "motor", step + " wire")
+        yield part(f"{joint}_case_M3", {"case": m.mount_n}, step)
+    yield part("thigh", "thigh", "inner knee")
+    yield part("HFE_shoe", "M01", "inner")
+    yield part("HFE_M3", {"HFE_lock": len(i.RETAIN)}, "inner")
+    fasteners = {"M4_16": len(i.SCREWS), "dowel": len(i.PINS)}
+    yield part("HFE_M4", fasteners, "inner")
+    yield part("crank", "M02", "outer rod")
+    yield part("KFE_M4", {"M4_14": len(i.SCREWS), "dowel": len(i.PINS)}, "outer")
+    yield part("shank", "shank_L" if side * knee_sign > 0 else "shank_R", "foot knee")
+    yield part("lever_bush", "M03", "foot")
+    yield part("foot/rubber", "foot", "foot", "foot/R10_assumed", "foot/M6x15")
+    yield part("foot/seat", "foot_seat", "foot", "foot/seat_3mm", "foot/M6_insert_nominal")
+    for key in ("shim_inner", "shim_outer_05"):
+        yield part(key, "shim05", "knee")
+    yield part("shim_outer_10", "shim10", "knee")
+    yield part("collar", "collar", "knee")
+    yield part("axle", "axle", "knee", "axle", "nut_washer", "knee_nut")
+    for index in range(2):
+        yield part(f"608_{index}", "608", "knee")
+    for end, joint, step in (("A", "crank", "rod"), ("B", "lever", "foot")):
+        yield part(f"{joint}_pin", "shoulder", step)
+        yield part(f"{joint}_spacer", "spacer", step)
+        yield part(f"rod/PHS6_{end}", "rod_end", "rod foot")
+    yield part("rod/stud", "tie_rod", "rod", "rod/stud", "rod/jam_A", "rod/jam_B")
+
+    # Hip components belong to the bulkhead even when viewing a single leg.
+    prefix = f"{'rear' if yaw else 'front'}_{side}_HAA_"
+    yield Place("frame", prefix + "shoe", "M01", "attach", leg=name)
+    yield Place("frame", prefix + "M4", fasteners, "attach", leg=name)
+    yield Place("frame", prefix + "M3", {"HAA_lock": len(i.RETAIN)}, "attach", leg=name)
 
 
 def placed(name, haa, theta, gamma):

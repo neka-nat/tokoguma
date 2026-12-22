@@ -5,10 +5,11 @@ from functools import cache
 from build123d import Pos
 
 from .. import assembly as a
-from .. import leg
+from .. import body, leg
 from ..geom import group, named
 from ..params import STAND_HEIGHT
-from . import cassette, chassis, radiator, wiring
+from . import cassette, chassis, pwr1, radiator, wiring
+from .placements import Place, board
 
 HEIGHT = STAND_HEIGHT
 
@@ -36,6 +37,77 @@ def components():
 
 def parts():
     return leg.parts() + chassis.parts() + cassette.parts() + radiator.parts()
+
+
+def placements():
+    """Join shop parts to installed service units independently of export order."""
+    from .bill import slot_plan
+
+    for name in a.LEGS:
+        yield from leg.placements(name)
+    for end in ("front", "rear"):
+        yield Place("frame", end + "_body", "body_half", "spine")
+    for slot in slot_plan():
+        rail, key = slot["rail"], slot["fastener"]
+        position = rail.removesuffix("_rail")
+        yield Place("frame", rail, "hfs", "spine")
+        for end in ("front", "rear"):
+            yield Place("frame", f"{end}_{position}_end", "end_fix", "spine")
+        clamp = "clamp_" + position
+        yield Place("frame", clamp + "/nut", "slot5", "spine", (key + "/" + slot["nut"],))
+        yield Place("frame", clamp + "/bolt", "join_fix", "spine", (key + "/M5x12", key + "/washer_t1"))
+    for x, side in body.DECK_PORTS:
+        key = f"deck_fix_{'front' if x > 0 else 'rear'}_{'left' if side > 0 else 'right'}"
+        yield Place("frame", key, "deck_fix", "deck", (f"deck_fix_{x}_{side}",))
+    yield Place("frame", "deck", "deck", "deck")
+    for name in body.BOARDS:
+        yield Place("frame", name, name, "deck wire")
+    for name, *_ in body.board_mounts():
+        yield Place("frame", name, "hub_mount" if name.startswith("Hub_") else "pi_mount", "deck")
+    for j in range(len(body.COVER)):
+        yield Place("frame", f"pdb_insert{j}", "pdb_insert", "pdb")
+        yield Place("columns", f"stack{j}", "stack", "pdb cover")
+
+    yield from board("power", "PWR1", "pwr")
+    yield from board("electronics", "PDB1", "pdb")
+    for j in range(len(pwr1.MOUNTS)):
+        yield Place("power", f"pwr_post{j}", {"pwr_post": 1, "pwr_floor": 1}, "pwr")
+    for n in body.FEEDS:
+        # The two halves are purchased as a pair. Count once on the lower board.
+        yield Place("power", f"XT{n}_F", "feed_link", "pwr pdb wire")
+        yield Place("electronics", f"XT{n}_M", "feed_link", "pdb pwr wire", paired_with=f"power/XT{n}_F")
+
+    yield Place("battery_mounts", "dock", "W10", "tray wire")
+    yield Place("cassette", "pack_plug", "W10", "tray wire")
+    for key in ("battery_tray", "liner"):
+        yield Place("cassette", key, key, "tray")
+    yield Place("cassette", "pack", "pack", "tray", ("pack/P45B_10S1P_20A_envelope",))
+    for key in ("pack_limit", "output_control_area"):
+        yield Place("cassette", "pack/" + key, "pack", "tray", kind="datum")
+    for j in range(1, len(cassette.BELTS) + 1):
+        yield Place("cassette", f"belt{j}", "belt", "tray", (f"belt{j}", f"lock{j}"))
+        yield Place("cassette", f"pads{j}", {"edge": 2}, "tray")
+
+    for key in ("spreader", "hot_ntc", *radiator.COUPLERS):
+        yield Place("radiator", key, key, "cover")
+    for key in radiator.CENTRES:
+        yield Place("radiator", key, "W11" if key == "W11" else "RD", "cover wire")
+    for key in radiator.THERMAL:
+        yield Place("radiator", key, "TS", "cover wire")
+    for j, _ in enumerate(radiator.bolts()):
+        yield Place("radiator", f"hot_bolt{j}", "hot_fix", "cover")
+    yield Place("cover", "guard", "guard", "cover")
+    for key in radiator.BUTTONS:
+        yield Place("cover", key, {key: 1, "button": 1, "ring": 1}, "cover wire")
+    for side in ("screen_side", "screen_end"):
+        for j in range(len(body.SIGNS)):
+            yield Place("cover", side + str(j), side, "cover")
+    for j in range(len(radiator.PANEL)):
+        yield Place("cover", f"guard_post{j}", "top", "cover")
+    yield Place("cover", "estop", "stop", "cover wire", ("estop/A16Z_5070", "estop/red_operator"))
+    yield Place("cover", "estop/space", "stop", "cover", ("estop/lock_envelope", "estop/contact_keepout"), "datum")
+    for route in wiring.routes(a.Pose.stand(HEIGHT)):
+        yield Place("routing_datums", route.name, "wire/" + route.name, "wire", kind="route")
 
 
 def subassembly(tag, pieces, loc=None):

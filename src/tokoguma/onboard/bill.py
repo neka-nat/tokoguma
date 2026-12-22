@@ -4,7 +4,7 @@ from .. import assembly as a
 from .. import body
 from ..files import write_csv
 from ..params import P
-from . import assembly, battery, wiring
+from . import assembly, battery, radiator, wiring
 
 
 def purchases():
@@ -86,9 +86,10 @@ def purchases():
         ("pwr_post", "絶縁M3両メスL6＋上M3×4", 6, "PWR1。両端のねじ先間隔・基板絶縁と衝撃強度確認"),
         ("pwr_floor", "M3×6", 6, "ボディの床t4からPWR1支柱へ。X=−78、+22、+82"),
         ("stop", "オムロン A165E-S-02＋A16Z-5070", 1, "W16。2NC。2回路を別々に導通確認。端子絶縁"),
-        ("reset", "NKK MB2011SS1G01-CA 黒", 1, "RESET。W18、モーメンタリNOの2端子だけ使用"),
-        ("start", "NKK MB2011SS1G01-CF 緑", 1, "START。W18、モーメンタリNOの2端子だけ使用"),
-        ("ring", "NKK AT507H 回り止め", 2, "同梱時は重複手配しない。キー穴Ø2.2"),
+        ("button", f"NKK {radiator.BUTTON_MODEL}", 2, "START・RESET共通の代替候補。金接点、はんだ端子。W18で押下時に2–1が導通。実機未確認"),
+        ("reset", f"NKK {radiator.BUTTON_CAPS['reset']} 黒", 1, "RESET用ねじ込みキャップ Ø10。押ボタン本体は別手配"),
+        ("start", f"NKK {radiator.BUTTON_CAPS['start']} 緑", 1, "START用ねじ込みキャップ Ø10。押ボタン本体は別手配"),
+        ("ring", f"NKK {radiator.BUTTON_RING} 回り止め", 2, "S4用の別売品。主穴Ø6.5とキー穴Ø2.2の中心間6.5 mm"),
         ("hot_ntc", "SEMITEC 103JT-025＋絶縁接着材", 1, "W18。10 kΩ、B3435。放熱板中央に絶縁して密着"),
         (
             "feed_link", "AMASS XT30U-F.G.Y＋XT30U-M.G.Y（2極）・絶縁スリーブ・保持帯・絶縁パッド",

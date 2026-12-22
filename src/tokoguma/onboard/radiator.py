@@ -15,6 +15,11 @@ RETURNS = {"W11": (0, -73), "RD1": (111, 33), "RD2": (111, -33), "RD3": (-111, -
 PANEL = [(x * 102, y * 75) for x in SIGNS for y in SIGNS]
 STOP = (0, 33)
 BUTTONS = {"reset": (-24, 65), "start": (24, 65)}
+# NKK Series M, S4 metric bushing with the optional AT507M (C75-C78).
+BUTTON_MODEL = "MBN15SS4G01"
+BUTTON_CAPS = {"reset": "AT407A", "start": "AT407F"}
+BUTTON_RING = "AT507M"
+BUTTON_TRAVEL = 1.8
 PASSAGES = {"W16": (13, 9), "W18": (-13, 9)}
 # Retain the centre of each mated SM housing with a heat-resistant tie.
 COUPLERS = {"stop_link": 24, "panel_link": -24}
@@ -104,15 +109,24 @@ def stop_button():
     )
 
 
-def pushbutton(color):
-    """MB2011SS1G01 with a 10 mm cap and AT507H locating ring. Z=0 under panel."""
+def pushbutton(key):
+    """Nominal envelope, Z=0 under the panel. Solder and leads are excluded."""
+    base = -1.5 - 0.8  # lower AT513M nut and AT507M ring
+    tip = base + 8.5
+    cap = tip + 2.3  # rest position of the screw-on AT407
+    color = {"reset": "motor", "start": "cable_aux"}[key]
     return group(
-        "MB2011",
+        BUTTON_MODEL,
         [
-            named(box(-4, 4, -6.5, 6.5, -23, -2), "contacts", COL["conn_black"]),
-            named(fuse([cyl_z(6.35, -2, 6.5), cyl_z(12, -2, 0), cyl_z(10.2, 2, 4.5)]),
-                  "bushing", COL["steel"]),
-            named(cyl_z(10, 6.5, 14.5), "button", COL[color]),
+            named(box(-3.95, 3.95, -6.5, 6.5, base - 21, base), "contacts", COL["conn_black"]),
+            named(
+                fuse([
+                    cyl_z(6, base, tip), hexagon(8, 1.5, base), cyl_z(12, -0.8, 0),
+                    cyl_z(10.2, 2, 2.5), hexagon(8, 1.5, 2.5), cyl_z(2.9, tip, cap),
+                ]),
+                "bushing", COL["steel"],
+            ),
+            named(cyl_z(10, cap, cap + 8), BUTTON_CAPS[key], COL[color]),
         ],
     )
 
@@ -190,8 +204,7 @@ def cover():
         **dict(screens()),
         "guard": named(guard().moved(Pos()), "vented_shield", COL["frame2"]),
         "estop": Pos(*STOP, LID_Z) * stop_button(),
-        "reset": Pos(*BUTTONS["reset"], LID_Z) * pushbutton("motor"),
-        "start": Pos(*BUTTONS["start"], LID_Z) * pushbutton("cable_aux"),
+        **{key: Pos(*xy, LID_Z) * pushbutton(key) for key, xy in BUTTONS.items()},
     }
     for j, (x, y) in enumerate(PANEL):
         pieces[f"guard_post{j}"] = mount(x, y, 3, HOT_Z, LID_Z, PLATE_T, 8, 6, 2)

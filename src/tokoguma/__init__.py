@@ -18,13 +18,14 @@ def check(directory=BASE / "check"):
 
 
 def build(out=BASE):
-    from .onboard import bill, export, invalidate_audit, loads, power
+    from .onboard import bill, export, invalidate_audit, loads, placements, power
 
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     invalidate_audit(out)
     export.build_cad(out)
     bill.save(out / "bom")
+    placements.write(out)
     mass = loads.report(out / "analysis")
     power.save(out / "analysis", mass.kg)
     records.templates(out / "templates")

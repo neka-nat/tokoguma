@@ -58,6 +58,13 @@ class PublicFiles(unittest.TestCase):
         files = set(entries)
         sources = {p.as_posix() for p in package.inventory(source_only=True)}
         self.assertEqual(sources, {name for name in files if not name.startswith("out/main/")})
+        for path in (ROOT / "tools/catalog").glob("*.csv"):
+            self.assertIn(path.relative_to(ROOT).as_posix(), sources)
+        for path in (ROOT / "tools/navi").iterdir():
+            if path.suffix in {".js", ".html", ".css"}:
+                self.assertIn(path.relative_to(ROOT).as_posix(), sources)
+        self.assertIn("out/main/bom/placements.json", files)
+        self.assertNotIn(package.CATALOG.as_posix(), sources)
         for scope in ("CERN-OHL-P-2.0", "MIT", "CC-BY-4.0"):
             name = f"LICENSES/{scope}.txt"
             self.assertIn(name, files)

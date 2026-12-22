@@ -47,7 +47,16 @@ def _layout():
             )
 
 
-LAYOUT = {p.ref: p for p in _layout()}
+def _by_reference(placements):
+    layout = {}
+    for p in placements:
+        if p.ref in layout or p.side not in ("F", "B"):
+            raise ValueError(f"invalid or duplicate PWR1 reference {p.ref}")
+        layout[p.ref] = p
+    return layout
+
+
+LAYOUT = _by_reference(_layout())
 
 
 def _pattern(p):
@@ -95,6 +104,19 @@ def bores():
     for p in LAYOUT.values():
         for pin, u, v, d in _pattern(p):
             yield p.ref, pin, *p.point(u, v), d
+
+
+def leads():
+    """Stable CAD member labels for each physical lead, including twin relay tabs."""
+    pads = set()
+    for ref, pin, x, y, d in bores():
+        if pin:
+            key = f"{ref}_{pin}"
+            label = key + ("_b" if key in pads else "")
+            if label in pads:
+                raise ValueError(f"duplicate PWR1 lead {label}")
+            pads.add(label)
+            yield ref, label, x, y, d
 
 
 def exit_point(n):
@@ -158,24 +180,19 @@ def model():
     """THT legs and cable tails included. The 3D shapes are contact envelopes."""
     from build123d import Polygon, Pos, Rot, extrude
 
-    from ..geom import COL, box, cut, cyl_z, group, named
     from ..body import rounded
+    from ..geom import COL, box, cut, cyl_z, group, named
 
     shell = extrude(Polygon(*OUTLINE, align=None), amount=THICKNESS, dir=(0, 0, 1))
-    holes, parts = [], []
-    pads = set()
-    for ref, pin, x, y, d in bores():
-        holes.append(cyl_z(d, -1, 3, x, y))
-        if not pin:
-            continue
+    holes = [cyl_z(d, -1, 3, x, y) for _, _, x, y, d in bores()]
+    parts = []
+    for ref, label, x, y, d in leads():
         wire = LAYOUT[ref].package == "LeadPair"
         length = 3.3 if ref.startswith("K") else 2
         tail = cyl_z(d - 0.2, -length, THICKNESS + (4 if wire else 0), x, y)
         if wire:
             tail += cyl_z(6, 2, 2.07, x, y) - cyl_z(d, 1, 3, x, y)
-        key = f"{ref}_{pin}"
-        parts.append(named(tail, key + ("_b" if key in pads else ""), COL["brass"]))
-        pads.add(key)
+        parts.append(named(tail, label, COL["brass"]))
     parts.insert(0, named(cut(shell, holes), "PWR1_FR4", COL["pcb"]))
     for p in LAYOUT.values():
         if p.package in ("LeadPair", "M3"):

@@ -11,7 +11,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from tokoguma.onboard import pdb1
+from tokoguma.onboard import boards, pdb1
 
 LAYERS = ("F.Cu", "B.Cu", "F.Mask", "B.Mask", "F.Paste", "F.Silkscreen")
 SECTIONS = ("5 V", *(f"M{n} {leg}" for n, leg in enumerate(pdb1.LEGS, 1)))
@@ -95,6 +95,27 @@ def populate(path, parts):
                 )
 
 
+def add_mounting(parts, full, smd):
+    """Cross-check the fitted parts against KiCad, including the through-hole side."""
+    with full.open(encoding="utf-8-sig", newline="") as stream:
+        sides = {}
+        for r in csv.DictReader(stream, strict=True):
+            ref = r["Ref"]
+            if ref in sides or r["Side"] != "top":
+                raise ValueError(f"PDB1: unexpected footprint or side {ref}")
+            sides[ref] = "F"
+    with smd.open(encoding="utf-8-sig", newline="") as stream:
+        surface = {r["Ref"] for r in csv.DictReader(stream, strict=True)}
+    fitted = {p["ref"] for p in parts if p["mpn"]}
+    leads = {f"J{n}0{i}" for n in range(1, 5) for i in range(1, 4)}
+    if sides.keys() != fitted | leads or not surface <= fitted:
+        raise ValueError("PDB1: wrong placement inventory")
+    for p in parts:
+        if p["mpn"]:
+            p["side"] = sides[p["ref"]]
+            p["through"] = p["ref"] not in surface
+
+
 def generate(tmp, board, cli, pads, nets, vias):
     plots = tmp / "plots"
     cli(
@@ -117,6 +138,10 @@ def generate(tmp, board, cli, pads, nets, vias):
     counts = [sum(p["scope"] == s and bool(p["mpn"]) for p in parts) for s in SECTIONS]
     if counts != [4, 24, 24, 24, 24] or len(parts) != 132:
         raise ValueError("Unexpected PDB1 population")
+    full = tmp / "PDB1-positions.csv"
+    cli("pcb", "export", "pos", "--units", "mm", "--format", "csv", "--side", "both", "-o", full, board)
+    add_mounting(parts, full, tmp / "PDB1-smd-origins.csv")
+    full.unlink()
     populate(tmp / "PDB1-population.csv", parts)
     drawings = {k: plot(plots / ("PDB1-" + k.replace(".", "_") + ".svg")) for k in LAYERS}
     holes = [[*page(x, y), d] for x, y, d, _ in pdb1.bores()]
@@ -128,12 +153,15 @@ def generate(tmp, board, cli, pads, nets, vias):
         "parts": parts,
         "sections": SECTIONS,
     }
-    write_view(tmp / "PDB1-assembly.html", "PDB1", "183 × 164", data)
+    write_view(tmp / "PDB1-assembly.html", "PDB1", "183 × 164", data, board.parent)
 
 
-def write_view(destination, name, size, data):
+def write_view(destination, name, size, data, source):
     """Shared offline viewer. Plot data are in KiCad A4 coordinates."""
     html = Path(__file__).with_suffix(".html").read_text()
-    html = html.replace("{{BOARD}}", name).replace("{{SIZE}}", size)
+    rev = boards.revision(source, name)
+    html = html.replace("{{BOARD}}", name).replace("{{SIZE}}", size).replace("{{REVISION}}", rev)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    destination.write_text(html.replace("{{DRAWING}}", payload))
+    html = html.replace("{{DRAWING}}", payload)
+    boards.drawing_parts(html, name, rev)
+    destination.write_text(html, encoding="utf-8")

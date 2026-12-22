@@ -63,7 +63,7 @@ class InstalledTests(unittest.TestCase):
     def test_published_lists_match_design(self):
         directory = Path(__file__).resolve().parents[1] / "docs/main"
         parts, ledger, wires = installed_audit.check_bom(directory)
-        self.assertEqual((len(parts), len(ledger), len(wires)), (18, 70, 52))
+        self.assertEqual((len(parts), len(ledger), len(wires)), (18, 71, 52))
         self.assertEqual({r["route"] for r in wires if r["route"].startswith("TS_")},
                          {"TS_A", "TS_B", "TS_C", "TS_D", "TS_E", "TS_F"})
         qty = Counter()
@@ -309,6 +309,40 @@ class InstalledTests(unittest.TestCase):
         bad = Pos(0, 0, 0.7) * walls["screen_end0"]
         self.assertGreater(clash.common_volume(bad, surrounding["cover"]), 0)
         self.assertEqual(sum(p.qty for p in radiator.parts()), 6)
+
+    def test_s4_panel_holes_stroke_and_w18(self):
+        lid = radiator.guard()
+        z = radiator.LID_Z
+        self.assertAlmostEqual(lid.bounding_box().size.Z, 2)
+        routes = {r.name: r for r in wiring.fixed()}
+        ends = {(r["route"], r["wire"]): r for r in wiring.terminations()}
+        for key, x, cap, pin, signal in (
+            ("reset", -24, "AT407A", 2, "ARM_N"),
+            ("start", 24, "AT407F", 3, "START_N"),
+        ):
+            self.assertEqual(radiator.BUTTONS[key], (x, 65))
+            for y, radius in ((65, 3.25), (58.5, 1.1)):
+                for sign in (-1, 1):
+                    self.assertFalse(lid.is_inside((x, y + sign * (radius - 0.02), z + 1)))
+                    self.assertTrue(lid.is_inside((x, y + sign * (radius + 0.02), z + 1)))
+            switch = radiator.pushbutton(key)
+            self.assertEqual(switch.label, "MBN15SS4G01")
+            cap_box = next(c for c in switch.children if c.label == cap).bounding_box()
+            self.assertAlmostEqual(cap_box.size.X, 10)
+            self.assertAlmostEqual(cap_box.size.Z, 8)
+            self.assertAlmostEqual(cap_box.min.Z - radiator.BUTTON_TRAVEL - (8.5 - 1.5 - 0.8), 0.5)
+            self.assertAlmostEqual(clash.common_volume(lid, Pos(x, 65, z) * switch), 0)
+            route = routes["W18_" + key]
+            self.assertEqual(route.points[-1][:2], (x, 65))
+            wire_top = max(p[2] for p in route.points) + route.diameter / 2
+            self.assertGreater(z + switch.bounding_box().min.Z - wire_top, 3)
+            self.assertEqual(ends["W18", pin]["dest"], f"SM3.{pin}")
+            self.assertEqual(ends["W18", pin]["signal"], signal)
+            self.assertEqual(ends[route.name, 1]["dest"], key.upper() + ".COM")
+            self.assertEqual(ends[route.name, 1]["signal"], "GND")
+            self.assertEqual(ends[route.name, 2]["source"], f"SM3.{pin}")
+            self.assertEqual(ends[route.name, 2]["dest"], key.upper() + ".NO")
+            self.assertEqual(ends[route.name, 2]["signal"], signal)
 
     def test_voltage_and_thermal_budgets(self):
         kg = loads.system(a.Pose.stand(assembly.HEIGHT)).kg

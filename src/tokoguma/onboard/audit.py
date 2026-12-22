@@ -12,7 +12,16 @@ from build123d import import_step
 from .. import fixture
 from ..cad_audit import _glb, drawing
 from ..files import mesh_volume
-from . import assembly, bill, invalidate_audit, loads, power, profiles, wiring
+from . import (
+    assembly,
+    bill,
+    invalidate_audit,
+    loads,
+    placements,
+    power,
+    profiles,
+    wiring,
+)
 from .export import STEPS
 
 
@@ -160,6 +169,7 @@ def check_robot(doc, parts, ledger, wires, masses):
     if any(names[f"XT{n}_{h}"] != 1 for n in range(1, 5) for h in "FM"):
         raise ValueError("missing branch plug")
     fittings = Counter(n.get("name") for n in nodes if "mesh" in n)
+    installed["button"] = installed["ring"] = names["start"] + names["reset"]
     installed["slot5"] = fittings["HNTJ5-5"]
     if installed["slot5"] != installed["join_fix"] or fittings["HNTJ5-4"]:
         raise ValueError("slot nut counts")
@@ -206,6 +216,9 @@ def audit(out):
     jigs = fixture.parts()
     tools = check_table(tooling / "bom/parts.csv", (p.row() for p in jigs), "name")
     check_parts(tooling, tools, {p.name for p in jigs if p.sheet})
+    jig = tooling / "glb/J02.glb"
+    if [n.get("name") for n in _glb(jig)["nodes"] if "mesh" in n] != ["J02"]:
+        raise ValueError("J02.glb: expected a single unmounted gauge plate")
     trial = _glb(tooling / "glb/frame_trial.glb")
     expected_trial = ["J05", "J06"] + ["HFS5", "HNTJ5-5", "washer_t1", "M5x12"] * 2
     if Counter(n.get("name") for n in trial["nodes"] if "mesh" in n) != Counter(expected_trial):
@@ -246,7 +259,7 @@ def audit(out):
         "motor": 12, "W11": 1, "RD": 4, "TS": 5, "branch": 4, "pack": 1, "PDB1": 1, "PWR1": 1, "pwr_post": 6,
         "hfs": 4, "end_fix": 8, "join_fix": 4, "slot5": 4, "deck_fix": 4,
         "pdb_insert": 4, "hub_mount": 4, "pi_mount": 8, "belt": 2,
-        "pwr_floor": 6, "stop": 1, "stop_link": 1, "panel_link": 1, "ring": 2,
+        "pwr_floor": 6, "stop": 1, "stop_link": 1, "panel_link": 1, "button": 2, "ring": 2,
         "reset": 1, "start": 1, "hot_ntc": 1, "W19": 1, "XH_crimp": 15, "SM_crimp": 7,
         "feed_link": 4, "W10_crimp": 4, "W10": 2, "gpio_crimp": 12, "W12_aux": 1,
     }
@@ -275,6 +288,7 @@ def audit(out):
         "stl": prints,
         "dxf": sheets,
         "tooling": [row["name"] for row in tools],
+        "jig_sha256": hashlib.sha256(jig.read_bytes()).hexdigest(),
         "glb": len(views),
         "assembly_solids": stats,
         "installed_items": len(counts),
@@ -282,6 +296,7 @@ def audit(out):
         "conductor_entries": len(rows(out / "bom/terminations.csv")),
         "estimated_kg": round(mass, 5),
         "analysis_sha256": calculations,
+        "placements_sha256": placements.check(out),
         "frame": {"profile": ref, "quantity": counts["hfs"], "slot_nuts": counts["slot5"]},
         "regen_100mm_one_branch": {
             "pulse_ms": float(concentrated["pulse_ms"]),

@@ -150,7 +150,7 @@ K2の両接点が開くと、電池側のMIDと駆動側のBUSの両方に電圧
 |---|---|---|
 | J7・W12 | 1 FCTRL、2 GND | PDB1へ制御用電源 |
 | J8・W16 | 1 AUX12、2 NC_A、3 AUX12、4 NC_B | SM4を経由。保持形STOPのNC接点AがK1、BがK2・K3のコイル正側を直接切る |
-| J9・W18 | 1 GND、2 ARM_N、3 START_N、4 HOT、5 GND、6 TH_LOOP、7 GND | 1～3はSM3経由。RESET、STARTは別々のモーメンタリNO。4～5は放熱板の103JT-025。6～7は[抵抗下の常閉温度スイッチ5個](../../docs/main/wiring.pdf#page=8)を直列接続。RT1は基板用 |
+| J9・W18 | 1 GND、2 ARM_N、3 START_N、4 HOT、5 GND、6 TH_LOOP、7 GND | 1～3はSM3経由。[RESET、START](../../docs/main/parts.md#panel-switches)は別々のモーメンタリNO。[端子の対応](../../docs/main/assembly.md#panel-wiring)を照合。4～5は放熱板の103JT-025。6～7は[抵抗下の常閉温度スイッチ5個](../../docs/main/wiring.pdf#page=8)を直列接続。RT1は基板用 |
 | J10・W19 | 1 PI_HB、2 PI_GND、3・4 空き、5 PI_3V3、6 PI_RDY | Piの物理16（BCM23、出力）、14、空き2極、17、18（BCM24、入力）。U10・U12を介した往復。機体の電源系はGND共通 |
 | J11 | 1 MISO、2 VCC、3 SCK、4 MOSI、5 RESET_N、6 GND | U9用2×3 ISP。2は電圧参照。電池、外部負荷、コイル給電を隔離した治具用。装着中の書換え禁止。PB3はK2の電流信号、PB4はRDY、PB5は予備充電補助と試験負荷を兼ねる |
 

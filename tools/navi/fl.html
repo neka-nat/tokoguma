@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="四脚ロボット tokoguma の左前脚を1本作るための部品表、3Dプリント用データ、組立手順、測定記録と作業票。無通電の仮組み用です。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; script-src 'unsafe-inline' 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'self'; object-src 'none'">
+<title>tokoguma | 左前脚を作る</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header class="mast">
+ <div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect y="1" width="36" height="34" rx="9" fill="#14313a"/><path d="M7 25L11 18 8 11H28L25 18 29 25" stroke="white" stroke-width="3.1" stroke-linejoin="round"/><path d="M13 11H23" stroke="#ec792c" stroke-width="4"/></svg>tokoguma</div>
+ <span class="brandSub">製作ナビ</span>
+ <a id="goRobot" class="plain" href="index.html"><i data-icon="back"></i>機体全体</a>
+ <button id="saveAlert" class="plain alert" data-act="files" hidden title="自動保存が停止中。JSONで手元に保存してください"><i data-icon="warn"></i>保存</button>
+ <span class="limit"><i data-icon="warn"></i>無通電の仮組み<span>・実機未検証</span></span>
+ <a id="workbook" class="plain outlined" href="output/pdf/tokoguma-FL-workbook.pdf" target="_blank" rel="noopener noreferrer"><i data-icon="paper"></i>作業票<span> PDF</span></a>
+ <button type="button" class="plain outlined" data-act="files"><i data-icon="folder"></i>資料<span>と保存</span></button>
+</header>
+<div class="jumpbar">
+ <label for="jump">左前脚</label>
+ <select id="jump" aria-label="作業を選ぶ"></select>
+ <button type="button" class="plain" id="skip"><i data-icon="down"></i>作業へ</button>
+</div>
+<main>
+ <nav class="rail" aria-label="左前脚の作業">
+   <div class="railsum">
+    <div class="partmark">FL</div><div><b>左前脚</b><small>単体の仮組み</small></div>
+   </div>
+   <div id="itinerary"></div>
+   <div class="railFoot">
+    <p id="saveHint"></p>
+    <button class="plain" data-act="files"><i data-icon="save"></i>保存・復元</button>
+   </div>
+ </nav>
+ <section class="visual" aria-label="左前脚3Dと組立図">
+  <div class="visor">
+   <div class="segments" id="looks" aria-label="表示形式"><button data-look="cad" aria-pressed="true">3D</button><button data-look="figure" aria-pressed="false">組立図</button></div>
+   <div id="angles" class="miniTools">
+    <button data-view="turn" aria-label="反対側から見る" title="反対側から見る"><i data-icon="turn"></i><span>反対側</span></button>
+    <button data-view="out" aria-label="縮小"><i data-icon="minus"></i></button>
+    <button data-view="in" aria-label="拡大"><i data-icon="plus"></i></button>
+    <button data-view="home" aria-label="視点を戻す"><i data-icon="fit"></i></button>
+   </div>
+   <button id="bigDiagram" class="plain outlined" data-act="diagram" hidden><i data-icon="fit"></i>図を拡大</button>
+  </div>
+  <div id="scene">
+    <canvas id="cad" tabindex="0" aria-label="左前脚。クリックで部品詳細、ドラッグか矢印キーで回転、ホイールで拡大"></canvas>
+    <div id="loading" role="status">左前脚の形状を読み込み中…</div>
+    <div id="sceneLabel"></div>
+    <svg id="leader" hidden aria-hidden="true"><path></path><circle r="4.1"></circle></svg>
+    <button type="button" id="tag" data-view="focus" hidden><span></span><i data-icon="zoom"></i></button>
+    <div class="xyz" aria-hidden="true"><svg id="axes" viewBox="0 0 82 82"></svg></div>
+    <div id="camera" aria-label="カメラ"><button data-angle="iso" aria-pressed="true">斜め</button><button data-angle="side">側面</button><button data-angle="front">正面</button><button data-angle="top">上面</button></div>
+    <button type="button" id="drawing" data-act="diagram" hidden><img id="figure" alt="左前脚の組立図"></button>
+  </div>
+  <div class="vfoot">
+    <div id="modes">
+      <div class="segments" id="layers" aria-label="3Dの範囲">
+        <button data-scope="all">左前脚</button><button data-scope="task">この作業</button><button data-scope="solo">単独</button>
+      </div>
+      <label class="range">分解 <input id="spread" type="range" min="0" max="100" step="1" value="0" aria-label="説明用に分解"><output id="amount" for="spread">0%</output></label>
+    </div>
+    <p id="viewHint"></p>
+    <div class="plaque">
+      <div class="platemark"><i data-icon="cube"></i></div>
+      <div class="selectedPart">
+        <label id="selectLabel" for="pick">部品を選ぶ</label>
+        <select id="pick" aria-label="3Dで見る部品"></select>
+      </div>
+      <button data-act="part" class="plain accent"><i data-icon="info"></i>部品詳細</button>
+    </div>
+  </div>
+ </section>
+ <section class="work" aria-label="作業内容">
+    <div class="paper" id="paper" tabindex="-1"></div>
+    <div class="pager" id="pager"></div>
+ </section>
+</main>
+<dialog id="drawer" aria-labelledby="sheetHeading">
+ <header class="dhead"><h2 id="sheetHeading"></h2><button data-act="close" class="plain" aria-label="閉じる"><i data-icon="x"></i></button></header>
+ <div class="dcontent" id="sheetBody"></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+ <header class="dhead"><h2 id="confirmTitle"></h2></header>
+ <div class="dcontent"><p id="confirmText"></p><div class="actions"><button class="plain outlined" id="decline">キャンセル</button><button class="primary" id="accept"></button></div></div>
+</dialog>
+<input type="file" id="chooseFile" accept=".json,application/json" hidden>
+<div id="message" role="status" aria-live="polite" hidden></div>
+<noscript>操作にはJavaScriptを有効にしてください。<a href="output/pdf/tokoguma-FL-workbook.pdf">作業票を開く</a></noscript>
+<script type="application/json" id="dataset">/* DATA */</script>
+<script type="application/octet-stream" id="mesh">/* GEOMETRY */</script>
+<script>
+"use strict";
+/* FILES */
+/* RENDERER */
+/* APP */
+</script>
+</body>
+</html>

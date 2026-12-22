@@ -8,7 +8,7 @@
 
 | 入手方法 | 1台分の一覧 | 見方 |
 |---|---|---|
-| 購入 | [購入表 68項目](purchases.csv) | `id` が部品の識別子、`qty` が個数または組数。複数部品をまとめた行は仕様欄も読む |
+| 購入 | [購入表 71項目](purchases.csv) | `id` が部品の識別子、`qty` が個数または組数。複数部品をまとめた行は仕様欄も読む |
 | 造形・切削・板加工 | [製作部品表 18種類](parts.csv) ・ [加工穴表](machining.csv) | `print` は9種類20個、`cut` は金属座などの切削品3種類16個と平板6種類11枚 |
 | 基板製作・実装 | [PWR1のBOM](../../electronics/PWR1/bom.csv) ・ [PDB1のBOM](../../electronics/PDB1/bom.csv) | 購入表のPWR1とPDB1の内訳。実装済みで入手する場合は実装部品を重複して購入しない |
 | 配線 | [線材表 52区間](wire_stock.csv) ・ [端子表 136行](terminations.csv) | 導体ごとの長さと両端の信号。USBは完成ケーブルで1行 |
@@ -88,7 +88,7 @@
 ### 板材を切り出す
 
 - `M04` は上記の4枚、`liner` は電池用絶縁緩衝材t2を1枚です。
-- `spreader` はアルミt4を1枚、`screen_side` と `screen_end` は耐熱絶縁板t1.6を各2枚、`guard` は耐熱絶縁板t2を1枚使います。[放熱板と上面の穴](fit.pdf#page=4)、爪と溝、角の仕上げ、熱の影響を照合します。熱源の周りはPETGで代用しないでください。
+- `spreader` はアルミt4を1枚、`screen_side` と `screen_end` は耐熱絶縁板t1.6を各2枚、`guard` は耐熱絶縁板t2を1枚使います。[放熱板](fit.pdf#page=4)と[上蓋](fit.pdf#page=5)の穴、爪と溝、角の仕上げ、熱の影響を照合します。熱源の周りはPETGで代用しないでください。
 
 ## 専用基板と電池を見積もる
 
@@ -108,6 +108,23 @@
 - 圧着相手はPDB1側のW12・W13だけを[PDB1部品表](../../electronics/PDB1/bom.csv)に記載。PWR1側のW12、W16・W18・W19、Piの共用ハウジングと端子は[本体購入表](purchases.csv)に含めます。J9はXHP-7。J10の3・4番は空けます。SM3の共通線はハウジングから25 mm離して絶縁分岐します。
 
 見積先には両面の表面実装、挿入部品、直付け線、支給品、書き込み、検査をどこまで含めるか伝えてください。代替部品には型式、外形、定格と変更箇所の提示を求め、コネクタの相手側とケーブル加工を別項目にすると照合しやすくなります。
+
+<a id="panel-switches"></a>
+
+### START・RESETの押ボタンをそろえる
+
+旧指定の緑 `MB2011SS1G01-CF` と黒 `MB2011SS1G01-CA` は[NKKの生産終了通知（Contact 400）](https://www.nkkswitches.eu/documents/engineering/changenotices/CONTACT400_EU.pdf)の対象です。以下は**図面と定格で選んだ代替候補で、実機未確認**です。上蓋の2か所に同じ本体を使い、色は別売キャップで指定します。赤い停止ボタンは別系統です。
+
+| 部品 | 1台分 | 販売候補 |
+|---|---:|---|
+| [NKK MBN15SS4G01](https://www.nkkswitches.com/products/pushbutton-switches/mbn/mbn15ss4g01) 金接点、はんだ端子、モーメンタリ | 2個 | [Mouser 633-MBN15SS4G01](https://www.mouser.jp/ProductDetail/NKK-Switches/MBN15SS4G01) ・ [DigiKey MBN15SS4G01](https://www.digikey.jp/ja/products/detail/nkk-switches/MBN15SS4G01/20838621) |
+| [START](https://neka-nat.github.io/tokoguma/index.html#view=cover&part=cover/start)用 AT407F 緑、Ø10ねじ込み | 1個 | [RS 181-7249](https://jp.rs-online.com/web/p/push-button-caps/1817249) |
+| [RESET](https://neka-nat.github.io/tokoguma/index.html#view=cover&part=cover/reset)用 AT407A 黒、Ø10ねじ込み | 1個 | [DigiKey AT407A](https://www.digikey.jp/ja/products/detail/nkk-switches/AT407A/1050328) |
+| AT507M 回り止め、メートル用 | 2枚 | [DigiKey AT507M](https://www.digikey.jp/ja/products/detail/nkk-switches/AT507M/1046046) |
+
+[NKKの外形図 C75～C78](https://www.nkkswitches.com/pdf/MBN_PushbuttonSections_DP.pdf#page=4)で **S4＋AT507M** の取付穴を確認します。主穴Ø6.5とキー穴Ø2.2の中心間は6.5 mmで、[上蓋の原寸図](fit.pdf#page=5)と同じです。インチ用S1＋AT507Hは中心間6.1 mmです。標準のナット2個と歯付き座金1枚は本体ごとに付属します。キャップ付き品や銀接点のW仕様と取り違えないでください。
+
+PWR1の各入力は公称5 V、R44・R45が各10 kΩで、押下中の定常電流は約0.5 mAです。[金接点の抵抗負荷範囲](https://www.nkkswitches.com/pdf/MBN_PushbuttonSections_DP.pdf#page=1)内ですが、C38・C39各100 nFの放電時のピーク電流はこの計算では決まりません。[上蓋の組立](assembly.md#panel-wiring)で無通電の導通と端子の逃げを確認し、接点の過渡電流、チャタリング、温度、振動への適合は別途評価してください。
 
 <a id="jlcpcb"></a>
 

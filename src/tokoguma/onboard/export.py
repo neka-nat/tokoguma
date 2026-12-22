@@ -148,10 +148,17 @@ def save_profile(out):
         raise ValueError(dest)
 
 
+def save_rod_jig(directory):
+    """The gauge is machined, so there is no print mesh for the bench viewer."""
+    plate = named(Pos(0, 0, 0) * fixture.rod_jig(), "J02", COL["steel"])
+    save_assembly(directory, "J02", group("rod_jig", [plate]), step=False)
+
+
 def build_cad(out):
     save_profile(out)
     save_parts(out, ma.parts())
     save_parts(out / "tooling", fixture.parts())
+    save_rod_jig(out / "tooling/glb")
     save_assembly(
         out / "tooling/glb",
         "frame_trial",

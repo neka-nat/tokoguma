@@ -1,0 +1,90 @@
+id,name,unit,inspection,bomOnlyStep,linkedSpec
+yoke_in_L,内ヨーク L,個,,,
+yoke_out,外ヨーク,個,,,
+thigh,大腿,個,,,
+shank_L,下腿 L,個,,,
+M01,出力座 M01,個,M03,,
+M02,膝クランク M02,個,M04,,
+M03,レバー受け M03,個,M05,,
+M04,放熱板 M04,枚,M02,,
+yoke_in_R,内ヨーク R,個,,,
+shank_R,下腿 R,個,,,
+body_half,共通ボディ,個,M10,,
+deck,制御デッキ,枚,M15,,
+battery_tray,電池トレー,個,M11,,
+liner,絶縁緩衝材,枚,M11,,
+screen_side,側面の絶縁板,枚,,,
+screen_end,端面の絶縁板,枚,,,
+spreader,放熱板,枚,,,
+guard,上面ガード,枚,,,
+motor,関節モーター,台,M02,,RobStride RS02
+rod_end,ロッドエンド,個,M05,,THK PHS6 右ねじ
+tie_rod,膝ロッド,組,M05,,M6×1 寸切り L140＋M6ナット2個
+shoulder,段付きねじ,本,M05,,NBK SBSM-M5-6-10
+spacer,球側の平座金,枚,,,6.4×12×1.6 平座金
+608,膝の軸受,個,M06,,NTN 608ZZ 8×22×7
+collar,内輪カラー,個,M06,,8×12×4 金属カラー
+shim05,シム 0.5 mm,枚,M06,,岩田 RF008012050
+shim10,シム 1.0 mm,枚,M06,,岩田 RF008012100
+axle,膝の軸と締結具,組,M06,,六角M8×50 半ねじ＋緩み止めナット＋8.4×16×1.6
+foot,足先ゴム,個,M07,,NOK RE4008A5
+foot_seat,足先の座・インサート,組,M07,,6.4×20×3 座＋M6×12.7熱圧入インサート
+dowel,位置決めピン,本,,,平行ピン Ø4×10
+M4_16,出力面のねじ M4×16,組,,,六角穴付M4×16＋Ø8 t0.8座金
+M4_14,クランクのねじ M4×14,組,,,東工舎 SSS ボタンM4×14＋Ø8 t0.8座金
+case,固定面のねじ M3×10,本,,,ボタンM3×10
+HFE_lock,大腿の保持ねじ,組,,,六角穴付M3×10＋Ø6 t0.5座金
+HAA_lock,胴体の保持ねじ,組,,,
+bridge_end,ブリッジ両端のねじ,組,,,六角穴付M3×45＋熱圧入M3×5.7
+bridge_inner,ブリッジ中央のねじ,組,,,六角穴付M3×50＋ナット＋Ø7 t0.5座金
+XT,モーター用コネクタ,個,,wire,AMASS XT30(2+2)-F.G.B
+can_end,CAN端末,組,,wire,
+IMU,慣性センサー,式,,,BNO085 #4754＋W17
+hub_mount,ハブ取付部,組,,,
+pi_mount,制御基板取付部,組,,,
+hfs,20角フレーム,本,M08,,ミスミ HFS5-2020-236-TPW
+end_fix,端面の締結具,組,M09,,ボタンM5×16＋旧JIS平座金5.5×12×0.8
+slot5,先入れナット,個,M08,,ミスミ HNTJ5-5
+join_fix,中央の締結具,組,M10,,
+deck_fix,デッキの締結具,組,,,
+pdb_insert,中段のインサート,個,,,
+pack,電池パック候補,個,,,DNK-LTB10S1PC21P45B 10S1P 4.5 Ah 20 A 110×30×143仕様の保護付き完成品候補
+charger,専用充電器,個,,tray,
+belt,固定ベルト,本,M11,,
+edge,保護パッド,枚,M11,,
+W10,電池コネクタ,組,M12,,Anderson Power PP15/45 FP 1327FP＋1327G6FP＋110G16
+W10_crimp,電池端子,個,,tray,Anderson Power 1331 銀めっき
+W10_seal,電池端の絶縁材,式,,tray,
+PWR1,電源基板 PWR1,式,,,
+pwr_post,下段の絶縁支柱,組,,,
+pwr_floor,下段の床ねじ,本,,,
+stop,停止ボタン,組,,,オムロン A165E-S-02＋A16Z-5070
+button,押ボタン本体,個,,,NKK MBN15SS4G01
+reset,RESET 黒キャップ,個,,,NKK AT407A 黒
+start,START 緑キャップ,個,,,NKK AT407F 緑
+ring,回り止め,枚,,,NKK AT507M 回り止め
+hot_ntc,温度センサー,組,,,SEMITEC 103JT-025＋絶縁接着材
+feed_link,上下段の接続部,組,,,AMASS XT30U-F.G.Y＋XT30U-M.G.Y（2極）・絶縁スリーブ・保持帯・絶縁パッド
+W12_aux,補助電源コネクタ,組,,wire,JST VHR-2N＋SVH-21T-P1.1 ×2
+XH,制御コネクタ,式,,wire,JST XHP-4 / XHP-7 / XHP-6 各1個
+XH_crimp,制御端子,個,,wire,JST SXH-001T-P0.6
+stop_link,停止系の中継,組,,,JST SMP-04V-BC＋SMR-04V-B
+panel_link,操作部の中継,組,,,JST SMP-03V-BC＋SMR-03V-B
+SM_crimp,中継端子,組,,wire,JST SHF-001T-0.8BS＋SYM-001T-P0.6
+SM_tie,結束バンド,組,,wire,
+W19,40極ハウジング,個,,wire,W13・W17・W19共用 Molex 90142-0040
+gpio_crimp,GPIO端子,個,,wire,Molex 90119-0109
+Pi,Raspberry Pi 5,式,,,Raspberry Pi 5＋Active Cooler＋microSD
+Hub,CAN ハブ,個,,,RobStride USB-CAN HUB V03
+PDB1,分配基板 PDB1,式,,,
+W14,USBケーブル,本,,wire,
+branch,脚の分岐ハーネス,式,,wire,
+W11,予備充電抵抗,個,,,Vishay LPS0300H4R70JB
+RD,回生抵抗,個,,,Vishay LPS0300H2R00FB
+TS,サーモスタット,個,,,Sensata / Airpax 67L060
+hot_fix,抵抗の固定ねじ,組,,,
+lug,抵抗の端子,組,,cover,
+shield,絶縁・保護材,式,,cover,
+stack,中段の支柱,組,,,
+top,上段の支柱,組,,,
+harness,配線材料,式,,wire,

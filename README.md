@@ -2,7 +2,9 @@
 
 tokoguma は、RobStride RS02 を各脚に3台、合計12台使う四脚ロボットです。家庭用3Dプリンターで造形できる機構部品と、長さ指定で購入できるミスミのアルミフレームを組み合わせます。機体のCAD、専用基板2枚のKiCadデータ、部品表、組立図を公開しています。
 
-[![tokoguma の全体図。4本の脚と胴体下の電池トレー](docs/main/img/robot_iso3.png)](docs/main/shell.html)
+**[製作ナビで機体を3D表示](https://neka-nat.github.io/tokoguma/)** ・ [左前脚を作る](https://neka-nat.github.io/tokoguma/fl.html) ・ [CADと基板資料を探す](https://neka-nat.github.io/tokoguma/guide.html#models)
+
+[![tokoguma の全体図。4本の脚と胴体下の電池トレー](docs/main/img/robot_iso3.png)](https://neka-nat.github.io/tokoguma/)
 
 **PWR1 Rev 0.5 と PDB1 Rev 0.4 に組み合わせる候補は10S1P・4.5 Ahの保護付き電池パックです。** [DNKのP45Bパック](https://www.dnkpower.com/molicel-p45b-inr21700-p45b/) のうち、`DNK-LTB10S1PC21P45B` の **連続20 A・110 × 30 × 143 mm** 仕様を想定しています。同一型番に別仕様があります。[選定理由と適合条件](docs/main/battery.md)
 
@@ -14,7 +16,15 @@ PWR1 Rev 0.5は主リレーK2の導通を[起動時の電流試験](docs/main/si
 
 ## 最初に試す
 
-CAD入りの配布ZIPを使う場合は、展開後に `tokoguma/index.html` を開くと、組立ガイドとCAD一覧をまとめて参照できます。ソース一式から始める場合は次の手順を使ってください。
+[製作ナビ](https://neka-nat.github.io/tokoguma/)をブラウザーで開きます。インストールは不要です。例えば[緑のSTART](https://neka-nat.github.io/tokoguma/index.html#view=cover&part=cover/start)と[黒のRESET](https://neka-nat.github.io/tokoguma/index.html#view=cover&part=cover/reset)を選ぶと、共通のスイッチ本体、色別のキャップ、回り止めと配線を確認できます。
+
+- **部品を探す**　機体をドラッグして回転し、部品を選ぶと、その位置での使用数、1台分の数量、購入候補や加工データを確認できます。検索欄には型番や `PWR1 D2` などの部品番号も入力できます。
+- **組み方を見る**　「組立手順」で図と確認事項を開き、「手順の原文」で製作ガイドに移動します。鎖のアイコンで選択中の部品や工程へのリンクをコピーできます。「資料一覧」には組立・単品CAD、基板資料、計算表を収録しています。
+- **脚から試す**　「左前脚を作る」では1本分の部材と試験片、6面の3MF、組立手順、測定記録、印刷用の作業票を使えます。記録を別の場所に移す前に「記録を保存（JSON）」で書き出してください。
+
+オフラインで使う場合は、[配布物の生成手順](docs/development.md#distribution)で作成したCAD同梱ZIP（`tokoguma.zip`）をすべて展開し、`tokoguma/index.html` を開きます。販売店やメーカーのサイトを見るときはインターネット接続が必要です。
+
+GitHubのソース一式に含まれる図や試験片は次の手順でも確認できます。
 
 1. リポジトリを **Code → Download ZIP** で取得し、展開したフォルダーの [`docs/main/shell.html`](docs/main/shell.html#figure) をブラウザーで開きます。胴体を回転・分解し、造形範囲を選んで所要時間を確認できます。HTMLは同じフォルダーの画像とJavaScriptを使います。
 2. [必要な部品を確認](docs/main/parts.md)し、[継ぎ目の試験片 J05＋J06](docs/main/tokoguma-J05-J06.3mf) を Bambu Studio で開きます。A1 mini の1面で約24 g、約1時間25分の見積もりです。
@@ -58,6 +68,8 @@ uv run --locked tokoguma audit
 ```
 
 全体のSTEPは `out/main/step/tokoguma_assembly.step`、胴体は `out/main/step/body.step`、個別の造形用STLは `out/main/stl/` に出力されます。[設計変更・検査・配布用ZIPの作り方](docs/development.md)
+
+3D上の部品から製作資料を引くには、`out/main/bom/placements.json` の配置IDを使います。CAD同梱ZIPの `catalog.json` には、配置ごとの使用数、購入候補、組立図、検査票との対応も収録しています。
 
 ## ライセンス
 
