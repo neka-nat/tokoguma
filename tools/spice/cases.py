@@ -4,6 +4,7 @@ from dataclasses import replace
 from itertools import product
 
 from .charge import C50_NF, EDGE_MS, END_MS, PI_MS, Charge
+from .controller import cases as controller_cases
 from .pack import Enable, Loss
 from .regen import PULSE_J, Regen
 
@@ -267,6 +268,7 @@ def startup_cases():
             release=50,
             adc_error=2,
         )
+    yield Charge("return_late_55", volts=32, mf=32, fault="k2_open", backfeed_ma=55, backfeed_ms=521)
     yield Charge("return_55_healthy", volts=32, mf=32, backfeed_ma=55)
     # A healthy contact can still fail a current test with another source
     # on BUS. Keep a nominal reference across the observed boundary.
@@ -435,6 +437,15 @@ def startup_cases():
         yield Charge(
             f"boot_{v}_{r:g}_{bias}", volts=v, motor_w=24, assist_ohm=r, adc_error=bias
         )
+    # U9 assist inrush at low battery voltage, stiff source, small W11.
+    # Compare with the lumped precharge model. Motor load here excludes
+    # the separately modelled bias, discharge and monitor currents.
+    for extra, ma, bias in product((0.07, 0.11), (216, 670, 750, 900, 1000), (0, 4)):
+        yield Charge(
+            f"assist_{extra}_{ma}_{bias}", motor_a=ma / 1000, volts=32, mf=12.96,
+            w11=4.465, assist_ohm=extra, source_ohm=0.05, adc_error=bias,
+            assist_tol=-1,
+        )
     # The RS02 standby figure is in mA. The turn-on behaviour, including
     # any boot peak, is unknown. Also compare equal power at 48 V.
     for v, m in product((32, 36, 42), (12.96, 20, 32)):
@@ -460,10 +471,29 @@ def pack_cases():
         for rise in (1, 10, 100, 500, 1000):
             yield Enable(f"start_{case}_{rise}", rise, r, h, c, a)
     yield Enable("start_zero_drop", rise_us=1, body_drop=0)
+    # Unknown effective capacitance behind F5. C1 and C2 are secondary-side.
+    for cap, rise in product((100, 220, 470), (1, 100, 1000)):
+        yield Enable(f"f5_{cap}_{rise}", rise, 0.05, 0.5, cap, 10)
 
 
 # Repeat selected operating points and fault boundaries at half step.
 CHECKS = {
+    "f5_470_1",
+    "pd_normal",
+    "pd_heat_15",
+    "pd_heat_33",
+    "pd_boot_3_2200_fast_high",
+    "pd_boot_1_470_fast_low",
+    "assist_0.07_900_4",
+    "assist_0.11_1000_0",
+    "pd_bridge",
+    "pd_previous",
+    "pd_step_470",
+    "pd_early_470_slow",
+    "pd_normal_2200_fast",
+    "pd_overload",
+    "pd_short",
+    "pd_hotplug",
     "xt10",
     "xt5",
     "xt4_only",
@@ -487,6 +517,7 @@ CHECKS = {
     "nominal",
     "loaded",
     "return_55",
+    "return_late_55",
     "bypass_return_55",
     "return_70",
     "both_low_32_0.3_32_2",
@@ -603,5 +634,5 @@ def finer(p):
 
 
 def matrix(ti=False):
-    cases = [*regen_cases(ti), *charge_cases(), *pack_cases()]
+    cases = [*regen_cases(ti), *charge_cases(), *pack_cases(), *controller_cases()]
     return cases + [finer(p) for p in cases if p.name in CHECKS]

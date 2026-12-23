@@ -351,7 +351,7 @@ static void temperature(void) {
 /* Independent RC integration at 100 us and rounded ten-bit ADC samples.
    This exercises the supervisor with a delayed K3 and Q6/Q10. No claims
    about the current or the contact bounce at physical K2 closure. */
-static void charging(double source, double load, bool fitted, unsigned target) {
+static void charging(double source, double load, bool fitted, unsigned target, Fault failure) {
     Bench b = reach(PRECHARGE);
     b.in.vb = b.in.mid = (uint16_t)(source * 1024 / 65 + 0.5);
     double bus = 0, supply = 0;
@@ -368,11 +368,11 @@ static void charging(double source, double load, bool fitted, unsigned target) {
             bus += (supply - load) * 0.0001 / 0.020;
         }
         b.in.bus = (uint16_t)(bus * 1024 / 65 + 0.5);
-        b.in.current = (uint16_t)((supply + 40 / source) * 25.6 + 0.5);
+        b.in.current = (uint16_t)((supply + 51.53 / source) * 25.6 + 0.5);
         wait_for(&b, TICK_MS);
         if (b.s.phase == OVERLAP) {
             unsigned at = ms + TICK_MS;
-            assert(target && assist && at >= target - 16 && at <= target + 16);
+            assert(failure == BOOT && target && assist && at >= target - 16 && at <= target + 16);
             assert(b.out.relays == (K1 | K2 | K3));
             return;
         }
@@ -380,7 +380,7 @@ static void charging(double source, double load, bool fitted, unsigned target) {
             break;
     }
     stopped(&b);
-    assert(!target && b.s.last_trip == (fitted ? CHARGE_TIMEOUT : ASSIST_TIMEOUT));
+    assert(!target && failure != BOOT && b.s.last_trip == failure);
 }
 
 static int exchange(void) {
@@ -555,11 +555,12 @@ int main(int argc, char **argv) {
     panel();
     contacts();
     temperature();
-    charging(32, 0.75, true, 464);
-    charging(36, 0.75, true, 476);
-    charging(42, 0.75, true, 492);
-    charging(42, 0.75, false, 0);
-    charging(42, 1.00, true, 0);
+    charging(32, 0.75, true, 548, BOOT);
+    charging(36, 0.75, true, 560, BOOT);
+    charging(42, 0.75, true, 576, BOOT);
+    charging(42, 0.50, false, 0, ASSIST_TIMEOUT);
+    charging(42, 0.75, false, 0, CHARGE_TIMEOUT);
+    charging(42, 1.00, true, 0, CHARGE_TIMEOUT);
     puts("PWR1 supervisory logic passed. Synthetic inputs only.");
     return 0;
 }

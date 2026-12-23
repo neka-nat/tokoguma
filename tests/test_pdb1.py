@@ -16,11 +16,25 @@ from tools import pdb1_assembly as panel
 
 class PdbTests(unittest.TestCase):
     def test_control_pinout(self):
-        self.assertEqual(fab.NETS["/PI_5V"], {"U1.3", "C1.1", "TP3.1", "J2.1", "J2.2"})
-        self.assertEqual(fab.NETS["/PI_RTN"], {"U1.5", "C1.2", "TP4.1", "J2.3", "J2.4"})
+        self.assertEqual(fab.NETS["/PD_12V"], {
+            "U2.4", "U2.5", "U2.6", "U2.7", "U2.8", "J2.1", "TP3.1", "D1.1", "C4.1"
+        })
+        self.assertEqual(fab.NETS["/ISO_12V"], {
+            "U1.4", "C1.1", "C2.1", "R1.1", "U2.9", "U2.10", "U2.11", "U2.12", "U2.13", "TP6.1"
+        })
+        self.assertEqual(fab.NETS["/PD_RTN"], {
+            "U1.6", "U2.1", "U2.3", "U2.16", "U2.21", "J2.2", "TP4.1", "D1.2",
+            "C1.2", "C2.2", "C3.2", "C4.2", "R3.2", "R4.2", "R5.2",
+        })
+        self.assertEqual(fab.NETS["/ILIM"], {"U2.17", "R4.1"})
+        self.assertEqual(fab.NETS["/IMON"], {"U2.19", "R5.1", "TP5.1"})
+        self.assertEqual(fab.NETS["/SLEW"], {"U2.18", "C3.1"})
+        self.assertEqual(fab.NETS["/PD_EN"], {"U2.14", "R1.2", "R2.1"})
+        self.assertEqual(fab.NETS["/PD_OV"], {"U2.15", "R2.2", "R3.1"})
+        self.assertFalse(set(fab.NETS) & {"/PI_5V", "/PI_RTN"})
         self.assertEqual(fab.NETS["/BAT_F"], {"J1.1", "U1.1", "TP1.1"})
         self.assertEqual(fab.NETS["/BAT_RTN"], {"J1.2", "U1.2", "TP2.1"})
-        for n in (4, 6):
+        for n in (3, 5):
             self.assertEqual(fab.NETS[fab.PIN_NET[f"U1.{n}"]], {f"U1.{n}"})
 
     def test_diameter_and_origin(self):
@@ -68,9 +82,9 @@ class PdbTests(unittest.TestCase):
             for face in (True, False):
                 pads = fab.pad_centres(face)
                 self.assertEqual((pads[f"C{n}06.1"], pads[f"C{n}06.2"]), (plus, minus))
-        self.assertEqual(set(fab.pad_centres(True)), set(fab.PIN_NET))
-        self.assertEqual(len(set(fab.pad_centres(True).values())), 294)
-        self.assertEqual(Counter(p for *_, p in pdb1.bores()), {True: 48, False: 36})
+        self.assertEqual(set(fab.pad_centres(True)), set(fab.PIN_NET) | {"J2.1b", "J2.2b"})
+        self.assertEqual(len(set(fab.pad_centres(True).values())), 335)
+        self.assertEqual(Counter(p for *_, p in pdb1.bores()), {True: 46, False: 35})
 
     def test_altered_polarity_or_bridge_fails(self):
         tree = ET.Element("export")
@@ -85,6 +99,8 @@ class PdbTests(unittest.TestCase):
         for name, (value, maker, mpn) in fab.FITTED.items():
             component = ET.SubElement(comps, "comp", ref=name)
             ET.SubElement(component, "value").text = value
+            if name == "J2":
+                ET.SubElement(component, "footprint").text = fab.J2_FOOTPRINT
             fields = ET.SubElement(component, "fields")
             ET.SubElement(fields, "field", name="Manufacturer").text = maker
             ET.SubElement(fields, "field", name="MPN").text = mpn
@@ -104,8 +120,12 @@ class PdbTests(unittest.TestCase):
                 ('ref="Q401" pin="1"', 'ref="Q401" pin="3"'),
                 ('ref="U103" pin="6"', 'ref="U103" pin="1"'),
                 ('ref="J2" pin="2"', 'ref="J2" pin="3"'),
+                (fab.J2_FOOTPRINT, "incorrect-land-pattern"),
                 ("Trim", "RC"),
-                ("THN30-4811WI", "THN30-4812WI"),
+                ("RP50-4812SAW_P", "RP50-4812SAW_N"),
+                ("TPS25944L", "TPS25944A"),
+                ('ref="U2" pin="21"', 'ref="U2" pin="4"'),
+                ("33n C0G", "10n C0G"),
                 ("1.5M", "750k"),
                 ("10.5k", "10k"),
                 ("W1P RL", "W1P RR"),
@@ -118,16 +138,22 @@ class PdbTests(unittest.TestCase):
         source = fab.SOURCE / "bom.csv"
         fab.check_bom(source)
         self.assertEqual(set(fab.CHANNEL), set(pdb1.LANDS) | {"C06", "R12"})
-        self.assertEqual((len(fab.FITTED), len(fab.positions())), (100, 93))
+        self.assertEqual((len(fab.FITTED), len(fab.positions())), (110, 104))
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder) / "bad.csv"
             for before, after in [
                 ("STB100N10F7", "STD100N10F7"),
                 ("R410,4", "R410,8"),
-                ("THN 30-4811WI", "THN 30-4812WI"),
+                ("RP50-4812SAW/P", "RP50-4812SAW/N"),
                 ("EKYC800ELL122MM25S", "EKZN800ELL152MMP1S"),
                 ("STPS41H100CG-TR", "STPS20H100CG-TR"),
-                ("J2,1,JST", "J2,2,JST"),
+                ("J2,1,WAGO", "J2,2,WAGO"),
+                ("C2765055", "C2765056"),
+                ("W13,2", "W13,4"),
+                ("W12_contacts,2", "W12_contacts,6"),
+                ("AWG20", "AWG22"),
+                ("0805W8D2492T5E", "0805W8D2002T5E"),
+                ("C76628", "C1234"),
                 ("TPS3700DDCR", "TPS3700DSET"),
                 ("R103 R203", "R103 R103"),
             ]:
@@ -139,6 +165,41 @@ class PdbTests(unittest.TestCase):
         proj["net_settings"]["netclass_patterns"] = []
         with self.assertRaises(ValueError):
             fab.check_rules(proj)
+
+    def test_u2_wider_lands_keep_the_narrower_stencil(self):
+        def shape(y):
+            return ("RoundRect", .05, .25, y, -.25, y, -.25, -y, .25, -y, 0)
+
+        land, stencil = shape(.075), shape(.05)
+        fab.check_land("U2.1", land, None)
+        fab.check_u2("U2.1", stencil, paste=True)
+        fab.check_land("U2.21", ("R", 1.6, 2.6), None)
+        fab.check_land("J1.2", ("C", 2.7), 1.7)
+        with self.assertRaisesRegex(ValueError, "SMD"):
+            fab.check_land("U2.1", stencil, None)
+        with self.assertRaisesRegex(ValueError, "land"):
+            fab.check_u2("U2.1", stencil)
+        with self.assertRaisesRegex(ValueError, "paste"):
+            fab.check_u2("U2.1", land, paste=True)
+        with self.assertRaisesRegex(ValueError, "paste"):
+            fab.check_u2("U2.7", stencil, paste=True)
+        with self.assertRaisesRegex(ValueError, "ring"):
+            fab.check_land("J1.2", ("C", 2.2), 1.7)
+
+    def test_stencil_step_and_release(self):
+        # Coordinates are relative to (150, -100) before conversion to Gerber.
+        d1 = ("D1", ("R", 1.4, 2.1))
+        j2 = ("J2", ("R", 2, 6))
+        u2 = ("U2", ("RoundRect", .05, .25, .05, -.25, .05, -.25, -.05, .25, -.05, 0))
+        plan = fab.stencil_plan({(13.45, -15.2): d1, (18, -11): j2, (6.4, -15.25): u2})
+        self.assertEqual(plan["recess_xyxy_mm"], [140.5, -125.5, 166.25, -107.5])
+        self.assertEqual(plan["foil_um"]["100"], {"windows": 2, "min_gap_mm": 2.1, "min_ratio": .77835})
+        self.assertEqual(plan["foil_um"]["150"]["min_gap_mm"], .75)
+        for pos, part in [((14.2, -15.2), d1), ((17.89, -11), j2), ((16.25, -11), j2)]:
+            with self.subTest(pos=pos), self.assertRaisesRegex(ValueError, "stencil step"):
+                fab.stencil_plan({pos: part})
+        with self.assertRaisesRegex(ValueError, "area ratio"):
+            fab.stencil_plan({(18, -11): ("J2", u2[1])})
 
     def test_partial_export(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -153,7 +214,7 @@ class PdbTests(unittest.TestCase):
             self.assertFalse(list(out.glob("*.zip")))
 
     def test_motor_spine_not_a_signal_track(self):
-        # Isolate the four back return rails from the separate flash tests.
+        # Isolate the back return rails and the last section to J2 from the flash tests.
         strokes = ["%MOMM*%", "%FSLAX46Y46*%", "%ADD10C,7.000000*%", "D10*"]
         for n, x, y in ((1, 232, 54), (2, 232, 108), (3, 68, 108), (4, 68, 54)):
             strokes += [
@@ -161,11 +222,19 @@ class PdbTests(unittest.TestCase):
                 f"X{x}000000Y-{y}000000D02*",
                 f"X{x}000000Y-{y + 38}000000D01*",
             ]
+        strokes += [
+            "%ADD11C,3.000000*%", "D11*", "%TO.N,/PD_RTN*%",
+            "X172000000Y-108500000D02*", "X172000000Y-88840000D01*",
+        ]
         data = "\n".join([*strokes, "M02*"])
         with patch.object(fab, "pad_centres", return_value={}):
             self.assertEqual(fab.check_copper(data, False), {})
             for bad in (data.replace("7.000", "0.700"), data.replace("M3_RTN", "M1_RTN")):
                 with self.assertRaisesRegex(ValueError, "bus segments"):
+                    fab.check_copper(bad, False)
+            for bad in (data.replace("3.000", "0.300"), data.replace("PD_RTN", "PD_12V"),
+                        data.replace("88840000", "88500000")):
+                with self.assertRaisesRegex(ValueError, "control power traces"):
                     fab.check_copper(bad, False)
 
     def test_mask_pin_one_and_sw(self):
@@ -262,14 +331,14 @@ M02*"""
             xml = out.with_suffix(".xml")
             ET.ElementTree(components).write(xml)
             parts = list(panel.components(fab.SOURCE / "bom.csv", xml, fab.pad_centres(True), fab.PIN_NET))
-            self.assertEqual(len(parts), 132)
+            self.assertEqual(len(parts), 144)
             rd = next(p for p in parts if p["ref"] == "J103")
             self.assertEqual(rd["pins"], [[1, 224, 73, "/M1_BUS"], [2, 216, 73, "/M1_SW"]])
             panel.populate(out, parts)
             with out.open(encoding="utf-8-sig") as stream:
                 rows = list(csv.DictReader(stream))
             self.assertEqual({r["ref"] for r in rows}, set(fab.FITTED))
-            self.assertEqual({r["ref"] for r in rows if int(r["5V_only"])}, {"U1", "J1", "J2", "C1"})
+            self.assertEqual({r["ref"] for r in rows if int(r["12V_only"])}, set(fab.CONTROL_PARTS))
             self.assertEqual(
                 {r["ref"] for r in rows if int(r["M1_only"])}, {fab.ref(1, k) for k in fab.CHANNEL}
             )

@@ -13,9 +13,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
 
-from . import board, charge, midpoint, pack, regen, timing
-from .cases import CHECKS, matrix
-from .engine import ROOT, TI_SHA256, Engine
+from . import board, charge, controller, efuse, midpoint, pack, regen, timing
+from .cases import CHECKS, finer, matrix
+from .engine import ROOT, TI_SHA256, TPS_SHA256, Engine
 
 # Thresholds for numerical agreement only. An expected failure of an
 # electrical screen is data. Solver failures and incomplete data are errors.
@@ -27,6 +27,25 @@ TOLERANCES = {
     "switches": 5,
     "open_peak_V": 0.1,
     "peak_A": 0.1,
+    "plateau_A": 0.01,
+    "PD_min_V": 0.02,
+    "over_ms": 0.025,
+    "timer_ms": 0.025,
+    "fast_ms": 0.005,
+    "source_ms": 0.005,
+    "U2_ramp_mJ": 0.2,
+    "U2_mean_W": 0.025,
+    "TP5_at58_V": 0.005,
+    "TP5_peak_V": 0.01,
+    "TP3_end_V": 0.01,
+    "TP6_end_V": 0.01,
+    "TP3_high_ms": 0.025,
+    "TP3_again_ms": 0.025,
+    "thermal_ms": 0.025,
+    "uv_trip_ms": 0.01,
+    "ov_trip_ms": 0.01,
+    "pi_V": 0.002,
+    "f5_A2s": 0.005,
     "clear_ms": 0.01,
     "min_pack_V": 0.02,
     "min_clear_V": 0.02,
@@ -227,6 +246,12 @@ def traces(p, w, logic):
             "i(vtest)",
             "v(test_g)",
         ]
+    elif isinstance(p, controller.Controller):
+        origin = 0.0
+        keys = controller.deck(p).probes.split()
+    elif isinstance(p, efuse.Efuse):
+        origin = 0.0
+        keys = efuse.PROBES.split()
     elif isinstance(p, pack.Loss):
         origin = pack.START
         keys = ["v(pack)", "v(clear_n)", "v(uv)", "v(ov)"]
@@ -287,6 +312,12 @@ def simulate(engine, binary, folder, p):
             writer.writerows(zip(*logic.values(), strict=True))
     elif isinstance(p, regen.Regen):
         row, w = regen.analyze(p, engine.run(regen.deck(p)))
+    elif isinstance(p, controller.Controller):
+        w = engine.run(controller.deck(p))
+        row = controller.metrics(p, w)
+    elif isinstance(p, efuse.Efuse):
+        w = engine.run(efuse.deck(p))
+        row = efuse.metrics(p, w)
     elif isinstance(p, pack.Loss):
         w = engine.run(pack.loss(p))
         row = pack.loss_metrics(p, w)
@@ -311,7 +342,7 @@ def group(p):
 
 
 def inputs():
-    paths = [ROOT / "docs/main" / s for s in ("wire_stock.csv", "purchases.csv")]
+    paths = [ROOT / "docs/main" / s for s in ("wire_stock.csv", "purchases.csv", "terminations.csv")]
     for pcb in ("PDB1", "PWR1"):
         src = ROOT / "electronics" / pcb
         paths.extend(
@@ -325,6 +356,8 @@ def inputs():
         ROOT / "src" / "tokoguma" / s
         for s in (
             "bus.py",
+            "onboard/pd.py",
+            "onboard/pdb1.py",
             "onboard/power.py",
             "onboard/battery.py",
             "onboard/contact.py",
@@ -342,15 +375,21 @@ def inputs():
     }
 
 
-def run(folder, executable, model, jobs):
+def run(folder, executable, model, jobs, tps25944l=None):
     files = inputs()
     board.validate()
     cases = matrix(bool(model))
+    repeat = set(CHECKS)
+    if tps25944l:
+        extra = list(efuse.cases())
+        cases.extend(extra)
+        cases.extend(finer(p) for p in extra)
+        repeat.update(p.name for p in extra)
     if len({p.name for p in cases}) != len(cases):
         raise ValueError("duplicate case name")
     if folder.exists() and any(folder.iterdir()):
         raise ValueError(f"{folder}: choose an empty directory")
-    engine = Engine(folder / "decks", executable, model)
+    engine = Engine(folder / "decks", executable, model, tps25944l)
     (folder / "adc").mkdir()
     (folder / "waves").mkdir()
     ramps = []
@@ -370,7 +409,7 @@ def run(folder, executable, model, jobs):
             return simulate(engine, binary, folder, p)
 
         # Start the slow vendor models first.
-        order = sorted(cases, key=lambda p: not getattr(p, "vendor", False))
+        order = sorted(cases, key=lambda p: not (getattr(p, "vendor", False) or isinstance(p, efuse.Efuse)))
         with ThreadPoolExecutor(max_workers=jobs) as pool:
             futures = {pool.submit(task, p): p.name for p in order}
             results = {}
@@ -379,7 +418,7 @@ def run(folder, executable, model, jobs):
                 if n % 25 == 0 or n == len(cases):
                     print(f"{n}/{len(cases)} transients", flush=True)
 
-    checks = compare(results)
+    checks = compare(results, repeat)
     write_table(folder / "steps.csv", checks)
     # The phase sweep only changes observation of the same RDY train.
     polling = []
@@ -422,10 +461,11 @@ def run(folder, executable, model, jobs):
         "hardware": "UNTESTED",
         "ngspice": engine.version,
         "tlv1805_sha256": TI_SHA256 if model else None,
+        "tps25944l_sha256": TPS_SHA256 if tps25944l else None,
         "mass_kg": regen.MASS_KG,
         "pulse_J": regen.PULSE_J,
-        "cases": len(cases) - len(CHECKS),
-        "half_step_repeats": len(CHECKS),
+        "cases": len(cases) - len(repeat),
+        "half_step_repeats": len(repeat),
         "transient_runs": len(cases),
         "polling_replays": len(polling),
         "timing_replays": len(clocks),

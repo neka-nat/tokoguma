@@ -1,0 +1,23 @@
+id,kind,label,url,note
+vhLead,圧着済み・要照合,RS · 東方電材 SVH-21T-300WR,https://jp.rs-online.com/web/p/crimped-wire/0170875,公称300 mmの赤い両端圧着線。5本入りから2本。22 AWG・両端SVH-21T-P1.1・長さの基準を確認できるまで採用保留。VHR-2Nは両端に各1個。2本の両端を識別。
+xtLead,加工用・要照合,ServoCity · 3802-0102-0600,https://www.servocity.com/xt30-extension-fh-mc-to-mh-fc-600mm-length/,16 AWGの2極XT30延長線600 mm。1脚分の上下2本を1組から取る案。指定のXT30U両型番・被覆・定格・有効長を確認できるまで採用保留。分割と基板直付けが必要。モーター用には使えません。
+feedF,コネクタ候補,秋月電子 · XT30U-F,https://akizukidenshi.com/catalog/g/g117950/,下段の2極。末尾.G.Yと嵌合を照合。
+feedM,コネクタ候補,秋月電子 · XT30U-M,https://akizukidenshi.com/catalog/g/g117951/,中段の2極。末尾.G.Yと嵌合を照合。
+xhJob,加工相談,二松電気 · JST XH,https://nisho.ocnk.net/diary-detail/1800,24 AWGでのXH加工例。極数・空き極・相手端子・分岐・仕上がり長を指定して個別見積。
+smpJob,加工相談,二松電気 · JST SMP,https://nisho.ocnk.net/diary-detail/2014,ソケット側の加工例。掲載例と極数・線径が異なるため24 AWGでの加工可否を照合。
+smrJob,加工相談,二松電気 · JST SMR,https://nisho.ocnk.net/diary-detail/1166,ピン側の加工例。上蓋側の端子処理と絶縁、分岐は別途指定。
+power12,線材候補,KK HOBBY · 12 AWG,https://www.kkhobby.com/SHOP/PT069.html,赤黒各1 mのシリコン線。機体側のみ。素線構成・被覆径・電流・圧着と引留めを照合。
+power14,線材候補,KK HOBBY · 14 AWG,https://www.kkhobby.com/SHOP/PT068.html,赤黒各1 mのシリコン線。RD4組分は各色1 mを超えます。端子・温度・電流を照合。黒もSW線でGNDではありません。
+power16,線材候補,ロビン · 16 AWG,https://robin.jp/SHOP/AC-16AWG.html,赤黒各1 mのシリコン線。被覆径・電流・温度・屈曲寿命と端子適合を用途ごとに照合。
+vh22,線材候補,九州電気 · UL1007 22 AWG,https://kyushudenki.easy-myshop.jp/c-item-detail?ic=ul1007-22,10 m単位、被覆外径1.7 mm。W12用。VH端子の下限なので公差・仕上がりと保持力を確認。Pi側には使えません。
+signal24,線材候補,モノタロウ · 協和ハーモネット 24 AWG,https://www.monotaro.com/p/6242/6858/,UL1007 黒10 m、被覆外径約1.4 mm。色と識別、外径公差・温度・圧着適合を照合。高温部とCANは別途選定。
+heat24,耐熱線候補,litetec · 24 AWG シリコン線,https://litetec.base.shop/items/14692943,赤または黒を1 m単位で選択。公称外径1.6 mm・表示耐熱温度200 °C。W18のJ9.4～7とNTC・TSの候補。圧着・接続・絶縁と温度余裕を実機で照合。Pi側には使えません。
+pair24,撚り線の参考,九州電気 · VTF 24 AWG 2芯,https://store.shopping.yahoo.co.jp/kyushudenki-y/vtf24sqrw-1m.html,赤白の撚り対線。1 m単位。CAN用の特性インピーダンスと可動部の耐屈曲性は未確認。取り回しの仮合わせ用。
+lug16,端子候補,モノタロウ · JST 1.25-M4,https://www.monotaro.com/p/0852/7671/,16 AWG用の裸丸形端子候補。M4の穴・外形・線の素線構成・工具・熱定格を照合。絶縁ブーツは別途。
+lug14,端子候補,モノタロウ · JST R2-4,https://www.monotaro.com/p/4932/5405/,14 AWG用の裸丸形端子候補。M4の穴・外形・線の素線構成・工具・熱定格を照合。絶縁ブーツは別途。
+pd20,線材候補,九州電気 · UL1007 20 AWG,https://kyushudenki.easy-myshop.jp/c-item-detail?ic=ul1007-20,外径1.9 mmのより線。赤・黒各150 mm。10 m単位の販売例。色別に手配。
+pdHeader,メーカー資料,WAGO · 2060-452/998-404,https://www.wago.com/us/pcb-interconnect/smd-pcb-terminal-block/p/2060-452_998-404,基板上のJ2。押しボタンを操作してより線を挿入。前後のランドを確認。
+pdBuy,販売候補,RS · 2060-452/998-404,https://jp.rs-online.com/web/p/lighting-connectors/1268947,J2はPDB1で1個計上。実装込みなら追加購入不要。
+pdProtocol,メーカー資料,Raspberry Pi · USB PD,https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-009856-WP-1-USB%20Power%20delivery%20on%20Raspberry%20Pi%205.pdf#page=8,USB-Cで5 V・5 Aの契約を確認。電流上限を設定で強制しない。
+pdbEdge,メーカー資料,タカチ · JKG016N,https://www.takachi-el.co.jp/assets/attachments/images/jkg_catalog.pdf,H9・H10の保護縁候補。板厚1.4～1.7 mm。実測して切り出し、小径での浮きと保持を確認。
+pdbEdgeShop,販売候補,マルツ · JKG016N,https://www.marutsu.co.jp/pc/i/139195/,10本入り。基板の穴2か所分を1本から切り出す想定。実装後に取り付け。

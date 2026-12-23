@@ -41,12 +41,14 @@ XT,モーター用コネクタ,個,,wire,AMASS XT30(2+2)-F.G.B
 can_end,CAN端末,組,,wire,
 IMU,慣性センサー,式,,,BNO085 #4754＋W17
 hub_mount,ハブ取付部,組,,,
-pi_mount,制御基板取付部,組,,,
+pi_mount,PiとPD1の取付部,組,,,Harwin R25-1001602＋M2.5×10・M2.5×5
+imu_mount,IMUの取付部,組,,,
 hfs,20角フレーム,本,M08,,ミスミ HFS5-2020-236-TPW
 end_fix,端面の締結具,組,M09,,ボタンM5×16＋旧JIS平座金5.5×12×0.8
 slot5,先入れナット,個,M08,,ミスミ HNTJ5-5
 join_fix,中央の締結具,組,M10,,
-deck_fix,デッキの締結具,組,,,
+deck_fix,デッキの締結具（通常）,組,,,
+deck_fix_short,右前の短い締結具,組,,,
 pdb_insert,中段のインサート,個,,,
 pack,電池パック候補,個,,,DNK-LTB10S1PC21P45B 10S1P 4.5 Ah 20 A 110×30×143仕様の保護付き完成品候補
 charger,専用充電器,個,,tray,
@@ -72,12 +74,13 @@ stop_link,停止系の中継,組,,,JST SMP-04V-BC＋SMR-04V-B
 panel_link,操作部の中継,組,,,JST SMP-03V-BC＋SMR-03V-B
 SM_crimp,中継端子,組,,wire,JST SHF-001T-0.8BS＋SYM-001T-P0.6
 SM_tie,結束バンド,組,,wire,
-W19,40極ハウジング,個,,wire,W13・W17・W19共用 Molex 90142-0040
+W19,40極ハウジング,個,M15,,W17・W19共用 Molex 90142-0040
 gpio_crimp,GPIO端子,個,,wire,Molex 90119-0109
 Pi,Raspberry Pi 5,式,,,Raspberry Pi 5＋Active Cooler＋microSD
+PD1,Pi用USB PD電源とブリッジ,式,A01,,Yahboom YB-MPP01-V1.0＋付属U字USB-Cブリッジ
 Hub,CAN ハブ,個,,,RobStride USB-CAN HUB V03
 PDB1,分配基板 PDB1,式,,,
-W14,USBケーブル,本,,wire,
+W14,ハブ用USBケーブル,本,,,ICONSHOP IC-TOP1
 branch,脚の分岐ハーネス,式,,wire,
 W11,予備充電抵抗,個,,,Vishay LPS0300H4R70JB
 RD,回生抵抗,個,,,Vishay LPS0300H2R00FB

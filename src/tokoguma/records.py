@@ -53,7 +53,17 @@ THERMAL = (
     "plate_c", "ts1_c", "ts2_c", "ts3_c", "ts4_c", "ts5_c", "converter_c",
     "terminal_c", "cap_c", "ambient_c",
 )
-SCHEMAS = {"power": POWER, "leg": LEG, "thermal": THERMAL}
+PD = ("t_us", "pd_in_v", "w13_a", "port_v", "pi_v", "usb_a", "pd_5v5a", "full_load")
+F5 = ("t_us", "u1_in_v", "f5_a")
+U2 = ("t_us", "tp6_v", "tp3_v", "tp5_v", "pd_in_v", "w13_a", "full_load")
+PD_TEMP = (
+    "t_s", "usb_a", "pd_5v5a", "ambient_c", "u1_case_c", "u2_top_c",
+    "j2_c", "w13_c", "kf301_c", "pd1_hot_c", "usb_source_c", "usb_load_c",
+)
+SCHEMAS = {
+    "power": POWER, "leg": LEG, "thermal": THERMAL,
+    "pd": PD, "f5": F5, "pd-temp": PD_TEMP, "u2": U2,
+}
 
 
 def templates(directory):
@@ -233,6 +243,293 @@ def inspect_power(path, *, voltage_error, max_gap, stop_limit=None):
         "stop_delays_us": delays,
         "issues": sorted(issues),
     }
+
+
+def _capture(path, fields, probe_error, current_error, max_gap, report):
+    """Stream a single synchronised capture. Never interpolate missing samples."""
+    if not all(math.isfinite(x) and x > 0 for x in (probe_error, current_error, max_gap)):
+        raise ValueError("positive, finite probe errors and maximum sample gap required")
+    high, low, issues = {}, {}, set()
+    time_key = fields[0]
+    unit = time_key.removeprefix("t_")
+    n = 0
+    largest = 0
+    for n, row in enumerate(samples(path, fields), 1):
+        t = row[time_key]
+        if n == 1:
+            start = last = t
+        gap = t - last
+        largest = max(largest, gap)
+        if gap > max_gap:
+            issues.add("sampling_gap")
+        for k in fields[1:]:
+            high[k] = max(high.get(k, -math.inf), row[k])
+            low[k] = min(low.get(k, math.inf), row[k])
+        yield row, gap, issues
+        last = t
+    if n < 2 or not math.isfinite(t - start):
+        raise ValueError("need at least two measured samples with finite duration")
+    report.update(status="REVIEW_ONLY", samples=n, high=high, low=low, issues=issues)
+    report["duration_" + unit] = t - start
+    report["max_gap_" + unit] = largest
+
+
+def inspect_pd(path, *, voltage_error, current_error, max_gap, min_load_s):
+    """PD1 input, both ends of the USB-C bridge and actual PD contract.
+
+    full_load marks the requested plateau. Never infer a contract from VBUS,
+    current or the source's capabilities. One capture per start/thermal state.
+    """
+    from .onboard import pd
+
+    if not math.isfinite(min_load_s) or min_load_s <= 0 or current_error >= 1:
+        raise ValueError("specify positive load time and current uncertainty below 1 A")
+    report = {}
+    best = over = 0
+    plateau = excursion = None
+    lowest = worst_drop = lowest_eta = contract_start = load_start = None
+    first = True
+    contracted = False
+    for row, gap, issues in _capture(path, PD, voltage_error, current_error, max_gap, report):
+        t = row["t_us"]
+        contract, requested = row["pd_5v5a"], row["full_load"]
+        if contract not in (0, 1) or requested not in (0, 1):
+            raise ValueError("PD contract and full-load flags must be 0 or 1")
+        if first and contract:
+            issues.add("missing_precontract_capture")
+        first = False
+        if contract and contract_start is None:
+            contract_start = t
+        if gap > max_gap:
+            plateau = excursion = None
+        vin, current = row["pd_in_v"], row["w13_a"]
+        port, pi, usb = row["port_v"], row["pi_v"], row["usb_a"]
+        if min(port, pi, vin) < -voltage_error or min(usb, current) < -current_error:
+            issues.add("reverse_or_probe_polarity")
+        if current + current_error >= pd.TRIP_LOW:
+            issues.add("W13_trip_margin_review")
+            if excursion is None:
+                excursion = t
+            over = max(over, t - excursion)
+        else:
+            excursion = None
+        if vin + voltage_error > 24 or ((contract or requested) and vin - voltage_error < 7):
+            issues.add("PD1_input_review")
+        if max(port, pi) + voltage_error > pd.PI_MAX:
+            issues.add("USB_overvoltage_review")
+        # 4.815 - 0.015 can round one ULP above the strict 4.8 V lower limit.
+        low = math.nextafter(min(port, pi) - voltage_error, -math.inf)
+        if (contract or requested) and low <= pd.PI_MIN:
+            issues.add("USB_undervoltage_review")
+        if requested and not contracted:
+            issues.add("missing_prior_5V5A_contract")
+        if contracted and not contract:
+            issues.add("lost_5V5A_contract")
+        contracted = contracted or bool(contract)
+        if not contract and (requested or usb - current_error > 3):
+            issues.add("missing_5V5A_contract")
+        if usb - current_error > 5:
+            issues.add("USB_overcurrent_review")
+        if requested:
+            if load_start is None:
+                load_start = t
+            drop = port - pi
+            worst_drop = drop if worst_drop is None else max(worst_drop, drop)
+            lowest = pi if lowest is None else min(lowest, pi)
+            if drop < -2 * voltage_error:
+                issues.add("bridge_probe_or_backfeed_review")
+            if abs(usb - 5) > current_error:
+                issues.add("USB_load_review")
+            # Instantaneous comparison with the low-efficiency design point.
+            # Storage current and unsynchronised probes can bias this estimate.
+            pin = (vin + voltage_error) * (current + current_error)
+            pout = (port - voltage_error) * (usb - current_error)
+            if not all(map(math.isfinite, (drop, pin, pout))):
+                raise ValueError("non-finite PD measurement result")
+            if pin < pout:
+                issues.add("power_balance_review")
+            if current <= current_error:
+                issues.add("W13_current_missing")
+            if pin > 0 and port >= voltage_error and usb >= current_error:
+                eta = pout / pin
+                if not math.isfinite(eta):
+                    raise ValueError("non-finite PD efficiency")
+                lowest_eta = eta if lowest_eta is None else min(eta, lowest_eta)
+                if eta < 0.85:
+                    issues.add("PD1_efficiency_review")
+        if requested and contract and abs(usb - 5) <= current_error:
+            if plateau is None:
+                plateau = t
+            best = max(best, t - plateau)
+        else:
+            plateau = None
+    if load_start is None or best / 1e6 < min_load_s:
+        issues.add("insufficient_continuous_5A_capture")
+    if over >= pd.TIMER_MS * 1000:
+        issues.add("W13_typical_timer_review")
+    report.update(first_contract_us=contract_start, first_load_us=load_start,
+                  min_load_PD1_efficiency_lower=lowest_eta,
+                  longest_5A_s=best * 1e-6, min_load_pi_v=lowest,
+                  max_load_bridge_drop_v=worst_drop, longest_W13_over_us=over,
+                  issues=sorted(issues))
+    return report
+
+
+def inspect_u2(path, *, voltage_error, current_error, max_gap):
+    """One start and load cycle on the isolated secondary, with TP4 as reference.
+
+    Use the 11 V and 9 V observation levels from the transient report. The
+    voltage at TP5 cannot establish load current, a trip or the latch state.
+    """
+    from .onboard import pd
+
+    report = {}
+    first_in = first_out = first_load = first_low = returned = None
+    high_start = peak_at = peak = worst_drop = min_in = None
+    was_loaded = loaded_span = False
+    longest = 0
+    for row, gap, issues in _capture(path, U2, voltage_error, current_error, max_gap, report):
+        t, vin, out, monitor = (row[k] for k in U2[:4])
+        remote, amps, requested = row["pd_in_v"], row["w13_a"], row["full_load"]
+        if requested not in (0, 1):
+            raise ValueError("full_load must be 0 or 1")
+        if not gap and (max(abs(vin), abs(out), abs(remote), abs(monitor)) > voltage_error
+                        or abs(amps) > current_error or requested):
+            issues.add("missing_pretrigger")
+        if gap > max_gap:
+            high_start = None
+        if min(vin, out, monitor, remote) < -voltage_error or amps < -current_error:
+            issues.add("reverse_or_probe_polarity")
+        if max(vin, out) + voltage_error > 18 or monitor + voltage_error > 6:
+            issues.add("U2_voltage_review")
+        if remote + voltage_error > 24 or (requested and remote - voltage_error < 7):
+            issues.add("PD1_input_review")
+        if first_in is None and vin - voltage_error >= 11:
+            first_in = t
+        if out - voltage_error >= 11:
+            if first_out is None:
+                first_out = t
+            elif first_low is not None and returned is None:
+                returned = t
+        elif first_out is not None and out - voltage_error < 9:
+            issues.add("TP3_dropout_review")
+            if first_low is None:
+                first_low = t
+        if peak is None or amps > peak:
+            peak, peak_at = amps, t
+        if amps + current_error >= pd.TRIP_LOW:
+            issues.add("W13_trip_margin_review")
+            if high_start is None:
+                high_start = t
+            longest = max(longest, t - high_start)
+        else:
+            high_start = None
+        if requested:
+            loaded_span |= was_loaded and gap <= max_gap
+            if first_load is None:
+                first_load = t
+            if not was_loaded and (first_out is None or t <= first_out or out - voltage_error < 11):
+                issues.add("load_before_observed_rise")
+            if amps <= current_error:
+                issues.add("W13_current_missing")
+            drop = out - remote
+            if not math.isfinite(drop):
+                raise ValueError("non-finite lead drop")
+            if drop < -2 * voltage_error:
+                issues.add("W13_probe_or_backfeed_review")
+            worst_drop = drop if worst_drop is None else max(worst_drop, drop)
+            min_in = remote if min_in is None else min(min_in, remote)
+        was_loaded = bool(requested)
+    if first_in is None or first_out is None:
+        issues.add("missing_12V_start")
+    if not loaded_span:
+        issues.add("missing_load_interval")
+    if longest >= pd.TIMER_MS * 1000:
+        issues.add("W13_typical_timer_review")
+    report.update(first_tp6_11v_us=first_in, first_tp3_11v_us=first_out, first_load_us=first_load,
+                  first_tp3_below_9v_us=first_low, next_tp3_11v_us=returned,
+                  peak_W13_at_us=peak_at, longest_W13_over_us=longest,
+                  min_load_PD1_v=min_in, max_load_W13_drop_v=worst_drop,
+                  protection="NOT_ASSESSED", issues=sorted(issues))
+    return report
+
+
+def inspect_f5(path, *, voltage_error, current_error, max_gap):
+    """One primary-side turn-on pulse, including pretrigger and settling."""
+    from .onboard.protection import F5_REVIEW_FRACTION, FUSES
+
+    report = {}
+    integral = upper = previous = previous_upper = 0
+    fuse = FUSES["F5"]
+    reached_input_range = False
+    for row, gap, issues in _capture(path, F5, voltage_error, current_error, max_gap, report):
+        v, a = row["u1_in_v"], abs(row["f5_a"])
+        if not gap and (abs(v) > voltage_error or a > current_error):
+            issues.add("missing_pretrigger")
+        if row["f5_a"] < -current_error or v < -voltage_error:
+            issues.add("reverse_or_probe_polarity")
+        if v + voltage_error > 75:
+            issues.add("U1_input_review")
+        if v - voltage_error >= 18:
+            reached_input_range = True
+        elif reached_input_range:
+            issues.add("U1_input_dropout_review")
+        high = a + current_error
+        integral += (previous * previous + a * a) * gap * 0.5e-6
+        upper += (previous_upper * previous_upper + high * high) * gap * 0.5e-6
+        previous, previous_upper = a, high
+    if not math.isfinite(upper):
+        raise ValueError("non-finite integrated result")
+    if v - voltage_error < 18 or high >= 0.75 * fuse.rating_a or row["f5_a"] <= current_error:
+        issues.add("incomplete_start_or_settling")
+    if upper >= F5_REVIEW_FRACTION * fuse.melt_a2s:
+        issues.add("F5_repetition_review")
+    if upper >= fuse.melt_a2s:
+        issues.add("F5_melt_review")
+    report.update(integral_A2s=integral, with_probe_error_A2s=upper,
+                  nominal_melt_fraction=upper / fuse.melt_a2s, issues=sorted(issues))
+    return report
+
+
+def inspect_pd_temp(path, *, temperature_error, current_error, max_gap, min_load_s):
+    """Long, slower recording under a sustained USB load, separate from start-up.
+
+    Never turn component surface temperature into junction or conductor temperature.
+    The test plan, cooling conditions and equilibrium criterion belong to the record.
+    """
+    if not math.isfinite(min_load_s) or min_load_s <= 0 or current_error >= 1:
+        raise ValueError("specify positive load time and current uncertainty below 1 A")
+    report = {}
+    begin = None
+    best = 0
+    rises = {}
+    for row, gap, issues in _capture(path, PD_TEMP, temperature_error, current_error, max_gap, report):
+        if row["pd_5v5a"] not in (0, 1):
+            raise ValueError("PD contract flag must be 0 or 1")
+        if gap > max_gap:
+            begin = None
+        if row["pd_5v5a"] and abs(row["usb_a"] - 5) <= current_error:
+            if begin is None:
+                begin = row["t_s"]
+            best = max(best, row["t_s"] - begin)
+        else:
+            issues.add("load_or_contract_interrupted")
+            begin = None
+        for field in PD_TEMP[4:]:
+            rise = row[field] - row["ambient_c"]
+            if not math.isfinite(rise):
+                raise ValueError("non-finite temperature rise")
+            rises[field] = max(rises.get(field, -math.inf), rise)
+        # RECOM RP50-AW maximum case, UL AWM Style 1007 insulation rating.
+        if row["u1_case_c"] + temperature_error >= 110:
+            issues.add("U1_case_temperature_review")
+        if row["w13_c"] + temperature_error >= 80:
+            issues.add("W13_temperature_review")
+    if best < min_load_s:
+        issues.add("insufficient_continuous_5A_capture")
+    report.update(longest_5A_s=best, max_rise_C=rises,
+                  equilibrium="NOT_ASSESSED", issues=sorted(issues))
+    return report
 
 
 def inspect_slow(path, kind):

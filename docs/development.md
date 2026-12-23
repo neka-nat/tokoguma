@@ -50,6 +50,8 @@ uv run --locked python -m unittest discover -s tests -v
 
 `build` は[脚](../src/tokoguma/leg.py)と[胴体の組立単位](../src/tokoguma/onboard/assembly.py)から `tokoguma.placements/1` を作ります。`audit` はCADの構成とGLBの全形状を読み直し、配置の重複・欠落、左右、数量、経路を検査します。`tools/package.py` は検査済みの配置表と公開資料を結合し、`out/catalog.json`、Web版、CAD同梱ZIPに同じカタログを出力します。
 
+[配線表の生成処理](../tools/wiring.py)は `wire_stock.csv` と `terminations.csv` から `wiring.items` を生成します。W1は分岐前後の信号・接続点・線径を照合して連結します。`wiring.totals` はCANを2芯1対で数え、電池側の加工分と完成USBケーブルを除きます。W13は20 AWGを2本、`stock_mm` は仮切りです。`W13_pins.csv` の端末別経路をJ2とPD1に照合します。電源経路の感度解析は[W13の説明](main/power.md#w13-supply)を参照してください。
+
 製作ナビの「資料一覧」→「ガイド」で「部品・組立カタログ JSON」と「3D配置表 JSON」を保存できます。`tokoguma.catalog/1` のファイルパスは `index.html` からの相対パスです。例えば、左前脚のロッドは次の順で参照できます。
 
 1. `modelSha256` と `model` の内容を照合します。`occurrences[].geometry[].node` はこのGLB内でのみ有効です。選択状態の保存やリンクには `occurrences[].id` を使います。
@@ -63,7 +65,13 @@ uv run --locked python -m unittest discover -s tests -v
 
 ## 回路の過渡解析
 
-[回路シミュレーション](main/simulation.md)はCADの生成とは独立に実行できます。ngspiceとC11対応の `cc` を用意し、`uv run --locked python -m tools.spice` を実行すると、`out/spice/quick.html` に代表波形、`out/spice/index.html` に全波形、`out/spice.zip` に計算条件と結果がまとまります。K2の電流試験と中点監視、Piの読取周期・位相とU9の時計の感度、脚内の3軸の電源配線を含みます。検査対象と仮定は[計算条件](main/simulation.md#sim-run)を参照してください。再計算時は `--out out/spice-2` のように未使用の出力先を指定します。
+[回路シミュレーション](main/simulation.md)はCADの生成とは独立に実行できます。ngspiceとC11対応の `cc` を用意し、`uv run --locked python -m tools.spice` を実行すると、`out/spice/quick.html` に代表波形、`out/spice/index.html` に全波形、`out/spice.zip` に計算条件と結果がまとまります。K2の電流試験と中点監視、Piの読取周期・位相とU9の時計の感度、脚内の3軸の電源配線、[Pi給電の起動と過負荷](main/simulation.md#sim-pd)を含みます。検査対象と仮定は[計算条件](main/simulation.md#sim-run)を参照してください。再計算時は `--out out/spice-2` のように未使用の出力先を指定します。
+
+[PDB1の保護動作](main/simulation.md#sim-efuse)を含める場合は、[TIが配布するモデル](main/simulation.md#sim-run)を指定します。次の例は標準条件にU2の波形を追加します。生成物にはメーカーのライブラリを含めません。
+
+```sh
+uv run --locked python -m tools.spice --jobs 2 --out out/spice-u2 --tps25944l /path/to/TPS25944L_TRANS.LIB
+```
 
 [繰り返し回生と電解コンデンサの負担](main/simulation.md#sim-ripple)は計算時間とメモリが増えるため分けています。`uv run --locked python -m tools.spice.burst --jobs 3` で `out/braking/` に条件別・部品別・パルス別の結果、`out/braking.zip` に入力回路と結果を保存します。各条件を2通りの刻みで比較します。数値の差が許容範囲を超えた場合は刻みを半分にし、再計算の理由を `run.json` に記録します。定格超過の判定が刻みによって変わると停止します。
 
@@ -96,6 +104,35 @@ make -C electronics/PWR1/firmware simulate-all SPICE="$PWD/out/spice" REPLAY_JOB
 
 `uv run --locked tokoguma inspect power --help` で指定方法を確認します。実際の電圧誤差上限を `--voltage-error-v`、許容サンプル間隔を `--max-gap-us`、事前に定めた遮断時間の評価には `--stop-limit-us` を指定します。温度は `uv run --locked tokoguma inspect thermal 記録.csv` で集計できます。いずれも `REVIEW_ONLY` で、空の指摘一覧は安全性を保証しません。
 
+<a id="pd-records"></a>
+
+### Pi 5の給電と一次ヒューズを別々に記録する
+
+[検査票のA欄](main/inspection.pdf#page=4)に測定位置、測定誤差と温度条件を残します。一次側のVB、二次側のPD_RTN、USB側の測定器を介して絶縁を短絡しないでください。電圧・電流はV・A単位です。各CSVの時刻 `t_us` は単調増加とし、冷間・温間を別々に記録します。
+
+| 記録 | 内容 |
+|---|---|
+| `pd.csv` | 1起動分。先頭は`pd_5v5a=0`とします。W13のPD1端電圧 `pd_in_v` と入力電流 `w13_a`、USB-C送端 `port_v` とブリッジを通した負荷端 `pi_v`、負荷電流 `usb_a`。電流は負荷向きを正にする |
+| `pd_5v5a` と `full_load` | それぞれ0・1。前者はPDアナライザで**実際に成立した**5 V・5 A契約の期間、後者は模擬負荷で5 Aを要求した区間。契約前から記録し、契約成立を記録した後に負荷を上げ、切断前に記録を終える |
+| `pd-temp.csv` | 5 A連続負荷中の低速記録。秒単位の`t_s`、`usb_a`、`pd_5v5a`、周囲、U1ケース、U2上面、J2、W13被覆、KF301、PD1の高温箇所、USBブリッジ両端の温度（°C）を同時に記録 |
+| `u2.csv` | 二次側の立上り前から模擬負荷をかけるまでの1回分。TP4基準の`tp6_v`（U1出力）、`tp3_v`（U2通過後）、`tp5_v`（高インピーダンス測定）、PD1端子間`pd_in_v`、実測`w13_a`、負荷指令`full_load`を同期する。時刻はµs |
+| `f5.csv` | 一次側で投入前の無電圧・無電流から整定までを1回分。`u1_in_v` はPDB1のU1入力、`f5_a` はF5からW12へ向かう電流。投入の縁を捉えられる帯域と記録間隔が必要 |
+
+```sh
+uv run --locked tokoguma inspect pd pd.csv --voltage-error-v 0.015 --current-error-a 0.025 --max-gap-us 10 --min-load-s 1
+uv run --locked tokoguma inspect pd-temp pd-temp.csv --temperature-error-c 2 --current-error-a 0.025 --max-gap-s 1 --min-load-s 1800
+uv run --locked tokoguma inspect u2 u2.csv --voltage-error-v 0.015 --current-error-a 0.025 --max-gap-us 1
+uv run --locked tokoguma inspect f5 f5.csv --voltage-error-v 0.05 --current-error-a 0.1 --max-gap-us 0.1
+```
+
+数値は引数の例です。誤差上限は使用する各プローブの最大値、間隔は許容する欠測幅、負荷時間は試験の要求値に置き換えます。1秒の過渡記録と30分の温度記録はコマンドの例です。試験時間だけでは熱平衡を判定できません。
+
+- `pd` は契約と負荷指令の順序、誤差を含めたUSB両端の電圧（4.80 V超～5.25 V以下）、W13の電流と負荷中の降下を調べます。連続時間は指令、契約、実測値が5 Aと誤差内で一致する区間で数えます。欠測をまたいで足しません。U2の電流はC4の充放電分がW13と異なるため、起動・遮断はU2側でも照合します。PD1の入力を大きく、出力を小さく見積もった瞬時効率が計算の仮定85%を下回れば記録を見直します。容量の充放電や測定の時間ずれがあると実際の効率とは異なります。
+- `pd-temp` は負荷の連続時間、実測最高温度と各時刻の周囲との差の最大値を集計します。欠測や契約の中断も検出します。誤差を含めて[U1のケース110 °C](https://recom-power.com/pdf/Powerline_DC-DC/RP50-AW_datasheet.pdf#page=6)、[UL1007の80 °C](https://iq.ul.com/awm/stylepage.aspx?style=1007)に達すれば要確認です。表面測定から導体温度や接合温度は分かりません。PD1、U2、コネクタなどの個別上限や安定の判定は別途必要です。
+- `f5` は実測電流の二乗と、絶対値に誤差上限を足した電流の二乗をそれぞれ台形積分します。記録全体が対象で定常分は差し引きません。投入前の記録、入力18 V到達後の低下と終端の電流を確認します。立上り途中の記録欠落、未整定、帯域不足や飽和は別途点検します。[F5の反復パルスの目安](main/simulation.md#sim-pd)と溶断値は合否基準には使えません。
+- `u2` は誤差を引いたTP6・TP3が11 V以上になる最初の標本、TP3がその後9 V未満になる最初の標本、再び11 V以上になる標本を記録します。11 Vと9 Vは[波形の比較](main/simulation.md#sim-efuse)用です。U2固有の作動電圧や動作時刻は確定できません。TP5を電流に換算せず、W13の独立測定からピークの時刻と下限試算3.202 A以上の最長区間を確認します。監視電圧の範囲は[TI資料6頁](https://www.ti.com/lit/ds/symlink/tps25944l.pdf#page=6)を参照してください。PD契約、負荷電流、保護がラッチしたかは別途照合します。
+- 集計は `REVIEW_ONLY`。終了コード1は要確認、2は入力不備です。0でもPD交渉の正しさ、接点温度、保護動作や電源の連続定格を保証しません。
+
 <a id="pcb"></a>
 
 ## KiCadデータの確認
@@ -122,10 +159,14 @@ uv run --no-project tools/export_jlcpcb.py
 ```
 
 - 以前の出力先に別のファイルがある場合は、`--out` に新しいディレクトリを指定してください。入稿用のZIPには今回生成したファイルとライセンスが入ります。
-- `out/JLCPCB/r05/index.html` で[基板仕様と実装点数](main/parts.md#jlcpcb)を確認できます。`PWR1-r05` と `PDB1-r04` の各3ファイルが入力用です。保管用の一括ZIP、回路図、実装図、調達表、検査値、SHA-256も出力します。実行してもメーカーへの送信は行いません。
+- `out/JLCPCB/r06/index.html` で[基板仕様と実装点数](main/parts.md#jlcpcb)を確認できます。`PWR1-r05` と `PDB1-r06` の各3ファイルが入力用です。保管用の一括ZIP、回路図、実装図、調達表、検査値、SHA-256も出力します。実行してもメーカーへの送信は行いません。
+- `PDB1-order.html` に全数と分業の指定をまとめます。[追加の検査](../tools/pdb1_order.py)では全110点のうちU1と4本の電解だけを除く105点のBOM・CPL、後工程の5点、J2の4ランドと極性を照合します。分ける場合も基板は同じGerberです。
+- `PDB1-quantities.csv` は見積もり用です。全33品種について1・2・5枚の正味数を示します。全数実装は `Full assembly`、分業は `Split assembly` を参照します。予備や包装単位は別途確認し、実装用BOMには各案の専用ファイルを使います。
 - BOMの `jlcpcb` と回路図・基板の `LCSC Part #` を照合します。CPLは表裏ともGerberと同じ絶対座標のmm表記です。部品の外形図の中心を使い、回転角を0°以上360°未満に変換します。銅箔GerberのX2属性を読み、1番端子の位置と面を照合します。挿入部品を含め、直付け線、測定点、取付穴を除きます。実装機のライブラリとの角度差はプレビューで確認してください。
+- PDB1のU2は周辺20端子の銅箔とレジスト開口を幅0.25 mmにし、幅0.20 mmのペーストを独立に指定します。[部品面の注意点](../electronics/PDB1/README.md)の通り、J2とU2で異なるステンシル厚と、露出パッドの接合・検査方法を実装先と確認します。銅箔に合わせてペーストを広げないでください。
+- [製造データの検査](../tools/export_pdb1.py)は各開口の面積を側壁面積で割り、段付き案で0.66を下回るものを検出します。開口の外接矩形と段差との距離の目安は薄い側2.0 mm、厚い側0.65 mmです。最小値と開口数は出力先の `review.json` の `stencil` に記録します。入稿用ZIPのペースト層も日時を除いて照合します。実装先での補正や転写量は別途確認します。
 - PWR1のD1は、[専用フットプリント](../electronics/PWR1/TokogumaPower.pretty/DO-218AC_XFD11K.kicad_mod)の銅箔2か所と接続先、レジスト開口、端子1と放熱面の3×3分割ペーストを出力済みGerberで照合します。裏面のRS2はランドの間隔、LINK2・LINK2Bへの接続、レジストとペーストの開口を照合します。ステンシルの厚さと印刷量、ボイドの許容範囲は実装先と調整してください。
-- KiCadの原本は保持します。PDB1のH9・H10は加工用の複製でØ13の非めっき内周に変換し、外形と非めっきドリルだけを差し替えます。両基板のシルク出力では標準フットプリントの線幅0.12、0.14 mmを0.15 mmにします。生成後に外形、穴、レジスト幅、パッド開口と印字の間隔、部品と基板端の距離、[SMD部品間隔表](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components)の該当組合せを検査します。表にない組合せの0.2 mmはプロジェクトの検査下限です。
+- KiCadの原本は保持します。PDB1 Rev 0.6のJ2は表側SMDで、中心 (170, −107)、回転0°、1番 (168, −101.75) と (168, −111) を検査します。H9 (129, −144) とH10 (160, −139) は加工用の複製でØ13の非めっき内周に変換し、外形と非めっきドリルだけを差し替えます。両基板のシルク出力では標準フットプリントの線幅0.12、0.14 mmを0.15 mmにします。生成後に外形、穴、レジスト幅、パッド開口と印字の間隔、部品と基板端の距離、[SMD部品間隔表](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components)の該当組合せを検査します。表にない組合せの0.2 mmはプロジェクトの検査下限です。
 - [混載実装時の噴流はんだ付け](https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht)を想定し、表側のSMDと挿入部品の本体間隔、表裏でSMD本体とランドを囲む矩形から挿入部品のランド開口までを各2.5 mm以上とします。`review.json` の `print_mm` に面ごとの最小値と該当する部品を記録します。後付けの配線、取付穴、テストポイントは挿入部品の集計から除きます。治具の成立性やはんだ上がりは工場での確認が必要です。
 
 製造を依頼する前に、[部品確認の手順](main/parts.md#pcb-sourcing)に沿って `sourcing.csv` と実装先の部品リストを照合してください。空欄の部品も実装対象です。

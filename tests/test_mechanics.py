@@ -148,7 +148,13 @@ class GeometryTests(unittest.TestCase):
     def test_deck_mounts(self):
         mounts = list(body.board_mounts())
         self.assertEqual(len(mounts), 12)
-        for _, x, y, d in mounts:
+        for name, x, y, d in mounts:
+            if name.startswith("Pi_"):
+                for z in (11, 13.5):
+                    self.assertFalse(body.deck().is_inside((x + 1.4, y, z)))
+                    self.assertTrue(body.deck().is_inside((x + 2.3, y, z)))
+                self.assertFalse(body.deck().is_inside((x + 2.3, y, 17)))
+                continue
             self.assertTrue(body.deck().is_inside((x, y, 11)))  # blind pilot
             self.assertFalse(body.deck().is_inside((x, y, 17)))
             self.assertTrue(body.deck().is_inside((x + 2.3, y, 17)))

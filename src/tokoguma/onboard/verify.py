@@ -546,6 +546,13 @@ def check(directory):
     # Check their vents against the switches, plate, cables and the adjacent parts.
     pdb = chassis["PDB1"].model
     upper_parts = {q.label: Envelope.of(q.moved(pdb.location)) for q in pdb.children}
+    record("PDB1", "static", clashes(upper_parts))
+    # Include internal connector and fastener envelopes, even when the
+    # assembly is a single selectable part. Gauge the W14 backs to the rail.
+    for tag in ("PD1", "Pi", "Pi_W14"):
+        model = chassis[tag].model
+        record(tag, "static", clashes(envelopes({q.label: q.moved(model.location) for q in model.children})))
+    gap("usb_elbow", "W14", _closest({"Pi_W14": chassis["Pi_W14"]}, {"rail": chassis["left_upper_rail"]}), 1)
     upper_fixed = {k: v for k, v in chassis.items() if k != "PDB1"}
     ledges = {k: chassis[k] for k in ("front_body", "rear_body")}
     for n in range(1, 5):

@@ -5,7 +5,7 @@ from math import exp, isfinite, log, pi
 
 from ..bus import BRANCH_FUSE_A, PLAN_A, V_TARGET, Case, Path, simulate
 from ..files import write_csv
-from . import battery, shunt, wiring
+from . import battery, pd, shunt, wiring
 
 NOMINAL_V, LOW_V, FULL_V = battery.NOMINAL_V, battery.LOW_V, battery.FULL_V
 AH, CONTINUOUS_A = battery.AH, battery.REQUIRED_A  # minimum continuous pack rating
@@ -19,7 +19,7 @@ RESISTOR, PRECHARGE_R = 2.0, 4.7  # RDx and W11 are separate physical loads
 EXTRA_OHM = 0.10  # path sensitivity including lead and switch
 CAP_MF, MIN_MF, MAX_MF = shunt.CAP_MF, shunt.MIN_MF, shunt.MAX_MF
 BLEED = 10000
-SECOND_DELTA = 72 * 65 / 1024
+SECOND_DELTA = 64 * 65 / 1024  # U9 assist request, unchanged K2 closure band
 ASSIST_CHIP_R = 1.5
 # Q6 and Q10 in series, F7 and copper. Screening assumptions, not SOA.
 # F7's nominal cold resistance is 32.2 mΩ. Allow 2 × 120 mΩ for hot switches.
@@ -28,10 +28,11 @@ VETO_RATIO = 120_000 / 100_000  # R66/R67, mirror R63/R64 at EQN
 FIRST_RISE_MS, HALF_RISE_MS, ASSIST_LIMIT_MS = 80, 160, 100
 CLOSE_DELTA = 8 * 65 / 1024  # U9. Verify the true step at K2
 CLOSE_TIMEOUT_MS = 600
-CTRL_OUT_W, EFF, AUX_W = 25.0, 0.90, 10 / 0.82  # allocate all 10 W of U3
+CTRL_OUT_W, EFF, AUX_W = pd.CONTROL_W, pd.U1_EFF, 10 / 0.82  # allocate all 10 W of U3
+CTRL_IN_W = CTRL_OUT_W / EFF + pd.INPUT_LOSS_W
 PDB_IDLE_W = shunt.idle_w(FULL_V)
 BLEED_W = 8 * FULL_V**2 / BLEED
-OVERHEAD_W = CTRL_OUT_W / EFF + AUX_W + PDB_IDLE_W + BLEED_W + battery.IDLE_W
+OVERHEAD_W = CTRL_IN_W + AUX_W + PDB_IDLE_W + BLEED_W + battery.IDLE_W
 
 
 def pulse_j(kg):
@@ -146,7 +147,8 @@ def charge_case(mf, tol, load, assist, source=FULL_V, extra=None):
         "initial_A": source / r, "initial_W": source**2 / r, "assist_extra_ohm": extra if assist else None,
         "assist_request_ms": request, "assist_R_ohm": rq if assist else None, "assist_step_V": step,
         "assist_peak_A": gap / rq if active else 0, "peak_total_A": peak,
-        "peak_with_aux_A": peak + (CTRL_OUT_W / EFF + AUX_W + battery.IDLE_W) / source,
+        "peak_with_aux_A": peak + (CTRL_IN_W + AUX_W + battery.IDLE_W) / source,
+        "precharge_margin_A": PLAN_A - peak - (CTRL_IN_W + AUX_W + battery.IDLE_W) / source,
         "F7_A2s": i2t, "per_2512_J": i2t * array / 4, "assist_path_extra_J": i2t * extra,
         "delta_at_end_V": final, "close_band_V": CLOSE_DELTA,
         "K2_request_ms": closed, "K3_release_ms": closed + 60 if closed else ms,
@@ -193,6 +195,7 @@ def supply():
         yield {
             "voltage_V": v,
             "drive_bus_W": drive_w,
+            "control_input_budget_W": CTRL_IN_W,
             "pdb1_idle_budget_W": PDB_IDLE_W,
             "bleed_budget_W": BLEED_W,
             "pack_monitor_budget_W": battery.IDLE_W,
@@ -314,25 +317,6 @@ def holding(rows):
             }
 
 
-def voltage_drop(length_mm):
-    """Worst direction of the initial -1% set accuracy only, no transient budget."""
-    if length_mm <= 0 or not isfinite(length_mm):
-        raise ValueError("W13 length")
-    for current, contacts_mohm, pairs in product((3.0, 5.0), (5.0, 10.0, 20.0), (1, 2)):
-        # Copper at 20 C, 0.326 mm² per wire, two plug interfaces per wire.
-        wire_pair = 0.0175 * (2 * length_mm / 1000) / 0.326
-        loop = (wire_pair + 4 * contacts_mohm / 1000) / pairs + 0.002
-        yield {
-            "length_mm": length_mm,
-            "current_A": current,
-            "contact_mohm": contacts_mohm,
-            "pairs": pairs,
-            "loop_mohm": loop * 1000,
-            "loss_W": current**2 * loop,
-            "pi_V": 4.95 - current * loop,
-        }
-
-
 def discharge_budget(kg):
     """Necessary screens for a constant pulse. No other shunt credited."""
     for cap_mf, ms in product((0.25, shunt.LOCAL_MIN_MF, shunt.LOCAL_MF, shunt.LOCAL_MAX_MF, MIN_MF, CAP_MF, MAX_MF), (10, 20, 50, 100)):
@@ -449,8 +433,14 @@ def tables(kg, plate_kg):
     yield "sag", sag()
     yield from battery.tables()
     yield "drive", drive()
-    length = next(r["stock_mm"] for r in wiring.stock() if r["route"] == "W13")
-    yield "W13_drop", voltage_drop(length)
+    stock = {r["route"]: r["stock_mm"] for r in wiring.stock()}
+    yield "W12_input", pd.input_path(stock["W12"])
+    yield "W13_pins", wiring.w13_lengths()
+    yield "W13_drop", (row for delta in (-wiring.W13_TOL_MM, 0, wiring.W13_TOL_MM)
+                       for row in pd.w13_drop(stock["W13"] + delta))
+    yield "W13_trip", pd.thresholds()
+    yield "PD1_bridge", pd.bridge()
+    yield "PD1_thermal", pd.thermal()
 
 
 def save(folder, kg):

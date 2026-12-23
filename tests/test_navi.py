@@ -53,6 +53,27 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(navi.offline(self.root, {str(paths[0]): "0" * 64}))
 
+    def test_offline_paths_are_checked_after_decompression(self):
+        # A stored DEFLATE block puts this binary sequence on a Base64 boundary.
+        raw = bytes.fromhex("fe d9 a9 fc 00 00")
+
+        def asset(data):
+            digest = hashlib.sha256(data).hexdigest()
+            blob = base64.b64encode(gzip.compress(data, compresslevel=0, mtime=0))
+            return Path("offline", digest + ".js"), b'tokogumaFile("' + digest.encode() + b'","' + blob + b'");\n'
+
+        path, script = asset(raw)
+        self.assertRegex(script, package.LOCAL_PATH)
+        package.add_file(self.root, path, script, {})
+        self.assertEqual((self.root / path).read_bytes(), script)
+        secret, payload = asset(b"file:///" + b"tmp" + b"/private")
+        self.assertNotRegex(payload, package.LOCAL_PATH)
+        with self.assertRaises(ValueError):
+            package.add_file(self.root, secret, payload, {})
+        for changed in (script + b"extra()", payload, payload.replace(secret.stem.encode(), path.stem.encode())):
+            with self.assertRaises(ValueError):
+                package.offline_payload(path, changed)
+
     def test_web_inventory_and_write_protection(self):
         for name in ("index.html", "out/main/glb/robot.glb", "electronics/PWR1/bom.csv", bench.SHEET):
             self.assertTrue(package.site_file(Path(name)))
@@ -256,11 +277,15 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn('href="index.html#view=cover&amp;part=cover/start"', guide)
                 self.assertIn('href="index.html#view=cover&amp;part=cover/reset"', guide)
                 self.assertIn('id="panel-switches"', guide)
+                self.assertIn('href="index.html#panel=wiring"', guide)
+                self.assertIn('id="w13-hold"', guide)
                 self.assertIn('href="fl.html"', guide)
             meta = json.loads(html.split('id="data">')[1].split("</script>")[0])
             data = json.loads(site.read("catalog.json"))
             self.assertEqual({r["id"] for r in data["occurrences"]}, {o["id"] for o in meta["objects"]})
             self.assertEqual({r["id"] for r in data["parts"]}, set(meta["catalog"]))
+            self.assertEqual(data["wiring"], meta["wiring"])
+            self.assertEqual(len(meta["wiring"]["items"]), 48)
             self.assertEqual(
                 {p for p in expected if p.startswith("out/main/")}, {r["path"] for r in meta["library"]}
             )

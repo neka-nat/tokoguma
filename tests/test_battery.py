@@ -91,7 +91,8 @@ class PackTests(unittest.TestCase):
         self.assertGreater(points[36, 0.2, 12]["start_headroom_V"], 0)
         supply = {(r["voltage_V"], r["drive_bus_W"]): r for r in power.supply()}
         self.assertIsNone(supply[30, 0]["minutes_80pct_Wh"])
-        self.assertAlmostEqual(supply[36, 200]["minutes_80pct_Wh"], 31.95, delta=0.01)
+        self.assertAlmostEqual(supply[36, 200]["control_input_budget_W"], 34 / 0.88 + 0.5)
+        self.assertAlmostEqual(supply[36, 200]["minutes_80pct_Wh"], 30.52, delta=0.01)
         for r in power.drive():
             if r["voltage_V"] == 30:
                 self.assertTrue(r["trip_nominal"])
@@ -100,11 +101,11 @@ class PackTests(unittest.TestCase):
             r for r in power.drive() if r["voltage_V"] == 36 and r["torque_Nm"] == 4
             and r["rpm"] == 50 and r["active_legs"] == 4 and r["winding_C"] == 80
         )
-        self.assertAlmostEqual(case["pack_input_A"], 14.09, delta=0.01)
+        self.assertAlmostEqual(case["pack_input_A"], 14.41, delta=0.01)
         self.assertFalse(case["within_12A"])
 
     def test_esr_sensitivity_for_isolated_branch_only(self):
-        rows = {(r["case"], r["events_Hz"]): r for r in protection.ripple(12.4711)}
+        rows = {(r["case"], r["events_Hz"]): r for r in protection.ripple(12.5165)}
         row = rows["XT_open_250us", 1]
         band = min(r["band_v"] for r in shunt.corners())
         self.assertLess(row["single_30m_step_V"], band)

@@ -118,7 +118,7 @@ class BoardTests(unittest.TestCase):
 
     def test_every_terminal_used_exactly_once(self):
         terms = list(wiring.terminations())
-        self.assertEqual(len(terms), 136)
+        self.assertEqual(len(terms), 134)
         seen = Counter(t[k] for t in terms for k in ("source", "dest"))
         self.assertEqual(
             Counter({k: v for k, v in seen.items() if k.startswith("J")}),
@@ -126,6 +126,8 @@ class BoardTests(unittest.TestCase):
                     for i, net in pwr1.LAYOUT[f"J{n}"].pins().items() if net != "NC")
         )
         self.assertEqual({k: v for k, v in seen.items() if k.startswith("Pi.") and v > 1}, {})
+        self.assertFalse(set(seen).intersection({"Pi.2", "Pi.4", "Pi.6", "Pi.9"}))
+        self.assertEqual({k: v for k, v in seen.items() if k.startswith("PD1.")}, {"PD1.+": 1, "PD1.-": 1})
         links = {t["source"]: t["dest"] for t in terms if t["route"] == "W19"}
         self.assertEqual(links, {"Pi.16": "J10.1", "Pi.14": "J10.2", "Pi.17": "J10.5", "Pi.18": "J10.6"})
         for n in range(1, 5):
@@ -277,10 +279,17 @@ class BoardTests(unittest.TestCase):
                 and r["assist_extra_ohm"] in (None, 0.30)}
         self.assertLess(high[0.5, True], 300)
         self.assertIsNone(high[0.5, False])
-        self.assertEqual(high[0.75, True], 344)
+        self.assertEqual(high[0.75, True], 400)
         self.assertIsNone(high[1, True])
-        self.assertEqual(power.charge_case(20, 5, 0.75, True)["K2_request_ms"], 492)
+        self.assertEqual(power.charge_case(20, 5, 0.75, True)["K2_request_ms"], 576)
         self.assertEqual(power.charge_case(32, 5, 1.25, True)["status"], "SLOW_RISE")
+        self.assertGreater(min(r["precharge_margin_A"] for r in rows), 1)
+        # Repeat the first instant with +6 counts of underestimated voltage
+        # difference, no line impedance, and the full overhead at 30 V.
+        limit = (power.SECOND_DELTA + 6 * 65 / 1024) * (
+            1 / (power.PRECHARGE_R * 0.95) + 1 / (power.ASSIST_CHIP_R * 0.99 / 4 + 0.11)
+        )
+        self.assertLess(limit + (power.CTRL_IN_W + power.AUX_W + power.battery.IDLE_W) / 30, power.PLAN_A)
         self.assertLess(max(r["peak_with_aux_A"] for r in rows),
                         min(r["min_A"] for r in protection.current_limits()))
         self.assertLess(max(r["max_A"] for r in protection.current_limits()), power.CONTINUOUS_A)

@@ -2,10 +2,10 @@
 
 from build123d import Pos, Rot
 
-from .. import body, interfaces, parts_body
+from .. import body, interfaces, parts_body, vendor
 from ..body import BOARDS, COVER, SIGNS, mount, rounded
 from ..files import PRINT_MATERIAL, Part
-from ..geom import COL, TO_X, cyl_y, cyl_z, fuse, group, hexagon, named
+from ..geom import COL, TO_X, box, cyl_y, cyl_z, fuse, group, hexagon, named
 from ..params import P
 from . import pdb1, profiles, pwr1, radiator
 
@@ -27,12 +27,28 @@ def short_fix(x, y, d):
     )
 
 
+def pi_fix(x, y):
+    """M2.5 FF16. Lower screw through tray and PD1, upper screw through Pi."""
+    z = body.PD_Z + vendor.PD_SIZE[2]
+    if abs(body.PI_Z - z - 16) > 1e-6:
+        raise ValueError("Check the USB-C bridge against the post and PD1 thickness")
+    top = body.PI_Z + P.el.pi_size[2]
+    post = Pos(x, y, 0) * hexagon(5, 16, z) - cyl_z(2.5, z - 1, z + 17, x, y)
+    lower = cyl_z(4.5, 8, 10, x, y) + cyl_z(2.05, 10, 20, x, y)
+    upper = cyl_z(4.5, top, top + 2, x, y) + cyl_z(2.05, top - 5, top, x, y)
+    return group("pi_stack", [named(post, "R25-1001602", COL["brass"]),
+                              named(lower, "M2.5x10", COL["steel"]),
+                              named(upper, "M2.5x5", COL["steel"])])
+
+
 def mount_set():
     for x, s in body.DECK_PORTS:
-        edge = cyl_y(4, 51.1 * s, 56.8 * s, x, body.DECK_Z) - cyl_y(2.5, 49 * s, 57 * s, x, body.DECK_Z)
+        short = (x, s) == body.SHORT_PORT
+        edge = cyl_y(4, (53.3 if short else 51.1) * s, 56.8 * s, x, body.DECK_Z) - cyl_y(
+            2.5, 49 * s, 57 * s, x, body.DECK_Z)
         bolt = fuse(
             [
-                cyl_y(2.5, 50.5 * s, 56.8 * s, x, body.DECK_Z),
+                cyl_y(2.5, (53.5 if short else 50.5) * s, 56.8 * s, x, body.DECK_Z),
                 cyl_y(3, 56.8 * s, 75.5 * s, x, body.DECK_Z),
                 cyl_y(5.5, 75.5 * s, 78.5 * s, x, body.DECK_Z),
             ]
@@ -43,12 +59,12 @@ def mount_set():
                 "edge_M3",
                 [
                     named(edge, "brass_insert", COL["brass"]),
-                    named(bolt, "M3x25", COL["steel"]),
+                    named(bolt, "M3x22" if short else "M3x25", COL["steel"]),
                 ],
             ),
         )
     for name, x, y, d in body.board_mounts():
-        yield name, short_fix(x, y, d)
+        yield name, pi_fix(x, y) if name.startswith("Pi_") else short_fix(x, y, d)
     for j, (x, y) in enumerate(COVER):
         yield (
             f"pdb_insert{j}",
@@ -71,6 +87,16 @@ def frame():
                 out[f"{tag}_{side}_{k}"] = turn * shape
     for tag, (loc, model, _, _) in BOARDS.items():
         out[tag] = loc * model()
+    out["Pi_socket"] = BOARDS["Pi"][0] * vendor.pi_socket()
+    out["PD1"] = body.PI_BASE * vendor.pi_pd()
+    # Mated L-plug gauges, not manufacturer dimensions. Stop at the
+    # board edge on the hub. The USB-C receptacle is recessed by 1.57 mm.
+    a, b, c = body.board_point("Pi", vendor.PI_PORTS["USB2"][0])
+    x, y, z = body.board_point("Hub", vendor.HUB_PORTS["USB"][0])
+    out["Pi_W14"] = group("W14_plugs", [
+        named(box(a-11, a+11, b, b+18.5, c-4.7, c+4.7), "elbow_A", COL["conn_black"]),
+        named(box(x-9.4, x+9.6, y+1.57, y+17.57, z-4.5, z+4.5), "elbow_C", COL["conn_black"]),
+    ])
     return out
 
 
@@ -139,7 +165,7 @@ def parts():
             body.deck(),
             1,
             PRINT_MATERIAL,
-            "基板ボスを上に造形。横からM3×25で固定。W12・W19用の穴はØ13",
+            "ボスを上に造形。PD1の4穴はM2.5通し。横からM3×25で固定。W12・W19用の穴はØ13",
             Pos(),
         ),
     ]

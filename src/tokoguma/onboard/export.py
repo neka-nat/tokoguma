@@ -14,7 +14,7 @@ from . import profiles
 
 
 def on_deck(name):
-    return name.startswith(("Pi", "Hub", "IMU", "deck"))
+    return name.startswith(("Pi", "PD1", "Hub", "IMU", "deck"))
 
 
 def frame_parts(frame):

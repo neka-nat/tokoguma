@@ -1,4 +1,4 @@
-"""PDB1 Rev 0.4. Common mechanical datums for KiCad, harness, fit sheet and assembly.
+"""PDB1 Rev 0.6. Common mechanical datums for KiCad, harness, fit sheet and assembly.
 
 All coordinates below are mm in the robot frame, looking down from +Z. The
 KiCad board centre is (150, 100) and KiCad +Y points towards robot -Y.
@@ -11,7 +11,10 @@ SPREADER = TOP + POST
 ORIGIN = (150, 100)
 MOUNTS = ((-60, -76), (-60, 76), (60, -76), (60, 76))
 LOGIC = tuple((x, y) for x in (-29, 29) for y in (26, 49))
-PASSAGES = ((-21, -44), (21, -44))
+PASSAGES = ((-21, -44), (10, -39))  # H9 / W12, H10 / W13
+# J2 (front view from H10). Signal names follow the isolated 12 V domain.
+W13_PINS = (("+", "PD_12V"), ("-", "PD_RTN"))
+W13_LEAD_MM, W13_TOL_MM = 150, 5  # raw cut per conductor, dress before stripping
 # Local ears leave the rail screws accessible. No copper under the rails.
 _CORNER = (
     (26, 60),
@@ -37,17 +40,35 @@ TIES = tuple((55.8, y) for y in (4.5, 11, 22.5, 29.5, 41, 47.5))
 
 # Supply footprint coordinates use a local top-left origin, +Y down.
 CTRL_WIDTH, CTRL_HEIGHT = 54, 46
-CTRL_PITCH = 3.96
-CTRL_BOSSES = ((3.1, 26.48), (44.1, 30.44))
-CTRL_TESTS = ((6.5, 33.5), (6.5, 12.5), (34, 38), (46.1, 37.7))
+CTRL_BOSSES = ((3.1, 10.48),)  # J1 locating peg
+MATED = {"J1": (10.5, 9.86, 16.5)}
+CTRL_TESTS = ((6.5, 17.5), (6.5, -3.5), (41, 35), (44.5, 35), (37.3, 35), (18.3, 22.5))
 CTRL_THT = {
-    # U1 is the *single* output version. Drawing bottom view, reflected once.
-    "U1": ((16.84, 25.54), (16.84, 20.46), (37.16, 33.16), (37.16, 23), (37.16, 12.84), (16.84, 12.84)),
-    "J1": ((6.5, 24.98), (6.5, 21.02)),
-    "J2": ((47.5, 28.94), (47.5, 24.98), (47.5, 21.02), (47.5, 17.06)),
+    # U1 is the *single* output version. RP50-AW p. 8, recommended top view.
+    "U1": ((16.84, 9.54), (16.84, 4.46), (16.84, -3.16), (37.16, 17.16), (37.16, 7), (37.16, -3.16)),
+    "J1": ((6.5, 8.98), (6.5, 5.02)),
 }
-CTRL_DRILL = {"U1": 1.6, "J1": 1.7, "J2": 1.7}
-CTRL_C1 = (41.5, 39.75)
+CTRL_DRILL = {"U1": 1.3, "J1": 1.7}
+# Layout origin (123,86), dimensions in mm. Component centres, not pin 1.
+CTRL_SMD = {
+    "J2": (47, 21, 0, "WAGO2060"),
+    "C1": (27, 25.65, 180, "1210"),
+    "C2": (47, 6, 0, "WCAP"),
+    "C3": (31.6, 33.375, -90, "0805"),
+    "C4": (37, 25.75, 0, "1210"),
+    "D1": (38.25, 29.2, 0, "SOD128"),
+    "U2": (32, 28, 180, "WQFN20"),
+    "R1": (21, 28.25, -90, "0805"),
+    "R2": (21, 31.75, -90, "0805"),
+    "R3": (21, 35.25, -90, "0805"),
+    "R5": (34.35, 33.375, -90, "0805"),
+    "R4": (28.85, 33.375, -90, "0805"),
+}
+
+
+def control_smd():
+    for ref, (x, y, angle, kind) in CTRL_SMD.items():
+        yield ref, control(x, y), angle, kind
 
 
 def control(x, y):
@@ -135,14 +156,17 @@ SIZES = {
     "0805": (2.9, 1.45, 1.45),
     "1206": (4.05, 1.8, 1.2),
     "1210": (4.1, 2.7, 3.2),
-    "2010": (5.85, 2.65, 1.1),
+    "WAGO2060": (8, 13.2, 4.5),
+    "WCAP": (8.6, 8.6, 12),
+    "SOD128": (5.8, 2.2, 1.2),
+    "WQFN20": (3.4, 4.4, 1.1),
     "2512": (6.8, 3.6, 1.4),
 }
 
 
 def branch_smd(n):
     """SMD references and placements shared by the CAD model and its selection index."""
-    yield f"R{n}12", reservoir(n)[2], 180 if n < 3 else 0, "2010"
+    yield f"R{n}12", reservoir(n)[2], 180 if n < 3 else 0, "2512"
     for key, (x, y, angle, kind) in LANDS.items():
         yield f"{key[0]}{n}{key[1:]}", channel(n, x, y), angle + (180 if n > 2 else 0), kind
 
@@ -157,19 +181,20 @@ def model():
     pieces = [named(cut(raw, holes), "PDB1_FR4", COL["pcb_green"])]
     for ref, coords in CTRL_THT.items():
         for i, xy in enumerate(coords, 1):
-            pins = cyl_z(1 if ref == "U1" else 1.14, -4 if ref == "U1" else -1.6, THICKNESS, *control(*xy))
+            x, y = control(*xy)
+            pins = cyl_z(1 if ref == "U1" else 1.14, -4.0 if ref == "U1" else -1.6, THICKNESS, x, y)
             pieces.append(named(pins, f"{ref}_{i}", COL["brass"]))
         if ref != "U1":
-            x, y = control(coords[0][0], 23)
-            half = (len(coords) - 1) * CTRL_PITCH / 2 + 2.95
+            x, y = control(coords[0][0], 7)
+            w, d, h = MATED[ref]
             pieces.append(
                 named(
-                    box(x - 5.25, x + 5.25, y - half, y + half, THICKNESS, 18.1),
+                    box(x - w/2, x + w/2, y - d/2, y + d/2, THICKNESS, THICKNESS + h),
                     ref + "_mated",
                     COL["motor_face"],
                 )
             )
-    pieces.append(named(box(-12.7, 12.7, -21.7, 3.7, THICKNESS, 11.5), "U1_THN30", COL["conn_black"]))
+    pieces.append(named(box(-13, 13, -6, 20, THICKNESS, THICKNESS + 12), "U1_RP50", COL["conn_black"]))
 
     def smd(ref, xy, angle, kind):
         width, depth, height = SIZES[kind]
@@ -178,7 +203,8 @@ def model():
         color = "brass" if ref.startswith("C") else "conn_black"
         pieces.append(named(Pos(*xy, 0) * Rot(0, 0, angle) * block, ref, COL[color]))
 
-    smd("C1", control(*CTRL_C1), 0, "1210")
+    for placement in control_smd():
+        smd(*placement)
     for n in range(1, 5):
         plus, minus, _ = reservoir(n)
         x, y = (plus[0] + minus[0]) / 2, plus[1]

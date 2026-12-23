@@ -1,5 +1,5 @@
 id,kind,label,urlOrHeading,note
-motor,販売候補,スイッチサイエンス,https://www.switch-science.com/products/11442,標準のRS02を照合。防水版とは区別。
+motor,販売候補,スイッチサイエンス · RS02,https://www.switch-science.com/products/11442,標準のRS02本体。XT30(2+2)ケーブル1本が付属。追加手配の前に長さ・両端の形状・線径・極性を確認。防水版とは区別。
 rod_end,販売候補,モノタロウ,https://www.monotaro.com/p/0629/8153/,THK製・右ねじ。1個単位。
 rod_end,メーカー資料,THK,https://www.thk.com/jp/ja/products/joints/rod_end/phs/phs/,PHS形の仕様を確認。
 tie_rod,販売候補,モノタロウ,大阪魂 平先全ねじ M6×1 L140（42198003）,全ねじ1本のページです。ナットは1本につき2個を別途用意。
@@ -14,20 +14,24 @@ hfs,型番選択,ミスミ,ミスミの20角材,長さ236 mm、両端タップTP
 end_fix,メーカー資料,池田金属工業,旧JIS平座金,座金のみ。ねじは別途。
 slot5,型番選択,ミスミ,先入れ短めタイプ,5シリーズのHNTJ5-5を指定。
 pack,メーカー資料,DNK,メーカーのパック一覧,完成品候補の参照仕様です。購入と通電は保留です。
-W10,メーカー資料,Anderson Power,Anderson PP15/45 FP,PP15/45 FPの仕様と嵌合を確認。
+W10,メーカー資料,Anderson Power · FP,Anderson PP15/45 FP,PP15/45 FPの仕様と嵌合を確認。
+W10,販売候補,DigiKey · 1327FP,https://www.digikey.jp/ja/products/detail/anderson-power-products-inc/1327FP/10650139,FP赤。機体側に1個。電池側はメーカーが組み込みます。
+W10,販売候補,DigiKey · 1327G6FP,https://www.digikey.jp/en/products/detail/anderson-power-products-inc/1327G6FP/10650477,FP黒。機体側に1個。通常のPPハウジングと区別。
+W10,販売候補,DigiKey · 110G16,https://www.digikey.jp/en/products/detail/anderson-power-products-inc/110G16/10650321,ハウジング2個をつなぐ保持ピン。機体側に1本。
 stop,販売候補,DigiKey · A165E-S-02,https://www.digikey.jp/ja/products/detail/omron-automation-and-safety/A165E-S-02/456234,2NCのスイッチ本体を1個。表示付きや端子違いと区別。
 stop,販売候補,DigiKey · A16Z-5070,https://www.digikey.jp/ja/products/detail/omron-automation-and-safety/A16Z-5070/456235,イエロープレートを1枚。スイッチとは別に確認。
 stop,メーカー資料,オムロン,"オムロンの取付図 pp.5, 7–8",取付図。接点と付属品を個別に確認。
 W19,販売候補,DigiKey,https://www.digikey.jp/ja/products/detail/molex/0901420040/760765,Molex 90142-0040。ハウジングのみ。
-W19,メーカー資料,Molex,https://www.molex.com/en-us/products/part-detail/901420040,端子との組合せを照合。
-gpio_crimp,販売候補,DigiKey,https://www.digikey.jp/ja/products/detail/molex/0901190109/503070,Molex 90119-0109。販売単位を照合。
-gpio_crimp,メーカー資料,Molex,https://www.molex.com/en-us/products/part-detail/901190109,線径と圧着工具を照合。
+W19,メーカー資料,Molex,https://www.molex.com/en-us/products/part-detail/901420040,W17・W19共用。端子との組合せとPi側の保持・挿入向きを照合。
+gpio_crimp,販売候補,DigiKey · 90119-0109（端子）,https://www.digikey.jp/ja/products/detail/molex/0901190109/503070,Pi側。W17・W19に各4個。Piの2・4・6・9番は空き。
+gpio_crimp,メーカー資料,Molex · 90119-0109,https://www.molex.com/en-us/products/part-detail/901190109,適用被覆外径1.02～1.47 mm。W17・W19は24 AWGの被覆外径と工具を照合。
 Pi,販売候補,スイッチサイエンス,https://www.switch-science.com/products/9249,Raspberry Pi 5 本体。4 GBは一例で、メモリー容量の指定はありません。
 Pi,販売候補,スイッチサイエンス,https://www.switch-science.com/products/9253,Active Cooler。microSDは別途。
 W11,メーカー資料,Vishay,LPS0300H4R70JB,LPS300シリーズ。
 RD,販売候補,DigiKey,LPS0300H2R00FB,2 Ωを照合。
-TS,販売候補,DigiKey,67L060,67L060を照合。
+TS,販売候補,DigiKey · 67L060（スイッチ）,67L060,温度スイッチ単体。1台分で5個。耐熱配線と絶縁スリーブは別途。
 XT,販売候補,LCSC · XT30(2+2)-F.G.B,https://www.lcsc.com/product-detail/C19268028.html,AMASS製の黒・F側。機体の2極品とは別。信号端子の付属範囲、嵌合と通過電流を照合。
+XT,販売候補,KK HOBBY · XT30(2+2)-F,https://www.kkhobby.com/SHOP/AC375.html,国内の単体候補。末尾仕様.G.Bと信号端子の付属範囲を照合。
 W10_crimp,販売候補,DigiKey · 1331,https://www.digikey.jp/ja/products/detail/anderson-power-products-inc/1331/10650319,Andersonの銀めっき端子。電池メーカーが手配する分と重複させない。
 button,販売候補,Mouser · 633-MBN15SS4G01,Mouser 633-MBN15SS4G01,末尾に色記号のない本体。キャップと回り止めは別売。
 button,販売候補,DigiKey · MBN15SS4G01,DigiKey MBN15SS4G01,在庫と最小数量を確認。銀接点のW仕様は対象外。
@@ -42,12 +46,14 @@ hot_ntc,販売候補,秋月電子 · 103JT-025,https://akizukidenshi.com/catalog
 feed_link,販売候補,Comet · XT30U-F.G.Y,https://store.comet.rs/en/Catalogue/Product/5521133/,下段用のF側を4個。国内配送と販売単位を確認。
 feed_link,販売候補,Comet · XT30U-M.G.Y,https://store.comet.rs/en/Catalogue/Product/5521134/,中段用のM側を4個。スリーブ、保持帯と絶縁パッドは別途。
 feed_link,メーカー資料,AMASS · XT30U,https://www.china-amass.com/public/upload/20240608/810c62b3f7ace2287989748538eb2a6b.pdf,2極のFとMの組合せ、外形、線径を照合。
-W12_aux,販売候補,秋月電子 · VHR-2N,https://akizukidenshi.com/catalog/g/g112811/,J7用2極ハウジングを1個。PDB1側は基板の部品表を参照。
-W12_aux,販売候補,秋月電子 · SVH-21T-P1.1,https://akizukidenshi.com/catalog/g/g112819/,J7用の端子を2個使用。10個入り。
+W12_aux,販売候補,秋月電子 · VHR-2N,https://akizukidenshi.com/catalog/g/g112811/,W12はJ7・PDB1 J1用に各1個。PDB1側は基板BOMに計上。
+W12_aux,販売候補,秋月電子 · SVH-21T-P1.1,https://akizukidenshi.com/catalog/g/g112819/,W12の両端に各2個使用。10個入り。圧着済み線を使う分は除外。
+W12_aux,メーカー資料,JST · VH,https://www.jst-mfg.com/product/pdf/jpn/VH.pdf#page=2,SVH-21T-P1.1は絶縁体外径1.7～3.0 mm。W12専用。
 XH,販売候補,秋月電子 · XHP-4,https://akizukidenshi.com/catalog/g/g112257/,J8用の4極を1個。端子は制御端子に計上。
 XH,販売候補,秋月電子 · XHP-7,https://akizukidenshi.com/catalog/g/g112260/,J9用の7極を1個。
 XH,販売候補,秋月電子 · XHP-6,https://akizukidenshi.com/catalog/g/g112259/,J10用の6極を1個。3・4番は空き。
 XH_crimp,販売候補,秋月電子 · SXH-001T-P0.6,https://akizukidenshi.com/catalog/g/g112264/,10個入り。J8～J10に計15個使うため2袋。
+XH_crimp,メーカー資料,JST · XH,https://www.jst-mfg.com/product/pdf/jpn/XH.pdf#page=2,SXH-001T-P0.6の適用被覆外径は0.9～1.9 mm。相手端子との共通範囲で選択。
 stop_link,販売候補,DigiKey · SMP-04V-BC,https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMP-04V-BC/7230521,W16のソケット側。4極ハウジングのみ。端子は中継端子に計上。
 stop_link,販売候補,DigiKey · SMR-04V-B,https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMR-04V-B/2137107,W16のピン側。4極ハウジングのみ。
 panel_link,販売候補,DigiKey · SMP-03V-BC,https://www.digikey.jp/ja/products/detail/jst-sales-america-inc/SMP-03V-BC/2514249,W18のソケット側。3極ハウジングのみ。端子は中継端子に計上。
@@ -55,4 +61,10 @@ panel_link,販売候補,DigiKey · SMR-03V-B,https://www.digikey.jp/ja/products/
 SM_crimp,販売候補,秋月電子 · SHF-001T-0.8BS,https://akizukidenshi.com/catalog/g/g114406/,SMP用ソケットを7個使用。10個入り。販売名はNHのためJSTのSM資料でも型番を確認。
 SM_crimp,販売候補,秋月電子 · SYM-001T-P0.6,https://akizukidenshi.com/catalog/g/g113902/,SMR用ピンを7個使用。10個入り。
 SM_crimp,メーカー資料,JST · SM,https://www.jst.com/wp-content/uploads/2025/06/eSM.pdf,各ハウジングに対応する端子、適用電線と工具を照合。
-Hub,販売候補,RCDrone · USB-CAN HUB,https://rcdrone.top/ja/products/robstride-usb-can-hub-module,基板のUSB-can V03表記と5系統の端子を確認。OSから見えるポート数とケーブルは別途照合。
+Hub,販売候補,RCDrone · USB-CAN HUB,https://rcdrone.top/ja/products/robstride-usb-can-hub-module,USB-can V03本体。販売資料では2.54 mm・3極の5ポート、120 Ω終端切替付き。相手端子の型番・ピン順、OSから見えるポート数、終端設定は実機で照合。
+PD1,販売候補,Yahboom · Raspberry Pi 5用電源,https://category.yahboom.net/collections/accessory/products/power-board-pi5,YB-MPP01-V1.0と付属のU字USB-Cブリッジ。基板版、KF301の極性と中心間17.6 mmを確認。
+PD1,メーカー資料,Yahboom · 出力と保護機能,https://cdn.shopify.com/s/files/1/0066/9686/1780/files/Power_supply_expansion_board_rpi_pc_5.jpg?v=1796211647,7～24 V入力で5 V 5 Aの表示。電流と温度、PiとのPD契約を実測。
+PD1,メーカー資料,Yahboom · 寸法と付属品,https://cdn.shopify.com/s/files/1/0066/9686/1780/files/Power_supply_expansion_board_rpi_pc_6.jpg?v=1796211647,65×56 mm。支柱とブリッジを実物と照合。付属XH線は使わない。
+pi_mount,メーカー資料,Harwin · R25-1001602,https://www.harwin.com/products/R25-1001602,M2.5両メス、16 mm、二面幅5 mm。Pi上下でUSB-Cの芯間を確認。
+pi_mount,販売候補,Farnell · R25-1001602,https://jp.farnell.com/harwin/r25-1001602/-m2-5-16-mm-16-mm/dp/3754483,支柱4本分。ねじは別。PD1の付属品と照合して重複を避けます。
+W14,販売候補,アイコンSHOP · IC-TOP1,https://item.rakuten.co.jp/icon-shop/ic-top1/,USB 2.0 A→C 両端L型、端子を除く約15 cm。下側ポートとハブ側の向き、成形部、通信と逆給電を確認。

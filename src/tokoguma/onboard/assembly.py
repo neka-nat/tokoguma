@@ -58,12 +58,17 @@ def placements():
         yield Place("frame", clamp + "/bolt", "join_fix", "spine", (key + "/M5x12", key + "/washer_t1"))
     for x, side in body.DECK_PORTS:
         key = f"deck_fix_{'front' if x > 0 else 'rear'}_{'left' if side > 0 else 'right'}"
-        yield Place("frame", key, "deck_fix", "deck", (f"deck_fix_{x}_{side}",))
+        mount = "deck_fix_short" if (x, side) == body.SHORT_PORT else "deck_fix"
+        yield Place("frame", key, mount, "deck", (f"deck_fix_{x}_{side}",))
     yield Place("frame", "deck", "deck", "deck")
     for name in body.BOARDS:
         yield Place("frame", name, name, "deck wire")
+    yield Place("frame", "Pi_socket", "W19", "deck wire")
+    yield Place("frame", "Pi_W14", "W14", "deck wire")
+    yield Place("frame", "PD1", "PD1", "deck wire")
     for name, *_ in body.board_mounts():
-        yield Place("frame", name, "hub_mount" if name.startswith("Hub_") else "pi_mount", "deck")
+        kind = {"Hub": "hub_mount", "Pi": "pi_mount", "IMU": "imu_mount"}[name.split("_")[0]]
+        yield Place("frame", name, kind, "deck")
     for j in range(len(body.COVER)):
         yield Place("frame", f"pdb_insert{j}", "pdb_insert", "pdb")
         yield Place("columns", f"stack{j}", "stack", "pdb cover")
@@ -143,7 +148,7 @@ def robot(pose=None, *, with_body=True, with_electronics=True, with_lids=True, w
                 items = {
                     k: v
                     for k, v in items.items()
-                    if not k.startswith(("Pi", "IMU", "Hub", "dock", "release"))
+                    if not k.startswith(("Pi", "PD1", "IMU", "Hub", "dock", "release"))
                 }
             children.append(subassembly(n, items))
     children.extend(subassembly(n, leg.placed(n, *pose.leg(n))) for n in a.LEGS)

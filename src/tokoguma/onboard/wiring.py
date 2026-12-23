@@ -1,12 +1,53 @@
 """Bundle centrelines, not pinouts. End at strain reliefs or mating datums."""
 
-from math import ceil, cos, radians, sin
+from itertools import pairwise
+from math import ceil, cos, dist, radians, sin
 
 from .. import assembly as a
-from .. import body, harness, motion
+from .. import body, harness, motion, vendor
 from ..harness import Route
 from ..params import STAND_HEIGHT
 from . import cassette, pdb1, pwr1, radiator
+from .pdb1 import W13_LEAD_MM, W13_PINS, W13_TOL_MM
+
+def w13_trunk():
+    """Pair through H10. Stop the sweep just short of both terminal faces."""
+    x, y = pdb1.PASSAGES[1]
+    return [
+        (20, -17, 63), (20, -22, 65), (15, -30, 68), (11, -35, 66),
+        (x, y+1, 63.5), (x, y, 60), (x, y, 52), (9, -32, 43),
+        (6, -30, 31), (4, -34, 24), (6, -38.5, 20.8), (14, -38.5, 20.8),
+    ]
+
+
+def w13_paths():
+    """Estimate each free length up to both wire entries, before stripping."""
+    from build123d import Pos
+
+    x, y = pdb1.control(*pdb1.CTRL_SMD["J2"][:2])
+    u, v, z = vendor.PD_INPUT
+    for sign in (-1, 1):
+        start = x + sign * 2, y - pdb1.SIZES["WAGO2060"][1]/2, pdb1.TOP + 2
+        end = tuple((body.PI_BASE * Pos(u + sign * 2.54, v, z)).position)
+        yield [start, *w13_trunk(), end]
+
+
+def w13_lengths():
+    """Check that the cut length covers both terminals and dressing allowance."""
+    extra = FIXED["W13"][2]
+    for n, (path, (pin, label)) in enumerate(zip(w13_paths(), W13_PINS, strict=True), 1):
+        length = sum(dist(a, b) for a, b in pairwise(path))
+        estimate = length + extra
+        yield {
+            "label": label,
+            "J2": n,
+            "PD1_KF301": pin,
+            "path_mm": length,
+            "extra_mm": extra,
+            "with_extra_mm": estimate,
+            "lead_min_mm": W13_LEAD_MM - W13_TOL_MM,
+            "reference_margin_mm": W13_LEAD_MM - W13_TOL_MM - estimate,
+        }
 
 
 def branches(name, haa):
@@ -125,18 +166,20 @@ def fixed():
             (*body.DECK_GLANDS["W12"], 17),
             (-13, -49, 36),
             (-13, -49, 46),
-            (-21, -44, 54),
-            (-21, -44, j),
-            (-20.5, -9, j),
+            (*pdb1.PASSAGES[0], 54),
+            (*pdb1.PASSAGES[0], j),
+            (-20.5, 7, j),
         ],
         4,
         "aux",
     )
-    yield Route("W13", [(20.5, -9, j), (21, -44, j), (21, -44, 48), (20, -40, 39)], 5, "aux")
+    yield Route("W13", w13_trunk(), 4, "aux")
+    # Use the +Y edge of the Ø13 passage to clear the USB-C overmould.
+    x19, y19 = body.DECK_GLANDS["W19"]
     yield Route(
         "W19",
-        [pwr1.exit_point(10), (*body.DECK_GLANDS["W19"], -1), (*body.DECK_GLANDS["W19"], 38), (-45, 40, 41),
-         (-13, 27, 40), (12, -4, 36), (20.5, -20, 36)],
+        [pwr1.exit_point(10), (x19 + 0.5, y19 + 3.25, -1), (x19 + 0.5, y19 + 3.25, 38), (-45, 40, 41),
+         (-13, 27, 40), (10, -3, 43), (11, -13, 47), (15, -19, 54), (22, -25, 54.5)],
         4, "aux",
     )
     # Cable ends stop short of their mating gauges. Upper control tails and
@@ -190,11 +233,12 @@ FIXED = {
     "W10_in": ("PP-FP machine", "PWR1 J1", 65),
     "W11": ("PWR1 J2", "W11 lugs", 120),
     "W12": ("PWR1 J7", "PDB1 J1", 55),
-    "W13": ("PDB1 J2", "Pi 2/4/6/9", 55),
-    "W14_USB": ("Pi USB-A", "Hub USB-C", 70),
+    "W13": ("PDB1 J2", "PD1 KF301", 45),
+    # W14 length excludes plugs. Allow the final spans to both mouldings.
+    "W14_USB": ("Pi USB-A", "Hub USB-C", 9),
     "W16": ("PWR1 J8", "SM4", 85),
     "W16_stop": ("SM4", "A165E 2NC", 95),
-    "W17_IMU": ("Pi I2C", "IMU", 40),
+    "W17_IMU": ("Pi I2C", "IMU", 45),  # Includes the fan-out to Pi 1, 3, 5 and 25.
     "W18": ("PWR1 J9", "SM3 + NTC + TS", 85),
     "W18_ntc": ("NTC split", "103JT-025", 35),
     "W18_reset": ("SM3", "RESET NO", 90),
@@ -233,7 +277,7 @@ def conductors(key):
     if kind == "W12":
         return (22, 22)
     if kind == "W13":
-        return (22,) * 4
+        return (20, 20)
     if kind == "W14":
         return ()
     if kind in {"W16", "W17", "W19"}:
@@ -257,6 +301,12 @@ def stock():
         raise ValueError("wiring table drift")
     for key, (start, end, tail) in names.items():
         samples = lengths[key]
+        if key == "W13":
+            if any(row["reference_margin_mm"] < 0 for row in w13_lengths()):
+                raise ValueError("W13: review lead length against the longest pin path")
+            stock_mm = W13_LEAD_MM
+        else:
+            stock_mm = 5 * ceil((max(samples) + tail) / 5)
         yield {
             "route": key,
             "from": start,
@@ -265,7 +315,7 @@ def stock():
             "min_mm": min(samples),
             "max_mm": max(samples),
             "extra_mm": tail,
-            "stock_mm": 5 * ceil((max(samples) + tail) / 5),
+            "stock_mm": stock_mm,
         }
 
 
@@ -283,7 +333,7 @@ def terminations():
     add("W10_in", "FP-B.red FP-B.black", "J1.1 J1.2", "PACK GND")
     add("W11", "J2.1 J2.2", "W11.A W11.B", "PRE BUS")
     add("W12", "J7.1 J7.2", "PDB1.J1.1 PDB1.J1.2", "FCTRL GND")
-    add("W13", "PDB1.J2.1 PDB1.J2.2 PDB1.J2.3 PDB1.J2.4", "Pi.2 Pi.4 Pi.6 Pi.9", "5V 5V 0V 0V")
+    add("W13", "PDB1.J2.1 PDB1.J2.2", "PD1.+ PD1.-", "PD_12V PD_RTN")
     add("W16", "J8.1 J8.2 J8.3 J8.4", "SM4.1 SM4.2 SM4.3 SM4.4", "AUX12 NC_A AUX12 NC_B")
     add("W16_stop", "SM4.1 SM4.2 SM4.3 SM4.4", "STOP.A1 STOP.A2 STOP.B1 STOP.B2", "AUX12 NC_A AUX12 NC_B")
     add("W17_IMU", "Pi.1 Pi.25 Pi.3 Pi.5", "IMU.VIN IMU.GND IMU.SDA IMU.SCL", "3V3 0V SDA SCL")

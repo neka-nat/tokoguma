@@ -28,8 +28,6 @@ BOM_ONLY = frozenset(
         "W10_crimp",
         "W10_seal",
         "W12_aux",
-        "W14",
-        "W19",
         "XH",
         "XH_crimp",
         "XT",
@@ -116,11 +114,12 @@ def board(scope, name, step):
         for ref, coords in pdb1.CTRL_THT.items():
             labels = [f"{ref}_{i}" for i in range(1, len(coords) + 1)]
             if ref == "U1":
-                labels.append("U1_THN30")
+                labels.append("U1_RP50")
             else:
                 yield item(ref + "_mated", [ref + "_mated"])
             yield item(ref, labels, "F")
-        yield item("C1", ["C1"], "F")
+        for ref in pdb1.CTRL_SMD:
+            yield item(ref, [ref], "F")
         for n in range(1, 5):
             cap = f"C{n}06"
             yield item(cap, [cap, cap + "_1", cap + "_2"], "F")

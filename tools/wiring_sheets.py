@@ -18,7 +18,7 @@ from tokoguma.onboard import pdb1, pwr1, radiator, wiring
 INK, DIM, RULE = "#102f45", "#425f72", "#c2d2da"
 MINT, TEAL, BLUE = "#e3f5f2", "#006d63", "#195984"
 AMBER, RUST, GRAY, WHITE = "#fff0db", "#ac3e17", "#eef4f7", "#ffffff"
-PAGES = 8
+PAGES = 9
 
 
 class Drawing:
@@ -80,7 +80,7 @@ class Drawing:
         self.c.addOutlineEntry(title, str(self.number))
         self.rect(0, 0, 297, 210, WHITE)
         self.rect(12, 10, 2, 12, TEAL)
-        self.text(18, 12, "TOKOGUMA   /   PWR1 r0.5   +   PDB1 r0.4", 3.1, TEAL)
+        self.text(18, 12, "TOKOGUMA   /   PWR1 r0.5   +   PDB1 r0.6", 3.1, TEAL)
         self.text(18, 21.8, title, 6)
         self.text(242, 13, f"電装図   {self.number:02} / {PAGES:02}", 3.5, DIM)
         self.text(242, 21, "無通電の組立照合用", 3.5, RUST)
@@ -139,7 +139,10 @@ def overview(d):
     unit(22, 91, 39, "F5  3.15 A・J7", "W12 → PDB1 J1")
     d.path([(16, 100), (22, 100)], BLUE)
     d.dot(16, 100, 0.85, BLUE)
-    unit(68, 91, 41, "PDB1  5 V", "J2 → W13 → Pi")
+    unit(68, 91, 41, "PDB1  12 V", "U2 → J2 → W13")
+    unit(114, 91, 31, "PD1", "USB-C → Pi")
+    d.path([(109, 100), (114, 100)], BLUE)
+    arrow(114, 100, BLUE)
     d.path([(61, 100), (68, 100)], BLUE)
     arrow(68, 100, BLUE)
     unit(22, 111, 39, "F6  1 A", "U3 → 12 V")
@@ -250,17 +253,23 @@ def middle(d):
     d.path([pos(x, y) for x, y in (*pdb1.OUTLINE, pdb1.OUTLINE[0])], DIM, 0.35)
     for x, y in pdb1.MOUNTS + pdb1.LOGIC + pdb1.PASSAGES:
         d.dot(*pos(x, y), 4.88 if (x, y) in pdb1.PASSAGES else 1.45, WHITE)
-    for tag, holes in pdb1.CTRL_THT.items():
-        if tag == "U1":
-            continue
-        for i, pair in enumerate(holes):
-            x, y = pos(*pdb1.control(*pair))
-            if not i:
-                d.rect(x-1, y-1, 2, 2, RUST)
-            else:
-                d.dot(x, y, 1, DIM)
-        d.text(x, 128, tag, 3.4, BLUE, center=True)
-    d.text(94, 118, "5 V", 4.5, TEAL, center=True)
+    for (x, y), label, lead in zip(pdb1.PASSAGES, ("H9", "H10"), ("W12", "W13"), strict=True):
+        hx, hy = pos(x, y)
+        d.text(hx, hy + 1, label, 2.8, BLUE, center=True)
+        d.text(hx + 4 if lead == "W12" else hx, hy + 9, lead, 3.2, BLUE, center=True)
+    for i, pair in enumerate(pdb1.CTRL_THT["J1"]):
+        x, y = pos(*pdb1.control(*pair))
+        if not i:
+            d.rect(x-1, y-1, 2, 2, RUST)
+        else:
+            d.dot(x, y, 1, DIM)
+    d.text(x, 115, "J1", 3.4, BLUE, center=True)
+    x, y = pos(*pdb1.control(*pdb1.CTRL_SMD["J2"][:2]))
+    d.rect(x-3, y-5, 6, 10, WHITE)
+    d.rect(x-2.5, y+1.5, 2, 2, RUST)
+    d.dot(x+1.5, y+2.5, 1, DIM)
+    d.text(x, 126, "J2", 3.4, BLUE, center=True)
+    d.text(94, 107, "12 V", 4.5, TEAL, center=True)
     routes = {r.name: r for r in wiring.fixed()}
     for name, lx, ly in (("W11", 81, 165), ("W16", 110, 75), ("W18", 78, 75)):
         pts = [pos(x, y) for x, y, z in routes[name].points if pdb1.TOP < z < radiator.SPREADER]
@@ -296,8 +305,9 @@ def middle(d):
         "Jx02　脚への給電。2番は戻り。",
         "Jx03　RDx。2番は放電スイッチ側。",
         "Jx03の2番を0 Vと短絡させない。",
-        "J1　制御入力。1＝FCTRL、2＝0 V。",
-        "J2　Pi用。1・2＝5 V、3・4＝0 V。",
+        "J1　VH入力。1＝FCTRL、2＝0 V。",
+        "J2　1＝保護後12 V、2＝PD_RTN。",
+        "挿入口はH10側。W13はPD1へ。",
     ], limit=99)
     heading(d, 186, 103, "1区画ずつ照合")
     for i, leg in enumerate(pdb1.LEGS, 1):
@@ -314,7 +324,7 @@ def middle(d):
     d.c.showPage()
 
 def panel(d):
-    d.page("上蓋の操作部とPiの40極端子", "上蓋は機体に取り付けた向き。Piは基板側の物理番号。ハーネス側から見た左右を反転して確認する。")
+    d.page("上蓋の操作部とPiの40極端子", "機体の上面から見る。右が機体前方。Piは部品面から見た物理番号。コネクタの嵌合面から見ると左右が反転する。")
     heading(d, 12, 45, "停止・始動・放熱板の温度")
     d.rect(12, 51, 125, 68, GRAY, 1)
     for tag, (x, y) in radiator.BUTTONS.items():
@@ -338,25 +348,26 @@ def panel(d):
         "結束帯はSMのロック部を避ける。接点端子を絶縁。",
     ], delta=8, limit=125)
     heading(d, 151, 45, "Pi 5  /  物理ピン番号")
-    d.text(151, 53, "W13 給電　　W17 I2C　　W19 監視と返信", 3.35, DIM)
+    d.text(151, 53, "W17 I2C　　W19 監視と返信　　　外縁が左、1番側が下", 3.35, DIM)
     tags = {
-        1: "3V3   IMU", 2: "5V   J2.1", 3: "SDA   IMU", 4: "5V   J2.2", 5: "SCL   IMU",
-        6: "0V   J2.3", 9: "0V   J2.4", 14: "PI_GND   J10.2", 16: "HB   J10.1",
+        1: "3V3   IMU", 3: "SDA   IMU", 5: "SCL   IMU",
+        14: "PI_GND   J10.2", 16: "HB   J10.1",
         17: "3V3   J10.5", 18: "RDY   J10.6", 25: "0V   IMU",
     }
     used = {s for t in wiring.terminations() for s in (t["source"], t["dest"]) if s.startswith("Pi.")}
     if used != {f"Pi.{n}" for n in tags} | {"Pi.A"}:
         raise ValueError("Recheck GPIO map")
     for n in range(1, 41):
-        x = 209 if n % 2 else 222
-        y = 61 + ((n - 1)//2) * 5.25
-        color = (RUST if n in (2, 4, 6, 9) else BLUE if n in (1, 3, 5, 25) else TEAL) if n in tags else GRAY
-        d.rect(x-5, y-2.3, 10, 4.6, color, 0.55)
+        x = 222 if n % 2 else 209
+        y = 61 + ((40 - n)//2) * 5.25
+        color = (BLUE if n in (1, 3, 5, 25) else TEAL) if n in tags else GRAY
+        d.rect(x-5, y-2.3, 10, 4.6, color, 0 if n == 1 else 0.55)
         d.text(x, y+1.05, str(n), 3, WHITE if n in tags else DIM, center=True)
         if n in tags:
-            d.text(168 if n % 2 else 231, y+1.1, tags[n], 3.15, color)
-    d.text(151, 174, "J2はPDB1、J10はPWR1。J10の3・4番は空き。", 3.3, DIM)
-    d.text(151, 182, "16番＝BCM23出力、18番＝BCM24入力。USB-C給電併用禁止。", 3.2, RUST)
+            d.text(231 if n % 2 else 168, y+1.1, tags[n], 3.15, color)
+    d.text(151, 168, "Pi側 90142-0040。2・4・6・9番は空き。給電は9枚目。", 3.2, RUST)
+    d.text(151, 175, "J10はPWR1。3・4番は空き。給電線W13をPiに直結しない。", 3.3, DIM)
+    d.text(151, 182, "16番＝BCM23出力、18番＝BCM24入力。電源の並列禁止。", 3.2, RUST)
     d.text(12, 182, "操作部の背面はミラーになる。配線の色だけで判定しない。", 3.2, RUST)
     d.c.showPage()
 
@@ -384,8 +395,9 @@ def schedule(d):
             if n % 2 == 0:
                 d.rect(x, y, sum(widths), 5.7 * len(block), GRAY)
             for i, t in enumerate(block):
+                signal = t["signal"]
                 cells(y+4, (key if i == 0 else "", length if i == 0 else "", t["awg"],
-                            t["signal"], t["source"], t["dest"]))
+                            signal, t["source"], t["dest"]))
                 y += 5.7
         if y > 181:
             raise ValueError(f"schedule overflow: {title}")
@@ -405,7 +417,7 @@ def schedule(d):
     table(12, "主電源・制御電源・停止", ("W10_pack", "W10_in", "W11", "W12", "W13", "W14_USB", "W16", "W16_stop"))
     table(151, "IMU・操作部・監視", ("W17_IMU", "W18", "W18_ntc", "W18_reset", "W18_start", "W19"))
     d.text(12, 184, "FP-Aは電池側、FP-Bは機体側。W10_packはメーカーで端末処理し、切断しない。端子位置は電池仕様書（battery.md）を参照。", 3.2, DIM)
-    d.text(12, 190, "SM3.1~splice.C は共通線の途中で分岐。J10の3・4は空き。", 3.2, DIM)
+    d.text(12, 190, "W13　赤・黒 20 AWG 各150 mmを仮切り。H10を通してPD1へ。Piへの給電は付属U字USB-Cからのみ。", 3.2, RUST)
     d.c.showPage()
     d.page("放熱板  /  温度スイッチと結線表", "機体上面から透視した取付位置。右が前。TSは板の下面、抵抗とNTCは上面。A・Bは照合用の端子名。")
     table(151, "W18から分かれる常閉回路　24 AWG", tuple(wiring.TAILS))
@@ -452,6 +464,70 @@ def schedule(d):
     d.c.showPage()
 
 
+def pi_supply(d):
+    d.page("W13  /  PDB1からPD1へ、Pi 5へはUSB-C",
+           "PDB1 Rev 0.6 専用。左は部品面。右は結線の対応を示す模式図。作業は全電源を切り離し、残留電圧がない状態で行う。")
+    # Show polarity at each termination without assuming the module screw order.
+    wires = list(wiring.w13_lengths())
+    d.rect(12, 42, 60, 50, MINT, 2)
+    heading(d, 16, 50, "PDB1   /   J2")
+    d.text(16, 57, "WAGO 2060-452/998-404", 3.25, DIM)
+    d.rect(24, 61, 33, 19, WHITE, 1)
+    d.text(40.5, 88, "挿入口は下のH10側", 3.15, TEAL, center=True)
+    d.rect(156, 42, 62, 50, GRAY, 2)
+    heading(d, 160, 50, "PD1   /   KF301-2P")
+    d.text(160, 57, "Yahboom YB-MPP01-V1.0", 3.25, DIM)
+    d.text(160, 88, "現品の＋・−表示と照合", 3.15, DIM)
+    d.rect(237, 42, 48, 50, MINT, 2)
+    heading(d, 241, 50, "Pi 5   /   USB-C")
+    d.text(241, 57, "付属U字ブリッジ", 3.25, DIM)
+    d.path([(213, 64), (242, 64), (242, 78), (213, 78)], BLUE, 1.55)
+    d.text(227.5, 72.2, "USB PD", 3.3, BLUE, center=True)
+    d.text(261, 88, "5 V・5 A 契約を確認", 3.12, TEAL, center=True)
+    for row, color, name in zip(wires, (RUST, INK), ("赤", "黒"), strict=True):
+        n = row["J2"]
+        x, y = 18 + 15*n, 94 - 13*n
+        d.rect(x-5, 64, 10, 8, color, 0.7)
+        d.text(x, 69.3, f"{n}  {row['PD1_KF301']}", 3.8, WHITE, center=True)
+        turn = 81 if n == 1 else 76
+        d.path([(x, 72), (x, turn), (60, turn), (60, y), (162, y)], color, 1.1)
+        d.text(82, y-2.4, f"{name}    {row['label']}    J2.{n}", 3.65, color)
+        d.dot(162, y, 1.6, color)
+        d.text(169, y+1.1, "＋   12 V" if n == 1 else "−   戻り", 3.9, color)
+    d.rect(12, 97, 273, 12, GRAY, 1)
+    path = max(r["path_mm"] for r in wires)
+    d.text(16, 105, f"UL1007 より線 20 AWG　赤・黒 各{pdb1.W13_LEAD_MM} mm仮切り　　　経路 {path:.1f} mm ＋ 端末・曲げの予長 {wires[0]['extra_mm']} mm。実機で長さを合わせる。", 3.65)
+    for x, title, rows in (
+        (12, "01   下段を先に結線", [
+            "PD1の青いねじ端子を使う。",
+            "むき長・締付けは現品仕様で確認。",
+            "裸より線を奥まで入れ、軽く引く。",
+            "付属XH線は使わない。先端の",
+            "はんだ上げ、素線のはみ出し禁止。",
+            "無通電でスイッチをONにして固定。"]),
+        (106, "02   H10を通してJ2へ", [
+            "保護縁を付けたØ13のH10を下から",
+            "通す。張り・擦れ・挟み込みを避ける。",
+            "J2側は8 mmむき、ボタンを押して",
+            "奥まで挿し、離して保持を確認。",
+            "引留めを設ける。基板を支え、",
+            "表面実装端子への曲げ荷重を避ける。"]),
+        (200, "03   接続前に照合", [
+            "短絡、極性、両端の導通を確認。",
+            "Piの40極はW17とW19の8本だけ。",
+            "2・4・6・9番は空ける。",
+            "PD1とPiの中心間隔17.6 mmを確認。",
+            "Piを外してPDアナライザと模擬負荷で",
+            "電圧・電流・温度を試験する。"]),
+    ):
+        heading(d, x, 120, title)
+        notes(d, x, 130, rows, delta=7, size=3.4, limit=85)
+    d.rect(12, 175, 273, 14, AMBER, 1)
+    d.text(16, 181, "W13は12 V。Piの40極に接続すると破損する。USB-C以外からの給電、電源の並列、通電中の着脱は禁止。", 3.55, RUST)
+    d.text(16, 186.5, "5 A連続運転は未検証。保護回路の動作、PD契約とブリッジ末端の電圧を確認するまで、実機の5 A運転は保留。検査票Aを参照。", 3.1, RUST)
+    d.c.showPage()
+
+
 def draw(folder):
     d = Drawing(folder / "wiring.pdf")
     overview(d)
@@ -459,6 +535,7 @@ def draw(folder):
     middle(d)
     panel(d)
     schedule(d)
+    pi_supply(d)
     if d.number != PAGES:
         raise ValueError("unexpected number of drawings")
     d.c.save()

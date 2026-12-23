@@ -25,23 +25,25 @@ from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 from tokoguma.onboard import boards
+from tools import pdb1_order
 
-REV = "r05"
-BOARD_REV = {"PWR1": REV, "PDB1": "r04"}
+REV = "r06"
+BOARD_REV = {"PWR1": "r05", "PDB1": REV}
+PASSAGES = ((129, -144), (160, -139))  # H9, H10 in the Gerber coordinate system
 BOM_HEADER = ("Comment", "Designator", "Footprint", "JLCPCB Part #")
 CPL_HEADER = ("Designator", "Mid X", "Mid Y", "Rotation", "Layer")
 # Expected counts are independent of the input files. Wire pads and test
 # points are never placements. A blank match still needs procurement and fit.
 SPECS = {
     "PWR1": dict(size=(174, 112), layers=4, thickness=2.0, top=24, bottom=166, tht=18, pth=340, npth=7),
-    "PDB1": dict(size=(183, 164), layers=2, thickness=1.6, top=93, bottom=0, tht=7, pth=156, npth=34),
+    "PDB1": dict(size=(183, 164), layers=2, thickness=1.6, top=104, bottom=0, tht=6, pth=173, npth=33),
 }
 # The printed order guide states these per-board quantities even without JS.
 POPULATION = {
     "PWR1": {"Basic": 87, "Extended": 109, "Check": 12},
-    "PDB1": {"Basic": 24, "Extended": 71, "Check": 5},
+    "PDB1": {"Basic": 24, "Extended": 81, "Check": 5},
 }
 UNMATCHED = {
     "PWR1": {"C11", "C12", "C13", "C14", "D1", "D2", "F7", "K1", "K2", "K3", "RS1", "RS2"},
@@ -55,7 +57,7 @@ ASSEMBLY_NOTES = {
     "AHEV2291": "12 Vコイル。端子配列とはんだ付け、重量物の保持",
     "WSLP39212L500FEA": "RS1は2.5 mΩ、5 W。RS2と同じ外形",
     "WSLP39214L000FEA": "RS2は4 mΩ、5 W。RS1と同じ外形",
-    "THN 30-4811WI": "5 V単出力。底面図を照合し、4・6番は開放",
+    "RP50-4812SAW/P": "12 V 4.2 A 正論理 /P。上面図と照合し3・5番は開放",
     "EKYC800ELL122MM25S": "80 V、1200 µF。極性と上部空間、Ø18 × 25 mm、ピッチ7.5 mm",
 }
 
@@ -75,7 +77,7 @@ def rows(path):
 
 
 def write_csv(path, header, data):
-    with path.open("w", encoding="ascii", newline="") as f:
+    with path.open("w", encoding="utf-8-sig" if path.name == "sourcing.csv" else "ascii", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(header)
         writer.writerows(data)
@@ -119,6 +121,8 @@ def review(name, source, folder, version):
                 and report["erc"] == report["drc"] == 0, "PWR1 review failed")
     else:
         require(report["issues"] == dict(erc=0, drc=0, parity=0, unconnected=0), "PDB1 review failed")
+        require("PDB1-F_Paste.gbr" in report["outputs"] and
+                report.get("stencil", {}).get("status") == "FOR_DFM_REVIEW", "Recheck PDB1 paste and foil")
     for key in (name + ".kicad_pcb", name + ".kicad_sch", name + ".kicad_pro", "bom.csv"):
         require(key in report["sha256"], f"Missing review input {key}")
     for key, checksum in report["sha256"].items():
@@ -164,6 +168,9 @@ def check_positions(name, bom, parts, raw, checked):
         if name == "PWR1":
             require(bom[ref]["type"] == fp["mount"], f"Incorrect mounting {ref}")
         fp["center"] = center(fp)
+    if name == "PDB1":
+        pdb1_order.check_polarity(parts)
+        require(parts["J2"]["value"] == bom["J2"]["mpn"] == "2060-452/998-404", "Check J2 MPN")
 
 
 def upload_rows(bom, parts):
@@ -241,8 +248,8 @@ def fabrication(name, pcb, dest, routed):
         for t, file in holes.items():
             expected = drill_map(dest / file)
             if t == "NPTH":
-                for x in (129, 171):
-                    require(expected.pop((x, -144, 13)) == 1, "Missing PDB1 clearance hole")
+                for x, y in PASSAGES:
+                    require(expected.pop((x, y, 13), 0) == 1, "Missing PDB1 clearance hole")
             require(expected == drill_map(routed / file), f"PDB1 {t} routing delta")
         for file in (holes["NPTH"], "PDB1-Edge_Cuts.gbr"):
             shutil.copyfile(routed / file, dest / file)
@@ -250,6 +257,8 @@ def fabrication(name, pcb, dest, routed):
         program = drill_map(dest / file)
         require(len(program) == SPECS[name][t.lower()] and all(0.2 <= d <= 6.3 for x, y, d in program),
                 f"Check {name} {t} drill count and size")
+        if name == "PDB1" and t == "PTH":
+            pdb1_order.check_drills(program)
     files = [dest / f"{name}-{v.replace('.', '_')}.gbr" for v in layers]
     for file in files:
         if file.name.endswith("Silkscreen.gbr"):
@@ -277,10 +286,10 @@ def check_edges(name, geometry, profile):
             arcs[draw.cx, draw.cy, a, b] += 1
     expected, passages = Counter(), []
     if name == "PDB1":
-        for x in (129, 171):
-            passages.append((s.Point(x, -144), 6.5))
+        for x, y in PASSAGES:
+            passages.append((s.Point(x, y), 6.5))
             for delta in (6.5, -6.5):
-                expected[x, -144, (x + delta, -144), (x - delta, -144)] = 1
+                expected[x, y, (x + delta, y), (x - delta, y)] = 1
     require(not any(edges.values()) and arcs == expected, "Gerber profile differs from design")
     (board,) = s.get_parts(s.polygonize([s.LineString(line) for line in geometry["edges"]]))
     x, y, u, v = board.bounds
@@ -307,12 +316,13 @@ def spacing(a, b):
     https://jlcpcb.com/help/article/minimum-spacing-for-smd-components
     The table does not specify larger passives or power packages.
     """
-    kinds = ("0805", "1206", "TQFP", "SOIC", "SOT")
-    limits = ((0.18, 0.25, 0.50, 0.40, 0.20),
-              (0.25, 0.35, 0.50, 0.40, 0.20),
-              (0.50, 0.50, 1.25, 1.25, 1.00),
-              (0.40, 0.40, 1.25, 0.50, 0.40),
-              (0.20, 0.20, 1.00, 0.40, 0.40))
+    kinds = ("0805", "1206", "TQFP", "SOIC", "SOT", "QFN")
+    limits = ((0.18, 0.25, 0.50, 0.40, 0.20, 1.0),
+              (0.25, 0.35, 0.50, 0.40, 0.20, 1.0),
+              (0.50, 0.50, 1.25, 1.25, 1.00, 1.0),
+              (0.40, 0.40, 1.25, 0.50, 0.40, 1.0),
+              (0.20, 0.20, 1.00, 0.40, 0.40, 1.0),
+              (1.00, 1.00, 1.00, 1.00, 1.00, 1.0))
     i, j = (next((n for n, k in enumerate(kinds) if k in v), None) for v in (a, b))
     return limits[i][j] if None not in (i, j) else None
 
@@ -526,12 +536,29 @@ def check_upload(folder, name, geometry, bom_rows, cpl_rows):
                 check(geometry["parts"][ref], rect_flashes(copper, ref, copper=True),
                       rect_flashes(mask, ref), rect_flashes(paste, ref))
             pads = []
+            j2 = []
             for item in copper.objects:
                 if isinstance(item, Flash) and ".P" in item.attrs:
                     require(item.unit == MM and item.polarity_dark, "Check copper flash units and polarity")
                     pads.append((*item.attrs[".P"][:2], item.x, item.y))
+                    if name == "PDB1" and item.attrs[".P"][0] == "J2":
+                        j2.append((item.attrs[".P"][1], item.attrs[".N"][0], item.x, item.y))
+            if name == "PDB1":
+                pdb1_order.check_j2_copper(j2, side)
+                if side == "F":
+                    pdb1_order.check_lands(rect_flashes(copper, "J2", True), rect_flashes(mask, "J2"),
+                                           rect_flashes(paste, "J2"))
             checks[side]["pin1_flashes"] = check_pin1(geometry["parts"], face, pads)
     return shape, checks
+
+
+def check_stencil_copy(reviewed, packaged):
+    """Verify that the two PDB1 builds differ only in plot timestamps."""
+    def contents(data):
+        return [line for line in data.splitlines()
+                if not line.startswith(("%TF.CreationDate,", "G04 Created by KiCad "))]
+
+    require(contents(reviewed) == contents(packaged), "PDB1 paste differs from reviewed stencil")
 
 
 def export(name, reviews, target, version, interpreter):
@@ -561,13 +588,28 @@ def export(name, reviews, target, version, interpreter):
         write_csv(upload / f"{prefix}-CPL.csv", CPL_HEADER, cpl_rows)
         gerbers = fabrication(name, pcb, base / "plots", routed)
         pack(upload / f"{prefix}-Gerber.zip", gerbers, base / "plots")
+        if name == "PDB1":
+            plot_name = "PDB1-F_Paste.gbr"
+            with zipfile.ZipFile(upload / f"{prefix}-Gerber.zip") as archive:
+                check_stencil_copy((folder / plot_name).read_text(), archive.read(plot_name).decode())
+            subset = pdb1_order.first_stage(bom, parts)
+            first = target / "PDB1-105"
+            first.mkdir()
+            stem = first / f"{prefix}-105"
+            first_bom, first_cpl = upload_rows(bom, subset)
+            write_csv(stem.with_name(stem.name + "-BOM.csv"), BOM_HEADER, first_bom)
+            write_csv(stem.with_name(stem.name + "-CPL.csv"), CPL_HEADER, first_cpl)
+            # All five omitted placements are THT, so the reviewed plots are identical.
+            shutil.copyfile(upload / f"{prefix}-Gerber.zip", first / f"{prefix}-105-Gerber.zip")
+            pdb1_order.check_csv(first, prefix, bom_rows, cpl_rows, subset)
     shape, clearances = check_upload(upload, name, geometry, bom_rows, cpl_rows)
     for ref, fp in parts.items():
         fp.update({k: bom[ref][k] for k in ("manufacturer", "mpn", "jlcpcb", "jlc_class")})
     for file in (name + ".pdf", name + "-assembly.html"):
         require(file in json.loads((folder / "review.json").read_text())["outputs"], f"Missing {file}")
         shutil.copyfile(folder / file, target / file)
-    return dict(revision=BOARD_REV[name], spec=SPECS[name], outline=shape, parts=parts, print_mm=clearances, sources=inputs,
+    return dict(revision=BOARD_REV[name], spec=SPECS[name], outline=shape, parts=parts,
+                passages=PASSAGES if name == "PDB1" else (), print_mm=clearances, sources=inputs,
                 files={p.name: digest(p) for p in sorted(upload.iterdir())})
 
 
@@ -642,6 +684,7 @@ def compile_kit(reviews, target, interpreter):
               ["Board", "Designators", "Qty per board", "Mount", "Manufacturer", "MPN", "Class", "JLCPCB Part #",
                "Top per board", "Bottom per board"],
               sorted(inventory, key=lambda row: row[6] != "Check"))
+    kit["pdb1_order"] = pdb1_order.write(target, kit["boards"]["PDB1"], inventory)
     (target / "review.json").write_text(json.dumps(kit, indent=2, sort_keys=True) + "\n")
     (target / "index.html").write_text(order_guide(kit, inventory))
     shutil.copyfile(ROOT / "LICENSE", target / "LICENSE")

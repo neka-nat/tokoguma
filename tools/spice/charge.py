@@ -38,7 +38,7 @@ SYNC_US = 1.5 / 8
 U15_US = 0.100
 C50_NF = 2.2
 C51_NF = midpoint.C51_NF
-AUX_W = power.CTRL_OUT_W / power.EFF + power.AUX_W
+AUX_W = power.CTRL_IN_W + power.AUX_W
 
 
 def compile_replay(folder):
@@ -71,11 +71,13 @@ class Charge:
     mf: float = 20
     motor_a: float = 0  # in addition to eight bleeders and the four bias supplies
     motor_w: float = 0  # alternative boot load, linear turn-on between 22 and 24 V
-    backfeed_ma: float = 0  # uncommanded generation on the drive bus, from 505 ms
+    backfeed_ma: float = 0  # uncommanded generation on the drive bus
+    backfeed_ms: float = 505  # start of the 1 ms rise, relative to K3 command
     connected: int = 4  # number of terminated PDB1 branches
     bleed: float = power.BLEED  # each of R11..14, independent of PDB1
     w11: float = power.PRECHARGE_R * 1.05
     assist_ohm: float = 0.30  # includes both switches, F7 and wiring
+    assist_tol: int = 1  # ±1% on each of R53..56
     coss_pf: float = 800  # IRF5210S, lumped across D-S, fixed sensitivity
     contact_ohm: float = 0.012  # two series contacts per relay
     bus_esr: float = 0.01
@@ -287,9 +289,11 @@ def deck(p: Charge, s: Schedule):
         or not p.bus_esr > 0
         or not p.coss_pf > 0
         or p.assist_ohm <= 0.0322
+        or p.assist_tol not in (-1, 1)
         or not 0 <= p.connected <= 4
         or p.bleed <= 0
         or p.backfeed_ma < 0
+        or not 0 < p.backfeed_ms < STOP_MS - 1
         or not 0 <= p.notch_us < 1000
         or p.sense_corner not in (-1, 0, 1)
         or p.guard_corner not in (-1, 0, 1)
@@ -331,7 +335,7 @@ def deck(p: Charge, s: Schedule):
     k1 = control(0, s.off + p.release if s.off is not None else None)
     f7_r = 0.0322
     rq = (p.assist_ohm - f7_r) / 2
-    chip = power.ASSIST_CHIP_R * 1.01
+    chip = power.ASSIST_CHIP_R * (1 + p.assist_tol / 100)
     channels = p.connected
     bias = channels / shunt.BIAS_R
     # The two drops at R63..68 appear on the inputs of open-drain U11.
@@ -405,7 +409,7 @@ Rbleeders bus 0 {1 / (4 / p.bleed + channels / power.BLEED)}
 Bbias bus 0 i={bias}*max(0,v(bus)-12)+{channels}*(max(0,v(bus)-2.5)/{shunt.REF_R}+v(bus)/{shunt.RH + shunt.RL})
 Bmotor bus 0 i={p.motor_a}*min(1,max(0,v(bus)/2))
 Bboot bus 0 i={p.motor_w}*min(1,max(0,(v(bus)-22)/2))/max(22,v(bus))
-Iexternal 0 bus pwl(0 0 505m 0 506m {p.backfeed_ma}m)
+Iexternal 0 bus pwl(0 0 {p.backfeed_ms}m 0 {p.backfeed_ms + 1}m {p.backfeed_ma}m)
 Rfault bus 0 {0.02 if p.fault == "short" else 1e10}
 R20 vb s_vb 120k
 R21 s_vb 0 10k

@@ -22,6 +22,8 @@ from tools.spice import (
     burst,
     cases,
     charge,
+    controller,
+    efuse,
     engine,
     midpoint,
     pack,
@@ -29,10 +31,78 @@ from tools.spice import (
     run,
     timing,
 )
-from tools.spice.__main__ import QUICK, report
+from tools.spice.__main__ import EFUSE_QUICK, QUICK, report
 
 
 class Contracts(unittest.TestCase):
+    def test_optional_breaker_cases_and_pins(self):
+        variants = list(efuse.cases())
+        names = {p.name for p in variants}
+        self.assertEqual(len(names), 24)
+        self.assertEqual(len({replace(p, name="") for p in variants}), len(variants))
+        self.assertFalse(EFUSE_QUICK - names)
+        self.assertFalse(names & {p.name for p in cases.matrix(True)})
+        for p in variants:
+            d = efuse.deck(p)
+            self.assertEqual(d.body, efuse.deck(cases.finer(p)).body)
+            self.assertEqual(d.step, 2 * efuse.deck(cases.finer(p)).step)
+            self.assertEqual(d.text().count(".include tps25944l.lib"), 1)
+            self.assertIn("R5 imon 0 10.5k", d.body)
+            self.assertIn("R4 ilim 0 24.9k", d.body)
+            self.assertIn("C3 slew 0 33n", d.body)
+            self.assertIn("XU2 en 0 pg ilim slew imon ovp 0\n"
+                          "+ sw sw sw sw sw flt vin vin vin vin vin 0 0 TPS25944L_TRANS", d.body)
+            self.assertIn("v(xu2.time_out)", d.probes.split())
+            self.assertEqual("Bx pd" in d.body, p.mode == "overload")
+            self.assertEqual(p.sag_v > 0, p.mode in ("dip", "step"))
+            self.assertNotIn(str(engine.ROOT), d.text())
+            self.assertNotIn("v(pi)", d.probes)
+        for bad in (dict(mode="other"), dict(usb_a=0), dict(limit_a=-1),
+                    dict(rise_ms=56), dict(step_us=0), dict(mode="step"),
+                    dict(mode="dip", sag_v=12), dict(mode="overload"), dict(cap_uf=np.nan)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                efuse.deck(efuse.Efuse("bad", **bad))
+
+    def test_monitoring_latch_and_sustained_recovery(self):
+        # Synthetic model states only. The breaker's timer is distinct
+        # from crossings of a current threshold or a fast comparator.
+        p = efuse.Efuse("monitor")
+        ms = np.array([0, 1, 20, 40, 55, 58, 61, 62, 63, 64, 65, 66, 68, 70, 100, 115])
+        w = {key: np.zeros_like(ms, float) for key in efuse.PROBES.split()}
+        w["time"] = ms / 1000
+        w["v(xu2.enable)"][1:] = w["v(xu2.ovpb)"][1:] = 1
+        w["v(vin)"][1:] = 12
+        w["v(j2)"][3:] = 11.9
+        w["v(pd)"][3:] = 11.7
+        w["v(imon)"][4:10] = 1.33
+        w["i(vprobe)"][4:10] = w["i(lw13)"][4:10] = 2.41
+        before = efuse.metrics(p, w)
+        self.assertEqual(before["status"], "MODEL_ONLY")
+        self.assertAlmostEqual(before["TP5_at58_V"], 1.33)
+        self.assertAlmostEqual(before["plateau_A"], 2.41)
+        self.assertIsNone(before["TP3_again_ms"])
+        w["v(xu2.enable)"][7:10] = 0
+        w["v(j2)"][7:10] = 6.5
+        recovered = efuse.metrics(p, w)
+        self.assertEqual(recovered["status"], "U2_UV")
+        self.assertGreater(recovered["TP3_again_ms"], 64)
+        w["v(xu2.enable)"][7:10] = 1
+        w["v(xu2.fasttrip)"][7] = 1
+        w["v(xu2.time_out)"][11:] = 1
+        w["v(j2)"][11:] = 0.6
+        trip = efuse.metrics(p, w)
+        self.assertEqual(trip["status"], "U2_TIMEOUT")
+        self.assertLess(trip["fast_ms"], trip["timer_ms"])
+        self.assertIsNone(trip["TP3_again_ms"])
+        self.assertEqual(trip["TP3_end_V"], 0.6)
+        self.assertEqual(trip["TP6_end_V"], 12)
+        with self.assertRaises(ValueError):
+            efuse.metrics(p, {key: v[:-1] for key, v in w.items()})
+        with self.assertRaisesRegex(ValueError, "time step changes status"):
+            run.compare({"monitor": before, "monitor_fine": trip}, {"monitor"})
+        with self.assertRaisesRegex(ValueError, "TP5_at58_V"):
+            run.compare({"monitor": before, "monitor_fine": before | {"TP5_at58_V": 1}}, {"monitor"})
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is optional")
     def test_inline_scripts_parse_before_running_transients(self):
         page = (engine.ROOT / "tools/spice/report.html").read_text()
@@ -165,6 +235,8 @@ class Contracts(unittest.TestCase):
                     d = charge.deck(p, charge.Schedule())
                 elif isinstance(p, pack.Loss):
                     d = pack.loss(p)
+                elif isinstance(p, controller.Controller):
+                    d = controller.deck(p)
                 else:
                     d = pack.enable(p)
                 self.assertTrue(d.text().endswith(".end\n"))
@@ -478,6 +550,10 @@ class Transients(unittest.TestCase):
             engine.Engine(self.engine.folder, tlv1805=path)
         with self.assertRaisesRegex(ValueError, "Missing TLV1805"):
             self.engine.run(regen.ramp(True))
+        with self.assertRaisesRegex(ValueError, "SLVMAA6"):
+            engine.Engine(self.engine.folder, tps25944l=path)
+        with self.assertRaisesRegex(ValueError, "Missing TPS25944L"):
+            self.engine.run(efuse.deck(efuse.Efuse("missing")))
 
     def test_filter_tradeoff(self):
         def evaluate(pf):
@@ -495,6 +571,7 @@ class Transients(unittest.TestCase):
     def test_archived_report_and_time_origins(self):
         selected = {
             "xt5",
+            "pd_normal",
             "k2_32_32",
             "loss_10_3",
             "start_stiff_1",
@@ -514,7 +591,7 @@ class Transients(unittest.TestCase):
         ):
             info = run.run(root, "ngspice", None, 2)
             report(root)
-        self.assertEqual((info["cases"], info["half_step_repeats"]), (6, 2))
+        self.assertEqual((info["cases"], info["half_step_repeats"]), (7, 2))
         self.assertEqual(info["polling_replays"], 72)
         self.assertEqual(info["timing_replays"], 1491)
         self.assertEqual(info["midpoint"]["corners"], 1024)
@@ -537,7 +614,7 @@ class Transients(unittest.TestCase):
         with (root / "adc/nominal.csv").open() as f:
             saved = list(csv.DictReader(f))
         for row in saved:
-            if int(row["ms"]) > 1736:
+            if int(row["ms"]) > 1748:
                 row["rdy"] = 0
         with self.assertRaisesRegex(ValueError, "healthy link dropped"):
             list(timing.clock_sweep(saved, charge.TICK))
@@ -587,7 +664,7 @@ class Transients(unittest.TestCase):
         self.assertEqual(info["hardware"], "UNTESTED")
         wave = json.loads((root / "waves/xt5.json").read_text())
         self.assertAlmostEqual(wave["ms"][0], -0.1)
-        self.assertAlmostEqual(wave["ms"][-1], 0.774, delta=0.005)
+        self.assertAlmostEqual(wave["ms"][-1], 0.767, delta=0.005)
         self.assertAlmostEqual(wave["v(kfe)"][-1], 60)
         self.assertTrue((root / "adc/k2_32_32.csv").is_file())
         feedback = json.loads((root / "waves/k2_32_32.json").read_text())
@@ -674,6 +751,45 @@ class Transients(unittest.TestCase):
                 self.assertLess(r["min_after_V"], 42)
                 self.assertIsNone(r["supply_peak_A"])
 
+    def test_controller_distinguishes_heat_current_and_pi_voltage(self):
+        points = {p.name: p for p in controller.cases()}
+        results = {}
+        for name, status in {
+            "pd_normal": "MODEL_ONLY", "pd_bridge": "PI_DROP",
+            "pd_normal_2200_fast": "MODEL_ONLY", "pd_previous": "TIMER_DEMAND",
+            "pd_heat_15": "HEAT_REVIEW", "pd_heat_33": "MODEL_ONLY",
+            "pd_boot_3_2200_fast_high": "HEAT_REVIEW",
+            "pd_boot_1_470_fast_low": "MODEL_ONLY",
+            "pd_early_470_slow": "TIMER_DEMAND", "pd_step_470": "SUPPLY_DEMAND",
+            "pd_overload": "TIMER_DEMAND", "pd_short": "FAST_DEMAND",
+            "pd_hotplug": "FAST_DEMAND",
+        }.items():
+            with self.subTest(case=name):
+                p = points[name]
+                m = controller.metrics(p, self.engine.run(controller.deck(p)))
+                results[name] = m
+                self.assertEqual(m["status"], status)
+        self.assertAlmostEqual(results["pd_normal"]["pi_V"], 4.95, places=3)
+        self.assertAlmostEqual(results["pd_bridge"]["pi_V"], 4.70, places=3)
+        self.assertGreater(results["pd_heat_15"]["U2_mean_W"], 12)
+        self.assertLess(results["pd_heat_33"]["U2_mean_W"], 6.1)
+        self.assertGreater(results["pd_heat_33"]["ramp_ms"], 28)
+        self.assertGreater(results["pd_early_470_slow"]["over_ms"], 11)
+        self.assertIsNone(results["pd_step_470"]["timer_ms"])
+        self.assertIsNone(results["pd_hotplug"]["U2_ramp_mJ"])
+        self.assertLess(results["pd_short"]["fast_ms"], results["pd_short"]["timer_ms"])
+        self.assertIsNone(results["pd_short"]["pi_V"])
+
+    def test_f5_pulse_is_screened_below_the_nominal_melting_integral(self):
+        for rise, review, integral in ((1, True, 2.790), (100, False, 1.884), (1000, False, 0.358)):
+            with self.subTest(rise_us=rise):
+                p = next(p for p in cases.pack_cases() if p.name == f"f5_470_{rise}")
+                d = pack.enable_metrics(p, self.engine.run(pack.enable(p)))
+                self.assertEqual(d["status"], "F5_PULSE" if review else "MODEL_ONLY")
+                self.assertEqual(d["f5_review"], review)
+                self.assertAlmostEqual(d["f5_A2s"], integral, delta=0.005)
+                self.assertLess(d["f5_pulse_fraction"], 1)
+
     def test_rc_discharge_and_inrush(self):
         for current in (0, 3):
             p = pack.Loss("loss", total_uf=10, leak_ma=current, open_ms=100)
@@ -732,7 +848,7 @@ class Transients(unittest.TestCase):
                     r, _, logic = charge.solve(self.engine, exe, p)
                     self.assertEqual(r["fault_code"], fault)
                     self.assertEqual(logic["bus_ready"].any(), not fault)
-                    self.assertEqual(r["trip_ms"], 560 if fault else None)
+                    self.assertEqual(r["trip_ms"], 576 if fault else None)
                     self.assertEqual(r["probes"], 1 if fault else 3)
                     if corner == -1:
                         self.assertEqual(r["proof_A"] < limit, bool(fault))
@@ -857,7 +973,7 @@ class Transients(unittest.TestCase):
             ):
                 self.assertIsNone(r["u17_ms"])
                 self.assertEqual(r["fault_code"], 16)
-                self.assertEqual(r["trip_ms"], 1820 if name.endswith("1321") else 1832)
+                self.assertEqual(r["trip_ms"], 1836 if name.endswith("1321") else 1848)
             if name in {
                 "mid_left_1321",
                 "mid_right_1321",

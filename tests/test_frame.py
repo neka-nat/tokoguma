@@ -129,7 +129,7 @@ class FrameTests(unittest.TestCase):
     def test_slot_nuts_and_stack(self):
         qty = {key: n for key, _, n, _ in bill.purchases()}
         self.assertEqual([qty[k] for k in ("hfs", "end_fix", "slot5", "join_fix")], [4, 8, 4, 4])
-        self.assertEqual(sum(qty[k] for k in ("hub_mount", "pi_mount", "deck_fix", "pdb_insert")), 20)
+        self.assertEqual(sum(qty[k] for k in ("hub_mount", "pi_mount", "imu_mount", "deck_fix", "deck_fix_short", "pdb_insert")), 20)
         self.assertFalse(
             qty.keys() & {"slot4", "skin_fix", "floor_fix", "pad_fix", "pillar", "pan_fix", "drop"}
         )

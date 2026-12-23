@@ -14,7 +14,7 @@ from pathlib import Path
 from tokoguma.onboard import boards, pdb1
 
 LAYERS = ("F.Cu", "B.Cu", "F.Mask", "B.Mask", "F.Paste", "F.Silkscreen")
-SECTIONS = ("5 V", *(f"M{n} {leg}" for n, leg in enumerate(pdb1.LEGS, 1)))
+SECTIONS = ("12 V", *(f"M{n} {leg}" for n, leg in enumerate(pdb1.LEGS, 1)))
 
 
 def page(x, y):
@@ -41,7 +41,7 @@ def components(bom, netlist, pads, pin_net):
     pinmap = {}
     for key, xy in pads.items():
         ref, num = key.split(".")
-        pinmap.setdefault(ref, []).append([int(num), *page(*xy), pin_net[key]])
+        pinmap.setdefault(ref, []).append([int(num.removesuffix("b")), *page(*xy), pin_net[key.removesuffix("b")]])
 
     def section_of(ref):
         return int(re.search(r"\d+", ref)[0]) // 100
@@ -54,11 +54,14 @@ def components(bom, netlist, pads, pin_net):
             if ref == "J1":
                 note += "。1 入力＋、2 戻り。PWR1のF5、J7を経由。"
             elif ref == "J2":
-                note += "。1・2は5 V、3・4は戻り。USB-C給電との並列不可。"
+                note += "。赤をPD1の＋、黒を−へ。PiのGPIOには接続しません。"
         else:
             mpn, maker = "", ""
             if ref.startswith("TP"):
-                note = "基板上の測定点。電力供給には使いません。計測器の接地に注意。"
+                note = {
+                    "TP5": "U2のIMON。TP4基準。高インピーダンスで観測。実電流は別途計測します。",
+                    "TP6": "U1出力、U2の手前。TP4基準。TP3と比較します。電力供給に使いません。",
+                }.get(ref, "基板上の測定点。電力供給には使いません。計測器の接地に注意。")
             else:
                 note = {
                     "01": f"PWR1からXT{section}経由（基板表記PB M{section}）。1 BUS＋、2 RTN。",
@@ -78,10 +81,10 @@ def components(bom, netlist, pads, pin_net):
 
 
 def populate(path, parts):
-    """Explicitly exclude the 5 V island and other legs from the M1-only sample."""
+    """Explicitly exclude the 12 V island and other legs from the M1-only sample."""
     fields = ("ref", "scope", "value", "manufacturer", "mpn", "package")
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        wr = csv.DictWriter(f, fieldnames=[*fields, "full", "M1_only", "5V_only"], lineterminator="\n")
+        wr = csv.DictWriter(f, fieldnames=[*fields, "full", "M1_only", "12V_only"], lineterminator="\n")
         wr.writeheader()
         for part in parts:
             if part["mpn"]:
@@ -90,7 +93,7 @@ def populate(path, parts):
                         **{k: part[k] for k in fields},
                         "full": 1,
                         "M1_only": int(part["scope"] == SECTIONS[1]),
-                        "5V_only": int(part["scope"] == SECTIONS[0]),
+                        "12V_only": int(part["scope"] == SECTIONS[0]),
                     }
                 )
 
@@ -136,7 +139,7 @@ def generate(tmp, board, cli, pads, nets, vias):
     )
     parts = list(components(board.with_name("bom.csv"), tmp / "PDB1.xml", pads, nets))
     counts = [sum(p["scope"] == s and bool(p["mpn"]) for p in parts) for s in SECTIONS]
-    if counts != [4, 24, 24, 24, 24] or len(parts) != 132:
+    if counts != [14, 24, 24, 24, 24] or len(parts) != 144:
         raise ValueError("Unexpected PDB1 population")
     full = tmp / "PDB1-positions.csv"
     cli("pcb", "export", "pos", "--units", "mm", "--format", "csv", "--side", "both", "-o", full, board)

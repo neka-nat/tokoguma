@@ -14,7 +14,10 @@ from . import assembly, cassette, profiles, pwr1, radiator
 # Bought components are estimates. Do not infer their mass from occupied volumes.
 UNIT_G = {
     "pack": cassette.MASS_KG * 1000,
-    "PDB1": 150 + 4 * 10.9 + 4,  # FR-4, copper, THN, four shunts and terminations
+    "PDB1": 134 + 23.3 + 4 * 10.9 + 4,  # board, RP50, four reservoirs and protection
+    "PD1": 32 + 3,  # YB-MPP01 plus estimated USB-C bridge
+    "Pi_W14": 8.0,  # Both plug backs, part of the internal harness allowance
+    "Pi_socket": 2.7,  # Molex 90142-0040, housing only
     "estop": 40,
     "start": 10,
     "reset": 10,
@@ -77,7 +80,8 @@ def budget():
         for name, shape in objects.items():
             add(scope, name, *component(name, shape))
     add("base", "fittings_boots_inserts", statics.Lump(0.120, (0, 0, 35)), "allowance")
-    add("base", "internal_harness", statics.Lump(0.255, (0, 0, 53)), "allowance")
+    harness = (255 - UNIT_G["Pi_socket"] - UNIT_G["Pi_W14"]) / 1000
+    add("base", "internal_harness", statics.Lump(harness, (0, 0, 53)), "allowance")
     return statics.combine(parts), rows + statics.leg_budget()[1]
 
 

@@ -71,14 +71,19 @@ WAVEFORMS
 'use strict'
 const $=id=>document.getElementById(id)
 const {rows,info}=JSON.parse($('payload').textContent)
-const names={regen:'回生と放電',charge:'予備充電と起動判定',loss:'電池の遮断',enable:'電池の投入'}
+const names={regen:'回生と放電',charge:'予備充電と起動判定',loss:'電池の遮断',enable:'電池の投入',controller:'W13・Pi給電',efuse:'U2の保護動作'}
+if(!rows.efuse?.length)delete names.efuse
 const explain={
-regen:'12.47 kgが100 mm降下した場合の位置エネルギー12.23 Jを基準に、左後脚で回生。3軸の比較ではHAA、HFE、KFEの各端子に入力容量を置きます。配線開放は回生前からの断線です。電池や他のモーターによる吸収は見込みません。60 Vに達したらその点までのデータです。以降のピークは不明です。',
-charge:'K1が閉じ、K3を指令した時点を0 msとします。外部給電の比較では505〜506 msにBUSへの電流を立ち上げます。K3解除指令の後に3回の試験負荷を指令し、K2を通った電流とRS1の変化を照合。PB3出力直前の値は「再確認実行」が1のときだけ使用。各入力は出力更新時刻の行に表示します。時刻は4 ms同期時の値です。位相数はPiの1～8 ms周期と全整数位相を組み合わせた数です。開放時には準備完了の継続時間も集計し、観測終了時に継続中の値は下限です。RDYはU9の出力です。中点監視はU17単独でCLEAR_Nを引き下げる応答を示します。RUN解除とRDY遮断に仮定した遅れは表で確認できます。Piは試験中の9区間と、試験後のHIGH 16 msを受け取り、第11区間のLOWを8 ms以上確認すると準備完了になります。その後の通常周期はHIGH 16 msとLOW 40 msです。準備完了だけで接点が閉じたことや動作の安全は確認できません。',
+efuse:'U2だけがTIの公開モデルです。U1出力に相当する電源を0.1 msから上昇させ、PD1を仮の入力容量と電力で置き換えます。TP4基準でTP6、TP3、TP5を比較します。入力電流の負側スパイクは計算の刻みに依存します。実測の代用にはできません。',
+regen:'12.52 kgが100 mm降下した場合の位置エネルギー12.28 Jを基準に、左後脚で回生。3軸の比較ではHAA、HFE、KFEの各端子に入力容量を置きます。配線開放は回生前からの断線です。電池や他のモーターによる吸収は見込みません。60 Vに達したらその点までのデータです。以降のピークは不明です。',
+charge:'K1が閉じ、K3を指令した時点を0 msとします。外部給電の比較では原則505〜506 ms、遅い場合は521〜522 msにBUSへの電流を立ち上げます。K3解除指令の後に3回の試験負荷を指令し、K2を通った電流とRS1の変化を照合。PB3出力直前の値は「再確認実行」が1のときだけ使用。各入力は出力更新時刻の行に表示します。時刻は4 ms同期時の値です。位相数はPiの1～8 ms周期と全整数位相を組み合わせた数です。開放時には準備完了の継続時間も集計し、観測終了時に継続中の値は下限です。RDYはU9の出力です。中点監視はU17単独でCLEAR_Nを引き下げる応答を示します。RUN解除とRDY遮断に仮定した遅れは表で確認できます。Piは試験中の9区間と、試験後のHIGH 16 msを受け取り、第11区間のLOWを8 ms以上確認すると準備完了になります。その後の通常周期はHIGH 16 msとLOW 40 msです。準備完了だけで接点が閉じたことや動作の安全は確認できません。',
 loss:'回生でBLOCKが48 Vに保たれ、電池出力が開放された想定です。R84と分圧抵抗による放電を計算。CLEAR_Nが1.0 Vを下回った時刻とパルス幅を示します。11 ns未満は検出に数えません。U7が確実にリセットされたことを示すものではありません。',
+controller:'絶縁12 Vの電源を仮定し、U2を通る電流とPD1入力、USB-Cブリッジの電圧降下を計算します。U2の立上り開始を基準に、通常は55 msから模擬負荷を増やします。起動時の電流制限や遮断を省いた要求波形です。実際は起動中に電流が制限され、充電時間や損失も変わります。遮断電流・時刻、温度、PD契約、Piの起動は実測が必要です。',
 enable:'K1開放。D1・D2のクランプ作用、BMSの電流制限、DC-DCコンバータの制御を除いた要求波形です。45 VはD1のスタンドオフ、50 Vはデータシートの降伏電圧下限（5 mA）。実装時の電圧や許容電流は別途評価が必要です。'
 }
-const status={LOST_AFTER_READY:'準備完了後に開放',MODEL_ONLY:'モデル値',STOP_60V:'60 V到達',OVER_55V:'55 V超過',FALSE_READY:'誤って準備完了',TRIP:'監視停止',MISSED:'遮断を検出せず',CLEAR_LOW:'CLEAR_N低下',D1_RANGE:'D1降伏域の検討',ABOVE_45V:'45 V超過'}
+const status={
+ U2_TIMEOUT:'過電流タイマー作動',U2_UV:'低電圧で停止',U2_OV:'過電圧で停止',U2_FAST:'高速判定作動',
+ U2_PEAK:'電流の余裕を確認',U2_THERMAL:'温度保護作動',U2_LOW:'終了時の電圧低下',HEAT_REVIEW:'起動時の放熱を確認',F5_PULSE:'F5の反復突入要確認',FAST_DEMAND:'高速遮断域の要求',TIMER_DEMAND:'約4 ms以上の超過',SUPPLY_DEMAND:'電源定格を超過',CAP_REVIEW:'容量の見直し',PI_DROP:'Pi端電圧の範囲外',PULSE_REVIEW:'過渡の確認',LOST_AFTER_READY:'準備完了後に開放',MODEL_ONLY:'モデル値',STOP_60V:'60 V到達',OVER_55V:'55 V超過',FALSE_READY:'誤って準備完了',TRIP:'監視停止',MISSED:'遮断を検出せず',CLEAR_LOW:'CLEAR_N低下',D1_RANGE:'D1降伏域の検討',ABOVE_45V:'45 V超過'}
 const faults={'':'故障なし',rd_open:'RD断線',
 k2_left:'K2の1極目が開放',k2_right:'K2の2極目が開放',rs2_short:'RS2短絡',rs2_open:'RS2断線',
 load_open:'Q12不導通',load_short:'Q12短絡',leg_open:'R98断線',leg_short:'R98短絡',
@@ -102,12 +107,24 @@ charge:[
  ['中点監視','V',['v(k2_p)','U17 ＋'],['v(k2_n)','U17 −'],['v(clr)','CLEAR_N（U17単独）']],
  ['監視開始条件','V',['v(cmd2)','CMD2'],['v(drv3)','DRV3'],['v(k2_p)','U17 ＋'],['v(k2_n)','U17 −']]],
 loss:[['PACK・解除線','V',['v(pack)','PACK'],['v(clear_n)','CLEAR_N']],['監視入力','V',['v(uv)','S_UV'],['v(ov)','S_OV']]],
+efuse:[
+ ['入出力電圧','V',['v(reg)','電源指令'],['v(vin)','TP6・U2入力'],['v(j2)','TP3・J2'],['v(pd)','PD1入力']],
+ ['配線と遮断器','A',['i(vprobe)','U2出力'],['i(lw13)','W13']],
+ ['電流モニター','V',['v(imon)','TP5']],
+ ['入力分圧','V',['v(en)','EN'],['v(ovp)','OVP']],
+ ['モデル内部の保護信号','0/1',['v(xu2.time_out)','時間超過'],['v(xu2.fasttrip)','高速判定'],['v(xu2.enable)','EN有効'],['v(xu2.ovpb)','過電圧なし'],['v(xu2.otsd)','温度保護']]],
+controller:[
+ ['12 V経路','V',['v(rail)','U1'],['v(j2)','PDB1 J2'],['v(pd)','PD1入力']],
+ ['遮断前提の確認','A',['i(vprobe)','U2要求'],['i(lw13)','W13'],['v(trip)','遮断判定'],['v(fast)','高速判定目安']],
+ ['USB-Cブリッジ','V',['v(port)','PD1送端仮定'],['v(pi)','Pi端換算']]],
 enable:[['電圧','V',['v(src)','電源'],['v(pack)','PACK'],['v(block)','BLOCK']],['入力電流','A',['i(lw10)','W10'],['i(lw12)','F5']]]
 }
 const cols={
+efuse:[['peak_A','U2最大 A'],['plateau_A','W13@58ms A'],['TP5_at58_V','TP5@58ms V'],['TP3_end_V','TP3終了 V'],['TP6_end_V','TP6終了 V'],['TP3_high_ms','TP3初回11V ms'],['TP3_again_ms','TP3再上昇 ms'],['timer_ms','時間超過 ms'],['fast_ms','高速判定 ms'],['uv_trip_ms','低電圧 ms'],['ov_trip_ms','過電圧 ms'],['thermal_ms','温度保護 ms']],
 regen:[['max_V','全端子最大 V'],['kfe_V','KFE V'],['haa_V','HAA V'],['hfe_V','HFE V'],['bus_V','PDB1 V'],['rd_A','RD4 A'],['limit_ms','到達 ms'],['switches','オン回数'],['min_period_us','最短周期 µs'],['fuse_peak_A','分岐最大 A'],['fuse_A2s','分岐 A²s'],['input_J','回生 J'],['rd_J','RD4 J'],['cap_loss_J','電解損失 J'],['mos_J','MOS損失 J'],['line_A','KFE配線 A'],['harness_A','給電配線最大 A'],['all_rd_J','全RD J'],['min_after_V','オン後PDB1最低 V'],['min_store_V','オン後電解内部最低 V'],['supply_peak_A','回生後の電池 A'],['tail_A','末尾のRD4 A']],
 charge:[['k2_ms','K2指令 ms'],['release_ms','K3解除 ms'],['u17_ms','RUN解除 ms'],['u17_delay_us','中点検出遅れ µs'],['rdy_cut_ms','RDY遮断 ms'],['trip_ms','U9停止 ms'],['guard_peak_V','U17＋最大 V'],['mask_margin_V','重複時の最小差 V'],['rdy_ms','RDY ms'],['probe_end_ms','試験終了 ms'],['pi_ms','Pi準備完了 ms'],['pi_drop_ms','Pi取消 ms'],['poll_false','誤判定数'],['poll_count','位相数'],['poll_max_ms','開放中の準備完了最長 ms'],['poll_censored','観測終了時に継続中'],['peak_A','入力 A'],['w11_J','W11 J'],['f7_A2s','F7 A²s'],['gap_rise_counts','解除前後の変化（カウント）'],['gap_close_counts','投入時の減少（カウント）'],['min_vb_V','最低VB V'],['k2_peak_A','K2 A'],['k2_gap_V','K2閉成直前の差 V'],['probes','試験回数'],['rechecks','PB3再確認回数'],['vetoes','再確認で停止した回数'],['proof_A','確認時RS2最低 A'],['proof_V','確認時PB3最低 V'],['proof_filter_V','フィルター後最低 V'],['load_min_counts','RS1変化最小（カウント）'],['load_max_counts','RS1変化最大（カウント）'],['test_A','負荷最大 A'],['test_J','試験負荷 J'],['rs2_J','RS2損失 J'],['r99_W','R99最大 W']],
 loss:[['min_pack_V','PACK最小 V'],['clear_ms','検出 ms'],['low_ms','Low幅 ms'],['hold_mA','境界 mA']],
+controller:[['peak_A','U2最大要求 A'],['over_ms','最長超過 ms'],['plateau_A','負荷時 A'],['PD_min_V','PD1入力最小 V'],['pi_V','Pi端仮定 V'],['ramp_ms','傾斜区間 ms'],['U2_ramp_mJ','立上り損失 mJ'],['U2_mean_W','区間平均 W'],['source_ms','U1定格通過 ms'],['timer_ms','タイマー換算 ms'],['fast_ms','高速閾値通過 ms']],
 enable:[['open_peak_V','PACK要求 V'],['peak_A','入力 A'],['f5_A','F5 A'],['f6_A','F6 A'],['main_A2s','入力 A²s'],['f5_A2s','F5 A²s'],['f6_A2s','F6 A²s']]
 }
 const fmt=(v,n=3)=>v==null?'—':Number(Number(v).toFixed(n)).toString()
@@ -124,12 +141,31 @@ function params(r){
  r.connected+'脚接続',r.volts+' V',fmt(r.total_mf)+' mF合計',
  r.late_open_ms!=null?'解除指令から '+fmt(r.late_open_ms,6)+' ms後にK2開放':'',
  '30 Ωを8本直列', 'C50 '+r.filter_nf+' nF'+(r.filter_nf===2.2?'（公称）':[2.09,2.31].includes(r.filter_nf)?'（公差）':'（比較案）'),r.notch_us?'U14外乱 −1 mV・'+r.notch_us+' µs':'',r.pickup+' ms動作遅れ',r.sense_corner?'電流判定 '+(r.sense_corner>0?'下限を通りやすい側':'下限を通りにくい側'):'',
- r.current_error?'試験時RS1補正 '+r.current_error+'カウント':'',r.motor_w?'起動負荷 '+r.motor_w+' W':'負荷 '+r.motor_a+' A',r.source_ohm+' Ω電源','W11 '+fmt(r.w11)+' Ω','R11〜14 各'+r.bleed/1000+' kΩ',r.assist_ohm+' Ω補助付加',r.release+' ms釈放遅れ',r.contact_ohm*1000+' mΩ接点対','Q6・Q10の出力容量 各'+r.coss_pf+' pF',r.backfeed_ma?r.backfeed_ma+' mA外部給電':'','BUS補正 '+r.adc_error+'カウント',trip[r.fault_code]||'',r.trip_ms!=null&&r.fault_code?'停止理由 '+r.fault_code:'']
+ r.current_error?'試験時RS1補正 '+r.current_error+'カウント':'',r.motor_w?'起動負荷 '+r.motor_w+' W':'負荷 '+r.motor_a+' A',r.source_ohm+' Ω電源','W11 '+fmt(r.w11)+' Ω','R11〜14 各'+r.bleed/1000+' kΩ',r.assist_tol+'% R53〜56',r.assist_ohm+' Ω補助付加',r.release+' ms釈放遅れ',r.contact_ohm*1000+' mΩ接点対','Q6・Q10の出力容量 各'+r.coss_pf+' pF',r.backfeed_ma?r.backfeed_ma+' mA外部給電 '+r.backfeed_ms+' msから':'','BUS補正 '+r.adc_error+'カウント',trip[r.fault_code]||'',r.trip_ms!=null&&r.fault_code?'停止理由 '+r.fault_code:'']
+ case 'efuse':return [
+  'TI TPS25944L', '電源 '+fmt(r.supply_v)+' V・立上り '+r.rise_ms+' ms','仮の上限 '+fmt(r.limit_a)+' A',
+  'PD1入力 '+r.cap_uf+' µF',r.hot_wire?'導体80 ℃・155 mm・効率85%':'導体20 ℃・150 mm・効率90%',
+  r.usb_a?'USB '+r.usb_a+' A相当・要求 '+r.load_ms+' ms〜':'USB負荷なし',
+  r.sag_v?'電源指令 −'+fmt(r.sag_v)+' V':'',
+  ({uv:'8 Vまで低下',ov:'14.4 Vまで上昇',dip:'負荷中の低下',step:'負荷と同時に低下',overload:'2.8 Ωを追加'})[r.mode]]
+ case 'controller':return [
+  ({normal:'通常起動',early:'起動直後から負荷',overload:'過負荷',short:'短絡の要求値',hotplug:'通電中の差込を模擬'})[r.mode],
+  'U1 '+fmt(r.supply_v)+' V',r.sag?'電源−0.6 V変動':'','PD1入力 '+r.cap_uf+' µF',r.mode==='hotplug'?'':fmt(r.slew_nf)+' nF・'+fmt(r.slope)+' V/ms',
+  '給電 '+r.usb_a+' A','送端 '+r.usb_v+' V','効率 '+fmt(r.efficiency*100)+'%','ブリッジ往復 '+r.bridge_mohm+' mΩ',
+  'W13各端 '+r.contact_mohm+' mΩ',r.hot?'導体80 ℃':'導体20 ℃','U2判定 '+fmt(r.trip_a)+' A',r.cap_review?'容量上限超過':'',r.heat_review?'起動熱を要確認':'']
  case 'loss':return [r.total_uf+' µF',r.leak_ma+' mA給電',r.open_ms+' ms開放','R84 '+r.bleed/1000+' kΩ']
  default:return [r.rise_us+' µs立上り',r.source_ohm+' Ω電源',r.loop_uh+' µH',r.control_uf+' µF制御',r.aux_uf+' µF補助',r.body_drop+' V順降下']
  }
 }
 function hint(r){
+ if(group==='efuse'){
+  const end=' 負荷は69 msから解除。最終値は115 msです。'
+  if(r.timer_ms!=null)return (r.fast_ms!=null?'高速判定の後、':'')+'過電流タイマーが作動。入力が残っていても出力が戻らない例です。'+end
+  if(r.uv_trip_ms!=null)return '入力の低下で停止。'+(r.TP3_again_ms!=null?'再びTP3が11 Vを超えます。駆動は自動再始動させません。':'出力の復帰を確認します。')+end
+  if(r.ov_trip_ms!=null)return '電流を吸い込まない電源の仮定です。過電圧が解消する時刻は入力側の残留電荷に依存します。'+end
+  if(r.status==='U2_PEAK')return 'U2出力の正方向ピークがしきい値の試算下限に達します。継続時間とばらつきを実測します。'+end
+  return '電圧が6.5〜7 Vで消費電力が立ち上がる仮定です。PD交渉、起動順と実際の負荷は未確認です。'+end
+ }
  if(r.bounce_us)return '最後の試験負荷解除から1 ms後にK2の両極が一時的に開放。'+(r.u17_ms!=null?'接点が戻ってもU7の解除を保持します。':'この瞬断ではU7の解除条件に達しませんでした。')
  if(r.u17_ms!=null&&r.fault_code===6&&r.status==='TRIP')return 'K2の中点電圧が低下し、U17がU7のRUNを解除。U9は次の読取りで停止します。「中点監視を拡大」で比較器の入力と解除信号を確認できます。'
  if(r.status==='FALSE_READY'&&r.late_pole!=='both')return '片方の接点から中点に電圧が残ります。最後の電流確認に間に合わない片極開放では、準備完了になる場合があります。'
@@ -153,17 +189,21 @@ function hint(r){
  if(r.status==='TRIP')return '監視が停止を指令しました。判定理由は'+(trip[r.fault_code]||r.fault_code)+'です。実際の接点の開放時間は含みません。'
  if(group==='charge')return '試験負荷を3回指令し、K2に流れた電流と入力電流の増加を確認します。接点の機械的な位置や、試験後の導通は保証できません。'
  if(group==='loss')return r.status==='MISSED'?'出力の遮断中にも電圧が残り、許可を消去する信号が出ません。':'入力の遮断から信号が低下するまで '+fmt(r.clear_ms)+' ms。再投入時の信号復帰も表示します。'
+ if(group==='controller')return r.mode==='hotplug'?'PD1の入力に放電したコンデンサを途中接続した想定です。実機での活線挿抜は禁止です。':r.mode==='short'||r.mode==='overload'?'61 msから故障を仮定。要求電流は電源制限や保護動作を含みません。端子の直結試験は禁止です。':r.case==='pd_previous'?'比較用の10 nF。2,200 µFを33 nFで立ち上げた条件と比べます。':r.case.startsWith('pd_heat_')?'高い側の12.424 V、2,200 µF。C3が15 nFと33 nFの場合の平均損失と時間を比較します。熱保護の動作は含みません。':r.sag?'U1の出力が0.6 V低下した後、20 µsで戻る仮定です。再充電のピークは実測で確認します。':'4 msはU2の代表値です。PD1入力が立ち上がる前に負荷が増えると、遮断や電源降下の可能性があります。'
+ if(group==='enable'&&r.f5_review)return 'F5のパルス積分が公称溶断値の20%に達します。入力容量と立上りを実測し、反復条件を照合します。非溶断を保証する閾値ではありません。'
  if(group==='enable')return 'クランプを無効とした要求値です。電池やTVSにこの波形を加える試験条件ではありません。'
  return '基板とモーターの電圧を比較します。低電圧時は回生源の電流に上限を設けています。'
 }
 const colors=['#00766a','#bb4319','#3657a7','#8c4897','#945d04','#006ca1','#99164a','#40464e','#678419','#915446','#524dde','#367372','#a32e61']
 const examples={
  regen:{xt5:'5 ms回生',xt10:'10 ms回生',four5:'4組接続',width_fast_5:'急峻な回生',work_kfe_250:'膝250 W',work_cut_250:'250 W・W3開放',work_cut_700:'700 W・W3開放',rd_open:'放電抵抗の断線',filter_90_2200:'2.2 nFの波形'},
- charge:{nominal:'通常起動',return_55:'外部給電と不導通',return_55_healthy:'外部給電・正常',weld_0:'K3溶着＋K2不導通',test_load_open_4:'試験負荷断線',test_leg_short_4:'R98短絡',pickup_23:'突入とADC', 'edge_2.2_300':'再確認で検出','edge_2.2_2':'中点電圧で検出',end_edge_2:'試験末尾・両極開放',bypass_end_edge_2:'同条件・U17切離し',end_load_216_5:'216 mA負荷',
+ charge:{'assist_0.07_900_4':'補助の突入','assist_0.11_1000_0':'起動の期限',return_late_55:'外部給電が遅い場合',nominal:'通常起動',return_55:'外部給電と不導通',return_55_healthy:'外部給電・正常',weld_0:'K3溶着＋K2不導通',test_load_open_4:'試験負荷断線',test_leg_short_4:'R98短絡',pickup_23:'突入とADC', 'edge_2.2_300':'再確認で検出','edge_2.2_2':'中点電圧で検出',end_edge_2:'試験末尾・両極開放',bypass_end_edge_2:'同条件・U17切離し',end_load_216_5:'216 mA負荷',
  mid_left_1321:'片極・試験中',mid_left_1337:'片極・試験後','feed_-1_75':'外部給電と検出誤差',mid_leak_39_300:'300 µA流入',mid_leak_39_330:'330 µA流入','mid_bounce_2.2_5':'5 µs瞬断','mid_bounce_2.2_10':'10 µs瞬断',mid_after_1373:'準備完了後の開放',mid_delay_100_125:'Pi判定125 µs前',pi_load_670_5:'Piの取消まで','load_edge_670_2.31_10':'670 mA負荷','notch_2.09_2':'外乱で誤停止',standby_32_20_0:'12台の待機負荷'},
- loss:{loss_10_3:'3 mA流入',long:'長い遮断'},enable:{start_stiff_1:'急な投入',start_large_1000:'遅い投入'}
+ loss:{loss_10_3:'3 mA流入',long:'長い遮断'},enable:{start_stiff_1:'急な投入',start_large_1000:'遅い投入',f5_470_1:'F5と入力容量'},
+ efuse:{u2_normal:'5 A',u2_early_1:'早期1 A',u2_early_3:'早期3 A',u2_early_5:'早期5 A',u2_rise_45:'遅い立上り',u2_large:'2,200 µF',u2_overload:'過負荷',u2_uv:'低電圧',u2_ov:'過電圧',u2_dip_rated_600:'降下・上限4.2 A',u2_dip_surge_600:'降下・上限6.3 A'},
+ controller:{pd_normal:'5 A',pd_3A:'3 A',pd_heat_15:'15 nFと発熱',pd_heat_33:'33 nFと発熱',pd_boot_3_2200_fast_high:'早期3 A',pd_boot_1_470_fast_low:'早期1 A',pd_bridge:'ブリッジの損失',pd_normal_2200_fast:'2,200 µF',pd_previous:'変更前の10 nF',pd_early_470_slow:'早期負荷',pd_step_470:'入力変動',pd_overload:'過負荷',pd_short:'短絡要求',pd_hotplug:'活線挿入の影響'}
 }
-const defaults={regen:'xt5',charge:'k2_32_32',loss:'loss_10_3',enable:'start_stiff_1'}
+const defaults={regen:'xt5',charge:'k2_32_32',loss:'loss_10_3',enable:'start_stiff_1',controller:'pd_normal',efuse:'u2_normal'}
 const canvas=$('wave'),ctx=canvas.getContext('2d')
 let group,r,w,time0,time1,lo,hi,signals,selection,drag,cursor
 function el(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
@@ -407,7 +447,7 @@ $('next').onclick=()=>select(rows[group][($('case').selectedIndex+1)%rows[group]
 for(const [key,label] of Object.entries(names)){
  const b=el('button',label,$('nav'));b.dataset.key=key;b.onclick=()=>show(key)
 }
-$('version').textContent='tokoguma　/　PWR1 Rev 0.5 ＋ PDB1 Rev 0.4　/　'+info.ngspice
+$('version').textContent='tokoguma　/　PWR1 Rev 0.5 ＋ PDB1 Rev 0.6　/　'+info.ngspice
 const count=Object.values(rows).reduce((n,group)=>n+group.length,0)
 $('summary').textContent=(count<info.cases?'代表 '+count+' / 全 ':'')+info.cases+' 条件　・　刻みを半分にして再計算 '+info.half_step_repeats+' 件　・　比較器の電圧掃引 '+info.ramps.length+' 件　・　Pi読取と時計の比較 '+info.timing_replays+' 件'
 $('validation').textContent=info.ramps.map(r=>(r.case==='ramp'?'近似比較器':'TI TLV1805')+'　開始 '+fmt(r.on_v)+' V、終了 '+fmt(r.off_v)+' V').join('　｜　')

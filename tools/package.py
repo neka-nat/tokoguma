@@ -10,6 +10,7 @@
 import argparse
 import base64
 import csv
+import gzip
 import hashlib
 import json
 import os
@@ -17,6 +18,7 @@ import re
 import shutil
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -64,7 +66,7 @@ BOARD_VIEWS = {
     "PWR1 各層図": "PWR1/layers.pdf",
     "PDB1 実装照合図": "PDB1/PDB1-assembly.html",
 }
-PAGES = {"fit": 14, "inspection": 6, "wiring": 8, "leg-assembly": 7}
+PAGES = {"fit": 14, "inspection": 6, "wiring": 9, "leg-assembly": 7}
 LOCAL_PATH = re.compile(rb"(?:/(?:home|Users|tmp)/|[A-Za-z]:[\\/]Users[\\/]|\.internal[/\\])")
 LOCAL_SUFFIXES = (".zip", ".log", ".pyc", ".kicad_prl", ".gcode", ".bak", "-bak", "~")
 
@@ -584,12 +586,26 @@ def site_file(path):
     )
 
 
+def offline_payload(path, content):
+    """Inspect the original download. Base64 can contain path-like text by chance."""
+    match = re.fullmatch(rb'tokogumaFile\("([0-9a-f]{64})","([A-Za-z0-9+/=]+)"\);\n', content)
+    require(match and match[1].decode("ascii") == path.stem, path)
+    try:
+        raw = gzip.decompress(base64.b64decode(match[2], validate=True))
+    except (ValueError, OSError, EOFError, zlib.error) as exc:
+        raise ValueError(f"Invalid offline asset {path}") from exc
+    require(hashlib.sha256(raw).hexdigest() == path.stem, path)
+    return raw
+
+
 def add_file(root, path, content, hashes):
     """Generated files may only extend the inventory in the clean staging directory."""
     require(public_path(path.as_posix()) and path not in hashes, path)
     target = root / path
     require(target.resolve() == target and not target.exists(), path)
-    if path.suffix in {".html", ".csv", ".json", ".js"}:
+    if path.parent == Path("offline") and path.suffix == ".js":
+        require(not LOCAL_PATH.search(offline_payload(path, content)), path)
+    elif path.suffix in {".html", ".csv", ".json", ".js"}:
         require(not LOCAL_PATH.search(content), path)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(content)

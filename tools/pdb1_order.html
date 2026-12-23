@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDB1 Rev 0.6｜試作の手配と受入</title>
+<style>
+:root{--ink:#153b3a;--muted:#426466;--line:#c7d9d7;--accent:#00675e;--warn:#843900;--light:#eff6f4}
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f2;color:var(--ink);font:15px/1.64 system-ui,"Noto Sans JP",sans-serif}
+main{max-width:1080px;margin:auto;padding:20px}
+header,section{padding:24px;background:white;border:1px solid var(--line);border-radius:12px;margin:0 0 18px}
+nav,.actions,.bar{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+nav{justify-content:space-between;margin:0 0 16px}
+a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+small,.sub{display:block;color:var(--muted);font-size:.89em}
+button,.actions a,select{background:#fff;border:1px solid #97bab4;color:var(--accent);padding:7px 13px;border-radius:6px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
+.actions a:first-child{background:var(--accent);color:#fff}
+button:hover,.actions a:hover{box-shadow:0 0 0 2px #8bc7bd}
+:focus-visible{outline:3px solid #c78326;outline-offset:3px}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(24px,3vw,33px);line-height:1.4}h2{font-size:21px}h3{font-size:17px;margin-top:15px}
+p:last-child{margin-bottom:0}
+.label{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin:0 0 7px}
+.warn{background:#fff2de;color:var(--warn);padding:11px 15px;border-left:4px solid #c05a10;margin:10px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.split>div{min-width:0}
+table{width:100%;border-collapse:collapse;line-height:1.5;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:9px 8px;font-size:14px;vertical-align:middle}
+th{background:var(--light);font-weight:600}
+td{overflow-wrap:anywhere}td[data-qty]{font-size:18px;text-align:right;font-weight:700}
+.scroll{overflow:auto}.buy{min-width:670px}.buy td:nth-child(2){min-width:178px}.buy td:last-child{width:43%}
+.measure th,.measure td{padding:7px 5px;white-space:nowrap;text-align:right}
+.measure td:first-child,.measure th:first-child{text-align:left}.measure td:last-child{width:22%}
+.diagram{width:100%;height:auto;display:block;margin:auto}
+.note{font-size:.91em;padding:12px 15px;border:1px dashed #85ada8;border-radius:6px;margin-top:12px}
+.count{margin-left:auto;font-weight:700}
+ol,ul{margin:8px 0;padding-left:1.35em}
+li+li{margin-top:4px}
+footer{color:var(--muted);font-size:13px}
+.bar{margin:0 0 10px}
+.write{min-width:7em;display:inline-block;border-bottom:1px solid #748985}
+@media(max-width:760px){
+main{padding:10px}section,header{padding:14px}.split{grid-template-columns:1fr;gap:12px}
+h2{font-size:19px}.count{margin-left:0}.actions a{font-size:14px}.measure td,.measure th{font-size:13px}
+}
+@page{size:A4;margin:13mm}
+@media print{
+body{background:white;font-size:10pt;color:#15292d;line-height:1.5;print-color-adjust:exact}
+main{padding:0}nav,button,.actions,.screen{display:none}a{text-decoration:none}
+section,header{margin:0 0 4mm;padding:0;border:none;border-radius:0}h1{font-size:19pt}h2{font-size:14pt}h3{font-size:11pt;margin-top:2mm}
+.split{grid-template-columns:1fr 1fr;gap:6mm}
+.scroll{overflow:visible}.buy{min-width:0}.buy td:nth-child(2){min-width:34mm}
+th,td,.measure td,.measure th{font-size:9pt;padding:4px}
+td[data-qty]{font-size:11pt}.note,.warn{padding:7px 10px;margin:7px 0}.newpage{break-before:page}
+select{appearance:none;border:none;padding:0}p{margin-bottom:6px}.bar{margin-bottom:4px}.count{margin-left:auto}
+tr,.note,.warn,svg{break-inside:avoid}
+footer{font-size:8pt}
+}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html">← 基板一覧</a><a href="#buy">個別手配</a><a href="#j2">端子台と極性</a><a href="#supply">負荷試験</a><button id="print" type="button">印刷・PDF</button></nav>
+<header>
+<div class="label">TOKOGUMA　/　PDB1 REV 0.6　/　試作</div>
+<h1>110点を工場で実装する</h1>
+<p>表面実装104点と挿入部品6点。33品種のうち31品種105点にJLCPCB番号があります。<strong>残る2品種5点は工場の調達・実装審査が必要です。</strong> 番号のある部品も見積画面で在庫・余分に必要な数・代替なしでの実装可否を確認します。</p>
+<p class="warn">見積用。未実機検証です。旧版とW13の電圧・端子が異なります。新しいJ2は12 V専用。PiのGPIOへは接続しないでください。</p>
+</header>
+<section>
+<div class="label">01　/　工場に渡すデータ</div>
+<div class="split"><div>
+<h2>第一案　全110点</h2>
+<p><a href="https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service">Global Sourcing</a> で下表の型番を検索し、実装可能か先に確認します。審査前の先払いは避けます。調達できない場合は、国内の<a href="https://daitokkyu-kiban.com/parts/">支給部品対応工場</a>にも全点実装で見積もります。</p>
+<div class="actions"><a download href="PDB1/PDB1-r06-Gerber.zip">Gerber</a><a download href="PDB1/PDB1-r06-BOM.csv">BOM 110</a><a download href="PDB1/PDB1-r06-CPL.csv">CPL 110</a></div>
+<p class="sub">PDB1 フォルダ。個別手配品も実装します。未照合を未実装扱いにしないでください。</p>
+</div><div>
+<h2>予備案　105点＋後工程5点</h2>
+<p>工場で全SMDとJ1を実装。U1、C106、C206、C306、C406の14穴を空け、後工程で5点を実装します。別工程の引受先と費用を先に確保します。J1も工場対応できない場合はこのセットのまま発注できません。</p>
+<div class="actions"><a download href="PDB1-105/PDB1-r06-105-Gerber.zip">Gerber</a><a download href="PDB1-105/PDB1-r06-105-BOM.csv">BOM 105</a><a download href="PDB1-105/PDB1-r06-105-CPL.csv">CPL 105</a></div>
+<p class="sub">PDB1-105 フォルダ。Gerberは第一案と同じ。BOMとCPLは同じフォルダの組を使います。未完成のまま通電しません。</p>
+</div></div>
+<p class="note">FR-4 183 × 164 mm、2層、1.6 mm、両面仕上がり各70 µm、緑、白、ENIG。H9・H10はルーター加工の非めっきØ13。脚のJx01～Jx03は直付け線用に穴を開けたまま納品。U2の周囲20端子は幅0.25 mm、ペースト幅0.20 mm、ピッチ0.50 mm。<a href="https://jlcpcb.com/blog/step-stencil-design-complete-technical-guide">段付き版の相談案</a>はU2周辺40開口が100 µm、J2を含む258開口が150 µm。最短の段差距離は薄い側2.10 mm、厚い側0.75 mmです。</p>
+</section>
+<section id="buy">
+<div class="label">02　/　個別手配</div>
+<div class="bar"><h2>工場に調達を確認する部品</h2><label class="count">数量換算 <select id="count"><option>1</option><option selected>2</option><option>5</option></select> 枚</label></div>
+<div class="scroll"><table class="buy"><thead><tr><th>位置・メーカー</th><th>指定型番・販売例</th><th>正味数</th><th>受入条件</th></tr></thead><tbody>{{BUY}}</tbody></table></div>
+<p class="sub"><a href="https://jlcpcb.com/capabilities/pcb-assembly-capabilities">Standard実装は2枚から</a>。1枚は換算用です。予備・梱包・最低数・価格・納期を確認し、支給承認前は購入・発送しません。PD1と付属ブリッジ、W13は別手配です。</p>
+<p class="sub">番号がある部品も要引当。特に<a href="https://www.digikey.jp/ja/products/detail/wago-corporation/2060-452-998-404/15540283">J2</a>と<a href="https://www.digikey.com/en/products/detail/yageo/RT0805BRD07180KL/1075647">R104・204・304・404</a>は両案で必要です。工場の在庫が不足する場合も同じ型番を指定します。</p>
+<p><a href="PDB1-quantities.csv" download>全33品種の数量表 CSV</a>　<a href="PDB1-completion.csv" download>後工程5点 CSV</a>　<a href="PDB1-assembly.html">実装図</a>　<a href="PDB1.pdf">回路図 PDF</a>　<a href="sourcing.csv">両基板の指定型番</a></p>
+</section>
+<section id="j2" class="newpage">
+<div class="label">03　/　実装プレビューと受入</div>
+<h2>J2は差込口をH10側に向ける</h2>
+<div class="split"><div>
+<svg class="diagram" viewBox="0 0 392 202" role="img" aria-label="部品面でJ2左が赤の12V、右が黒の戻り。長いランド側が差込口。H10は左下。">
+<rect x="1" y="1" width="390" height="200" rx="10" fill="#eff6f4"/>
+<g fill="none" stroke="#507878" stroke-width="1.7"><rect x="146" y="18" width="100" height="142" rx="10"/><circle cx="62" cy="157" r="29"/><path d="M156 174H91m8-7-8 7 8 7"/></g>
+<g fill="#b6442f"><rect x="163" y="12" width="22" height="38" rx="3"/><rect x="163" y="100" width="22" height="65" rx="3"/></g>
+<g fill="#183939"><rect x="207" y="12" width="22" height="38" rx="3"/><rect x="207" y="100" width="22" height="65" rx="3"/></g>
+<g font-size="14" fill="#153b3a" text-anchor="middle"><text x="196" y="72">J2　上面</text><text x="196" y="91">1　　 2</text><text x="78" y="64" fill="#a62d23">赤 ＋12 V</text><text x="310" y="64">黒 RTN</text><text x="62" y="161">H10</text><text x="196" y="187">差込口</text><text x="310" y="137">長いランド</text><text x="310" y="34">短いランド</text></g>
+</svg>
+</div><div>
+<div class="scroll"><table class="measure"><thead><tr><th>極</th><th>ネット</th><th>X</th><th>Y</th><th>幅×長さ</th></tr></thead><tbody>{{PINS}}</tbody></table></div>
+<p class="sub">部品面、Gerber座標 mm。各極2ランド。赤はTP3、黒はTP4と導通。入力側のBAT_RTNとは分離。</p>
+<a href="PDB1-J2.csv" download>J2検査票 CSV</a>　<a href="https://app.mectronic.com/dsheet/2060452998404_WAGO.pdf#page=2">WAGO図面</a>
+</div></div>
+<ul>
+<li>J2はWAGO 2060-452/998-404。赤・黒のAWG20より線を各150 mmで仮切りし、H10を通して現物合わせ。J2側は8 mmむき、押しボタンを使い、引張りと素線・絶縁を確認します。</li>
+<li>U2はラッチ式TPS25944L。1番が図面の右下、露出パッド21はPD_RTN。ブリッジや未接合を検査します。D1は帯が左、C2は＋が左、負極の帯は右。U1は仕様書8頁の上面図と照合。正論理 /P 指定。/N・放熱器付きは不可。</li>
+<li>無通電で短絡、電源の極性、脚ごとの戻りの分離、穴のバリ、圧力弁上の空間、はんだ面と下段の絶縁距離を確認します。</li>
+</ul>
+<p lang="en" class="note">Quote full top-side assembly of all 110 placements first. Confirm the exact two special-order MPNs and the paste process for U2 (100 µm reference) and J2 (150 µm recommendation). Proposed 100 µm recess in Gerber mm, X 140.50 to 166.25, Y −125.50 to −107.50. Please review paste volume and inspection. Check the U2 perimeter lands (0.25 × 0.60 mm, paste 0.20 × 0.60 mm, pitch 0.50 mm) and split exposed-pad paste. Wire entry on J2 must face H10. Keep all four sets of Jx01–Jx03 open. Only if quoting the 105-position option, leave all 14 holes for U1 and the four radial capacitors clear. No substitutions.</p>
+</section>
+<section id="supply">
+<div class="label">04　/　試作後の確認</div>
+<h2>5 Aの連続運転は実測後に判断</h2>
+<ol>
+<li>電池・モータ・Piを外し、電流制限付き電源、電子負荷、絶縁計測で確認します。復帰時に自動でモータが動かない状態で行います。</li>
+<li>J1入力30、36、42 Vと起動・停止を確認。TP4基準でTP6（U1）、TP5（IMON）、TP3（J2）、W13両端、F5の突入、U2のラッチと解除、各部温度を記録します。過負荷は試験器で管理し、端子を直結しません。</li>
+<li>PD1のKF301入力へ配線し、付属ブリッジの先で5 V・5 Aの契約を確認してから負荷を上げます。5 A保持・負荷変動・再起動で電圧、遮断、温度を記録。負荷端4.80～5.25 Vを設計目標とし、規格と各機器の限界を優先します。</li>
+<li>試験後にPi 5でUSB PD認識・低電圧履歴・周辺機器を確認。電流の強制設定や他電源の併用は行いません。入力は駆動停止後も活線です。</li>
+</ol>
+</section>
+<footer>Tokoguma PDB1 0.6　/　試作見積用・通電未確認</footer>
+</main>
+<script>
+const count=document.getElementById("count");
+function updateQty(){for(const cell of document.querySelectorAll("[data-qty]"))cell.textContent=Number(count.value)*Number(cell.dataset.qty)}
+count.addEventListener("change",updateQty);
+document.getElementById("print").addEventListener("click",()=>window.print());
+updateQty();
+</script>
+</body>
+</html>

@@ -70,7 +70,7 @@ function related(k) {
     `<div class="along">${matches.map((o) => `<button data-place="${esc(o.id)}" aria-pressed="${o === active}" aria-label="${esc(o.loc + ' ' + o.id)}">${esc(where(o))}</button>`).join('')}</div>`
   );
 }
-function urls(c) {
+function urls(c, title = '購入先・資料') {
   const stock = legs[active?.scope] ? stockFor(c) : [];
   const links = stock.map((item) => {
     const pack = item.pack ? item.pack + item.unit + '入り' : '入数要確認';
@@ -82,7 +82,7 @@ function urls(c) {
   }
   if (!links.length) return '';
   return (
-    heading('購入先・資料') +
+    heading(title) +
     links
       .map(
         ([type, vendor, url, explain]) =>
@@ -114,14 +114,13 @@ function detailsHTML() {
     kind = o?.kind || c.kind,
     isRef = kind === 'datum',
     isSet = kind === 'set';
+  if (c.kind === 'route') return wireDetails(c);
   const title =
     isRef || isSet
       ? o.title
       : c.kind === 'component'
         ? c.board + ' / ' + c.name
-        : c.kind === 'route'
-          ? c.name
-          : o?.title || c.name;
+        : o?.title || c.name;
   const panel = isSet && o.lines.includes('button');
   const badge = panel ? '押ボタン一式' : display[kind];
   let html = `<div class="eyebrow"><span class="kind ${kind}">${badge}</span><span>${esc(o?.loc || '部品表から参照')}</span></div>
@@ -129,6 +128,7 @@ function detailsHTML() {
   if (isRef) {
     html +=
       note('取付位置や必要な空間を表す参考形状です。購入数量には加えません。') +
+      connectedWires(sel, o) +
       heading('関連部品') +
       idsLink([sel]) +
       assemblyJump(guideId);
@@ -158,52 +158,6 @@ function detailsHTML() {
     }
     return html + assemblyJump(guideId) + refs(guideId);
   }
-  if (c.kind === 'route') {
-    html +=
-      `<p class="spec">${esc(c.spec)}</p>` +
-      row('仮の材料長', c.mm + ' mm', 'qty') +
-      row('線種・AWG', c.awg) +
-      note(c.note) +
-      heading('端子ごとの結線') +
-      c.ends
-        .map(
-          ([name, from, to, awg]) =>
-            `<div class="wires"><b>${esc(name)}</b> ・ ${esc(awg)}<br>${esc(from)} → ${esc(to)}</div>`,
-        )
-        .join('');
-    html += `<div class="files">${c.files.map(fileButton).join('')}${fileButton('docs/main/wiring.pdf')}</div>`;
-    const links = {
-      W14_USB: ['W14', 'Pi', 'Hub'],
-      W10_in: ['W10', 'W10_crimp', 'W10_seal'],
-      W10_pack: ['pack', 'W10'],
-      W11: ['W11', 'lug'],
-      W12: ['W12_aux', 'PWR1/J7', 'PDB1/J1'],
-      W13: ['Pi', 'W19', 'gpio_crimp', 'PDB1/J2'],
-      W16: ['PWR1/J8', 'XH', 'stop_link'],
-      W16_stop: ['stop', 'stop_link'],
-      W17_IMU: ['Pi', 'IMU', 'W19', 'gpio_crimp'],
-      W18: ['PWR1/J9', 'XH', 'panel_link', 'reset', 'start', 'hot_ntc', 'TS'],
-      W18_ntc: ['hot_ntc'],
-      W18_start: ['start'],
-      W18_reset: ['reset'],
-      W19: ['PWR1/J10', 'W19', 'gpio_crimp', 'Pi'],
-    };
-    const wires =
-      links[c.name] ||
-      (/^TS_/.test(c.name)
-        ? ['TS']
-        : /^RD\d/.test(c.name)
-          ? ['RD', 'lug']
-          : /^feed_/.test(c.name)
-            ? ['feed_link']
-            : /^W1C_/.test(c.name)
-              ? ['Hub', 'can_end']
-              : /^W/.test(c.name)
-                ? ['branch', 'XT']
-                : []);
-    if (wires.length) html += heading('関連する部品') + idsLink(wires);
-    return html + assemblyJump('wire') + refs('wire');
-  }
   if (c.kind === 'component') {
     const side = c.side === 'Top' ? '表面' : '裏面';
     html +=
@@ -219,7 +173,8 @@ function detailsHTML() {
       html += note('単方向の保護部品。指定品の入手と実装は未確認です。末尾の -L も照合します。');
     if (sel === 'PWR1/U5') html += note('チューブ品。実装設備への適合は未確認です。');
     if (sel === 'PWR1/J9')
-      html += heading('W18 の操作部') + idsLink(['reset', 'start', 'wire/W18', 'panel_link']);
+      html += heading('W18 の操作部') + idsLink(['reset', 'start', 'panel_link']);
+    html += connectedWires(sel, o);
     html += small('基板一式の内訳です。機体の購入数には加算しません。3Dは取付確認用の外形です。');
     html += `<div class="files">${C[c.board].files.map(fileButton).join('')}</div>`;
     if (c.refs.length > 1)
@@ -237,6 +192,7 @@ function detailsHTML() {
       row('品番の照合待ち', un.length + ' 点');
     html += small('基板とその上の部品は別の階層です。内訳から記号を選択できます。');
     html += `<div class="files">${c.files.map(fileButton).join('')}</div>`;
+    html += connectedWires(sel, o);
     html += heading('品番の照合が必要な部品') + idsLink(un);
     if (sel === 'PWR1') html += heading('梱包形態を確認') + idsLink(['PWR1/U5']);
     html += relatedTables(
@@ -289,6 +245,7 @@ function detailsHTML() {
         row('造形見積 / 個', c.plate.g_each + ' g ・ ' + c.plate.minutes_each + ' 分');
     }
   }
+  html += connectedWires(sel, o);
   html += c.note.startsWith('生産終了') ? warn(c.note) : note(c.note);
   const links = manufactured ? '' : urls(c);
   html += links;
@@ -307,20 +264,6 @@ function detailsHTML() {
   if (sel === 'tie_rod') html += heading('一緒に使う部品') + idsLink(['rod_end', 'shoulder', 'M02', 'M03']);
   if (sel === 'W19' || sel === 'gpio_crimp')
     html += heading('端子とハウジング') + idsLink([sel === 'W19' ? 'gpio_crimp' : 'W19']);
-  const via = {
-    W14: ['W14_USB'],
-    W10: ['W10_pack', 'W10_in'],
-    W10_seal: ['W10_in'],
-    W10_crimp: ['W10_in'],
-    W11: ['W11'],
-    W12_aux: ['W12'],
-    IMU: ['W17_IMU'],
-    W19: ['W13', 'W17_IMU', 'W19'],
-    gpio_crimp: ['W13', 'W17_IMU', 'W19'],
-    XH: ['W16', 'W18', 'W19'],
-    stop: ['W16', 'W16_stop'],
-  };
-  if (via[sel]) html += heading('配線経路') + idsLink(via[sel].map((s) => 'wire/' + s));
   const linked = {
     motor: ['drive.csv', 'holding.csv'],
     pack: ['pack_load_line.csv', 'pack_window.csv'],
@@ -332,7 +275,7 @@ function detailsHTML() {
   };
   if (linked[sel]) html += relatedTables(linked[sel]);
   if (sel === 'Pi' || sel === 'IMU')
-    html += heading('デッキ上の接続') + idsLink([sel === 'Pi' ? 'IMU' : 'Pi', 'W19', 'gpio_crimp', 'Hub']);
+    html += heading('デッキ上の接続') + idsLink([sel === 'Pi' ? 'IMU' : 'Pi', 'PD1', 'W14', 'W19', 'gpio_crimp', 'Hub']);
   if (sel === 'hfs') html += heading('中央と端面の締結') + idsLink(['slot5', 'join_fix', 'end_fix']);
   if (sel === '608') html += heading('膝軸の積層') + idsLink(['shim05', 'shim10', 'collar', 'axle']);
   if (['thigh', 'yoke_in_L', 'yoke_in_R', 'M01', 'M02'].includes(sel))
@@ -386,7 +329,8 @@ function stepHTML() {
     h += `<a class="art" href="${esc(g.pdf)}" target="_blank" rel="noopener"><img alt="${esc(g.title)}の図" src="${esc(g.image)}"><span>${g.pdf.includes('leg-assembly') ? '組立図' : '原寸照合図'}　PDF p.${g.pdf.split('=')[1]} を開く${icon('external')}</span></a>`;
   if (guideId === 'spine') h += local('guide.html#trial', '先に試験片で確認する', 'external', 'ref');
   if (guideId === 'wire')
-    h += `<div class="files">${[g.pdf, 'docs/main/terminations.csv', 'docs/main/wire_stock.csv'].map(fileButton).join('')}</div>`;
+    h += wireMenu() + warn('W13は12 VでPD1専用。PiのGPIOに接続しません。電池側の線は切断禁止です。') +
+      `<div class="files">${[g.pdf, 'docs/main/terminations.csv', 'docs/main/wire_stock.csv'].map(fileButton).join('')}</div>`;
   if (guideId === 'attach') h += warn('電源板とデッキを入れる前に、機体と脚を別々に支持します。');
   if (['tray', 'pdb', 'pwr', 'cover', 'deck'].includes(guideId))
     h += warn('ダミーを使う無通電の仮組みです。取付と干渉の照合に限ります。');

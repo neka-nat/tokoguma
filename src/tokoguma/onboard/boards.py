@@ -3,7 +3,7 @@
 import json
 import re
 
-REVISIONS = {"PWR1": "0.5", "PDB1": "0.4"}
+REVISIONS = {"PWR1": "0.5", "PDB1": "0.6"}
 
 
 def revision(source, name):

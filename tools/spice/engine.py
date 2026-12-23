@@ -12,6 +12,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 TI_SHA256 = "c8c9f70ef654a99492c3f37f993152bef4dada53256f055e3ca945ed4949c665"
+TPS_SHA256 = "9238ea72f784831d9715b5d121c92c39d99cb30f395a9a08122f6e566588b645"
 
 
 @dataclass(frozen=True)
@@ -21,12 +22,13 @@ class Deck:
     probes: str
     stop: float
     step: float
+    options: str = "reltol=0.0001 abstol=1p vntol=1u itl4=120"
 
     def text(self):
         return (
             f"tokoguma {self.name}  |  simulation only\n"
             f"{self.body.strip()}\n"
-            ".options method=gear maxord=2 reltol=0.0001 abstol=1p vntol=1u itl4=120\n"
+            f".options method=gear maxord=2 {self.options}\n"
             f".save {self.probes}\n"
             f".tran {self.step:.10g} {self.stop:.10g} 0 {self.step:.10g}\n"
             ".end\n"
@@ -66,7 +68,7 @@ def waveform(raw: bytes, deck: Deck):
 
 
 class Engine:
-    def __init__(self, folder, executable="ngspice", tlv1805=None):
+    def __init__(self, folder, executable="ngspice", tlv1805=None, tps25944l=None):
         tool = shutil.which(executable)
         if not tool:
             raise FileNotFoundError(f"ngspice not found at {executable!s}")
@@ -77,9 +79,17 @@ class Engine:
         self.version = re.search(r"ngspice-[\d.]+", version).group()
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
-        self.vendor = Path(tlv1805).read_bytes() if tlv1805 else None
-        if tlv1805 and sha256(self.vendor).hexdigest() != TI_SHA256:
-            raise ValueError("Expected the original tlv1805.lib from TI SNOM764")
+        self.models = {}
+        for name, path, digest, package in (
+            ("tlv1805", tlv1805, TI_SHA256, "SNOM764"),
+            ("tps25944l", tps25944l, TPS_SHA256, "SLVMAA6"),
+        ):
+            if path is None:
+                continue
+            data = Path(path).read_bytes()
+            if sha256(data).hexdigest() != digest:
+                raise ValueError(f"Expected the original {name}.lib from TI {package}")
+            self.models[name] = data
 
     def run(self, deck: Deck):
         text = deck.text()
@@ -88,10 +98,12 @@ class Engine:
             work = Path(tmp)
             (work / "test.cir").write_text(text)
             cmd = [self.tool, "-b", "-r", "test.raw", "test.cir"]
-            if ".include tlv1805.lib" in text:
-                if self.vendor is None:
-                    raise ValueError("Missing TLV1805 model")
-                (work / "tlv1805.lib").write_bytes(self.vendor)
+            include = re.findall(r"^\.include (\w+)\.lib$", text, re.MULTILINE)
+            if include:
+                for name in include:
+                    if name not in self.models:
+                        raise ValueError(f"Missing {name.upper()} model")
+                    (work / f"{name}.lib").write_bytes(self.models[name])
                 (work / ".spiceinit").write_text("set ngbehavior=ps\n")
             else:
                 cmd.insert(1, "-n")

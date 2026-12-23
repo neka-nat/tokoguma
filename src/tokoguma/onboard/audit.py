@@ -147,6 +147,8 @@ def check_robot(doc, parts, ledger, wires, masses):
     installed = {
         "motor": names["M_HAA"] + names["M_HFE"] + names["M_KFE"],
         "W11": names["W11"],
+        "W19": names["Pi_socket"],
+        "W14": names["Pi_W14"],
         "RD": sum(names[f"RD{n}"] for n in range(1, 5)),
         "TS": sum(names[f"TS{n}"] for n in range(1, 6)),
         "pwr_post": sum(names[f"pwr_post{j}"] for j in range(6)),
@@ -157,11 +159,14 @@ def check_robot(doc, parts, ledger, wires, masses):
         "hot_fix": sum(n for k, n in names.items() if k.startswith("hot_bolt")),
         "belt": names["belt1"] + names["belt2"],
         "hub_mount": sum(n for k, n in names.items() if k.startswith("Hub_stand")),
-        "pi_mount": sum(n for k, n in names.items() if k.startswith(("Pi_stand", "IMU_stand"))),
+        "pi_mount": sum(n for k, n in names.items() if k.startswith("Pi_stand")),
+        "imu_mount": sum(n for k, n in names.items() if k.startswith("IMU_stand")),
+        "PD1": names["PD1"],
         "hfs": sum(n for k, n in names.items() if k.endswith("_rail")),
         "end_fix": sum(n for k, n in names.items() if k.endswith(("_upper_end", "_lower_end"))),
         "join_fix": sum(n for k, n in names.items() if k.startswith("clamp_")),
-        "deck_fix": sum(n for k, n in names.items() if k.startswith("deck_fix_")),
+        "deck_fix": sum(n for k, n in names.items() if k.startswith("deck_fix_") and k != "deck_fix_34_-1"),
+        "deck_fix_short": names["deck_fix_34_-1"],
         "pdb_insert": sum(n for k, n in names.items() if k.startswith("pdb_insert")),
         **{k: names[k] for k in ("pack", "PDB1", "PWR1", "Pi", "Hub", "IMU", "reset", "start", "hot_ntc",
                                               "panel_link", "stop_link")},
@@ -257,11 +262,11 @@ def audit(out):
     counts = {r["id"]: int(r["qty"]) for r in ledger}
     required = {
         "motor": 12, "W11": 1, "RD": 4, "TS": 5, "branch": 4, "pack": 1, "PDB1": 1, "PWR1": 1, "pwr_post": 6,
-        "hfs": 4, "end_fix": 8, "join_fix": 4, "slot5": 4, "deck_fix": 4,
-        "pdb_insert": 4, "hub_mount": 4, "pi_mount": 8, "belt": 2,
+        "hfs": 4, "end_fix": 8, "join_fix": 4, "slot5": 4, "deck_fix": 3, "deck_fix_short": 1, "W14": 1,
+        "pdb_insert": 4, "hub_mount": 4, "pi_mount": 4, "imu_mount": 4, "PD1": 1, "belt": 2,
         "pwr_floor": 6, "stop": 1, "stop_link": 1, "panel_link": 1, "button": 2, "ring": 2,
         "reset": 1, "start": 1, "hot_ntc": 1, "W19": 1, "XH_crimp": 15, "SM_crimp": 7,
-        "feed_link": 4, "W10_crimp": 4, "W10": 2, "gpio_crimp": 12, "W12_aux": 1,
+        "feed_link": 4, "W10_crimp": 4, "W10": 2, "gpio_crimp": 8, "W12_aux": 1,
     }
     if any(
         counts.get(k) != q for k, q in required.items()

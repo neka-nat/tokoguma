@@ -208,10 +208,12 @@ async function createScene(canvas, payload, objects, changed) {
       if (pick && !mayHit(o, v, pick, move)) continue;
       const id = index.get(o.id);
       if (pick) gl.uniform4f(loc.tint, (id & 255) / 255, (id >> 8) / 255, 0, 1);
+      else if (o.kind === 'route' && active?.kind === 'route' && (o === active || related.has(o.id)))
+        gl.uniform4f(loc.tint, 0.02, 0.8, 0.73, 1);
       else if (o === active && visible.length > 1) gl.uniform4f(loc.tint, 0.025, 0.79, 0.715, 0.99);
       else if (related.has(o.id)) gl.uniform4f(loc.tint, 0.33, 0.78, 0.81, 0.72);
       else if (o.kind === 'datum') gl.uniform4f(loc.tint, 0.78, 0.63, 0.91, 0.69);
-      else gl.uniform4f(loc.tint, 0.56, 0.62, 0.66, related.size ? 0.43 : 0);
+      else gl.uniform4f(loc.tint, 0.56, 0.62, 0.66, active?.kind === 'route' ? 0.76 : related.size ? 0.43 : 0);
       drawPart(o, move);
     }
     if (pick) {
@@ -229,7 +231,11 @@ async function createScene(canvas, payload, objects, changed) {
       gl.depthMask(false);
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
-      drawPart(active, positions(active));
+      if (active.kind === 'route') {
+        gl.uniform4f(loc.tint, 0.02, 0.98, 0.86, 0.8);
+        for (const o of visible)
+          if (o.kind === 'route' && (o === active || related.has(o.id))) drawPart(o, positions(o));
+      } else drawPart(active, positions(active));
       gl.disable(gl.CULL_FACE);
       gl.disable(gl.BLEND);
       gl.depthMask(true);
@@ -358,7 +364,9 @@ async function createScene(canvas, payload, objects, changed) {
       render();
     },
     focus(o) {
-      focus = [o];
+      focus = o.kind === 'route'
+        ? visible.filter((v) => v === o || (v.kind === 'route' && related.has(v.id)))
+        : [o];
       mag = 1;
       dx = dy = 0;
       render();

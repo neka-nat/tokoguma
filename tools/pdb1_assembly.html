@@ -197,8 +197,11 @@ function bounds(p){
   const xx=p.pins.map(pin=>pin[1]),yy=p.pins.map(pin=>pin[2]);
   let dx=1.05,dy=1.05;
   if(/^J\d{3}$/.test(p.ref))dx=dy=3.25;
-  if(p.ref==="J1"||p.ref==="J2"){dx=5.3;dy=2.95}
-  if(p.ref==="U1")return {x:137.3,y:96.3,w:25.4,h:25.4};
+  if(p.ref==="J1"){dx=5.3;dy=2.95}
+  if(p.ref==="J2")return {x:166,y:100,w:8,h:14};
+  if(p.ref==="C2")return {x:164.4,y:87.85,w:11.2,h:8.3};
+  if(p.ref==="U2")return {x:153.3,y:111.8,w:3.4,h:4.4};
+  if(p.ref==="U1")return {x:137.3,y:80.3,w:25.4,h:25.4};
   if(p.package==="D2PAK_ST"){
     const [,x,y]=p.pins[1], [,u,v]=p.pins[0];
     if(p.ref.startsWith("Q"))return {x:Math.min(x-4.875,u-1.75),y:y-6.1,w:16.9,h:12.2};

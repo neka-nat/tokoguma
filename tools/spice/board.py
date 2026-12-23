@@ -4,7 +4,7 @@ import csv
 import re
 from functools import cache
 
-from tokoguma.onboard import battery, power, shunt
+from tokoguma.onboard import battery, pd, pdb1, power, shunt
 from tools import export_pdb1, export_pwr1
 
 from . import charge
@@ -40,6 +40,7 @@ def validate():
     pwr = pads(export_pwr1.SOURCE / "PWR1.kicad_pcb")
     pdb = pads(export_pdb1.SOURCE / "PDB1.kicad_pcb")
     check_values(pwr, pdb)
+    controller_wires()
     for ref, (value, _, _) in export_pdb1.FITTED.items():
         if pdb[ref][0] != value:
             raise ValueError(f"PDB1 {ref}: value mismatch")
@@ -65,6 +66,25 @@ def wires():
     with path.open(encoding="utf-8-sig") as stream:
         rows = list(csv.DictReader(stream))
     return {r["route"]: int(r["stock_mm"]) / 1000 for r in rows}
+
+
+def controller_wires():
+    """Primary and secondary must not trade endpoints, polarities or wire sizes."""
+    stock = wires()
+    if stock["W12"] != 0.300 or stock["W13"] != pdb1.W13_LEAD_MM / 1000:
+        raise ValueError("review F5 and W13 impedances against wire stock")
+    with (ROOT / "docs/main/terminations.csv").open(encoding="utf-8-sig") as stream:
+        ends = [
+            (r["route"], r["awg"], r["signal"], r["source"], r["dest"])
+            for r in csv.DictReader(stream) if r["route"] in ("W12", "W13")
+        ]
+    if ends != [
+        ("W12", "22", "FCTRL", "J7.1", "PDB1.J1.1"),
+        ("W12", "22", "GND", "J7.2", "PDB1.J1.2"),
+        ("W13", "20", "PD_12V", "PDB1.J2.1", "PD1.+"),
+        ("W13", "20", "PD_RTN", "PDB1.J2.2", "PD1.-"),
+    ]:
+        raise ValueError("review W12 and W13 connections")
 
 
 @cache
@@ -139,6 +159,19 @@ def check_values(pwr, pdb):
     expect(
         pdb,
         {
+            "U1": "RP50-4812SAW_P",
+            "U2": "TPS25944L",
+            "J2": "2060-452/998-404",
+            "C1": f"{pd.C1_UF:g}u 25V",
+            "C2": f"{pd.C2_UF:g}u 35V",
+            "C3": f"{pd.C3_NF:g}n C0G",
+            "C4": f"{pd.C4_UF:g}u 100V",
+            "R1": f"{pd.R1_K:g}k",
+            "R2": f"{pd.R2_K:g}".replace(".", "k"),
+            "R3": f"{pd.R3_K:g}k",
+            "R5": f"{pd.R5_K:g}k",
+            "R4": f"{pd.R4_K:g}".replace(".", "k"),
+            "D1": "PMEG4050EP",
             "R101 R102": "1k5",
             "R103": f"{shunt.REF_R / 1000:g}k",
             "R104": f"{shunt.RH / 1000:g}k",
@@ -164,6 +197,8 @@ def check_values(pwr, pdb):
     )
     with (ROOT / "docs/main/purchases.csv").open(encoding="utf-8-sig") as f:
         parts = {r["id"]: r["spec"] for r in csv.DictReader(f)}
+    if pd.R4_K != 24.9 or "YB-MPP01-V1.0" not in parts["PD1"]:
+        raise ValueError("review U2 thresholds and PD1 assumptions")
     if (parts["W11"], parts["RD"], power.PRECHARGE_R, power.RESISTOR) != (
         "Vishay LPS0300H4R70JB",
         "Vishay LPS0300H2R00FB",

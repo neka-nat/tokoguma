@@ -74,8 +74,11 @@ electronics/PDB1/Tokoguma.pretty/LeadPair_8.kicad_mod
 electronics/PDB1/Tokoguma.pretty/M3_Clearance.kicad_mod
 electronics/PDB1/Tokoguma.pretty/Probe_D15.kicad_mod
 electronics/PDB1/Tokoguma.pretty/Probe_TH2.kicad_mod
-electronics/PDB1/Tokoguma.pretty/THN30-4811WI.kicad_mod
+electronics/PDB1/Tokoguma.pretty/RP50-4812SAW_P.kicad_mod
 electronics/PDB1/Tokoguma.pretty/Ties.kicad_mod
+electronics/PDB1/Tokoguma.pretty/WAGO_2060-452_998-404.kicad_mod
+electronics/PDB1/Tokoguma.pretty/WCAP_PS_8x11.7.kicad_mod
+electronics/PDB1/Tokoguma.pretty/WQFN-20-1EP_3x4mm_P0.5mm_RVC.kicad_mod
 electronics/PDB1/bom.csv
 electronics/PDB1/fp-lib-table
 electronics/PDB1/sym-lib-table
@@ -134,6 +137,7 @@ src/tokoguma/onboard/clearance.py
 src/tokoguma/onboard/contact.py
 src/tokoguma/onboard/export.py
 src/tokoguma/onboard/loads.py
+src/tokoguma/onboard/pd.py
 src/tokoguma/onboard/pdb1.py
 src/tokoguma/onboard/placements.py
 src/tokoguma/onboard/power.py
@@ -160,11 +164,13 @@ tests/test_installed.py
 tests/test_jlcpcb.py
 tests/test_mechanics.py
 tests/test_navi.py
+tests/test_pd.py
 tests/test_pdb1.py
 tests/test_power.py
 tests/test_public.py
 tests/test_pwr1.py
 tests/test_spice.py
+tests/test_wiring.py
 tools/a1mini.py
 tools/catalog.py
 tools/catalog/leg-stock.csv
@@ -172,6 +178,7 @@ tools/catalog/links.csv
 tools/catalog/parts.csv
 tools/catalog/scopes.csv
 tools/catalog/steps.csv
+tools/catalog/wire-sources.csv
 tools/export_jlcpcb.py
 tools/export_pdb1.py
 tools/export_pwr1.py
@@ -205,10 +212,13 @@ tools/navi/library.py
 tools/navi/model.py
 tools/navi/renderer.js
 tools/navi/sheet.js
+tools/navi/wiring.js
 tools/navi/workbook.py
 tools/package.py
 tools/pdb1_assembly.html
 tools/pdb1_assembly.py
+tools/pdb1_order.html
+tools/pdb1_order.py
 tools/public-files.txt
 tools/pwr1_assembly.py
 tools/render_all.sh
@@ -220,6 +230,8 @@ tools/spice/board.py
 tools/spice/burst.py
 tools/spice/cases.py
 tools/spice/charge.py
+tools/spice/controller.py
+tools/spice/efuse.py
 tools/spice/engine.py
 tools/spice/midpoint.py
 tools/spice/pack.py
@@ -228,6 +240,7 @@ tools/spice/report.html
 tools/spice/run.py
 tools/spice/timing.py
 tools/update_docs.py
+tools/wiring.py
 tools/wiring_sheets.py
 uv.lock
 
@@ -235,7 +248,12 @@ uv.lock
 out/main/PDB1/PDB1-assembly.html
 out/main/PWR1/PWR1-assembly.html
 out/main/PWR1/layers.pdf
+out/main/analysis/PD1_bridge.csv
+out/main/analysis/PD1_thermal.csv
+out/main/analysis/W12_input.csv
 out/main/analysis/W13_drop.csv
+out/main/analysis/W13_pins.csv
+out/main/analysis/W13_trip.csv
 out/main/analysis/assist_gates.csv
 out/main/analysis/assist_short.csv
 out/main/analysis/discharge_budget.csv

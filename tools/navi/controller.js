@@ -68,6 +68,8 @@ function setSpread(value, doRender = true) {
   if (doRender) draw(false);
 }
 function draw(fit = false) {
+  const route = active?.kind === 'route';
+  const run = route ? unique(byRoute[sel].flatMap((w) => w.routes.map((id) => byLine['wire/' + id][0]))) : [];
   const share = active && byLine[sel].length > 1 && active.kind !== 'datum' &&
     (active.kind !== 'set' || active.lines.includes('button'));
   if (!share && solo === 'same') solo = '';
@@ -75,10 +77,10 @@ function draw(fit = false) {
   const vis = soloed
     ? solo === 'same'
       ? byLine[sel]
-      : [active]
+      : route ? run : [active]
     : idsByScope[current].filter(
         (o) =>
-          (o.kind !== 'route' || current === 'routes' || o === active) &&
+          (o.kind !== 'route' || current === 'routes' || run.includes(o)) &&
           (o.kind !== 'datum' || o === active) &&
           !(current === 'deck' && o.step !== 'deck'),
       );
@@ -87,18 +89,21 @@ function draw(fit = false) {
       ? vis
           .filter((o) => o.stepIds.includes(guideId) && o !== active && o.kind !== 'component' && o.kind !== 'route')
           .map((o) => o.id)
-      : [];
+      : run.filter((o) => o !== active).map((o) => o.id);
   $('view').value = current;
   $('focus').disabled = no3d || !active;
   $('isolate').disabled = no3d || !active;
-  $('same').disabled = no3d || !share;
+  $('same').disabled = no3d || !(share || route);
   $('tag').disabled = no3d || !active;
   $('isoBadge').hidden = !soloed;
-  $('spread').disabled = no3d || !!solo || current === 'routes';
+  $('spread').disabled = no3d || !!solo || current === 'routes' || route;
   pressed($('isolate'), solo === 'one');
-  pressed($('same'), solo === 'same');
+  pressed($('same'), route ? current === 'all' && !solo : solo === 'same');
   $('isolate').querySelector('span').textContent = solo === 'one' ? '戻す' : '単独表示';
-  $('same').querySelector('span').textContent = solo === 'same' ? '戻す' : '同じ部品';
+  $('same').querySelector('span').textContent = route
+    ? (current === 'all' && !solo ? '配線に戻る' : '機体に重ねる')
+    : solo === 'same' ? '戻す' : '同じ部品';
+  $('same').title = route ? '配線と機体を重ねて確認' : '機体上の同じ品目をすべて表示';
   const ex = $('spread').disabled ? 0 : Number($('spread').value);
   $('pct').textContent = ex + '%';
   $('hint').textContent = no3d
@@ -124,7 +129,6 @@ function changed(v, visible, obj, mag) {
   const w = v.w / v.dpr,
     h = v.h / v.dpr;
   if (!obj || visible.length === 1) {
-    line.hidden = true;
     line.style.display = 'none';
     tag.hidden = true;
   } else {
@@ -170,7 +174,7 @@ function selectionHash() {
   return '#' + hash.toString().replaceAll('%2F', '/');
 }
 function syncURL() {
-  const dest = selectionHash();
+  const dest = selectionHash() + (wireDialog.open ? '&panel=wiring' : '');
   if (location.hash === dest) return;
   try {
     history.replaceState(null, '', dest);
@@ -208,6 +212,11 @@ function restoreURL() {
     return;
   }
   const input = new URLSearchParams(location.hash.slice(1));
+  if (wireDialog.open) wireDialog.close();
+  restoreSelection(input);
+  if (input.get('panel') === 'wiring') openWiring();
+}
+function restoreSelection(input) {
   const inputId = input.get('part'),
     id = Object.hasOwn(DATA.aliases, inputId) ? DATA.aliases[inputId] : inputId,
     leg = Object.hasOwn(legs, input.get('leg')) ? input.get('leg') : defaultLeg,
@@ -330,7 +339,19 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (d.calc) return openTable(outIndex[+d.calc]);
-  if (d.line) return showLine(d.line);
+  if (b.hasAttribute('data-shops')) {
+    $('wireShops').focus({preventScroll: true});
+    return $('wireShops').scrollIntoView({block: 'start'});
+  }
+  if (b.hasAttribute('data-wiring') || b.id === 'openWiring') return openWiring(b.id !== 'openWiring');
+  if (d.line) {
+    if (wireDialog.open) {
+      wireDialog.close();
+      $query.value = '';
+      nav = 'tree';
+    }
+    return showLine(d.line);
+  }
   if (d.occ) return showOccurrence(d.occ);
   if (d.scope) return chooseScope(d.scope);
   if (d.leg && G[guideId].focusByLeg[d.leg]) {
@@ -393,6 +414,10 @@ document.addEventListener('click', (e) => {
     case 'restore':
     case 'isolate':
     case 'same': {
+      if (b.id === 'same' && active?.kind === 'route') {
+        const scope = current === 'all' && !solo ? 'routes' : 'all';
+        return selectObj(active, {scope, fit: true});
+      }
       const id = b.id === 'isolate' ? 'one' : b.id === 'same' ? 'same' : '';
       solo = solo === id ? '' : id;
       setSpread(0, false);
@@ -422,6 +447,7 @@ document.addEventListener('keydown', (e) => {
     !e.metaKey &&
     !e.ctrlKey &&
     !e.altKey &&
+    !wireDialog.open &&
     !$('shelf').open &&
     !$('share').open &&
     !$('sheet').open &&

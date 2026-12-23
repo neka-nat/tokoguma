@@ -117,6 +117,51 @@ HUB_PORTS = {
 HUB_PORTS["USB"] = ((20.4, 53.43, 3.2), (0, 1, 0))
 
 
+PI_GPIO_SPACER = 2.54
+PI_SOCKET_HEIGHT = 15.24
+PD_PITCH = 17.6  # Yahboom dual USB-C adapter, plug centre to centre
+PD_SIZE = (65, 56, 1.6)
+PD_INPUT = (12.5, 56, 6.8)  # KF301 two-way input, position to check on sample
+PI_C = (11.2, -1.2, 3.1)
+
+
+@cache
+def pi_pd():
+    """YB-MPP01-V1.0. Board and supplied bridge in the lower PCB frame.
+
+    Dimensions from the outline and hole drawing. Component envelopes and
+    lead protrusion are fit gauges, to be checked with the purchased kit.
+    """
+    t = PD_SIZE[2]
+    x, y, z = PI_C
+    regulator = [
+        named(_pcb(PD_SIZE, P.el.pi_holes, None, hole_d=2.7), "PD_pcb", COL["pcb_black"]),
+        named(box(7.4, 17.6, 46, 56, t, 12.1), "PD_KF301", COL["pcb"]),
+        named(box(20, 27, 48, 56, t, 9.6), "PD_XH", COL["motor_face"]),
+        named(box(41, 57.6, 48.7, 61.72, t, 11), "PD_switch", COL["conn_black"]),
+        named(box(43, 57.8, 0, 9.4, t, 8.4), "PD_spare", COL["brass"]),
+        named(box(16.6, 28, 0, 8, t, 8.2), "PD_PH", COL["motor_face"]),
+        named(box(28.8, 38.5, 0, 14, t, 13.8), "PD_dc_out", COL["conn_black"]),
+        named(box(29, 39, 42, 56, t, 13.8), "PD_dc_in", COL["conn_black"]),
+        named(box(0, 65, 14.1, 41.8, t, 11.5), "PD_components", COL["pcb_black"]),
+        named(box(x - 4.5, x + 4.5, y, 6, t, 4.8), "PD_C", COL["motor_face"]),
+        named(fuse([box(9.5, 55.5, v, v + 6, -3, 0) for v in (2, 48)]), "PD_tails", COL["steel"]),
+    ]
+    # The mating portions stop at each connector face. Include both plug
+    # backs and the 10 x 26 mm interposer, without modelling USB contacts.
+    a = y - 7
+    bridge = [box(x - 4.2, x + 4.2, a, y, c - 1.25, c + 1.25) for c in (z, z + PD_PITCH)]
+    b = z + PD_PITCH / 2
+    bridge.append(box(x - 5, x + 5, a - 1.6, a, b - 13, b + 13))
+    return group("Pi_PD", [*regulator, named(fuse(bridge), "PD_USB_C_bridge", COL["pcb_green"])])
+
+
+def pi_socket():
+    """Molex 90142-0040 envelope on the Pi spacer, locking rib on the board-edge side."""
+    t = P.el.pi_size[2] + PI_GPIO_SPACER
+    return named(box(7.1, 57.9, 49.4, 57.12, t, t + PI_SOCKET_HEIGHT), "90142-0040", COL["conn_black"])
+
+
 @cache
 def rpi5() -> Compound:
     """Raspberry Pi 5 with active cooler.  u=x (85, USB/Ethernet on the u=85
@@ -126,8 +171,10 @@ def rpi5() -> Compound:
     pcb = named(_pcb(e.pi_size, e.pi_holes, None, hole_d=2.7), "PI_pcb", COL["pcb_green"])
     usb = [box(70.0, 88.0, y0, y0 + 13.2, t, t + 16.0) for y0 in (22.4, 40.4)]
     eth = box(66.5, 88.0, 2.2, 18.2, t, t + 13.5)
-    gpio = box(7.1, 57.9, 50.0, 55.0, t, t + 8.5)
-    usbc = box(6.7, 15.7, -1.2, 6.2, t, t + 3.3)
+    # Mated header. The posts above the spacer are inside the shared socket.
+    gpio = box(7.1, 57.9, 49.96, 55.04, t, t + PI_GPIO_SPACER)
+    usbc = box(6.7, 15.7, PI_C[1], 6.2, t, t + 3.3)
+    sd = box(2.2, 17.5, 22, 35, -1.5, 0)
     hdmi = [box(x0, x0 + 6.6, -1.0, 6.5, t, t + 3.0) for x0 in (22.5, 35.9)]
     cooler = box(12.0, 62.0, 9.0, 47.0, t + 1.0, t + 10.0)
     return group(
@@ -137,14 +184,15 @@ def rpi5() -> Compound:
             named(fuse(usb + [eth]), "PI_USB_ETH", COL["motor_face"]),
             named(fuse([gpio, usbc] + hdmi), "PI_headers", COL["conn_black"]),
             named(cooler, "PI_active_cooler", COL["rotor"]),
+            named(sd, "PI_microSD", COL["conn_black"]),
         ],
     )
 
 
 PI_PORTS = {
-    "USB2": ((88.0, 47.0, 9.0), (1, 0, 0)),
+    "USB2": ((88.0, 47.0, 5.4), (1, 0, 0)),
     "USB3": ((88.0, 29.0, 9.0), (1, 0, 0)),
-    "GPIO_5V": ((9.0, 52.5, 10.1), (0, 0, 1)),
+    "USB_C": (PI_C, (0, -1, 0)),
     "GPIO_I2C": ((12.0, 52.5, 10.1), (0, 0, 1)),
 }
 

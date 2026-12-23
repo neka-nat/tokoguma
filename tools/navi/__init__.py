@@ -11,7 +11,7 @@ from .library import library
 from .model import encode, geometry
 
 SOURCE = Path("tools/navi")
-ROBOT = ("app.js", "details.js", "library.js", "sheet.js", "controller.js")
+ROBOT = ("app.js", "details.js", "wiring.js", "library.js", "sheet.js", "controller.js")
 BENCH = ("fl_store.js", "fl_ui.js", "fl_records.js", "fl_view.js", "fl_navigation.js", "fl_logic.js")
 DOWNLOADS = {".3mf", ".csv", ".dxf", ".glb", ".json", ".step", ".stl"}
 
@@ -103,6 +103,7 @@ def robot(root, data, hashes):
         "guides": guides,
         "aliases": aliases,
         "legStock": data["legStock"],
+        "wiring": data["wiring"],
         "scopes": data["scopes"],
         "revisions": data["revisions"],
         "modelSha256": data["modelSha256"],

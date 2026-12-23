@@ -112,24 +112,40 @@ def sheet(c, number, title, *, wide=False):
     c.setLineWidth(0.16)
 
 
-def control_view(c):
-    """J1 to the left, viewed from the component side."""
+def control_view(c, *, holes=True):
+    """Component side. The opening on J2 faces H10, towards the page bottom."""
     h = pdb1.CTRL_HEIGHT
-    for x, y in pdb1.CTRL_BOSSES + pdb1.CTRL_TESTS:
-        d = 1.45 if (x, y) in pdb1.CTRL_BOSSES else 1
-        hole(c, x, h - y, d)
-    gauge(c, 14.3, 10.3, 25.4, 25.4, "U1")
-    for tag, pins in pdb1.CTRL_THT.items():
-        for i, (x, y) in enumerate(pins):
-            hole(c, x, h - y, pdb1.CTRL_DRILL[tag], pin1=not i)
-        if tag.startswith("J"):
-            x = pins[0][0]
-            span = (len(pins) - 1) * pdb1.CTRL_PITCH + 5.9
-            gauge(c, x - 5.25, 23 - span / 2, 10.5, span, "")
-            label(c, x, 23 + span / 2 + 1.7, tag, 2.3, middle=True)
-    x, y = pdb1.CTRL_C1
-    gauge(c, x - 1.6, h - y - 1.25, 3.2, 2.5, "")
-    label(c, x, 2.6, "C1", 2.3, middle=True)
+    if holes:
+        for x, y in pdb1.CTRL_BOSSES + pdb1.CTRL_TESTS:
+            hole(c, x, h - y, 1.45 if (x, y) in pdb1.CTRL_BOSSES else 1)
+        for tag, pins in pdb1.CTRL_THT.items():
+            for i, (x, y) in enumerate(pins):
+                hole(c, x, h - y, pdb1.CTRL_DRILL[tag], pin1=not i)
+    if holes:
+        for i, (x, y) in enumerate(pdb1.CTRL_TESTS, 1):
+            label(c, x, h - y - 2.9, f"TP{i}", 1.48, INK, middle=True)
+    gauge(c, 14.3, 26.3, 25.4, 25.4, "U1")
+    w, span, _ = pdb1.MATED["J1"]
+    gauge(c, 6.5 - w / 2, 39 - span / 2, w, span, "")
+    label(c, 6.5, 31, "J1", 2.5, GREEN, middle=True)
+    for ref, (x, y, angle, kind) in pdb1.CTRL_SMD.items():
+        y = h - y
+        w, span, _ = pdb1.SIZES[kind]
+        if angle % 180:
+            w, span = span, w
+        gauge(c, x - w / 2, y - span / 2, w, span, ref if ref == "C2" else "")
+        if ref == "J2":
+            c.saveState()
+            for dx, sign, color in [(-2, "＋", ORANGE), (2, "−", INK)]:
+                c.setLineWidth(0.18)
+                c.setStrokeColor(HexColor(color))
+                c.rect(x + dx - 1, y - 7, 2, 6)
+                c.rect(x + dx - 1, y + 3.5, 2, 3.5)
+                label(c, x + dx, y - 10, sign, 2.6, color, middle=True)
+            label(c, x, y + 0.3, "J2", 2.3, GREEN, middle=True)
+            c.restoreState()
+        if ref == "U2":
+            label(c, x - 4, y - 0.7, "U2", 2, GREEN, middle=True)
 
 
 def crank_sheet(c, path):
@@ -692,60 +708,63 @@ def draw(out, dxf):
     c = Canvas(str(out), pagesize=A4, invariant=True)
     c.setTitle("tokoguma 本体取付照合図　1:1")
     c.setAuthor("tokoguma")
-    sheet(c, 1, "PDB1　制御電源区画")
+    sheet(c, 1, "PDB1 Rev 0.6　制御電源区画")
     label(
         c,
         12,
         265,
-        "上は基板中央の実寸。左がW12、右がW13。四角枠は各部品の1番ピン。全体は次頁。",
+        "上は基板中央の実寸。左がW12、右がW13。橙が1番。全体は次頁。",
         3.4,
     )
     c.saveState()
-    c.translate(22, 205)
+    c.translate(22, 201)
     control_view(c)
     c.restoreState()
     for j, txt in enumerate(
         [
             "PDB1　厚さ 1.6",
             "U1　25.4 × 25.4",
-            "位置決め　2穴 Ø1.45",
-            "J1・J2　6穴 Ø1.7",
-            "U1　6穴 Ø1.6　単出力版",
-            "測定点　4穴 Ø1.0",
+            "J1　Ø1.7 × 2　位置決め Ø1.45 × 1",
+            "J2　表面実装 2極　ピッチ4　各極2ランド",
+            "U1　6穴 Ø1.30　単出力版",
+            "測定点　6穴 Ø1.0",
         ]
     ):
         label(c, 94, 246 - 7 * j, txt)
     label(c, 12, 189, "下は確認用の拡大表示　2 : 1　部品面", 4.2, ORANGE)
     c.saveState()
-    c.translate(20, 85)
+    c.translate(19, 76)
     c.scale(2, 2)
     control_view(c)
     c.restoreState()
     for j, txt in enumerate(
         [
-            "U1   THN 30-4811WI",
+            "U1   RP50-4812SAW/P",
             "1   VIN ＋",
             "2   VIN −",
-            "3   5 V",
-            "4   Trim 開放",
-            "5   0 V",
-            "6   RC 開放",
+            "3   RC 開放",
+            "4   12 V",
+            "5   Trim 開放",
+            "6   出力戻り",
+            "TP5   IMON  ／  TP6   U1出力",
+            "いずれも TP4 基準",
         ]
     ):
         label(c, 138, 165 - 10 * j, txt)
     for j, txt in enumerate(
         [
-            "J1.1 は保護後の入力＋、J1.2 は入力戻り。J2.1と2は5 V、J2.3と4は出力戻り。",
-            "破線は参考外形。部品図が底面視の場合は、表裏と1番ピンを先に照合する。",
-            "標準のVH端子と囲い付きは取付けが異なる。固定具、嵌合と引抜き方向も確認する。",
+            "J1.1 はF5後の入力＋、J1.2 は入力戻り。J2.1 はU2後の12 V、J2.2 はPD_RTN。",
+            "破線は参考外形。U1は正論理・単出力。メーカー推奨の上面図で極性を照合する。",
+            "J1はJST VH。J2はWAGO 2060-452/998-404。下のH10側から電線を挿入する。",
+            "J2は左が1番。前後のランドはそれぞれ2 × 6と2 × 3.5。Piの40極へ給電しない。",
             "この図は原寸確認用。穴加工には検査済みのドリルデータと製造条件を使用する。",
         ]
     ):
         label(c, 12, 69 - 9 * j, txt)
     c.showPage()
 
-    sheet(c, 2, "PDB1 Rev 0.4　取付と端子")
-    label(c, 12, 265, "部品面。右が前、上が機体左。外接183 × 164、板厚1.6。四角は各端子の1番。")
+    sheet(c, 2, "PDB1 Rev 0.6　取付と端子")
+    label(c, 12, 265, "部品面。右が前、上が機体左。外接183 × 164、板厚1.6。橙が1番。")
     c.saveState()
     c.translate(105, 162)
     path = c.beginPath()
@@ -774,10 +793,13 @@ def draw(out, dxf):
         label(c, x, y, f"M{n}  {leg}", 3.8, GREEN, middle=True)
     for x, y, d, _ in pdb1.bores():
         hole(c, x, y, d, pin1=(x, y) in positive)
-    gauge(c, -12.7, -21.7, 25.4, 25.4, "U1")
+    c.saveState()
+    c.translate(*pdb1.control(0, pdb1.CTRL_HEIGHT))
+    control_view(c, holes=False)
+    c.restoreState()
     gauge(c, -24, 21, 48, 32, "未使用  4穴")
-    for x, title in [(-21, "W12"), (21, "W13")]:
-        label(c, x, -54, title, 2.6, GREEN, middle=True)
+    for (x, y), title in zip(pdb1.PASSAGES, ("H9  W12", "H10  W13"), strict=True):
+        label(c, x, y - 10, title, 2.6, GREEN, middle=True)
     for x, y in pdb1.MOUNTS:
         label(c, x, 68 if y > 0 else -70, "M3", 2.4, GREEN, middle=True)
     c.restoreState()
@@ -787,7 +809,7 @@ def draw(out, dxf):
             "下から樹脂の受け、絶縁座t1、基板、六角支柱L32、放熱板。ねじ先を確認。",
             "Jx01と02は1が＋、2が戻り。Jx03は1が＋、2がスイッチ端SW。脚間の共通化禁止。",
             "電線24穴はめっきØ3.2。端の引留め24穴は非めっきØ3。通し穴2個はØ13。",
-            "Cx06 は Ø18、1200 µF、80 V。高さ27以内。圧力弁の上に5 mmを確保する。",
+            "Cx06 は Ø18、1200 μF、80 V。高さ27以内。圧力弁の上に5 mmを確保する。",
         ]
     ):
         label(c, 12, 66 - 8 * j, txt)
@@ -896,12 +918,12 @@ def draw(out, dxf):
         dx, dy = body.FEED_HALF_X, body.FEED_HALF_Y
         c.roundRect(x - dx, y - dy, 2 * dx, 2 * dy, 0.9, stroke=1, fill=0)
         label(c, x + (10 if x > 0 else -10), y - 1.2, f"XT{n}", 3.1, ORANGE, middle=True)
-    for tag, x, y in [("Hub", -49, 0), ("Pi 5", 44, 0), ("IMU", 0, 0)]:
+    for tag, x, y in [("Hub", -49, 0), ("Pi 5 ＋ PD1", 44, 0), ("IMU", 0, 0)]:
         label(c, x, y, tag, 3.5, GREEN, middle=True)
     c.restoreState()
     label(c, 12, 31, "W12（−15, −44）、W19（−70, ＋46）。W12はC13の上を避け、中段の（−21, −44）へ戻す。", 3.4)
-    label(c, 12, 23, "XT1～4は共通ボディ端壁の結束穴に固定。上から取り外す前に外す。", 3.4)
-    label(c, 12, 15, "HubはM3、Pi・IMUはM2.5。インサートとねじ先の深さを確認する。", 3.4)
+    label(c, 12, 23, "XTは端壁の結束穴に固定。横ねじは右前だけM3×22、他3本はM3×25。", 3.4)
+    label(c, 12, 15, "HubはM3、IMUはM2.5。PD1はØ2.9の4穴に下からM2.5×10、L16支柱の上にPiをM2.5×5で固定。", 3.4)
     c.showPage()
     floor_sheet(c, steps)
     slot_sheet(c, dxf.parent)

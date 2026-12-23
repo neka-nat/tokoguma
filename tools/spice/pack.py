@@ -5,7 +5,7 @@ from math import log
 
 import numpy as np
 
-from tokoguma.onboard import battery, protection
+from tokoguma.onboard import battery, pd, protection
 
 from .board import length
 from .engine import Deck, edges
@@ -148,8 +148,8 @@ RS1 block vb 0.0025
 Rf5 vb ctrl 0.0196
 Rf6 vb aux 0.078
 C5 aux 0 1u
-Rpath5 ctrl lead 0.05
-Lw12 lead dc5 0.15u
+Rpath5 ctrl lead {pd.copper(1000 * length("W12"), 0.326, 20) + 0.018}
+Lw12 lead dc5 {0.5 * length("W12")}u
 Cctrl dc5 0 {p.control_uf}u
 Rpath6 aux dc12 0.05
 Caux dc12 0 {p.aux_uf}u
@@ -158,7 +158,7 @@ Caux dc12 0 {p.aux_uf}u
         p.name,
         body,
         "v(src) v(pack) v(block) v(vb) v(aux) v(dc5) i(lw10) i(lw12)",
-        (p.rise_us + ENABLE_US + 200) * 1e-6,
+        (p.rise_us + ENABLE_US + max(200, 10 * (p.source_ohm + 0.120) * p.control_uf)) * 1e-6,
         p.step_ns * 1e-9,
     )
 
@@ -182,6 +182,8 @@ def enable_metrics(p, w):
         if pack.max() >= D1_MIN_V
         else "ABOVE_45V"
         if pack.max() > 45
+        else "F5_PULSE"
+        if melt[1] >= protection.F5_REVIEW_FRACTION * protection.FUSES["F5"].melt_a2s
         else "MODEL_ONLY",
         "open_peak_V": pack.max(),
         "block_V": w["v(block)"].max(),
@@ -191,6 +193,8 @@ def enable_metrics(p, w):
         "f6_A": f6.max(),
         "main_A2s": melt[0],
         "f5_A2s": melt[1],
+        "f5_pulse_fraction": melt[1] / protection.FUSES["F5"].melt_a2s,
+        "f5_review": bool(melt[1] >= protection.F5_REVIEW_FRACTION * protection.FUSES["F5"].melt_a2s),
         "f6_A2s": melt[2],
         "melt_review": " ".join(exposed),
     }

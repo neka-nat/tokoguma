@@ -4,7 +4,7 @@ from itertools import product
 from math import exp, log, sqrt
 from typing import NamedTuple
 
-from . import battery, power, shunt
+from . import battery, pd, power, shunt
 
 
 class Fuse(NamedTuple):
@@ -26,6 +26,8 @@ FUSES = {
     "F6": Fuse("0885001.DR", 1, 0.80, 350, 1500),
     "F7": Fuse("0885002.DR", 2, 4.70, 350, 1500),
 }
+# Conservative project pulse screen. It does not predict fuse service life.
+F5_REVIEW_FRACTION = 0.20
 PLATE_TRIP, PLATE_REARM = 265, 320
 BOARD_TRIP, BOARD_REARM = 313, 365
 R76_OHM = 1500
@@ -194,7 +196,9 @@ def fuse_loads():
         ("FMAIN", "precharge", max(c["peak_with_aux_A"] for c in cases), None),
         ("F1..4", "branch_plan", power.BRANCH_PLAN_A, None),
         ("F1..4", "shorted_RD_42V_40ms", 42 / (power.RESISTOR * 0.95), (42 / (power.RESISTOR * 0.95))**2 * 0.04),
-        ("F5", "5V_6A_at_30V", 30 / power.EFF / power.LOW_V, None),
+        ("F5", "12V_34W_at_30V", power.CTRL_IN_W / power.LOW_V, None),
+        ("F5", "12V_50W_at_30V", pd.current(power.LOW_V, pd.U1_W / power.EFF,
+                                            pd.copper(300, 0.326, 80) + pd.W12_EXTRA), None),
         ("F6", "12V_10W_at_30V", power.AUX_W / power.LOW_V, None),
         ("F7", "assist", max(c["assist_peak_A"] for c in cases), max(c["F7_A2s"] for c in cases)),
     ):

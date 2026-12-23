@@ -9,10 +9,18 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
-from tools import export_jlcpcb as jlc
+from tools import export_jlcpcb as jlc, pdb1_order as order
 
 
 class JlcpcbTest(unittest.TestCase):
+    def test_pdb1_stencil_copy_ignores_only_timestamps(self):
+        master = "%TF.CreationDate,2026-12-22*%\nG04 Created by KiCad date 2026-12-22*\n%ADD10R,2X6*%\n"
+        other = master.replace("2026-12-22", "2026-12-23")
+        jlc.check_stencil_copy(master, other)
+        for bad in (other.replace("2X6", "2X5"), other + "X1Y1D03*\n"):
+            with self.assertRaisesRegex(ValueError, "paste differs"):
+                jlc.check_stencil_copy(master, bad)
+
     def entries(self, name):
         return jlc.rows(jlc.ROOT / "electronics" / name / "bom.csv")
 
@@ -57,7 +65,7 @@ class JlcpcbTest(unittest.TestCase):
 
     def test_buy_every_placement_including_parts_without_a_number(self):
         codes, products = {}, set()
-        for name, counts in [("PWR1", (87, 109, 12)), ("PDB1", (24, 71, 5))]:
+        for name, counts in [("PWR1", (87, 109, 12)), ("PDB1", (24, 81, 5))]:
             parts = jlc.load_bom(name, self.entries(name))
             self.assertEqual(Counter(r["jlc_class"] for r in parts.values()),
                              dict(zip(("Basic", "Extended", "Check"), counts)))
@@ -77,7 +85,78 @@ class JlcpcbTest(unittest.TestCase):
                 self.assertEqual(parts["U17"]["jlcpcb"], "C32712901")
                 self.assertEqual(parts["U7"]["jlcpcb"], "C2862638")
                 self.assertEqual(parts["R85"]["jlcpcb"], parts["R110"]["jlcpcb"])
-        self.assertEqual((len(codes), len(products)), (80, 89))
+            else:
+                self.assertEqual(parts["J2"]["mpn"], "2060-452/998-404")
+                self.assertEqual(parts["J2"]["jlcpcb"], "C2765055")
+                self.assertEqual(parts["J1"]["jlcpcb"], "C158006")
+        self.assertEqual((len(codes), len(products)), (89, 98))
+
+    def test_pdb1_quote_covers_both_complete_jobs(self):
+        entries = self.entries("PDB1")
+        parts = jlc.load_bom("PDB1", entries)
+        inventory = []
+        for e in entries:
+            if e["scope"] != "fit":
+                continue
+            refs, n = e["ref"].split(), int(e["qty"])
+            mount = "THT" if refs[0] in order.LATER | {"J1"} else "SMD"
+            for ref in refs:
+                parts[ref] = dict(parts[ref], layer="Top", mount=mount)
+            inventory.append(["PDB1", e["ref"], n, mount, e["manufacturer"], e["mpn"],
+                              e["jlc_class"], e["jlcpcb"], n, 0])
+        rows = order.quote_table(inventory, parts)[1:]
+        self.assertEqual(len(rows), 33)
+        self.assertEqual([sum(r[i] for r in rows) for i in (6, 7, 8)], [110, 220, 550])
+        self.assertEqual([sum(r[6] for r in rows if r[-1] == f"Stage {n}") for n in (1, 2)], [105, 5])
+        self.assertEqual({r[0] for r in rows if r[-1] == "Stage 2"}, {"U1", "C106 C206 C306 C406"})
+        self.assertTrue(all(r[9] == "Fit" and r[4] == "Top" for r in rows))
+        for bad in (inventory[:-1], inventory + inventory[:1]):
+            with self.assertRaises(ValueError):
+                order.quote_table(bad, parts)
+        for column, bad in [(1, "C999"), (2, 99), (5, "other"), (7, "C12345"), (9, 1)]:
+            with self.subTest(column=column), self.assertRaises(ValueError):
+                changed = inventory[0].copy()
+                changed[column] = bad
+                order.quote_table([changed, *inventory[1:]], parts)
+
+    def test_pdb1_split_keeps_all_smd_and_j1(self):
+        bom = jlc.load_bom("PDB1", self.entries("PDB1"))
+        later = {"U1", "C106", "C206", "C306", "C406"}
+        parts = {
+            ref: dict(layer="Top", mount="THT" if ref in later | {"J1"} else "SMD")
+            for ref in bom
+        }
+        self.assertEqual(set(order.first_stage(bom, parts)), set(bom) - later)
+        for ref, field, value in (
+            ("U1", "mount", "SMD"), ("C406", "layer", "Bottom"), ("J1", "mount", "SMD"),
+            ("J2", "mount", "THT"), ("C3", "layer", "Bottom"),
+        ):
+            with self.subTest(ref=ref), self.assertRaises(ValueError):
+                order.first_stage(bom, parts | {ref: parts[ref] | {field: value}})
+        for ref, field, value in (
+            ("U1", "mpn", "RP50-4812SAW/N"), ("U1", "jlcpcb", "C123"),
+            ("C106", "mpn", "other"), ("R4", "jlcpcb", ""),
+        ):
+            with self.subTest(ref=ref), self.assertRaises(ValueError):
+                order.first_stage(bom | {ref: bom[ref] | {field: value}}, parts)
+
+    def test_pdb1_j2_land_pairs(self):
+        lands = [(p, net, x, y, 2, h)
+                 for p, net, x in (("1", "/PD_12V", 168), ("2", "/PD_RTN", 172))
+                 for y, h in ((-101.75, 3.5), (-111, 6))]
+        apertures = [pad[2:] for pad in lands]
+        order.check_lands(lands, apertures, apertures)
+        order.check_j2_copper([pad[:4] for pad in lands], "F")
+        for bad in (lands[:-1], lands + lands[:1], [("2", *lands[0][1:]), *lands[1:]]):
+            with self.assertRaises(ValueError):
+                order.check_lands(bad, apertures, apertures)
+            with self.assertRaises(ValueError):
+                order.check_j2_copper([pad[:4] for pad in bad], "F")
+        with self.assertRaises(ValueError):
+            order.check_j2_copper([pad[:4] for pad in lands], "B")
+        for mask, paste in [(apertures[:2], apertures), (apertures, apertures[1:])]:
+            with self.assertRaises(ValueError):
+                order.check_lands(lands, mask, paste)
 
     def test_wrong_qty_duplicate_omitted_and_fabricated_matches_fail(self):
         for ref, field, value in [("C1", "qty", "1"), ("D1", "refs", "F7"),
@@ -98,9 +177,11 @@ class JlcpcbTest(unittest.TestCase):
                     inventory.append([name, row.get("refs", row.get("ref")), int(row["qty"]),
                                       "", row["manufacturer"], row["mpn"], row["jlc_class"], row["jlcpcb"]])
         guide = jlc.order_guide({"value": "</script>"}, inventory)
-        self.assertIn("全308点のうち291点", guide)
+        self.assertIn("全318点のうち301点", guide)
         self.assertIn("残る9品種17点", guide)
-        self.assertIn("208点 / 100点", guide)
+        self.assertIn("PDB1-r06-Gerber.zip", guide)
+        self.assertIn("RECOM Power RP50-4812SAW/P", guide)
+        self.assertIn("208点 / 110点", guide)
         self.assertIn("表24＋裏166＋挿入18点", guide)
         self.assertIn("Fit all 208 parts including 18 through-hole parts", guide)
         self.assertIn(r"\u003c/script>", guide)
@@ -175,6 +256,8 @@ class JlcpcbTest(unittest.TestCase):
                 jlc.silk_width(invalid)
         self.assertEqual(jlc.spacing("R_0805", "SOIC-8"), 0.4)
         self.assertEqual(jlc.spacing("TQFP-32", "SOT-23"), 1.0)
+        self.assertEqual(jlc.spacing("WQFN-20-1EP", "C_0805"), 1.0)
+        self.assertEqual(jlc.spacing("SOT-23", "WQFN-20-1EP"), 1.0)
         self.assertIsNone(jlc.spacing("R_2512", "D2PAK_ST"))
 
     def test_copper_pin_one_including_the_relay_contact_pair(self):

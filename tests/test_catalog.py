@@ -136,9 +136,11 @@ class DesignTests(unittest.TestCase):
 
     def test_real_geometry_bom_and_guides(self):
         stock, guides = self.connect(deepcopy(self.by_id))
-        self.assertEqual(len(self.bound), 650)
-        self.assertEqual(sum(len(r["geometry"]) for r in self.bound), 900)
-        self.assertEqual(len(self.parts), 449)
+        self.assertEqual(len(self.bound), 662)
+        self.assertEqual(sum(len(r["geometry"]) for r in self.bound), 926)
+        self.assertEqual(self.by_id["frame/Pi_socket"]["quantities"], {"W19": 1})
+        self.assertEqual(self.by_id["electronics/PDB1/R5"]["quantities"], {"PDB1/R5": 1})
+        self.assertEqual(len(self.parts), 462)
         self.assertEqual(len(guides), 13)
         self.assertIn("RL/bridge", guides["inner"]["focusIds"])
         self.assertIn("RL/bridge", guides["rod"]["focusIds"])

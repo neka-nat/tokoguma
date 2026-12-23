@@ -151,6 +151,20 @@ const normalize = (t) =>
     .toLowerCase()
     .replace(/[×✕]/g, 'x')
     .replace(/[\s/_.・\-]/g, '');
+const bundles = DATA.wiring.items;
+const wireStockName = (type) => ({
+  heat24: '耐熱', signal24: '操作・監視', pair24: 'CAN', vh22: '制御電源', pd20: 'PD1入力',
+  power12: '電池・機体側', power14: '回生抵抗', power16: '電源・予備充電',
+})[type];
+const wireLinks = (w) => w.sources.flatMap((k) => DATA.wiring.sources[k]);
+const wireText = (w) => [
+  w.title, w.how, w.candidate, w.leg, legs[w.leg], ...w.routes, w.start, w.end, w.left, w.right,
+  w.mm + 'mm', ...(w.markers || []), ...w.ends.flat(), ...w.ends.map((e) => 'AWG' + e[3] + ' ' + wireGauge(e[3])),
+  ...wireLinks(w).map((r) => r.label), ...w.stock.map(wireStockName),
+].join(' ');
+const byRoute = Object.fromEntries(
+  parts.filter((k) => C[k].kind === 'route').map((k) => [k, bundles.filter((w) => w.routes.includes(C[k].name))]),
+);
 const lookup = Object.fromEntries(
   parts.map((k) => [
     k,
@@ -163,6 +177,7 @@ const lookup = Object.fromEntries(
         C[k].value,
         C[k].package,
         C[k].note,
+        ...(byRoute[k] || []).map(wireText),
         ...stockFor(C[k]).map((v) => [v.name, v.supplier, v.code].join(' ')),
         ...byLine[k].map((o) => o.title + ' ' + o.id + ' ' + o.loc),
       ].join(' '),
@@ -218,7 +233,7 @@ function rowButton(o) {
     o.kind === 'component'
       ? (entry.side === 'Top' ? '表面' : '裏面') + ' · ' + entry.mount
       : o.kind === 'route'
-        ? entry.spec
+        ? '区間 ' + entry.mm + ' mm · ' + entry.spec
         : o.id.split('/').slice(1).join('/');
   return `<button class="partRow" data-occ="${esc(o.id)}" aria-pressed="${active === o}"><span class="name">${esc(groupName(o))}<small>${esc(detail)}</small></span></button>`;
 }

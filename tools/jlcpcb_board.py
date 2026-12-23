@@ -73,11 +73,11 @@ def component(fp):
 
 def route_passages(board, destination):
     """Represent the 13 mm non-plated holes by routed inner contours, exactly once."""
-    for ref, x in (("H9", 129), ("H10", 171)):
+    for ref, x, y in (("H9", 129, -144), ("H10", 160, -139)):
         fp = board.FindFootprintByReference(ref)
         (pad,) = fp.Pads()
         if (pad.GetAttribute() != k.PAD_ATTRIB_NPTH or pad.GetShape() != k.PAD_SHAPE_CIRCLE
-                or xy(pad.GetPosition()) != [x, -144] or xy(pad.GetDrillSize()) != [13, -13]
+                or xy(pad.GetPosition()) != [x, y] or xy(pad.GetDrillSize()) != [13, -13]
                 or pad.GetPosition() != fp.GetPosition()):
             raise ValueError(f"Unexpected passage {ref}")
         circle = k.PCB_SHAPE(board)
@@ -97,7 +97,7 @@ def extract(pcb, target):
         raise ValueError("Use a separate directory for the routing drawing")
     target.mkdir(exist_ok=True)
     board = k.LoadBoard(str(pcb))
-    revision = {"PWR1": "0.5", "PDB1": "0.4"}[pcb.stem]
+    revision = {"PWR1": "0.5", "PDB1": "0.6"}[pcb.stem]
     if k.GetMajorMinorVersion() != "9.0" or board.GetTitleBlock().GetRevision() != revision:
         raise ValueError(f"Expected KiCad 9.0 and {pcb.stem} revision {revision}")
     edges = []

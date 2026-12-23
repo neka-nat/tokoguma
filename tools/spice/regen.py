@@ -14,7 +14,7 @@ from tokoguma.onboard import power, shunt
 from .board import length
 from .engine import Deck, edges, truncate
 
-MASS_KG = 12.4711  # zero payload in analysis/tripod.csv, rounded to 0.1 g
+MASS_KG = 12.5165  # zero payload in analysis/tripod.csv, rounded to 0.1 g
 PULSE_J = power.pulse_j(MASS_KG)
 START = 100e-6
 # One volt on these behavioral control nodes means "asserted".

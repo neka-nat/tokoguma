@@ -23,6 +23,7 @@ QUICK = {
     "filter_90_2200_ti",
     "nominal",
     "return_55",
+    "return_late_55",
     "weld_0",
     "return_55_healthy",
     "feed_-1_65",
@@ -61,6 +62,29 @@ QUICK = {
     "start_stiff_1",
     "start_large_1",
     "start_large_1000",
+    "f5_470_1",
+    "pd_normal",
+    "pd_3A",
+    "pd_previous",
+    "pd_normal_2200_fast",
+    "pd_heat_15",
+    "pd_heat_33",
+    "pd_boot_3_2200_fast_high",
+    "pd_boot_1_470_fast_low",
+    "assist_0.07_900_4",
+    "assist_0.11_1000_0",
+    "pd_early_470_slow",
+    "pd_step_470",
+    "pd_bridge",
+    "pd_hotplug",
+    "pd_short",
+    "pd_overload",
+}
+
+
+EFUSE_QUICK = {
+    "u2_normal", "u2_early_1", "u2_early_3", "u2_early_5", "u2_rise_45",
+    "u2_large", "u2_overload", "u2_uv", "u2_ov", "u2_dip_rated_600", "u2_dip_surge_600",
 }
 
 
@@ -79,7 +103,10 @@ def report(folder):
     info = json.loads((folder / "run.json").read_text())
     rows = {}
     waves = {}
-    for group in ("regen", "charge", "loss", "enable"):
+    groups = ["regen", "charge", "loss", "enable", "controller"]
+    if info.get("tps25944l_sha256"):
+        groups.append("efuse")
+    for group in groups:
         with (folder / (group + ".csv")).open(encoding="utf-8-sig") as stream:
             rows[group] = [
                 {k: parse(v) for k, v in row.items()}
@@ -94,7 +121,7 @@ def report(folder):
     if len(waves) != info["cases"]:
         raise ValueError("incomplete waveform set")
     template = Path(__file__).with_name("report.html").read_text()
-    for name, selected in (("index", waves.keys()), ("quick", QUICK & waves.keys())):
+    for name, selected in (("index", waves.keys()), ("quick", (QUICK | EFUSE_QUICK) & waves.keys())):
         data = json.dumps(
             {
                 "info": info,
@@ -141,11 +168,14 @@ def main():
     parser.add_argument(
         "--tlv1805", type=Path, help="optional original TI SNOM764 tlv1805.lib"
     )
+    parser.add_argument(
+        "--tps25944l", type=Path, help="optional original TI SLVMAA6 TPS25944L_TRANS.LIB"
+    )
     args = parser.parse_args()
     folder = output_path(parser, args.out)
     if not 1 <= args.jobs <= 16:
         parser.error("use 1 to 16 workers")
-    info = run(folder, args.ngspice, args.tlv1805, args.jobs)
+    info = run(folder, args.ngspice, args.tlv1805, args.jobs, args.tps25944l)
     report(folder)
     print(
         f"{info['cases']} cases, {info['half_step_repeats']} repeats, {len(info['ramps'])} ramps"

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="四脚ロボット tokoguma の部品を3Dで選び、1台分の数量、購入先、組立手順、原寸図とCADを確認できます。無通電の仮組み用です。">
+<meta name="description" content="四脚ロボット tokoguma の部品や配線を3Dで選び、数量、長さ、コネクタ、購入先、組立手順、原寸図とCADを確認できます。無通電の仮組み用です。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; script-src 'unsafe-inline' 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'self'; object-src 'none'">
 <title>tokoguma | 製作ナビ</title>
 <style>/* STYLE */</style>
@@ -18,6 +18,7 @@
  </svg>tokoguma<span>製作ナビ</span></div>
  <div class="status"><i data-icon="alert"></i>無通電の仮組み<span>・実機未検証</span></div>
  <a class="control bench" id="buildFL" href="fl.html">左前脚を作る</a>
+ <button id="openWiring" class="quiet" aria-haspopup="dialog" aria-label="配線表を開く"><i data-icon="wire"></i>配線</button>
  <button id="library" class="quiet"><i data-icon="book"></i>資料一覧</button>
 </header>
 <main>
@@ -82,6 +83,28 @@
 </main>
 <div id="live" class="sr" aria-live="polite"></div>
 <div id="shade" hidden></div>
+<dialog id="wiring" aria-labelledby="wiringTitle">
+  <div class="dialogTop">
+    <h2 id="wiringTitle"><i data-icon="wire"></i> 配線表</h2>
+    <div class="wireTabs">
+      <button id="wireList" aria-pressed="true">配線一覧</button>
+      <button id="wireTotal" aria-pressed="false">1台分の材料</button>
+    </div>
+    <button id="closeWiring" aria-label="配線表を閉じる" autofocus><i data-icon="x"></i></button>
+  </div>
+  <div id="wireFilter">
+    <div class="input"><i data-icon="search"></i><input id="wireSearch" type="search" autocomplete="off" placeholder="記号・信号・型番・脚" aria-label="配線を検索"></div>
+    <select id="wireHow" aria-label="配線の調達方法"><option value="">全調達方法</option></select>
+    <button id="wireClear">解除</button>
+  </div>
+  <div id="wireIntro"></div>
+  <div id="wireResults" role="region" tabindex="0" aria-label="配線と購入先"></div>
+  <div class="wireFooter">
+    <span id="wireCount" role="status"></span>
+    <a href="docs/main/wiring.pdf" target="_blank" rel="noopener noreferrer">電装図<i data-icon="external"></i></a>
+    <button id="wireCSV"><i data-icon="download"></i>配線CSV</button>
+  </div>
+</dialog>
 <dialog id="share" aria-labelledby="shareTitle">
   <div class="dialogTop"><h2 id="shareTitle">この場所のリンク</h2><button id="closeShare" aria-label="リンクを閉じる"><i data-icon="x"></i></button></div>
   <p id="shareItem"></p>

@@ -20,7 +20,7 @@ enum {
     CHARGE_LIMIT_MS = 600,     /* shared by both stages, from K3 command */
     FIRST_RISE_MS = 80, HALF_RISE_MS = 160,
     ASSIST_LIMIT_MS = 100,     /* additional deadline from Q6 request */
-    SECOND_STAGE_BAND = 72,     /* 4.57 V. U11 veto near 1.2 * VCC. */
+    SECOND_STAGE_BAND = 64,     /* 4.0625 V. U11 veto near 1.2 * VCC. */
     /* VB after Q1. U13 monitors J1 independently through CLEAR_N. */
     VB_START_MIN = 489, VB_DRIVE_MIN = 473,
     VB_START_MAX = 685, VB_RUN_MAX = 842,

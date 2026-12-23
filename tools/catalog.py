@@ -4,10 +4,11 @@ import csv
 import json
 import re
 from collections import Counter, defaultdict
+from math import ceil
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from tokoguma.onboard import boards, placements
+from tokoguma.onboard import boards, pdb1, placements
 
 SCHEMA = "tokoguma.catalog/1"
 CAD = Path("out/main")
@@ -333,6 +334,7 @@ def components(root, part):
 def routes(root):
     ends = defaultdict(list)
     for r in rows(root / DOC / "terminations.csv"):
+        require(int(r["wire"]) == len(ends[r["route"]]) + 1, f"terminal order: {r['route']}")
         ends[r["route"]].append([r["signal"], r["source"], r["dest"], r["awg"]])
     wires = keyed(rows(root / DOC / "wire_stock.csv"), "route")
     require(
@@ -340,11 +342,21 @@ def routes(root):
         "route definitions",
     )
     for k, w in wires.items():
+        require(w["awg_per_wire"].split() == [e[3] for e in ends[k]], f"{k}: wire gauges")
+        longest, extra = float(w["max_mm"]), int(w["extra_mm"])
+        expected = pdb1.W13_LEAD_MM if k == "W13" else 5 * ceil((longest + extra) / 5)
+        require(
+            0 < float(w["min_mm"]) <= longest and extra >= 0 and int(w["stock_mm"]) == expected
+            and (k != "W13" or longest + extra <= expected - pdb1.W13_TOL_MM),
+            f"{k}: stock length",
+        )
         note = "導体1本あたりの見積もりです。中心線に仮の予長を含みます。曲げと引留めを現物で照合します。"
         if k == "W10_pack":
             note = "メーカーで端末処理した完成品を使います。電池側は切断しません。表示長は仮予長を含む材料見積もりです。"
+        if k == "W13":
+            note = "赤・黒各150±5 mmで仮切りし、曲げと引留めを確認してから両端を仕上げます。"
         if k == "W14_USB":
-            note = "完成ケーブルの参考長です。曲げと端子への負担を現物で照合します。"
+            note = "両端のプラグを除いた完成ケーブルの参考長です。曲げと端子への負担を現物で照合します。"
         yield {
             "id": "wire/" + k,
             "name": k,
@@ -352,8 +364,12 @@ def routes(root):
             "qty": 1,
             "unit": "経路",
             "spec": w["from"] + " → " + w["to"],
+            "start": w["from"],
+            "end": w["to"],
             "ends": ends[k],
             "mm": w["stock_mm"],
+            "maxMm": longest,
+            "extraMm": extra,
             "note": note,
             "awg": w["awg_per_wire"],
             "files": [asset(root, DOC / name) for name in ("wire_stock.csv", "terminations.csv")],
@@ -466,6 +482,8 @@ def connect(index, catalog, scopes, guides, stock):
 
 def build(root, audited, pages):
     """Read the staged files only. All relative paths start at the archive root."""
+    from tools import wiring
+
     index = read_index(root, audited)
     inspection = set(keyed(rows(root / DOC / "inspection.csv"), "番号"))
     scopes = {k: v["name"] for k, v in keyed(rows(root / CONFIG / "scopes.csv")).items()}
@@ -479,6 +497,8 @@ def build(root, audited, pages):
     lines.extend(routes(root))
     catalog = keyed(lines)
     connect(index, catalog, scopes, guides, stock)
+    supply = catalog["wire/W13"]
+    supply["pinEstimatesMm"] = wiring.w13_estimates(supply, rows(root / CAD / "analysis/W13_pins.csv"))
     return {
         "schema": SCHEMA,
         "hardware": "UNTESTED",
@@ -494,4 +514,5 @@ def build(root, audited, pages):
         "parts": lines,
         "steps": list(guides.values()),
         "legStock": stock,
+        "wiring": wiring.build(root, catalog, {o["id"] for o in index["occurrences"]}),
     }

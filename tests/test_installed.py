@@ -22,10 +22,12 @@ from tokoguma.onboard import (
     chassis,
     clearance,
     loads,
+    pd,
     pdb1,
     power,
     pwr1,
     radiator,
+    verify,
     wiring,
 )
 from tokoguma.onboard import audit as installed_audit
@@ -53,7 +55,8 @@ class InstalledTests(unittest.TestCase):
         self.assertFalse(set(parts) & {"PB", "AUX12", "FCTRL", "K1", "monitor", "W15"})
         self.assertEqual(parts["pack"], 1)
         self.assertEqual(parts["belt"], 2)
-        self.assertEqual(parts["deck_fix"], 4)
+        self.assertEqual((parts["deck_fix"], parts["deck_fix_short"]), (3, 1))
+        self.assertEqual((parts["imu_mount"], parts["pi_mount"], parts["PD1"]), (4, 4, 1))
         self.assertEqual(parts["PDB1"], 1)
         self.assertFalse(set(parts) & {"A01", "Dx", "dx_post", "ctrl_post", "tap"})
         self.assertEqual(len(parts), len(list(bill.purchases())))
@@ -63,7 +66,7 @@ class InstalledTests(unittest.TestCase):
     def test_published_lists_match_design(self):
         directory = Path(__file__).resolve().parents[1] / "docs/main"
         parts, ledger, wires = installed_audit.check_bom(directory)
-        self.assertEqual((len(parts), len(ledger), len(wires)), (18, 71, 52))
+        self.assertEqual((len(parts), len(ledger), len(wires)), (18, 74, 52))
         self.assertEqual({r["route"] for r in wires if r["route"].startswith("TS_")},
                          {"TS_A", "TS_B", "TS_C", "TS_D", "TS_E", "TS_F"})
         qty = Counter()
@@ -119,16 +122,29 @@ class InstalledTests(unittest.TestCase):
         board = model.location * model.children[0]
         self.assertAlmostEqual(board.bounding_box().min.Z, pdb1.BOTTOM)
         self.assertTrue(board.is_valid)
-        self.assertEqual(len(pdb1.CTRL_BOSSES), 2)
-        self.assertEqual([p[1] for p in pdb1.CTRL_THT["J1"]], [24.98, 21.02])
+        self.assertEqual(pdb1.CTRL_BOSSES, ((3.1, 10.48),))
+        self.assertEqual([p[1] for p in pdb1.CTRL_THT["J1"]], [8.98, 5.02])
+        self.assertEqual(pdb1.CTRL_DRILL, {"U1": 1.3, "J1": 1.7})
+        self.assertEqual(pdb1.PASSAGES, ((-21, -44), (10, -39)))
+        self.assertEqual(pdb1.CTRL_SMD["J2"], (47, 21, 0, "WAGO2060"))
+        for x, y in (*pdb1.PASSAGES, *(pdb1.control(*p) for p in pdb1.CTRL_THT["U1"])):
+            self.assertFalse(board.is_inside((x, y, pdb1.BOTTOM + 0.8)))
+        for x in (18, 22):
+            for y in (-1.75, -11):
+                self.assertTrue(board.is_inside((x, y, pdb1.BOTTOM + 0.8)))
+        self.assertTrue(board.is_inside((10, -47, pdb1.BOTTOM + 0.8)))
         for point in pdb1.CTRL_BOSSES + pdb1.CTRL_TESTS:
             x, y = pdb1.control(*point)
             self.assertFalse(board.is_inside((x, y, pdb1.BOTTOM + 0.8)))
             self.assertTrue(board.is_inside((x + 1, y, pdb1.BOTTOM + 0.8)))
-        self.assertEqual(pdb1.control(*pdb1.CTRL_THT["J1"][0]), (-20.5, -10.98))
+        self.assertEqual(pdb1.control(*pdb1.CTRL_THT["J1"][0]), (-20.5, 5.02))
         self.assertEqual(set(chassis.middle()), {"PDB1", "XT1_M", "XT2_M", "XT3_M", "XT4_M"})
-        self.assertEqual(len(list(pdb1.bores())), 84)
+        self.assertEqual(len(list(pdb1.bores())), 81)
+        self.assertEqual(pdb1.CTRL_TESTS[4:], ((37.3, 35), (18.3, 22.5)))
         items = {child.label: model.location * child for child in model.children}
+        j2 = items["J2"].bounding_box()
+        self.assertEqual(tuple(round(n, 3) for n in j2.size), (8, 13.2, 4.5))
+        self.assertAlmostEqual(j2.max.Z, 64.1)
         for n in range(1, 5):
             plus, minus, _ = pdb1.reservoir(n)
             self.assertEqual(abs(plus[0]) - abs(minus[0]), 7.5)
@@ -285,13 +301,48 @@ class InstalledTests(unittest.TestCase):
         row = next(r for r in power.sag() if (r["ocv_V"], r["source_ohm"], r["drive_W"]) == (30, 0.2, 400))
         self.assertLess(row["loaded_V"], power.LOW_V)
         self.assertIn("OVER_16A", row["status"])
-        self.assertAlmostEqual(row["loaded_V"] * row["input_A"], 400 + 25 / 0.9 + 10 / 0.82 + power.PDB_IDLE_W + power.BLEED_W + battery.IDLE_W)
+        self.assertAlmostEqual(row["loaded_V"] * row["input_A"], 400 + 34 / 0.88 + 0.5 + 10 / 0.82 + power.PDB_IDLE_W + power.BLEED_W + battery.IDLE_W)
         for r in power.supply():
             if not r["within_16A"]:
                 self.assertIsNone(r["minutes_80pct_Wh"])
-        pairs = list(power.voltage_drop(135))
-        self.assertGreater(pairs[1]["pi_V"], pairs[0]["pi_V"])
-        self.assertLess(pairs[1]["pi_V"], 4.95)
+        for point in pd.input_path(300):
+            self.assertLess(point["F5_A"], 0.75 * 3.15)
+            self.assertGreater(point["U1_input_V"], 18)
+            if point["U1_W"] == 34:
+                self.assertLess(point["input_W"], power.CTRL_IN_W)
+
+    def test_w13_to_pd_board(self):
+        feed = next(r for r in wiring.fixed() if r.name == "W13")
+        self.assertEqual(feed.points[5:7], [(10, -39, 60), (10, -39, 52)])
+        stock = next(r for r in wiring.stock() if r["route"] == "W13")
+        self.assertEqual((stock["stock_mm"], stock["extra_mm"]), (150, 45))
+        pins = list(wiring.w13_lengths())
+        self.assertEqual([p["PD1_KF301"] for p in pins], ["+", "-"])
+        self.assertEqual([round(p["with_extra_mm"], 2) for p in pins], [138.61, 138.61])
+        self.assertAlmostEqual(min(p["reference_margin_mm"] for p in pins), 6.3871602, places=6)
+        with patch.object(pdb1, "PASSAGES", ((-21, -44), (21, -44))):
+            with self.assertRaisesRegex(ValueError, "W13"):
+                list(wiring.stock())
+        pd_lines = [r for r in wiring.terminations() if r["route"] == "W13"]
+        self.assertEqual([(r["source"], r["dest"]) for r in pd_lines],
+                         [("PDB1.J2.1", "PD1.+"), ("PDB1.J2.2", "PD1.-")])
+        gpio = [pin for row in wiring.terminations() for pin in (row["source"], row["dest"])
+                if pin.startswith("Pi.") and pin != "Pi.A"]
+        self.assertCountEqual(gpio, [f"Pi.{n}" for n in (1, 3, 5, 14, 16, 17, 18, 25)])
+
+    def test_shared_pi_socket_and_bundle_clearance(self):
+        parts = assembly.components()
+        plug = parts["Pi_socket"]
+        self.assertAlmostEqual(plug.bounding_box().max.Z, 50.98)
+        self.assertAlmostEqual(plug.distance_to(parts["Pi"]), 0)
+        for name, part in parts.items():
+            if name.startswith("Pi_stand"):
+                self.assertGreater(plug.distance_to(part), 1)
+        bundles = [r for r in wiring.fixed() if r.name in {"W13", "W17_IMU", "W19", "TS_C"}]
+        self.assertEqual(len(bundles), 4)
+        obstacles = clash.envelopes({k: parts[k] for k in ("Pi_socket", "Pi", "PD1", "PDB1")})
+        gap, first, second = verify.cable_gap(bundles, obstacles)
+        self.assertGreaterEqual(gap, 1, (first, second))
 
     def test_main_datum_and_captive_screens(self):
         self.assertEqual(a.Pose.stand(), a.Pose.stand(assembly.HEIGHT))

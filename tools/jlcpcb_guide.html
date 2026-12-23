@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tokoguma｜JLCPCB 実装データ 0.5</title>
+<title>Tokoguma｜JLCPCB 実装データ 0.6</title>
 <style>
 :root{color-scheme:light;--ink:#173347;--green:#006556;--muted:#4f6371;--line:#c9d9dc;--warn:#903c09}
 *{box-sizing:border-box}body{background:#f1f5f5;margin:0;font:15px/1.7 system-ui,"Noto Sans JP",sans-serif;color:var(--ink)}
@@ -31,7 +31,7 @@ ol{padding-left:1.5em;margin:0}li+li{margin-top:8px}footer{margin:20px 0;font-si
 <body>
 <main>
 <header>
-<div class="eyebrow">TOKOGUMA &nbsp; / &nbsp; ELECTRONICS &nbsp; / &nbsp; REV 0.5</div>
+<div class="eyebrow">TOKOGUMA &nbsp; / &nbsp; ELECTRONICS &nbsp; / &nbsp; REV 0.6</div>
 <h1>JLCPCB 実装データ</h1>
 <p>1台分は各1枚。基板ごとに見積もりを分け、Gerber ZIP、BOM、CPL の順に指定します。配布用の一括ZIPは先に展開してください。</p>
 <div class="alert"><strong>試作・未通電　｜　調達確認が必要です</strong><br>
@@ -50,10 +50,11 @@ PWR1の表面D2はLittelfuse TPSMB64A-L（帯をパッド1に合わせる）、�
 </article>
 <article>
 <div class="eyebrow">02 &nbsp; / &nbsp; 回生・制御電源</div>
-<h3>PDB1 Rev 0.4　表側のみ</h3>
+<h3>PDB1 Rev 0.6　表側のみ</h3>
 <p>183 × 164 mm　2層　板厚 1.6 mm<br>両面 2 oz　{{PDB1_SIDE}}</p>
-<div class="files"><a download href="PDB1/PDB1-r04-Gerber.zip">① Gerber ZIP</a><a download href="PDB1/PDB1-r04-BOM.csv">② BOM</a><a download href="PDB1/PDB1-r04-CPL.csv">③ CPL</a></div>
+<div class="files"><a download href="PDB1/PDB1-r06-Gerber.zip">① Gerber ZIP</a><a download href="PDB1/PDB1-r06-BOM.csv">② BOM</a><a download href="PDB1/PDB1-r06-CPL.csv">③ CPL</a></div>
 <p class="sub">{{PDB1_CLASS}}</p>
+<p><b><a href="PDB1-order.html">全点実装の手配・105点の予備案・受入検査</a></b></p>
 <a href="PDB1-assembly.html">実装図</a>　<a href="PDB1.pdf">回路図 PDF</a>
 </article>
 </div>
@@ -95,8 +96,8 @@ PWR1の表面D2はLittelfuse TPSMB64A-L（帯をパッド1に合わせる）、�
 <section>
 <ol>
 <li><a href="https://cart.jlcpcb.com/quote">見積画面</a>で各基板のGerber ZIPを指定し、外形、層数、板厚と銅厚を上表に合わせます。FR-4、緑レジスト、白印字、ENIG、ビア両面テント、鉛フリー実装を想定しています。PDB1のH9・H10は直径13 mmの非めっき内周加工です。</li>
-<li>PCB Assemblyを有効にしてPWR1は <b>Standard / Both Sides</b>、PDB1は <b>Top Side</b> を選びます。PDB1は銅厚・挿入部品・仕上げに対応する場合にEconomicも比較できます。製品外のレールに認識マークと治具穴を追加し、出荷前にレールを除去する条件を確認します。</li>
-<li>基板の製造枚数と実装枚数を別々に確認します。部品の必要数は実装枚数に応じて変わります。</li>
+<li>PCB Assemblyを有効にしてPWR1は <b>Standard / Both Sides</b>、PDB1は <b>Standard / Top Side</b> を選びます。PDB1はU2とJ2のはんだ印刷検査（SPI）も依頼します。製品外のレールに認識マークと治具穴を追加し、出荷前にレールを除去する条件を確認します。</li>
+<li><a href="https://jlcpcb.com/capabilities/pcb-assembly-capabilities">Standard実装は2枚から</a>です。基板の製造枚数と実装枚数を別々に確認します。1枚の欄は数量の換算用です。</li>
 <li>未掲載品は <a href="https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service">Global Sourcing</a> でメーカー型番を検索します。組立対応と必要数量を確認してから部品を別決済で調達し、JLCPCBの倉庫に入荷後、実装注文で選べることを確認します。</li>
 <li>基板ごとにBOMとCPLを1組ずつ指定し、<b>{{PWR1_TOTAL}}点 / {{PDB1_TOTAL}}点</b>の調達と実装を確認します。番号指定済みの部品も在庫と実装可否を確認します。挿入部品はリレー、大形電解、DC-DC、コネクタなどを含みます。背の高い部品、重量物、追加の手はんだ、部品の納期を確認してください。</li>
 <li>部品中心と回転はKiCadを基準にした初期値です。実装プレビューでSMDの向き・タブ・1番端子、挿入部品の極性・ピン位置を実装図と照合します。位置や角度の不一致は確定前に修正します。PWR1では<a href="https://jlcpcb.com/blog/mixed-technology-pcb-assembly-combining-smt-and-tht">挿入部品のはんだ付け時</a>の裏面保護も確認します。</li>
@@ -108,7 +109,8 @@ PWR1の表面D2はLittelfuse TPSMB64A-L（帯をパッド1に合わせる）、�
 <h3>PWR1</h3>
 <p lang="en">Fit all {{PWR1_TOTAL}} parts including {{PWR1_THT}} through-hole parts. No substitutions. Keep J1 to J6 open for wires. Protect bottom SMT during through-hole soldering. No programming. Remove rails before shipment.</p>
 <h3>PDB1</h3>
-<p lang="en">Fit all {{PDB1_TOTAL}} parts including {{PDB1_THT}} through-hole parts. No substitutions. Keep J101-J103, J201-J203, J301-J303 and J401-J403 open for wires. H9 and H10 are 13 mm non-plated cutouts. Remove rails before shipment.</p>
+<p id="j2">J2はWAGOの表面実装端子台です。差込口はH10側。上から見て左の2ランドが＋12 V、右の2ランドが戻りです。U2の露出パッドとはんだ量、J2の保持力、U1と電解4個の手配を先に確認します。<a href="PDB1-order.html">手配と検査の詳細</a></p>
+<p lang="en">Fit all {{PDB1_TOTAL}} parts including {{PDB1_THT}} through-hole parts on top. No substitutions. WAGO J2 must face H10. Verify U2 exposed pad and the paste process at J2. Keep J101-J103, J201-J203, J301-J303 and J401-J403 open for leads. Remove rails before shipment.</p>
 </section>
 <footer>照合先　<a href="https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service">実装条件</a>　<a href="https://jlcpcb.com/capabilities/pcb-capabilities">製造規定</a>　<a href="https://jlcpcb.com/capabilities/pcb-assembly-capabilities">実装範囲</a>　<a href="https://jlcpcb.com/help/article/how-to-generate-the-bom-and-centroid-file-from-kicad">BOMとCPL</a>　<a href="LICENSE">ライセンス</a></footer>
 </main>
@@ -156,7 +158,7 @@ function render(){
  const x0=Math.min(...b.outline.map(p=>p[0])),y0=Math.min(...b.outline.map(p=>-p[1]));
  map.setAttribute("viewBox",[x0-2,y0-2,w+4,h+4].join(" "));
  diagram("polygon",{points:b.outline.map(([x,y])=>x+","+(-y)).join(" "),fill:"#deede9",stroke:"#426d66","stroke-width":.55});
- if(name==="PDB1")for(const x of [129,171])diagram("circle",{cx:x,cy:144,r:6.5,fill:"white",stroke:"#426d66","stroke-width":.4});
+ for(const [x,y] of b.passages)diagram("circle",{cx:x,cy:-y,r:6.5,fill:"white",stroke:"#426d66","stroke-width":.4});
  function select(ref,fromMap=false){
   const scroll=byId("listing").scrollTop;
   choice=ref;render();
