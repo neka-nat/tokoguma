@@ -1,5 +1,5 @@
 ﻿scope,part,assumption,mass_g
-frame,deck,CAD_g_cm3_0.805,43.8264678
+frame,deck,CAD_g_cm3_0.805,37.5587949
 frame,left_upper_rail,HFS5_0.50kg_m,118.0
 frame,front_left_upper_end,CAD_g_cm3_7.85,4.5573686
 frame,rear_left_upper_end,CAD_g_cm3_7.85,4.5573686
@@ -18,12 +18,12 @@ frame,clamp_67.5_-46,CAD_g_cm3_7.85,5.1305059
 frame,clamp_67.5_53,CAD_g_cm3_7.85,5.1305059
 frame,deck_fix_-34_-1,CAD_g_cm3_7.85,2.182543
 frame,deck_fix_-34_1,CAD_g_cm3_7.85,2.182543
-frame,deck_fix_34_-1,CAD_g_cm3_7.85,2.182543
+frame,deck_fix_34_-1,CAD_g_cm3_7.85,1.9346949
 frame,deck_fix_34_1,CAD_g_cm3_7.85,2.182543
-frame,Pi_stand1,CAD_g_cm3_7.85,0.5952208
-frame,Pi_stand2,CAD_g_cm3_7.85,0.5952208
-frame,Pi_stand3,CAD_g_cm3_7.85,0.5952208
-frame,Pi_stand4,CAD_g_cm3_7.85,0.5952208
+frame,Pi_stand1,CAD_g_cm3_7.85,2.9908275
+frame,Pi_stand2,CAD_g_cm3_7.85,2.9908275
+frame,Pi_stand3,CAD_g_cm3_7.85,2.9908275
+frame,Pi_stand4,CAD_g_cm3_7.85,2.9908275
 frame,Hub_stand1,CAD_g_cm3_7.85,1.0044137
 frame,Hub_stand2,CAD_g_cm3_7.85,1.0044137
 frame,Hub_stand3,CAD_g_cm3_7.85,1.0044137
@@ -53,6 +53,9 @@ frame,rear_1_HAA_M3,CAD_g_cm3_7.85,6.122218
 frame,Pi,unit_g,67.0
 frame,Hub,unit_g,25.0
 frame,IMU,unit_g,3.0
+frame,Pi_socket,unit_g_est,2.7
+frame,PD1,unit_g_est,35.0
+frame,Pi_W14,unit_g_est,8.0
 power,PWR1,PCB_83g_HEV_3x120g_caps_4x14.5g_other_66g,567.0
 power,XT1_F,unit_g_est,2.0
 power,XT2_F,unit_g_est,2.0
@@ -79,7 +82,7 @@ columns,stack0,CAD_g_cm3_3.7,3.5150804
 columns,stack1,CAD_g_cm3_3.7,3.5150804
 columns,stack2,CAD_g_cm3_3.7,3.5150804
 columns,stack3,CAD_g_cm3_3.7,3.5150804
-electronics,PDB1,unit_g_est,197.6
+electronics,PDB1,unit_g_est,204.9
 electronics,XT1_M,unit_g_est,2.0
 electronics,XT2_M,unit_g_est,2.0
 electronics,XT3_M,unit_g_est,2.0
@@ -121,7 +124,7 @@ cover,guard_post1,CAD_g_cm3_3.7,4.3036533
 cover,guard_post2,CAD_g_cm3_3.7,4.3036533
 cover,guard_post3,CAD_g_cm3_3.7,4.3036533
 base,fittings_boots_inserts,allowance,120.0
-base,internal_harness,allowance,255.0
+base,internal_harness,allowance,244.3
 FL,yoke_in,CAD_g_cm3_0.805,89.8350549
 FL,yoke_out,CAD_g_cm3_0.805,36.4909634
 FL,KFE_fin,CAD_g_cm3_2.7,16.4663352

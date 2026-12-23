@@ -3,16 +3,16 @@
   "hardware": "UNTESTED",
   "revisions": {
     "PWR1": "0.5",
-    "PDB1": "0.4"
+    "PDB1": "0.6"
   },
   "sha256": {
-    "glb/robot.glb": "b1a0863e0af2495cfb5f2a6d5fc611deb7a3e916a3ff64f9f7a1ea978140c1e2",
-    "bom/parts.csv": "ffe9e3a7d2825a294e7bacb29bc3f748c50f4b1c1634e026d4a45e470a272793",
-    "bom/purchases.csv": "5b6e17cba72755c9aa01dcdeb16fa4b9a033ca4fd332e5db6d7c7812db4979a5",
+    "glb/robot.glb": "527749e86986646e62b6f30aae2e771d12eb2686567ff6902ce4a3be8bdc40ec",
+    "bom/parts.csv": "9a33f944ce543cc229c66bad864b8405d9a15d9bb56d476aba2be023a66175f4",
+    "bom/purchases.csv": "e46afbf4f73ab20675d8de37aefe2af7f3ee31715da62030d7e4dcee1ef3c21c",
     "bom/frame_slots.csv": "96a24c8046ec348a9386a5dfdbc60202f433d3aa443fcd7d49ad1891e3c89dd1",
-    "bom/wire_stock.csv": "dad5ef20221e7a2890e52e230a7cc3e6c6e9b842a47a5b8e15b9b16791e7f547",
-    "bom/routes.csv": "4abc5d6261f395e4a68e66c3151f4fd8403c938099e004f55ad59818c5e13d91",
-    "bom/terminations.csv": "2a81e54ef7ecfe17c2be0b199f930985529c105c1bc263a8a4fdcc410ef136d8"
+    "bom/wire_stock.csv": "a683bdc6f605b57f18ffe2cd3ff2a5edc6471336c07bb5cdafa0cfa90b13f353",
+    "bom/routes.csv": "84f73a03f11ec593103bd70ef98d42190de46d2a5a1295c170d4086b1459fa18",
+    "bom/terminations.csv": "4a5ae0194c610f000c414a8585a2544673e2a16b4b09f034f269891a304c731c"
   },
   "bomOnly": [
     "SM_crimp",
@@ -20,8 +20,6 @@
     "W10_crimp",
     "W10_seal",
     "W12_aux",
-    "W14",
-    "W19",
     "XH",
     "XH_crimp",
     "XT",
@@ -47,7 +45,7 @@
       ],
       "geometry": [
         {
-          "node": 775,
+          "node": 803,
           "path": "FL/608_0"
         }
       ],
@@ -69,7 +67,7 @@
       ],
       "geometry": [
         {
-          "node": 776,
+          "node": 804,
           "path": "FL/608_1"
         }
       ],
@@ -91,7 +89,7 @@
       ],
       "geometry": [
         {
-          "node": 745,
+          "node": 773,
           "path": "FL/HAA_case_M3"
         }
       ],
@@ -113,7 +111,7 @@
       ],
       "geometry": [
         {
-          "node": 758,
+          "node": 786,
           "path": "FL/HFE_M3"
         }
       ],
@@ -136,7 +134,7 @@
       ],
       "geometry": [
         {
-          "node": 759,
+          "node": 787,
           "path": "FL/HFE_M4"
         }
       ],
@@ -159,7 +157,7 @@
       ],
       "geometry": [
         {
-          "node": 750,
+          "node": 778,
           "path": "FL/HFE_case_M3"
         }
       ],
@@ -181,7 +179,7 @@
       ],
       "geometry": [
         {
-          "node": 757,
+          "node": 785,
           "path": "FL/HFE_shoe"
         }
       ],
@@ -204,7 +202,7 @@
       ],
       "geometry": [
         {
-          "node": 761,
+          "node": 789,
           "path": "FL/KFE_M4"
         }
       ],
@@ -227,7 +225,7 @@
       ],
       "geometry": [
         {
-          "node": 755,
+          "node": 783,
           "path": "FL/KFE_case_M3"
         }
       ],
@@ -249,7 +247,7 @@
       ],
       "geometry": [
         {
-          "node": 739,
+          "node": 767,
           "path": "FL/KFE_fin"
         }
       ],
@@ -272,15 +270,15 @@
       ],
       "geometry": [
         {
-          "node": 742,
+          "node": 770,
           "path": "FL/M_HAA/RS02_body"
         },
         {
-          "node": 743,
+          "node": 771,
           "path": "FL/M_HAA/rotor"
         },
         {
-          "node": 744,
+          "node": 772,
           "path": "FL/M_HAA/RS02_XT30PB(2+2)"
         }
       ],
@@ -303,15 +301,15 @@
       ],
       "geometry": [
         {
-          "node": 747,
+          "node": 775,
           "path": "FL/M_HFE/RS02_body"
         },
         {
-          "node": 748,
+          "node": 776,
           "path": "FL/M_HFE/rotor"
         },
         {
-          "node": 749,
+          "node": 777,
           "path": "FL/M_HFE/RS02_XT30PB(2+2)"
         }
       ],
@@ -334,15 +332,15 @@
       ],
       "geometry": [
         {
-          "node": 752,
+          "node": 780,
           "path": "FL/M_KFE/RS02_body"
         },
         {
-          "node": 753,
+          "node": 781,
           "path": "FL/M_KFE/rotor"
         },
         {
-          "node": 754,
+          "node": 782,
           "path": "FL/M_KFE/RS02_XT30PB(2+2)"
         }
       ],
@@ -364,15 +362,15 @@
       ],
       "geometry": [
         {
-          "node": 773,
+          "node": 801,
           "path": "FL/nut_washer"
         },
         {
-          "node": 774,
+          "node": 802,
           "path": "FL/knee_nut"
         },
         {
-          "node": 777,
+          "node": 805,
           "path": "FL/axle"
         }
       ],
@@ -396,7 +394,7 @@
       ],
       "geometry": [
         {
-          "node": 740,
+          "node": 768,
           "path": "FL/bridge"
         }
       ],
@@ -419,7 +417,7 @@
       ],
       "geometry": [
         {
-          "node": 770,
+          "node": 798,
           "path": "FL/collar"
         }
       ],
@@ -442,7 +440,7 @@
       ],
       "geometry": [
         {
-          "node": 760,
+          "node": 788,
           "path": "FL/crank"
         }
       ],
@@ -464,7 +462,7 @@
       ],
       "geometry": [
         {
-          "node": 778,
+          "node": 806,
           "path": "FL/crank_pin"
         }
       ],
@@ -486,7 +484,7 @@
       ],
       "geometry": [
         {
-          "node": 779,
+          "node": 807,
           "path": "FL/crank_spacer"
         }
       ],
@@ -508,11 +506,11 @@
       ],
       "geometry": [
         {
-          "node": 765,
+          "node": 793,
           "path": "FL/foot/R10_assumed"
         },
         {
-          "node": 767,
+          "node": 795,
           "path": "FL/foot/M6x15"
         }
       ],
@@ -534,11 +532,11 @@
       ],
       "geometry": [
         {
-          "node": 766,
+          "node": 794,
           "path": "FL/foot/seat_3mm"
         },
         {
-          "node": 768,
+          "node": 796,
           "path": "FL/foot/M6_insert_nominal"
         }
       ],
@@ -560,7 +558,7 @@
       ],
       "geometry": [
         {
-          "node": 763,
+          "node": 791,
           "path": "FL/lever_bush"
         }
       ],
@@ -582,7 +580,7 @@
       ],
       "geometry": [
         {
-          "node": 780,
+          "node": 808,
           "path": "FL/lever_pin"
         }
       ],
@@ -604,7 +602,7 @@
       ],
       "geometry": [
         {
-          "node": 781,
+          "node": 809,
           "path": "FL/lever_spacer"
         }
       ],
@@ -627,7 +625,7 @@
       ],
       "geometry": [
         {
-          "node": 783,
+          "node": 811,
           "path": "FL/rod/PHS6_A"
         }
       ],
@@ -650,7 +648,7 @@
       ],
       "geometry": [
         {
-          "node": 784,
+          "node": 812,
           "path": "FL/rod/PHS6_B"
         }
       ],
@@ -672,15 +670,15 @@
       ],
       "geometry": [
         {
-          "node": 785,
+          "node": 813,
           "path": "FL/rod/jam_A"
         },
         {
-          "node": 786,
+          "node": 814,
           "path": "FL/rod/jam_B"
         },
         {
-          "node": 787,
+          "node": 815,
           "path": "FL/rod/stud"
         }
       ],
@@ -703,7 +701,7 @@
       ],
       "geometry": [
         {
-          "node": 762,
+          "node": 790,
           "path": "FL/shank"
         }
       ],
@@ -725,7 +723,7 @@
       ],
       "geometry": [
         {
-          "node": 769,
+          "node": 797,
           "path": "FL/shim_inner"
         }
       ],
@@ -747,7 +745,7 @@
       ],
       "geometry": [
         {
-          "node": 771,
+          "node": 799,
           "path": "FL/shim_outer_05"
         }
       ],
@@ -769,7 +767,7 @@
       ],
       "geometry": [
         {
-          "node": 772,
+          "node": 800,
           "path": "FL/shim_outer_10"
         }
       ],
@@ -792,7 +790,7 @@
       ],
       "geometry": [
         {
-          "node": 756,
+          "node": 784,
           "path": "FL/thigh"
         }
       ],
@@ -815,7 +813,7 @@
       ],
       "geometry": [
         {
-          "node": 737,
+          "node": 765,
           "path": "FL/yoke_in"
         }
       ],
@@ -838,7 +836,7 @@
       ],
       "geometry": [
         {
-          "node": 738,
+          "node": 766,
           "path": "FL/yoke_out"
         }
       ],
@@ -860,7 +858,7 @@
       ],
       "geometry": [
         {
-          "node": 827,
+          "node": 855,
           "path": "FR/608_0"
         }
       ],
@@ -882,7 +880,7 @@
       ],
       "geometry": [
         {
-          "node": 828,
+          "node": 856,
           "path": "FR/608_1"
         }
       ],
@@ -904,7 +902,7 @@
       ],
       "geometry": [
         {
-          "node": 797,
+          "node": 825,
           "path": "FR/HAA_case_M3"
         }
       ],
@@ -926,7 +924,7 @@
       ],
       "geometry": [
         {
-          "node": 810,
+          "node": 838,
           "path": "FR/HFE_M3"
         }
       ],
@@ -949,7 +947,7 @@
       ],
       "geometry": [
         {
-          "node": 811,
+          "node": 839,
           "path": "FR/HFE_M4"
         }
       ],
@@ -972,7 +970,7 @@
       ],
       "geometry": [
         {
-          "node": 802,
+          "node": 830,
           "path": "FR/HFE_case_M3"
         }
       ],
@@ -994,7 +992,7 @@
       ],
       "geometry": [
         {
-          "node": 809,
+          "node": 837,
           "path": "FR/HFE_shoe"
         }
       ],
@@ -1017,7 +1015,7 @@
       ],
       "geometry": [
         {
-          "node": 813,
+          "node": 841,
           "path": "FR/KFE_M4"
         }
       ],
@@ -1040,7 +1038,7 @@
       ],
       "geometry": [
         {
-          "node": 807,
+          "node": 835,
           "path": "FR/KFE_case_M3"
         }
       ],
@@ -1062,7 +1060,7 @@
       ],
       "geometry": [
         {
-          "node": 791,
+          "node": 819,
           "path": "FR/KFE_fin"
         }
       ],
@@ -1085,15 +1083,15 @@
       ],
       "geometry": [
         {
-          "node": 794,
+          "node": 822,
           "path": "FR/M_HAA/RS02_body"
         },
         {
-          "node": 795,
+          "node": 823,
           "path": "FR/M_HAA/rotor"
         },
         {
-          "node": 796,
+          "node": 824,
           "path": "FR/M_HAA/RS02_XT30PB(2+2)"
         }
       ],
@@ -1116,15 +1114,15 @@
       ],
       "geometry": [
         {
-          "node": 799,
+          "node": 827,
           "path": "FR/M_HFE/RS02_body"
         },
         {
-          "node": 800,
+          "node": 828,
           "path": "FR/M_HFE/rotor"
         },
         {
-          "node": 801,
+          "node": 829,
           "path": "FR/M_HFE/RS02_XT30PB(2+2)"
         }
       ],
@@ -1147,15 +1145,15 @@
       ],
       "geometry": [
         {
-          "node": 804,
+          "node": 832,
           "path": "FR/M_KFE/RS02_body"
         },
         {
-          "node": 805,
+          "node": 833,
           "path": "FR/M_KFE/rotor"
         },
         {
-          "node": 806,
+          "node": 834,
           "path": "FR/M_KFE/RS02_XT30PB(2+2)"
         }
       ],
@@ -1177,15 +1175,15 @@
       ],
       "geometry": [
         {
-          "node": 825,
+          "node": 853,
           "path": "FR/nut_washer"
         },
         {
-          "node": 826,
+          "node": 854,
           "path": "FR/knee_nut"
         },
         {
-          "node": 829,
+          "node": 857,
           "path": "FR/axle"
         }
       ],
@@ -1209,7 +1207,7 @@
       ],
       "geometry": [
         {
-          "node": 792,
+          "node": 820,
           "path": "FR/bridge"
         }
       ],
@@ -1232,7 +1230,7 @@
       ],
       "geometry": [
         {
-          "node": 822,
+          "node": 850,
           "path": "FR/collar"
         }
       ],
@@ -1255,7 +1253,7 @@
       ],
       "geometry": [
         {
-          "node": 812,
+          "node": 840,
           "path": "FR/crank"
         }
       ],
@@ -1277,7 +1275,7 @@
       ],
       "geometry": [
         {
-          "node": 830,
+          "node": 858,
           "path": "FR/crank_pin"
         }
       ],
@@ -1299,7 +1297,7 @@
       ],
       "geometry": [
         {
-          "node": 831,
+          "node": 859,
           "path": "FR/crank_spacer"
         }
       ],
@@ -1321,11 +1319,11 @@
       ],
       "geometry": [
         {
-          "node": 817,
+          "node": 845,
           "path": "FR/foot/R10_assumed"
         },
         {
-          "node": 819,
+          "node": 847,
           "path": "FR/foot/M6x15"
         }
       ],
@@ -1347,11 +1345,11 @@
       ],
       "geometry": [
         {
-          "node": 818,
+          "node": 846,
           "path": "FR/foot/seat_3mm"
         },
         {
-          "node": 820,
+          "node": 848,
           "path": "FR/foot/M6_insert_nominal"
         }
       ],
@@ -1373,7 +1371,7 @@
       ],
       "geometry": [
         {
-          "node": 815,
+          "node": 843,
           "path": "FR/lever_bush"
         }
       ],
@@ -1395,7 +1393,7 @@
       ],
       "geometry": [
         {
-          "node": 832,
+          "node": 860,
           "path": "FR/lever_pin"
         }
       ],
@@ -1417,7 +1415,7 @@
       ],
       "geometry": [
         {
-          "node": 833,
+          "node": 861,
           "path": "FR/lever_spacer"
         }
       ],
@@ -1440,7 +1438,7 @@
       ],
       "geometry": [
         {
-          "node": 835,
+          "node": 863,
           "path": "FR/rod/PHS6_A"
         }
       ],
@@ -1463,7 +1461,7 @@
       ],
       "geometry": [
         {
-          "node": 836,
+          "node": 864,
           "path": "FR/rod/PHS6_B"
         }
       ],
@@ -1485,15 +1483,15 @@
       ],
       "geometry": [
         {
-          "node": 837,
+          "node": 865,
           "path": "FR/rod/jam_A"
         },
         {
-          "node": 838,
+          "node": 866,
           "path": "FR/rod/jam_B"
         },
         {
-          "node": 839,
+          "node": 867,
           "path": "FR/rod/stud"
         }
       ],
@@ -1516,7 +1514,7 @@
       ],
       "geometry": [
         {
-          "node": 814,
+          "node": 842,
           "path": "FR/shank"
         }
       ],
@@ -1538,7 +1536,7 @@
       ],
       "geometry": [
         {
-          "node": 821,
+          "node": 849,
           "path": "FR/shim_inner"
         }
       ],
@@ -1560,7 +1558,7 @@
       ],
       "geometry": [
         {
-          "node": 823,
+          "node": 851,
           "path": "FR/shim_outer_05"
         }
       ],
@@ -1582,7 +1580,7 @@
       ],
       "geometry": [
         {
-          "node": 824,
+          "node": 852,
           "path": "FR/shim_outer_10"
         }
       ],
@@ -1605,7 +1603,7 @@
       ],
       "geometry": [
         {
-          "node": 808,
+          "node": 836,
           "path": "FR/thigh"
         }
       ],
@@ -1628,7 +1626,7 @@
       ],
       "geometry": [
         {
-          "node": 789,
+          "node": 817,
           "path": "FR/yoke_in"
         }
       ],
@@ -1651,7 +1649,7 @@
       ],
       "geometry": [
         {
-          "node": 790,
+          "node": 818,
           "path": "FR/yoke_out"
         }
       ],
@@ -1673,7 +1671,7 @@
       ],
       "geometry": [
         {
-          "node": 879,
+          "node": 907,
           "path": "RL/608_0"
         }
       ],
@@ -1695,7 +1693,7 @@
       ],
       "geometry": [
         {
-          "node": 880,
+          "node": 908,
           "path": "RL/608_1"
         }
       ],
@@ -1717,7 +1715,7 @@
       ],
       "geometry": [
         {
-          "node": 849,
+          "node": 877,
           "path": "RL/HAA_case_M3"
         }
       ],
@@ -1739,7 +1737,7 @@
       ],
       "geometry": [
         {
-          "node": 862,
+          "node": 890,
           "path": "RL/HFE_M3"
         }
       ],
@@ -1762,7 +1760,7 @@
       ],
       "geometry": [
         {
-          "node": 863,
+          "node": 891,
           "path": "RL/HFE_M4"
         }
       ],
@@ -1785,7 +1783,7 @@
       ],
       "geometry": [
         {
-          "node": 854,
+          "node": 882,
           "path": "RL/HFE_case_M3"
         }
       ],
@@ -1807,7 +1805,7 @@
       ],
       "geometry": [
         {
-          "node": 861,
+          "node": 889,
           "path": "RL/HFE_shoe"
         }
       ],
@@ -1830,7 +1828,7 @@
       ],
       "geometry": [
         {
-          "node": 865,
+          "node": 893,
           "path": "RL/KFE_M4"
         }
       ],
@@ -1853,7 +1851,7 @@
       ],
       "geometry": [
         {
-          "node": 859,
+          "node": 887,
           "path": "RL/KFE_case_M3"
         }
       ],
@@ -1875,7 +1873,7 @@
       ],
       "geometry": [
         {
-          "node": 843,
+          "node": 871,
           "path": "RL/KFE_fin"
         }
       ],
@@ -1898,15 +1896,15 @@
       ],
       "geometry": [
         {
-          "node": 846,
+          "node": 874,
           "path": "RL/M_HAA/RS02_body"
         },
         {
-          "node": 847,
+          "node": 875,
           "path": "RL/M_HAA/rotor"
         },
         {
-          "node": 848,
+          "node": 876,
           "path": "RL/M_HAA/RS02_XT30PB(2+2)"
         }
       ],
@@ -1929,15 +1927,15 @@
       ],
       "geometry": [
         {
-          "node": 851,
+          "node": 879,
           "path": "RL/M_HFE/RS02_body"
         },
         {
-          "node": 852,
+          "node": 880,
           "path": "RL/M_HFE/rotor"
         },
         {
-          "node": 853,
+          "node": 881,
           "path": "RL/M_HFE/RS02_XT30PB(2+2)"
         }
       ],
@@ -1960,15 +1958,15 @@
       ],
       "geometry": [
         {
-          "node": 856,
+          "node": 884,
           "path": "RL/M_KFE/RS02_body"
         },
         {
-          "node": 857,
+          "node": 885,
           "path": "RL/M_KFE/rotor"
         },
         {
-          "node": 858,
+          "node": 886,
           "path": "RL/M_KFE/RS02_XT30PB(2+2)"
         }
       ],
@@ -1990,15 +1988,15 @@
       ],
       "geometry": [
         {
-          "node": 877,
+          "node": 905,
           "path": "RL/nut_washer"
         },
         {
-          "node": 878,
+          "node": 906,
           "path": "RL/knee_nut"
         },
         {
-          "node": 881,
+          "node": 909,
           "path": "RL/axle"
         }
       ],
@@ -2022,7 +2020,7 @@
       ],
       "geometry": [
         {
-          "node": 844,
+          "node": 872,
           "path": "RL/bridge"
         }
       ],
@@ -2045,7 +2043,7 @@
       ],
       "geometry": [
         {
-          "node": 874,
+          "node": 902,
           "path": "RL/collar"
         }
       ],
@@ -2068,7 +2066,7 @@
       ],
       "geometry": [
         {
-          "node": 864,
+          "node": 892,
           "path": "RL/crank"
         }
       ],
@@ -2090,7 +2088,7 @@
       ],
       "geometry": [
         {
-          "node": 882,
+          "node": 910,
           "path": "RL/crank_pin"
         }
       ],
@@ -2112,7 +2110,7 @@
       ],
       "geometry": [
         {
-          "node": 883,
+          "node": 911,
           "path": "RL/crank_spacer"
         }
       ],
@@ -2134,11 +2132,11 @@
       ],
       "geometry": [
         {
-          "node": 869,
+          "node": 897,
           "path": "RL/foot/R10_assumed"
         },
         {
-          "node": 871,
+          "node": 899,
           "path": "RL/foot/M6x15"
         }
       ],
@@ -2160,11 +2158,11 @@
       ],
       "geometry": [
         {
-          "node": 870,
+          "node": 898,
           "path": "RL/foot/seat_3mm"
         },
         {
-          "node": 872,
+          "node": 900,
           "path": "RL/foot/M6_insert_nominal"
         }
       ],
@@ -2186,7 +2184,7 @@
       ],
       "geometry": [
         {
-          "node": 867,
+          "node": 895,
           "path": "RL/lever_bush"
         }
       ],
@@ -2208,7 +2206,7 @@
       ],
       "geometry": [
         {
-          "node": 884,
+          "node": 912,
           "path": "RL/lever_pin"
         }
       ],
@@ -2230,7 +2228,7 @@
       ],
       "geometry": [
         {
-          "node": 885,
+          "node": 913,
           "path": "RL/lever_spacer"
         }
       ],
@@ -2253,7 +2251,7 @@
       ],
       "geometry": [
         {
-          "node": 887,
+          "node": 915,
           "path": "RL/rod/PHS6_A"
         }
       ],
@@ -2276,7 +2274,7 @@
       ],
       "geometry": [
         {
-          "node": 888,
+          "node": 916,
           "path": "RL/rod/PHS6_B"
         }
       ],
@@ -2298,15 +2296,15 @@
       ],
       "geometry": [
         {
-          "node": 889,
+          "node": 917,
           "path": "RL/rod/jam_A"
         },
         {
-          "node": 890,
+          "node": 918,
           "path": "RL/rod/jam_B"
         },
         {
-          "node": 891,
+          "node": 919,
           "path": "RL/rod/stud"
         }
       ],
@@ -2329,7 +2327,7 @@
       ],
       "geometry": [
         {
-          "node": 866,
+          "node": 894,
           "path": "RL/shank"
         }
       ],
@@ -2351,7 +2349,7 @@
       ],
       "geometry": [
         {
-          "node": 873,
+          "node": 901,
           "path": "RL/shim_inner"
         }
       ],
@@ -2373,7 +2371,7 @@
       ],
       "geometry": [
         {
-          "node": 875,
+          "node": 903,
           "path": "RL/shim_outer_05"
         }
       ],
@@ -2395,7 +2393,7 @@
       ],
       "geometry": [
         {
-          "node": 876,
+          "node": 904,
           "path": "RL/shim_outer_10"
         }
       ],
@@ -2418,7 +2416,7 @@
       ],
       "geometry": [
         {
-          "node": 860,
+          "node": 888,
           "path": "RL/thigh"
         }
       ],
@@ -2441,7 +2439,7 @@
       ],
       "geometry": [
         {
-          "node": 841,
+          "node": 869,
           "path": "RL/yoke_in"
         }
       ],
@@ -2464,7 +2462,7 @@
       ],
       "geometry": [
         {
-          "node": 842,
+          "node": 870,
           "path": "RL/yoke_out"
         }
       ],
@@ -2486,7 +2484,7 @@
       ],
       "geometry": [
         {
-          "node": 931,
+          "node": 959,
           "path": "RR/608_0"
         }
       ],
@@ -2508,7 +2506,7 @@
       ],
       "geometry": [
         {
-          "node": 932,
+          "node": 960,
           "path": "RR/608_1"
         }
       ],
@@ -2530,7 +2528,7 @@
       ],
       "geometry": [
         {
-          "node": 901,
+          "node": 929,
           "path": "RR/HAA_case_M3"
         }
       ],
@@ -2552,7 +2550,7 @@
       ],
       "geometry": [
         {
-          "node": 914,
+          "node": 942,
           "path": "RR/HFE_M3"
         }
       ],
@@ -2575,7 +2573,7 @@
       ],
       "geometry": [
         {
-          "node": 915,
+          "node": 943,
           "path": "RR/HFE_M4"
         }
       ],
@@ -2598,7 +2596,7 @@
       ],
       "geometry": [
         {
-          "node": 906,
+          "node": 934,
           "path": "RR/HFE_case_M3"
         }
       ],
@@ -2620,7 +2618,7 @@
       ],
       "geometry": [
         {
-          "node": 913,
+          "node": 941,
           "path": "RR/HFE_shoe"
         }
       ],
@@ -2643,7 +2641,7 @@
       ],
       "geometry": [
         {
-          "node": 917,
+          "node": 945,
           "path": "RR/KFE_M4"
         }
       ],
@@ -2666,7 +2664,7 @@
       ],
       "geometry": [
         {
-          "node": 911,
+          "node": 939,
           "path": "RR/KFE_case_M3"
         }
       ],
@@ -2688,7 +2686,7 @@
       ],
       "geometry": [
         {
-          "node": 895,
+          "node": 923,
           "path": "RR/KFE_fin"
         }
       ],
@@ -2711,15 +2709,15 @@
       ],
       "geometry": [
         {
-          "node": 898,
+          "node": 926,
           "path": "RR/M_HAA/RS02_body"
         },
         {
-          "node": 899,
+          "node": 927,
           "path": "RR/M_HAA/rotor"
         },
         {
-          "node": 900,
+          "node": 928,
           "path": "RR/M_HAA/RS02_XT30PB(2+2)"
         }
       ],
@@ -2742,15 +2740,15 @@
       ],
       "geometry": [
         {
-          "node": 903,
+          "node": 931,
           "path": "RR/M_HFE/RS02_body"
         },
         {
-          "node": 904,
+          "node": 932,
           "path": "RR/M_HFE/rotor"
         },
         {
-          "node": 905,
+          "node": 933,
           "path": "RR/M_HFE/RS02_XT30PB(2+2)"
         }
       ],
@@ -2773,15 +2771,15 @@
       ],
       "geometry": [
         {
-          "node": 908,
+          "node": 936,
           "path": "RR/M_KFE/RS02_body"
         },
         {
-          "node": 909,
+          "node": 937,
           "path": "RR/M_KFE/rotor"
         },
         {
-          "node": 910,
+          "node": 938,
           "path": "RR/M_KFE/RS02_XT30PB(2+2)"
         }
       ],
@@ -2803,15 +2801,15 @@
       ],
       "geometry": [
         {
-          "node": 929,
+          "node": 957,
           "path": "RR/nut_washer"
         },
         {
-          "node": 930,
+          "node": 958,
           "path": "RR/knee_nut"
         },
         {
-          "node": 933,
+          "node": 961,
           "path": "RR/axle"
         }
       ],
@@ -2835,7 +2833,7 @@
       ],
       "geometry": [
         {
-          "node": 896,
+          "node": 924,
           "path": "RR/bridge"
         }
       ],
@@ -2858,7 +2856,7 @@
       ],
       "geometry": [
         {
-          "node": 926,
+          "node": 954,
           "path": "RR/collar"
         }
       ],
@@ -2881,7 +2879,7 @@
       ],
       "geometry": [
         {
-          "node": 916,
+          "node": 944,
           "path": "RR/crank"
         }
       ],
@@ -2903,7 +2901,7 @@
       ],
       "geometry": [
         {
-          "node": 934,
+          "node": 962,
           "path": "RR/crank_pin"
         }
       ],
@@ -2925,7 +2923,7 @@
       ],
       "geometry": [
         {
-          "node": 935,
+          "node": 963,
           "path": "RR/crank_spacer"
         }
       ],
@@ -2947,11 +2945,11 @@
       ],
       "geometry": [
         {
-          "node": 921,
+          "node": 949,
           "path": "RR/foot/R10_assumed"
         },
         {
-          "node": 923,
+          "node": 951,
           "path": "RR/foot/M6x15"
         }
       ],
@@ -2973,11 +2971,11 @@
       ],
       "geometry": [
         {
-          "node": 922,
+          "node": 950,
           "path": "RR/foot/seat_3mm"
         },
         {
-          "node": 924,
+          "node": 952,
           "path": "RR/foot/M6_insert_nominal"
         }
       ],
@@ -2999,7 +2997,7 @@
       ],
       "geometry": [
         {
-          "node": 919,
+          "node": 947,
           "path": "RR/lever_bush"
         }
       ],
@@ -3021,7 +3019,7 @@
       ],
       "geometry": [
         {
-          "node": 936,
+          "node": 964,
           "path": "RR/lever_pin"
         }
       ],
@@ -3043,7 +3041,7 @@
       ],
       "geometry": [
         {
-          "node": 937,
+          "node": 965,
           "path": "RR/lever_spacer"
         }
       ],
@@ -3066,7 +3064,7 @@
       ],
       "geometry": [
         {
-          "node": 939,
+          "node": 967,
           "path": "RR/rod/PHS6_A"
         }
       ],
@@ -3089,7 +3087,7 @@
       ],
       "geometry": [
         {
-          "node": 940,
+          "node": 968,
           "path": "RR/rod/PHS6_B"
         }
       ],
@@ -3111,15 +3109,15 @@
       ],
       "geometry": [
         {
-          "node": 941,
+          "node": 969,
           "path": "RR/rod/jam_A"
         },
         {
-          "node": 942,
+          "node": 970,
           "path": "RR/rod/jam_B"
         },
         {
-          "node": 943,
+          "node": 971,
           "path": "RR/rod/stud"
         }
       ],
@@ -3142,7 +3140,7 @@
       ],
       "geometry": [
         {
-          "node": 918,
+          "node": 946,
           "path": "RR/shank"
         }
       ],
@@ -3164,7 +3162,7 @@
       ],
       "geometry": [
         {
-          "node": 925,
+          "node": 953,
           "path": "RR/shim_inner"
         }
       ],
@@ -3186,7 +3184,7 @@
       ],
       "geometry": [
         {
-          "node": 927,
+          "node": 955,
           "path": "RR/shim_outer_05"
         }
       ],
@@ -3208,7 +3206,7 @@
       ],
       "geometry": [
         {
-          "node": 928,
+          "node": 956,
           "path": "RR/shim_outer_10"
         }
       ],
@@ -3231,7 +3229,7 @@
       ],
       "geometry": [
         {
-          "node": 912,
+          "node": 940,
           "path": "RR/thigh"
         }
       ],
@@ -3254,7 +3252,7 @@
       ],
       "geometry": [
         {
-          "node": 893,
+          "node": 921,
           "path": "RR/yoke_in"
         }
       ],
@@ -3277,7 +3275,7 @@
       ],
       "geometry": [
         {
-          "node": 894,
+          "node": 922,
           "path": "RR/yoke_out"
         }
       ],
@@ -3300,11 +3298,11 @@
       ],
       "geometry": [
         {
-          "node": 460,
+          "node": 482,
           "path": "battery_mounts/dock/1327FP_positive"
         },
         {
-          "node": 461,
+          "node": 483,
           "path": "battery_mounts/dock/1327G6FP_return"
         }
       ],
@@ -3325,7 +3323,7 @@
       ],
       "geometry": [
         {
-          "node": 463,
+          "node": 485,
           "path": "cassette/battery_tray"
         }
       ],
@@ -3346,11 +3344,11 @@
       ],
       "geometry": [
         {
-          "node": 472,
+          "node": 494,
           "path": "cassette/belt1"
         },
         {
-          "node": 473,
+          "node": 495,
           "path": "cassette/lock1"
         }
       ],
@@ -3371,11 +3369,11 @@
       ],
       "geometry": [
         {
-          "node": 475,
+          "node": 497,
           "path": "cassette/belt2"
         },
         {
-          "node": 476,
+          "node": 498,
           "path": "cassette/lock2"
         }
       ],
@@ -3396,7 +3394,7 @@
       ],
       "geometry": [
         {
-          "node": 464,
+          "node": 486,
           "path": "cassette/liner"
         }
       ],
@@ -3417,7 +3415,7 @@
       ],
       "geometry": [
         {
-          "node": 467,
+          "node": 489,
           "path": "cassette/pack/P45B_10S1P_20A_envelope"
         }
       ],
@@ -3438,7 +3436,7 @@
       ],
       "geometry": [
         {
-          "node": 468,
+          "node": 490,
           "path": "cassette/pack/output_control_area"
         }
       ],
@@ -3457,7 +3455,7 @@
       ],
       "geometry": [
         {
-          "node": 466,
+          "node": 488,
           "path": "cassette/pack/pack_limit"
         }
       ],
@@ -3477,11 +3475,11 @@
       ],
       "geometry": [
         {
-          "node": 470,
+          "node": 492,
           "path": "cassette/pack_plug/1327FP_positive"
         },
         {
-          "node": 471,
+          "node": 493,
           "path": "cassette/pack_plug/1327G6FP_return"
         }
       ],
@@ -3502,7 +3500,7 @@
       ],
       "geometry": [
         {
-          "node": 474,
+          "node": 496,
           "path": "cassette/pads1"
         }
       ],
@@ -3523,7 +3521,7 @@
       ],
       "geometry": [
         {
-          "node": 477,
+          "node": 499,
           "path": "cassette/pads2"
         }
       ],
@@ -3545,15 +3543,15 @@
       ],
       "geometry": [
         {
-          "node": 480,
+          "node": 502,
           "path": "columns/stack0/insulator"
         },
         {
-          "node": 481,
+          "node": 503,
           "path": "columns/stack0/MF32"
         },
         {
-          "node": 482,
+          "node": 504,
           "path": "columns/stack0/M3"
         }
       ],
@@ -3575,15 +3573,15 @@
       ],
       "geometry": [
         {
-          "node": 484,
+          "node": 506,
           "path": "columns/stack1/insulator"
         },
         {
-          "node": 485,
+          "node": 507,
           "path": "columns/stack1/MF32"
         },
         {
-          "node": 486,
+          "node": 508,
           "path": "columns/stack1/M3"
         }
       ],
@@ -3605,15 +3603,15 @@
       ],
       "geometry": [
         {
-          "node": 488,
+          "node": 510,
           "path": "columns/stack2/insulator"
         },
         {
-          "node": 489,
+          "node": 511,
           "path": "columns/stack2/MF32"
         },
         {
-          "node": 490,
+          "node": 512,
           "path": "columns/stack2/M3"
         }
       ],
@@ -3635,15 +3633,15 @@
       ],
       "geometry": [
         {
-          "node": 492,
+          "node": 514,
           "path": "columns/stack3/insulator"
         },
         {
-          "node": 493,
+          "node": 515,
           "path": "columns/stack3/MF32"
         },
         {
-          "node": 494,
+          "node": 516,
           "path": "columns/stack3/M3"
         }
       ],
@@ -3665,11 +3663,11 @@
       ],
       "geometry": [
         {
-          "node": 712,
+          "node": 740,
           "path": "cover/estop/A16Z_5070"
         },
         {
-          "node": 713,
+          "node": 741,
           "path": "cover/estop/red_operator"
         }
       ],
@@ -3690,11 +3688,11 @@
       ],
       "geometry": [
         {
-          "node": 714,
+          "node": 742,
           "path": "cover/estop/lock_envelope"
         },
         {
-          "node": 715,
+          "node": 743,
           "path": "cover/estop/contact_keepout"
         }
       ],
@@ -3713,7 +3711,7 @@
       ],
       "geometry": [
         {
-          "node": 710,
+          "node": 738,
           "path": "cover/guard"
         }
       ],
@@ -3734,11 +3732,11 @@
       ],
       "geometry": [
         {
-          "node": 725,
+          "node": 753,
           "path": "cover/guard_post0/sleeve"
         },
         {
-          "node": 726,
+          "node": 754,
           "path": "cover/guard_post0/screws"
         }
       ],
@@ -3759,11 +3757,11 @@
       ],
       "geometry": [
         {
-          "node": 728,
+          "node": 756,
           "path": "cover/guard_post1/sleeve"
         },
         {
-          "node": 729,
+          "node": 757,
           "path": "cover/guard_post1/screws"
         }
       ],
@@ -3784,11 +3782,11 @@
       ],
       "geometry": [
         {
-          "node": 731,
+          "node": 759,
           "path": "cover/guard_post2/sleeve"
         },
         {
-          "node": 732,
+          "node": 760,
           "path": "cover/guard_post2/screws"
         }
       ],
@@ -3809,11 +3807,11 @@
       ],
       "geometry": [
         {
-          "node": 734,
+          "node": 762,
           "path": "cover/guard_post3/sleeve"
         },
         {
-          "node": 735,
+          "node": 763,
           "path": "cover/guard_post3/screws"
         }
       ],
@@ -3837,15 +3835,15 @@
       ],
       "geometry": [
         {
-          "node": 717,
+          "node": 745,
           "path": "cover/reset/contacts"
         },
         {
-          "node": 718,
+          "node": 746,
           "path": "cover/reset/bushing"
         },
         {
-          "node": 719,
+          "node": 747,
           "path": "cover/reset/AT407A"
         }
       ],
@@ -3868,7 +3866,7 @@
       ],
       "geometry": [
         {
-          "node": 708,
+          "node": 736,
           "path": "cover/screen_end0"
         }
       ],
@@ -3889,7 +3887,7 @@
       ],
       "geometry": [
         {
-          "node": 709,
+          "node": 737,
           "path": "cover/screen_end1"
         }
       ],
@@ -3910,7 +3908,7 @@
       ],
       "geometry": [
         {
-          "node": 706,
+          "node": 734,
           "path": "cover/screen_side0"
         }
       ],
@@ -3931,7 +3929,7 @@
       ],
       "geometry": [
         {
-          "node": 707,
+          "node": 735,
           "path": "cover/screen_side1"
         }
       ],
@@ -3955,15 +3953,15 @@
       ],
       "geometry": [
         {
-          "node": 721,
+          "node": 749,
           "path": "cover/start/contacts"
         },
         {
-          "node": 722,
+          "node": 750,
           "path": "cover/start/bushing"
         },
         {
-          "node": 723,
+          "node": 751,
           "path": "cover/start/AT407F"
         }
       ],
@@ -3987,7 +3985,7 @@
       ],
       "geometry": [
         {
-          "node": 497,
+          "node": 519,
           "path": "electronics/PDB1/PDB1_FR4"
         }
       ],
@@ -4008,7 +4006,7 @@
       ],
       "geometry": [
         {
-          "node": 513,
+          "node": 531,
           "path": "electronics/PDB1/C1"
         }
       ],
@@ -4030,7 +4028,7 @@
       ],
       "geometry": [
         {
-          "node": 537,
+          "node": 565,
           "path": "electronics/PDB1/C101"
         }
       ],
@@ -4052,7 +4050,7 @@
       ],
       "geometry": [
         {
-          "node": 538,
+          "node": 566,
           "path": "electronics/PDB1/C102"
         }
       ],
@@ -4074,7 +4072,7 @@
       ],
       "geometry": [
         {
-          "node": 539,
+          "node": 567,
           "path": "electronics/PDB1/C103"
         }
       ],
@@ -4096,7 +4094,7 @@
       ],
       "geometry": [
         {
-          "node": 540,
+          "node": 568,
           "path": "electronics/PDB1/C104"
         }
       ],
@@ -4118,7 +4116,7 @@
       ],
       "geometry": [
         {
-          "node": 530,
+          "node": 558,
           "path": "electronics/PDB1/C105"
         }
       ],
@@ -4140,15 +4138,15 @@
       ],
       "geometry": [
         {
-          "node": 514,
+          "node": 542,
           "path": "electronics/PDB1/C106"
         },
         {
-          "node": 516,
+          "node": 544,
           "path": "electronics/PDB1/C106_1"
         },
         {
-          "node": 517,
+          "node": 545,
           "path": "electronics/PDB1/C106_2"
         }
       ],
@@ -4170,11 +4168,33 @@
       ],
       "geometry": [
         {
-          "node": 515,
+          "node": 543,
           "path": "electronics/PDB1/C106_vent"
         }
       ],
       "quantities": {}
+    },
+    {
+      "id": "electronics/PDB1/C2",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/C2"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 532,
+          "path": "electronics/PDB1/C2"
+        }
+      ],
+      "quantities": {
+        "PDB1/C2": 1
+      },
+      "side": "F"
     },
     {
       "id": "electronics/PDB1/C201",
@@ -4189,7 +4209,7 @@
       ],
       "geometry": [
         {
-          "node": 570,
+          "node": 598,
           "path": "electronics/PDB1/C201"
         }
       ],
@@ -4211,7 +4231,7 @@
       ],
       "geometry": [
         {
-          "node": 571,
+          "node": 599,
           "path": "electronics/PDB1/C202"
         }
       ],
@@ -4233,7 +4253,7 @@
       ],
       "geometry": [
         {
-          "node": 572,
+          "node": 600,
           "path": "electronics/PDB1/C203"
         }
       ],
@@ -4255,7 +4275,7 @@
       ],
       "geometry": [
         {
-          "node": 573,
+          "node": 601,
           "path": "electronics/PDB1/C204"
         }
       ],
@@ -4277,7 +4297,7 @@
       ],
       "geometry": [
         {
-          "node": 563,
+          "node": 591,
           "path": "electronics/PDB1/C205"
         }
       ],
@@ -4299,15 +4319,15 @@
       ],
       "geometry": [
         {
-          "node": 547,
+          "node": 575,
           "path": "electronics/PDB1/C206"
         },
         {
-          "node": 549,
+          "node": 577,
           "path": "electronics/PDB1/C206_1"
         },
         {
-          "node": 550,
+          "node": 578,
           "path": "electronics/PDB1/C206_2"
         }
       ],
@@ -4329,11 +4349,33 @@
       ],
       "geometry": [
         {
-          "node": 548,
+          "node": 576,
           "path": "electronics/PDB1/C206_vent"
         }
       ],
       "quantities": {}
+    },
+    {
+      "id": "electronics/PDB1/C3",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/C3"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 533,
+          "path": "electronics/PDB1/C3"
+        }
+      ],
+      "quantities": {
+        "PDB1/C3": 1
+      },
+      "side": "F"
     },
     {
       "id": "electronics/PDB1/C301",
@@ -4348,7 +4390,7 @@
       ],
       "geometry": [
         {
-          "node": 603,
+          "node": 631,
           "path": "electronics/PDB1/C301"
         }
       ],
@@ -4370,7 +4412,7 @@
       ],
       "geometry": [
         {
-          "node": 604,
+          "node": 632,
           "path": "electronics/PDB1/C302"
         }
       ],
@@ -4392,7 +4434,7 @@
       ],
       "geometry": [
         {
-          "node": 605,
+          "node": 633,
           "path": "electronics/PDB1/C303"
         }
       ],
@@ -4414,7 +4456,7 @@
       ],
       "geometry": [
         {
-          "node": 606,
+          "node": 634,
           "path": "electronics/PDB1/C304"
         }
       ],
@@ -4436,7 +4478,7 @@
       ],
       "geometry": [
         {
-          "node": 596,
+          "node": 624,
           "path": "electronics/PDB1/C305"
         }
       ],
@@ -4458,15 +4500,15 @@
       ],
       "geometry": [
         {
-          "node": 580,
+          "node": 608,
           "path": "electronics/PDB1/C306"
         },
         {
-          "node": 582,
+          "node": 610,
           "path": "electronics/PDB1/C306_1"
         },
         {
-          "node": 583,
+          "node": 611,
           "path": "electronics/PDB1/C306_2"
         }
       ],
@@ -4488,11 +4530,33 @@
       ],
       "geometry": [
         {
-          "node": 581,
+          "node": 609,
           "path": "electronics/PDB1/C306_vent"
         }
       ],
       "quantities": {}
+    },
+    {
+      "id": "electronics/PDB1/C4",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/C4"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 534,
+          "path": "electronics/PDB1/C4"
+        }
+      ],
+      "quantities": {
+        "PDB1/C4": 1
+      },
+      "side": "F"
     },
     {
       "id": "electronics/PDB1/C401",
@@ -4507,7 +4571,7 @@
       ],
       "geometry": [
         {
-          "node": 636,
+          "node": 664,
           "path": "electronics/PDB1/C401"
         }
       ],
@@ -4529,7 +4593,7 @@
       ],
       "geometry": [
         {
-          "node": 637,
+          "node": 665,
           "path": "electronics/PDB1/C402"
         }
       ],
@@ -4551,7 +4615,7 @@
       ],
       "geometry": [
         {
-          "node": 638,
+          "node": 666,
           "path": "electronics/PDB1/C403"
         }
       ],
@@ -4573,7 +4637,7 @@
       ],
       "geometry": [
         {
-          "node": 639,
+          "node": 667,
           "path": "electronics/PDB1/C404"
         }
       ],
@@ -4595,7 +4659,7 @@
       ],
       "geometry": [
         {
-          "node": 629,
+          "node": 657,
           "path": "electronics/PDB1/C405"
         }
       ],
@@ -4617,15 +4681,15 @@
       ],
       "geometry": [
         {
-          "node": 613,
+          "node": 641,
           "path": "electronics/PDB1/C406"
         },
         {
-          "node": 615,
+          "node": 643,
           "path": "electronics/PDB1/C406_1"
         },
         {
-          "node": 616,
+          "node": 644,
           "path": "electronics/PDB1/C406_2"
         }
       ],
@@ -4647,11 +4711,33 @@
       ],
       "geometry": [
         {
-          "node": 614,
+          "node": 642,
           "path": "electronics/PDB1/C406_vent"
         }
       ],
       "quantities": {}
+    },
+    {
+      "id": "electronics/PDB1/D1",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/D1"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 535,
+          "path": "electronics/PDB1/D1"
+        }
+      ],
+      "quantities": {
+        "PDB1/D1": 1
+      },
+      "side": "F"
     },
     {
       "id": "electronics/PDB1/D101",
@@ -4666,7 +4752,7 @@
       ],
       "geometry": [
         {
-          "node": 520,
+          "node": 548,
           "path": "electronics/PDB1/D101"
         }
       ],
@@ -4688,7 +4774,7 @@
       ],
       "geometry": [
         {
-          "node": 521,
+          "node": 549,
           "path": "electronics/PDB1/D102"
         }
       ],
@@ -4710,7 +4796,7 @@
       ],
       "geometry": [
         {
-          "node": 553,
+          "node": 581,
           "path": "electronics/PDB1/D201"
         }
       ],
@@ -4732,7 +4818,7 @@
       ],
       "geometry": [
         {
-          "node": 554,
+          "node": 582,
           "path": "electronics/PDB1/D202"
         }
       ],
@@ -4754,7 +4840,7 @@
       ],
       "geometry": [
         {
-          "node": 586,
+          "node": 614,
           "path": "electronics/PDB1/D301"
         }
       ],
@@ -4776,7 +4862,7 @@
       ],
       "geometry": [
         {
-          "node": 587,
+          "node": 615,
           "path": "electronics/PDB1/D302"
         }
       ],
@@ -4798,7 +4884,7 @@
       ],
       "geometry": [
         {
-          "node": 619,
+          "node": 647,
           "path": "electronics/PDB1/D401"
         }
       ],
@@ -4820,7 +4906,7 @@
       ],
       "geometry": [
         {
-          "node": 620,
+          "node": 648,
           "path": "electronics/PDB1/D402"
         }
       ],
@@ -4843,11 +4929,11 @@
       ],
       "geometry": [
         {
-          "node": 504,
+          "node": 526,
           "path": "electronics/PDB1/J1_1"
         },
         {
-          "node": 505,
+          "node": 527,
           "path": "electronics/PDB1/J1_2"
         }
       ],
@@ -4869,11 +4955,11 @@
       ],
       "geometry": [
         {
-          "node": 541,
+          "node": 569,
           "path": "electronics/PDB1/J101_1"
         },
         {
-          "node": 542,
+          "node": 570,
           "path": "electronics/PDB1/J101_2"
         }
       ],
@@ -4892,11 +4978,11 @@
       ],
       "geometry": [
         {
-          "node": 543,
+          "node": 571,
           "path": "electronics/PDB1/J102_1"
         },
         {
-          "node": 544,
+          "node": 572,
           "path": "electronics/PDB1/J102_2"
         }
       ],
@@ -4915,11 +5001,11 @@
       ],
       "geometry": [
         {
-          "node": 545,
+          "node": 573,
           "path": "electronics/PDB1/J103_1"
         },
         {
-          "node": 546,
+          "node": 574,
           "path": "electronics/PDB1/J103_2"
         }
       ],
@@ -4938,7 +5024,7 @@
       ],
       "geometry": [
         {
-          "node": 506,
+          "node": 528,
           "path": "electronics/PDB1/J1_mated"
         }
       ],
@@ -4958,20 +5044,8 @@
       ],
       "geometry": [
         {
-          "node": 507,
-          "path": "electronics/PDB1/J2_1"
-        },
-        {
-          "node": 508,
-          "path": "electronics/PDB1/J2_2"
-        },
-        {
-          "node": 509,
-          "path": "electronics/PDB1/J2_3"
-        },
-        {
-          "node": 510,
-          "path": "electronics/PDB1/J2_4"
+          "node": 530,
+          "path": "electronics/PDB1/J2"
         }
       ],
       "quantities": {
@@ -4992,11 +5066,11 @@
       ],
       "geometry": [
         {
-          "node": 574,
+          "node": 602,
           "path": "electronics/PDB1/J201_1"
         },
         {
-          "node": 575,
+          "node": 603,
           "path": "electronics/PDB1/J201_2"
         }
       ],
@@ -5015,11 +5089,11 @@
       ],
       "geometry": [
         {
-          "node": 576,
+          "node": 604,
           "path": "electronics/PDB1/J202_1"
         },
         {
-          "node": 577,
+          "node": 605,
           "path": "electronics/PDB1/J202_2"
         }
       ],
@@ -5038,31 +5112,12 @@
       ],
       "geometry": [
         {
-          "node": 578,
+          "node": 606,
           "path": "electronics/PDB1/J203_1"
         },
         {
-          "node": 579,
+          "node": 607,
           "path": "electronics/PDB1/J203_2"
-        }
-      ],
-      "quantities": {}
-    },
-    {
-      "id": "electronics/PDB1/J2_mated",
-      "scope": "electronics",
-      "parent": "electronics/PDB1",
-      "partIds": [
-        "PDB1"
-      ],
-      "kind": "datum",
-      "stepIds": [
-        "pdb"
-      ],
-      "geometry": [
-        {
-          "node": 511,
-          "path": "electronics/PDB1/J2_mated"
         }
       ],
       "quantities": {}
@@ -5080,11 +5135,11 @@
       ],
       "geometry": [
         {
-          "node": 607,
+          "node": 635,
           "path": "electronics/PDB1/J301_1"
         },
         {
-          "node": 608,
+          "node": 636,
           "path": "electronics/PDB1/J301_2"
         }
       ],
@@ -5103,11 +5158,11 @@
       ],
       "geometry": [
         {
-          "node": 609,
+          "node": 637,
           "path": "electronics/PDB1/J302_1"
         },
         {
-          "node": 610,
+          "node": 638,
           "path": "electronics/PDB1/J302_2"
         }
       ],
@@ -5126,11 +5181,11 @@
       ],
       "geometry": [
         {
-          "node": 611,
+          "node": 639,
           "path": "electronics/PDB1/J303_1"
         },
         {
-          "node": 612,
+          "node": 640,
           "path": "electronics/PDB1/J303_2"
         }
       ],
@@ -5149,11 +5204,11 @@
       ],
       "geometry": [
         {
-          "node": 640,
+          "node": 668,
           "path": "electronics/PDB1/J401_1"
         },
         {
-          "node": 641,
+          "node": 669,
           "path": "electronics/PDB1/J401_2"
         }
       ],
@@ -5172,11 +5227,11 @@
       ],
       "geometry": [
         {
-          "node": 642,
+          "node": 670,
           "path": "electronics/PDB1/J402_1"
         },
         {
-          "node": 643,
+          "node": 671,
           "path": "electronics/PDB1/J402_2"
         }
       ],
@@ -5195,11 +5250,11 @@
       ],
       "geometry": [
         {
-          "node": 644,
+          "node": 672,
           "path": "electronics/PDB1/J403_1"
         },
         {
-          "node": 645,
+          "node": 673,
           "path": "electronics/PDB1/J403_2"
         }
       ],
@@ -5218,7 +5273,7 @@
       ],
       "geometry": [
         {
-          "node": 519,
+          "node": 547,
           "path": "electronics/PDB1/Q101"
         }
       ],
@@ -5240,7 +5295,7 @@
       ],
       "geometry": [
         {
-          "node": 552,
+          "node": 580,
           "path": "electronics/PDB1/Q201"
         }
       ],
@@ -5262,7 +5317,7 @@
       ],
       "geometry": [
         {
-          "node": 585,
+          "node": 613,
           "path": "electronics/PDB1/Q301"
         }
       ],
@@ -5284,12 +5339,34 @@
       ],
       "geometry": [
         {
-          "node": 618,
+          "node": 646,
           "path": "electronics/PDB1/Q401"
         }
       ],
       "quantities": {
         "PDB1/Q401": 1
+      },
+      "side": "F"
+    },
+    {
+      "id": "electronics/PDB1/R1",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/R1"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 537,
+          "path": "electronics/PDB1/R1"
+        }
+      ],
+      "quantities": {
+        "PDB1/R1": 1
       },
       "side": "F"
     },
@@ -5306,7 +5383,7 @@
       ],
       "geometry": [
         {
-          "node": 525,
+          "node": 553,
           "path": "electronics/PDB1/R101"
         }
       ],
@@ -5328,7 +5405,7 @@
       ],
       "geometry": [
         {
-          "node": 526,
+          "node": 554,
           "path": "electronics/PDB1/R102"
         }
       ],
@@ -5350,7 +5427,7 @@
       ],
       "geometry": [
         {
-          "node": 531,
+          "node": 559,
           "path": "electronics/PDB1/R103"
         }
       ],
@@ -5372,7 +5449,7 @@
       ],
       "geometry": [
         {
-          "node": 532,
+          "node": 560,
           "path": "electronics/PDB1/R104"
         }
       ],
@@ -5394,7 +5471,7 @@
       ],
       "geometry": [
         {
-          "node": 533,
+          "node": 561,
           "path": "electronics/PDB1/R105"
         }
       ],
@@ -5416,7 +5493,7 @@
       ],
       "geometry": [
         {
-          "node": 534,
+          "node": 562,
           "path": "electronics/PDB1/R106"
         }
       ],
@@ -5438,7 +5515,7 @@
       ],
       "geometry": [
         {
-          "node": 535,
+          "node": 563,
           "path": "electronics/PDB1/R107"
         }
       ],
@@ -5460,7 +5537,7 @@
       ],
       "geometry": [
         {
-          "node": 536,
+          "node": 564,
           "path": "electronics/PDB1/R108"
         }
       ],
@@ -5482,7 +5559,7 @@
       ],
       "geometry": [
         {
-          "node": 527,
+          "node": 555,
           "path": "electronics/PDB1/R109"
         }
       ],
@@ -5504,7 +5581,7 @@
       ],
       "geometry": [
         {
-          "node": 528,
+          "node": 556,
           "path": "electronics/PDB1/R110"
         }
       ],
@@ -5526,7 +5603,7 @@
       ],
       "geometry": [
         {
-          "node": 529,
+          "node": 557,
           "path": "electronics/PDB1/R111"
         }
       ],
@@ -5548,12 +5625,34 @@
       ],
       "geometry": [
         {
-          "node": 518,
+          "node": 546,
           "path": "electronics/PDB1/R112"
         }
       ],
       "quantities": {
         "PDB1/R112": 1
+      },
+      "side": "F"
+    },
+    {
+      "id": "electronics/PDB1/R2",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/R2"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 538,
+          "path": "electronics/PDB1/R2"
+        }
+      ],
+      "quantities": {
+        "PDB1/R2": 1
       },
       "side": "F"
     },
@@ -5570,7 +5669,7 @@
       ],
       "geometry": [
         {
-          "node": 558,
+          "node": 586,
           "path": "electronics/PDB1/R201"
         }
       ],
@@ -5592,7 +5691,7 @@
       ],
       "geometry": [
         {
-          "node": 559,
+          "node": 587,
           "path": "electronics/PDB1/R202"
         }
       ],
@@ -5614,7 +5713,7 @@
       ],
       "geometry": [
         {
-          "node": 564,
+          "node": 592,
           "path": "electronics/PDB1/R203"
         }
       ],
@@ -5636,7 +5735,7 @@
       ],
       "geometry": [
         {
-          "node": 565,
+          "node": 593,
           "path": "electronics/PDB1/R204"
         }
       ],
@@ -5658,7 +5757,7 @@
       ],
       "geometry": [
         {
-          "node": 566,
+          "node": 594,
           "path": "electronics/PDB1/R205"
         }
       ],
@@ -5680,7 +5779,7 @@
       ],
       "geometry": [
         {
-          "node": 567,
+          "node": 595,
           "path": "electronics/PDB1/R206"
         }
       ],
@@ -5702,7 +5801,7 @@
       ],
       "geometry": [
         {
-          "node": 568,
+          "node": 596,
           "path": "electronics/PDB1/R207"
         }
       ],
@@ -5724,7 +5823,7 @@
       ],
       "geometry": [
         {
-          "node": 569,
+          "node": 597,
           "path": "electronics/PDB1/R208"
         }
       ],
@@ -5746,7 +5845,7 @@
       ],
       "geometry": [
         {
-          "node": 560,
+          "node": 588,
           "path": "electronics/PDB1/R209"
         }
       ],
@@ -5768,7 +5867,7 @@
       ],
       "geometry": [
         {
-          "node": 561,
+          "node": 589,
           "path": "electronics/PDB1/R210"
         }
       ],
@@ -5790,7 +5889,7 @@
       ],
       "geometry": [
         {
-          "node": 562,
+          "node": 590,
           "path": "electronics/PDB1/R211"
         }
       ],
@@ -5812,12 +5911,34 @@
       ],
       "geometry": [
         {
-          "node": 551,
+          "node": 579,
           "path": "electronics/PDB1/R212"
         }
       ],
       "quantities": {
         "PDB1/R212": 1
+      },
+      "side": "F"
+    },
+    {
+      "id": "electronics/PDB1/R3",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/R3"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 539,
+          "path": "electronics/PDB1/R3"
+        }
+      ],
+      "quantities": {
+        "PDB1/R3": 1
       },
       "side": "F"
     },
@@ -5834,7 +5955,7 @@
       ],
       "geometry": [
         {
-          "node": 591,
+          "node": 619,
           "path": "electronics/PDB1/R301"
         }
       ],
@@ -5856,7 +5977,7 @@
       ],
       "geometry": [
         {
-          "node": 592,
+          "node": 620,
           "path": "electronics/PDB1/R302"
         }
       ],
@@ -5878,7 +5999,7 @@
       ],
       "geometry": [
         {
-          "node": 597,
+          "node": 625,
           "path": "electronics/PDB1/R303"
         }
       ],
@@ -5900,7 +6021,7 @@
       ],
       "geometry": [
         {
-          "node": 598,
+          "node": 626,
           "path": "electronics/PDB1/R304"
         }
       ],
@@ -5922,7 +6043,7 @@
       ],
       "geometry": [
         {
-          "node": 599,
+          "node": 627,
           "path": "electronics/PDB1/R305"
         }
       ],
@@ -5944,7 +6065,7 @@
       ],
       "geometry": [
         {
-          "node": 600,
+          "node": 628,
           "path": "electronics/PDB1/R306"
         }
       ],
@@ -5966,7 +6087,7 @@
       ],
       "geometry": [
         {
-          "node": 601,
+          "node": 629,
           "path": "electronics/PDB1/R307"
         }
       ],
@@ -5988,7 +6109,7 @@
       ],
       "geometry": [
         {
-          "node": 602,
+          "node": 630,
           "path": "electronics/PDB1/R308"
         }
       ],
@@ -6010,7 +6131,7 @@
       ],
       "geometry": [
         {
-          "node": 593,
+          "node": 621,
           "path": "electronics/PDB1/R309"
         }
       ],
@@ -6032,7 +6153,7 @@
       ],
       "geometry": [
         {
-          "node": 594,
+          "node": 622,
           "path": "electronics/PDB1/R310"
         }
       ],
@@ -6054,7 +6175,7 @@
       ],
       "geometry": [
         {
-          "node": 595,
+          "node": 623,
           "path": "electronics/PDB1/R311"
         }
       ],
@@ -6076,12 +6197,34 @@
       ],
       "geometry": [
         {
-          "node": 584,
+          "node": 612,
           "path": "electronics/PDB1/R312"
         }
       ],
       "quantities": {
         "PDB1/R312": 1
+      },
+      "side": "F"
+    },
+    {
+      "id": "electronics/PDB1/R4",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/R4"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 541,
+          "path": "electronics/PDB1/R4"
+        }
+      ],
+      "quantities": {
+        "PDB1/R4": 1
       },
       "side": "F"
     },
@@ -6098,7 +6241,7 @@
       ],
       "geometry": [
         {
-          "node": 624,
+          "node": 652,
           "path": "electronics/PDB1/R401"
         }
       ],
@@ -6120,7 +6263,7 @@
       ],
       "geometry": [
         {
-          "node": 625,
+          "node": 653,
           "path": "electronics/PDB1/R402"
         }
       ],
@@ -6142,7 +6285,7 @@
       ],
       "geometry": [
         {
-          "node": 630,
+          "node": 658,
           "path": "electronics/PDB1/R403"
         }
       ],
@@ -6164,7 +6307,7 @@
       ],
       "geometry": [
         {
-          "node": 631,
+          "node": 659,
           "path": "electronics/PDB1/R404"
         }
       ],
@@ -6186,7 +6329,7 @@
       ],
       "geometry": [
         {
-          "node": 632,
+          "node": 660,
           "path": "electronics/PDB1/R405"
         }
       ],
@@ -6208,7 +6351,7 @@
       ],
       "geometry": [
         {
-          "node": 633,
+          "node": 661,
           "path": "electronics/PDB1/R406"
         }
       ],
@@ -6230,7 +6373,7 @@
       ],
       "geometry": [
         {
-          "node": 634,
+          "node": 662,
           "path": "electronics/PDB1/R407"
         }
       ],
@@ -6252,7 +6395,7 @@
       ],
       "geometry": [
         {
-          "node": 635,
+          "node": 663,
           "path": "electronics/PDB1/R408"
         }
       ],
@@ -6274,7 +6417,7 @@
       ],
       "geometry": [
         {
-          "node": 626,
+          "node": 654,
           "path": "electronics/PDB1/R409"
         }
       ],
@@ -6296,7 +6439,7 @@
       ],
       "geometry": [
         {
-          "node": 627,
+          "node": 655,
           "path": "electronics/PDB1/R410"
         }
       ],
@@ -6318,7 +6461,7 @@
       ],
       "geometry": [
         {
-          "node": 628,
+          "node": 656,
           "path": "electronics/PDB1/R411"
         }
       ],
@@ -6340,12 +6483,34 @@
       ],
       "geometry": [
         {
-          "node": 617,
+          "node": 645,
           "path": "electronics/PDB1/R412"
         }
       ],
       "quantities": {
         "PDB1/R412": 1
+      },
+      "side": "F"
+    },
+    {
+      "id": "electronics/PDB1/R5",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/R5"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 540,
+          "path": "electronics/PDB1/R5"
+        }
+      ],
+      "quantities": {
+        "PDB1/R5": 1
       },
       "side": "F"
     },
@@ -6362,32 +6527,32 @@
       ],
       "geometry": [
         {
-          "node": 498,
+          "node": 520,
           "path": "electronics/PDB1/U1_1"
         },
         {
-          "node": 499,
+          "node": 521,
           "path": "electronics/PDB1/U1_2"
         },
         {
-          "node": 500,
+          "node": 522,
           "path": "electronics/PDB1/U1_3"
         },
         {
-          "node": 501,
+          "node": 523,
           "path": "electronics/PDB1/U1_4"
         },
         {
-          "node": 502,
+          "node": 524,
           "path": "electronics/PDB1/U1_5"
         },
         {
-          "node": 503,
+          "node": 525,
           "path": "electronics/PDB1/U1_6"
         },
         {
-          "node": 512,
-          "path": "electronics/PDB1/U1_THN30"
+          "node": 529,
+          "path": "electronics/PDB1/U1_RP50"
         }
       ],
       "quantities": {
@@ -6408,7 +6573,7 @@
       ],
       "geometry": [
         {
-          "node": 522,
+          "node": 550,
           "path": "electronics/PDB1/U101"
         }
       ],
@@ -6430,7 +6595,7 @@
       ],
       "geometry": [
         {
-          "node": 523,
+          "node": 551,
           "path": "electronics/PDB1/U102"
         }
       ],
@@ -6452,12 +6617,34 @@
       ],
       "geometry": [
         {
-          "node": 524,
+          "node": 552,
           "path": "electronics/PDB1/U103"
         }
       ],
       "quantities": {
         "PDB1/U103": 1
+      },
+      "side": "F"
+    },
+    {
+      "id": "electronics/PDB1/U2",
+      "scope": "electronics",
+      "parent": "electronics/PDB1",
+      "partIds": [
+        "PDB1/U2"
+      ],
+      "kind": "component",
+      "stepIds": [
+        "pdb"
+      ],
+      "geometry": [
+        {
+          "node": 536,
+          "path": "electronics/PDB1/U2"
+        }
+      ],
+      "quantities": {
+        "PDB1/U2": 1
       },
       "side": "F"
     },
@@ -6474,7 +6661,7 @@
       ],
       "geometry": [
         {
-          "node": 555,
+          "node": 583,
           "path": "electronics/PDB1/U201"
         }
       ],
@@ -6496,7 +6683,7 @@
       ],
       "geometry": [
         {
-          "node": 556,
+          "node": 584,
           "path": "electronics/PDB1/U202"
         }
       ],
@@ -6518,7 +6705,7 @@
       ],
       "geometry": [
         {
-          "node": 557,
+          "node": 585,
           "path": "electronics/PDB1/U203"
         }
       ],
@@ -6540,7 +6727,7 @@
       ],
       "geometry": [
         {
-          "node": 588,
+          "node": 616,
           "path": "electronics/PDB1/U301"
         }
       ],
@@ -6562,7 +6749,7 @@
       ],
       "geometry": [
         {
-          "node": 589,
+          "node": 617,
           "path": "electronics/PDB1/U302"
         }
       ],
@@ -6584,7 +6771,7 @@
       ],
       "geometry": [
         {
-          "node": 590,
+          "node": 618,
           "path": "electronics/PDB1/U303"
         }
       ],
@@ -6606,7 +6793,7 @@
       ],
       "geometry": [
         {
-          "node": 621,
+          "node": 649,
           "path": "electronics/PDB1/U401"
         }
       ],
@@ -6628,7 +6815,7 @@
       ],
       "geometry": [
         {
-          "node": 622,
+          "node": 650,
           "path": "electronics/PDB1/U402"
         }
       ],
@@ -6650,7 +6837,7 @@
       ],
       "geometry": [
         {
-          "node": 623,
+          "node": 651,
           "path": "electronics/PDB1/U403"
         }
       ],
@@ -6674,7 +6861,7 @@
       ],
       "geometry": [
         {
-          "node": 646,
+          "node": 674,
           "path": "electronics/XT1_M"
         }
       ],
@@ -6696,7 +6883,7 @@
       ],
       "geometry": [
         {
-          "node": 647,
+          "node": 675,
           "path": "electronics/XT2_M"
         }
       ],
@@ -6718,7 +6905,7 @@
       ],
       "geometry": [
         {
-          "node": 648,
+          "node": 676,
           "path": "electronics/XT3_M"
         }
       ],
@@ -6740,7 +6927,7 @@
       ],
       "geometry": [
         {
-          "node": 649,
+          "node": 677,
           "path": "electronics/XT4_M"
         }
       ],
@@ -6761,15 +6948,15 @@
       ],
       "geometry": [
         {
-          "node": 119,
+          "node": 124,
           "path": "frame/Hub/HUB_pcb"
         },
         {
-          "node": 120,
+          "node": 125,
           "path": "frame/Hub/HUB_CAN_terminals_x5"
         },
         {
-          "node": 121,
+          "node": 126,
           "path": "frame/Hub/HUB_USB"
         }
       ],
@@ -6790,11 +6977,11 @@
       ],
       "geometry": [
         {
-          "node": 72,
+          "node": 76,
           "path": "frame/Hub_stand1/insert"
         },
         {
-          "node": 73,
+          "node": 77,
           "path": "frame/Hub_stand1/screw"
         }
       ],
@@ -6815,11 +7002,11 @@
       ],
       "geometry": [
         {
-          "node": 75,
+          "node": 79,
           "path": "frame/Hub_stand2/insert"
         },
         {
-          "node": 76,
+          "node": 80,
           "path": "frame/Hub_stand2/screw"
         }
       ],
@@ -6840,11 +7027,11 @@
       ],
       "geometry": [
         {
-          "node": 78,
+          "node": 82,
           "path": "frame/Hub_stand3/insert"
         },
         {
-          "node": 79,
+          "node": 83,
           "path": "frame/Hub_stand3/screw"
         }
       ],
@@ -6865,11 +7052,11 @@
       ],
       "geometry": [
         {
-          "node": 81,
+          "node": 85,
           "path": "frame/Hub_stand4/insert"
         },
         {
-          "node": 82,
+          "node": 86,
           "path": "frame/Hub_stand4/screw"
         }
       ],
@@ -6891,15 +7078,15 @@
       ],
       "geometry": [
         {
-          "node": 123,
+          "node": 128,
           "path": "frame/IMU/IMU_pcb"
         },
         {
-          "node": 124,
+          "node": 129,
           "path": "frame/IMU/IMU_chip"
         },
         {
-          "node": 125,
+          "node": 130,
           "path": "frame/IMU/IMU_qwiic"
         }
       ],
@@ -6912,7 +7099,7 @@
       "scope": "frame",
       "parent": "frame",
       "partIds": [
-        "pi_mount"
+        "imu_mount"
       ],
       "kind": "part",
       "stepIds": [
@@ -6920,16 +7107,16 @@
       ],
       "geometry": [
         {
-          "node": 84,
+          "node": 88,
           "path": "frame/IMU_stand1/insert"
         },
         {
-          "node": 85,
+          "node": 89,
           "path": "frame/IMU_stand1/screw"
         }
       ],
       "quantities": {
-        "pi_mount": 1
+        "imu_mount": 1
       }
     },
     {
@@ -6937,7 +7124,7 @@
       "scope": "frame",
       "parent": "frame",
       "partIds": [
-        "pi_mount"
+        "imu_mount"
       ],
       "kind": "part",
       "stepIds": [
@@ -6945,16 +7132,16 @@
       ],
       "geometry": [
         {
-          "node": 87,
+          "node": 91,
           "path": "frame/IMU_stand2/insert"
         },
         {
-          "node": 88,
+          "node": 92,
           "path": "frame/IMU_stand2/screw"
         }
       ],
       "quantities": {
-        "pi_mount": 1
+        "imu_mount": 1
       }
     },
     {
@@ -6962,7 +7149,7 @@
       "scope": "frame",
       "parent": "frame",
       "partIds": [
-        "pi_mount"
+        "imu_mount"
       ],
       "kind": "part",
       "stepIds": [
@@ -6970,16 +7157,16 @@
       ],
       "geometry": [
         {
-          "node": 90,
+          "node": 94,
           "path": "frame/IMU_stand3/insert"
         },
         {
-          "node": 91,
+          "node": 95,
           "path": "frame/IMU_stand3/screw"
         }
       ],
       "quantities": {
-        "pi_mount": 1
+        "imu_mount": 1
       }
     },
     {
@@ -6987,7 +7174,7 @@
       "scope": "frame",
       "parent": "frame",
       "partIds": [
-        "pi_mount"
+        "imu_mount"
       ],
       "kind": "part",
       "stepIds": [
@@ -6995,16 +7182,82 @@
       ],
       "geometry": [
         {
-          "node": 93,
+          "node": 97,
           "path": "frame/IMU_stand4/insert"
         },
         {
-          "node": 94,
+          "node": 98,
           "path": "frame/IMU_stand4/screw"
         }
       ],
       "quantities": {
-        "pi_mount": 1
+        "imu_mount": 1
+      }
+    },
+    {
+      "id": "frame/PD1",
+      "scope": "frame",
+      "parent": "frame",
+      "partIds": [
+        "PD1"
+      ],
+      "kind": "part",
+      "stepIds": [
+        "deck",
+        "wire"
+      ],
+      "geometry": [
+        {
+          "node": 133,
+          "path": "frame/PD1/PD_pcb"
+        },
+        {
+          "node": 134,
+          "path": "frame/PD1/PD_KF301"
+        },
+        {
+          "node": 135,
+          "path": "frame/PD1/PD_XH"
+        },
+        {
+          "node": 136,
+          "path": "frame/PD1/PD_switch"
+        },
+        {
+          "node": 137,
+          "path": "frame/PD1/PD_spare"
+        },
+        {
+          "node": 138,
+          "path": "frame/PD1/PD_PH"
+        },
+        {
+          "node": 139,
+          "path": "frame/PD1/PD_dc_out"
+        },
+        {
+          "node": 140,
+          "path": "frame/PD1/PD_dc_in"
+        },
+        {
+          "node": 141,
+          "path": "frame/PD1/PD_components"
+        },
+        {
+          "node": 142,
+          "path": "frame/PD1/PD_C"
+        },
+        {
+          "node": 143,
+          "path": "frame/PD1/PD_tails"
+        },
+        {
+          "node": 144,
+          "path": "frame/PD1/PD_USB_C_bridge"
+        }
+      ],
+      "quantities": {
+        "PD1": 1
       }
     },
     {
@@ -7021,24 +7274,76 @@
       ],
       "geometry": [
         {
-          "node": 114,
+          "node": 118,
           "path": "frame/Pi/PI_pcb"
         },
         {
-          "node": 115,
+          "node": 119,
           "path": "frame/Pi/PI_USB_ETH"
         },
         {
-          "node": 116,
+          "node": 120,
           "path": "frame/Pi/PI_headers"
         },
         {
-          "node": 117,
+          "node": 121,
           "path": "frame/Pi/PI_active_cooler"
+        },
+        {
+          "node": 122,
+          "path": "frame/Pi/PI_microSD"
         }
       ],
       "quantities": {
         "Pi": 1
+      }
+    },
+    {
+      "id": "frame/Pi_W14",
+      "scope": "frame",
+      "parent": "frame",
+      "partIds": [
+        "W14"
+      ],
+      "kind": "part",
+      "stepIds": [
+        "deck",
+        "wire"
+      ],
+      "geometry": [
+        {
+          "node": 146,
+          "path": "frame/Pi_W14/elbow_A"
+        },
+        {
+          "node": 147,
+          "path": "frame/Pi_W14/elbow_C"
+        }
+      ],
+      "quantities": {
+        "W14": 1
+      }
+    },
+    {
+      "id": "frame/Pi_socket",
+      "scope": "frame",
+      "parent": "frame",
+      "partIds": [
+        "W19"
+      ],
+      "kind": "part",
+      "stepIds": [
+        "deck",
+        "wire"
+      ],
+      "geometry": [
+        {
+          "node": 131,
+          "path": "frame/Pi_socket"
+        }
+      ],
+      "quantities": {
+        "W19": 1
       }
     },
     {
@@ -7055,11 +7360,15 @@
       "geometry": [
         {
           "node": 60,
-          "path": "frame/Pi_stand1/insert"
+          "path": "frame/Pi_stand1/R25-1001602"
         },
         {
           "node": 61,
-          "path": "frame/Pi_stand1/screw"
+          "path": "frame/Pi_stand1/M2.5x10"
+        },
+        {
+          "node": 62,
+          "path": "frame/Pi_stand1/M2.5x5"
         }
       ],
       "quantities": {
@@ -7079,12 +7388,16 @@
       ],
       "geometry": [
         {
-          "node": 63,
-          "path": "frame/Pi_stand2/insert"
+          "node": 64,
+          "path": "frame/Pi_stand2/R25-1001602"
         },
         {
-          "node": 64,
-          "path": "frame/Pi_stand2/screw"
+          "node": 65,
+          "path": "frame/Pi_stand2/M2.5x10"
+        },
+        {
+          "node": 66,
+          "path": "frame/Pi_stand2/M2.5x5"
         }
       ],
       "quantities": {
@@ -7104,12 +7417,16 @@
       ],
       "geometry": [
         {
-          "node": 66,
-          "path": "frame/Pi_stand3/insert"
+          "node": 68,
+          "path": "frame/Pi_stand3/R25-1001602"
         },
         {
-          "node": 67,
-          "path": "frame/Pi_stand3/screw"
+          "node": 69,
+          "path": "frame/Pi_stand3/M2.5x10"
+        },
+        {
+          "node": 70,
+          "path": "frame/Pi_stand3/M2.5x5"
         }
       ],
       "quantities": {
@@ -7129,12 +7446,16 @@
       ],
       "geometry": [
         {
-          "node": 69,
-          "path": "frame/Pi_stand4/insert"
+          "node": 72,
+          "path": "frame/Pi_stand4/R25-1001602"
         },
         {
-          "node": 70,
-          "path": "frame/Pi_stand4/screw"
+          "node": 73,
+          "path": "frame/Pi_stand4/M2.5x10"
+        },
+        {
+          "node": 74,
+          "path": "frame/Pi_stand4/M2.5x5"
         }
       ],
       "quantities": {
@@ -7376,7 +7697,7 @@
       "scope": "frame",
       "parent": "frame",
       "partIds": [
-        "deck_fix"
+        "deck_fix_short"
       ],
       "kind": "part",
       "stepIds": [
@@ -7389,11 +7710,11 @@
         },
         {
           "node": 55,
-          "path": "frame/deck_fix_34_-1/M3x25"
+          "path": "frame/deck_fix_34_-1/M3x22"
         }
       ],
       "quantities": {
-        "deck_fix": 1
+        "deck_fix_short": 1
       }
     },
     {
@@ -7459,7 +7780,7 @@
       ],
       "geometry": [
         {
-          "node": 102,
+          "node": 106,
           "path": "frame/front_-1_HAA_M3"
         }
       ],
@@ -7482,7 +7803,7 @@
       ],
       "geometry": [
         {
-          "node": 101,
+          "node": 105,
           "path": "frame/front_-1_HAA_M4"
         }
       ],
@@ -7505,7 +7826,7 @@
       ],
       "geometry": [
         {
-          "node": 100,
+          "node": 104,
           "path": "frame/front_-1_HAA_shoe"
         }
       ],
@@ -7527,7 +7848,7 @@
       ],
       "geometry": [
         {
-          "node": 105,
+          "node": 109,
           "path": "frame/front_1_HAA_M3"
         }
       ],
@@ -7550,7 +7871,7 @@
       ],
       "geometry": [
         {
-          "node": 104,
+          "node": 108,
           "path": "frame/front_1_HAA_M4"
         }
       ],
@@ -7573,7 +7894,7 @@
       ],
       "geometry": [
         {
-          "node": 103,
+          "node": 107,
           "path": "frame/front_1_HAA_shoe"
         }
       ],
@@ -7595,7 +7916,7 @@
       ],
       "geometry": [
         {
-          "node": 99,
+          "node": 103,
           "path": "frame/front_body"
         }
       ],
@@ -7758,7 +8079,7 @@
       ],
       "geometry": [
         {
-          "node": 95,
+          "node": 99,
           "path": "frame/pdb_insert0"
         }
       ],
@@ -7779,7 +8100,7 @@
       ],
       "geometry": [
         {
-          "node": 96,
+          "node": 100,
           "path": "frame/pdb_insert1"
         }
       ],
@@ -7800,7 +8121,7 @@
       ],
       "geometry": [
         {
-          "node": 97,
+          "node": 101,
           "path": "frame/pdb_insert2"
         }
       ],
@@ -7821,7 +8142,7 @@
       ],
       "geometry": [
         {
-          "node": 98,
+          "node": 102,
           "path": "frame/pdb_insert3"
         }
       ],
@@ -7842,7 +8163,7 @@
       ],
       "geometry": [
         {
-          "node": 109,
+          "node": 113,
           "path": "frame/rear_-1_HAA_M3"
         }
       ],
@@ -7865,7 +8186,7 @@
       ],
       "geometry": [
         {
-          "node": 108,
+          "node": 112,
           "path": "frame/rear_-1_HAA_M4"
         }
       ],
@@ -7888,7 +8209,7 @@
       ],
       "geometry": [
         {
-          "node": 107,
+          "node": 111,
           "path": "frame/rear_-1_HAA_shoe"
         }
       ],
@@ -7910,7 +8231,7 @@
       ],
       "geometry": [
         {
-          "node": 112,
+          "node": 116,
           "path": "frame/rear_1_HAA_M3"
         }
       ],
@@ -7933,7 +8254,7 @@
       ],
       "geometry": [
         {
-          "node": 111,
+          "node": 115,
           "path": "frame/rear_1_HAA_M4"
         }
       ],
@@ -7956,7 +8277,7 @@
       ],
       "geometry": [
         {
-          "node": 110,
+          "node": 114,
           "path": "frame/rear_1_HAA_shoe"
         }
       ],
@@ -7978,7 +8299,7 @@
       ],
       "geometry": [
         {
-          "node": 106,
+          "node": 110,
           "path": "frame/rear_body"
         }
       ],
@@ -8142,7 +8463,7 @@
       ],
       "geometry": [
         {
-          "node": 128,
+          "node": 150,
           "path": "power/PWR1/PWR1_FR4"
         }
       ],
@@ -8163,7 +8484,7 @@
       ],
       "geometry": [
         {
-          "node": 224,
+          "node": 246,
           "path": "power/PWR1/C1"
         }
       ],
@@ -8185,15 +8506,15 @@
       ],
       "geometry": [
         {
-          "node": 129,
+          "node": 151,
           "path": "power/PWR1/C11_1"
         },
         {
-          "node": 130,
+          "node": 152,
           "path": "power/PWR1/C11_2"
         },
         {
-          "node": 233,
+          "node": 255,
           "path": "power/PWR1/C11"
         }
       ],
@@ -8215,7 +8536,7 @@
       ],
       "geometry": [
         {
-          "node": 234,
+          "node": 256,
           "path": "power/PWR1/C11_vent"
         }
       ],
@@ -8234,15 +8555,15 @@
       ],
       "geometry": [
         {
-          "node": 131,
+          "node": 153,
           "path": "power/PWR1/C12_1"
         },
         {
-          "node": 132,
+          "node": 154,
           "path": "power/PWR1/C12_2"
         },
         {
-          "node": 235,
+          "node": 257,
           "path": "power/PWR1/C12"
         }
       ],
@@ -8264,7 +8585,7 @@
       ],
       "geometry": [
         {
-          "node": 236,
+          "node": 258,
           "path": "power/PWR1/C12_vent"
         }
       ],
@@ -8283,15 +8604,15 @@
       ],
       "geometry": [
         {
-          "node": 133,
+          "node": 155,
           "path": "power/PWR1/C13_1"
         },
         {
-          "node": 134,
+          "node": 156,
           "path": "power/PWR1/C13_2"
         },
         {
-          "node": 237,
+          "node": 259,
           "path": "power/PWR1/C13"
         }
       ],
@@ -8313,7 +8634,7 @@
       ],
       "geometry": [
         {
-          "node": 238,
+          "node": 260,
           "path": "power/PWR1/C13_vent"
         }
       ],
@@ -8332,15 +8653,15 @@
       ],
       "geometry": [
         {
-          "node": 135,
+          "node": 157,
           "path": "power/PWR1/C14_1"
         },
         {
-          "node": 136,
+          "node": 158,
           "path": "power/PWR1/C14_2"
         },
         {
-          "node": 239,
+          "node": 261,
           "path": "power/PWR1/C14"
         }
       ],
@@ -8362,7 +8683,7 @@
       ],
       "geometry": [
         {
-          "node": 240,
+          "node": 262,
           "path": "power/PWR1/C14_vent"
         }
       ],
@@ -8381,7 +8702,7 @@
       ],
       "geometry": [
         {
-          "node": 225,
+          "node": 247,
           "path": "power/PWR1/C2"
         }
       ],
@@ -8403,7 +8724,7 @@
       ],
       "geometry": [
         {
-          "node": 241,
+          "node": 263,
           "path": "power/PWR1/C20"
         }
       ],
@@ -8425,7 +8746,7 @@
       ],
       "geometry": [
         {
-          "node": 242,
+          "node": 264,
           "path": "power/PWR1/C21"
         }
       ],
@@ -8447,7 +8768,7 @@
       ],
       "geometry": [
         {
-          "node": 243,
+          "node": 265,
           "path": "power/PWR1/C22"
         }
       ],
@@ -8469,7 +8790,7 @@
       ],
       "geometry": [
         {
-          "node": 244,
+          "node": 266,
           "path": "power/PWR1/C23"
         }
       ],
@@ -8491,7 +8812,7 @@
       ],
       "geometry": [
         {
-          "node": 245,
+          "node": 267,
           "path": "power/PWR1/C24"
         }
       ],
@@ -8513,7 +8834,7 @@
       ],
       "geometry": [
         {
-          "node": 246,
+          "node": 268,
           "path": "power/PWR1/C25"
         }
       ],
@@ -8535,7 +8856,7 @@
       ],
       "geometry": [
         {
-          "node": 226,
+          "node": 248,
           "path": "power/PWR1/C3"
         }
       ],
@@ -8557,7 +8878,7 @@
       ],
       "geometry": [
         {
-          "node": 247,
+          "node": 269,
           "path": "power/PWR1/C30"
         }
       ],
@@ -8579,7 +8900,7 @@
       ],
       "geometry": [
         {
-          "node": 248,
+          "node": 270,
           "path": "power/PWR1/C31"
         }
       ],
@@ -8601,7 +8922,7 @@
       ],
       "geometry": [
         {
-          "node": 249,
+          "node": 271,
           "path": "power/PWR1/C32"
         }
       ],
@@ -8623,7 +8944,7 @@
       ],
       "geometry": [
         {
-          "node": 250,
+          "node": 272,
           "path": "power/PWR1/C33"
         }
       ],
@@ -8645,7 +8966,7 @@
       ],
       "geometry": [
         {
-          "node": 251,
+          "node": 273,
           "path": "power/PWR1/C34"
         }
       ],
@@ -8667,7 +8988,7 @@
       ],
       "geometry": [
         {
-          "node": 252,
+          "node": 274,
           "path": "power/PWR1/C35"
         }
       ],
@@ -8689,7 +9010,7 @@
       ],
       "geometry": [
         {
-          "node": 253,
+          "node": 275,
           "path": "power/PWR1/C36"
         }
       ],
@@ -8711,7 +9032,7 @@
       ],
       "geometry": [
         {
-          "node": 254,
+          "node": 276,
           "path": "power/PWR1/C37"
         }
       ],
@@ -8733,7 +9054,7 @@
       ],
       "geometry": [
         {
-          "node": 255,
+          "node": 277,
           "path": "power/PWR1/C38"
         }
       ],
@@ -8755,7 +9076,7 @@
       ],
       "geometry": [
         {
-          "node": 256,
+          "node": 278,
           "path": "power/PWR1/C39"
         }
       ],
@@ -8777,7 +9098,7 @@
       ],
       "geometry": [
         {
-          "node": 227,
+          "node": 249,
           "path": "power/PWR1/C4"
         }
       ],
@@ -8799,7 +9120,7 @@
       ],
       "geometry": [
         {
-          "node": 257,
+          "node": 279,
           "path": "power/PWR1/C40"
         }
       ],
@@ -8821,7 +9142,7 @@
       ],
       "geometry": [
         {
-          "node": 258,
+          "node": 280,
           "path": "power/PWR1/C41"
         }
       ],
@@ -8843,7 +9164,7 @@
       ],
       "geometry": [
         {
-          "node": 259,
+          "node": 281,
           "path": "power/PWR1/C42"
         }
       ],
@@ -8865,7 +9186,7 @@
       ],
       "geometry": [
         {
-          "node": 260,
+          "node": 282,
           "path": "power/PWR1/C43"
         }
       ],
@@ -8887,7 +9208,7 @@
       ],
       "geometry": [
         {
-          "node": 261,
+          "node": 283,
           "path": "power/PWR1/C44"
         }
       ],
@@ -8909,7 +9230,7 @@
       ],
       "geometry": [
         {
-          "node": 262,
+          "node": 284,
           "path": "power/PWR1/C45"
         }
       ],
@@ -8931,7 +9252,7 @@
       ],
       "geometry": [
         {
-          "node": 393,
+          "node": 415,
           "path": "power/PWR1/C46"
         }
       ],
@@ -8953,7 +9274,7 @@
       ],
       "geometry": [
         {
-          "node": 397,
+          "node": 419,
           "path": "power/PWR1/C47"
         }
       ],
@@ -8975,7 +9296,7 @@
       ],
       "geometry": [
         {
-          "node": 403,
+          "node": 425,
           "path": "power/PWR1/C48"
         }
       ],
@@ -8997,7 +9318,7 @@
       ],
       "geometry": [
         {
-          "node": 413,
+          "node": 435,
           "path": "power/PWR1/C49"
         }
       ],
@@ -9019,7 +9340,7 @@
       ],
       "geometry": [
         {
-          "node": 228,
+          "node": 250,
           "path": "power/PWR1/C5"
         }
       ],
@@ -9041,7 +9362,7 @@
       ],
       "geometry": [
         {
-          "node": 401,
+          "node": 423,
           "path": "power/PWR1/C50"
         }
       ],
@@ -9063,7 +9384,7 @@
       ],
       "geometry": [
         {
-          "node": 433,
+          "node": 455,
           "path": "power/PWR1/C51"
         }
       ],
@@ -9085,7 +9406,7 @@
       ],
       "geometry": [
         {
-          "node": 434,
+          "node": 456,
           "path": "power/PWR1/C52"
         }
       ],
@@ -9107,7 +9428,7 @@
       ],
       "geometry": [
         {
-          "node": 229,
+          "node": 251,
           "path": "power/PWR1/C6"
         }
       ],
@@ -9129,7 +9450,7 @@
       ],
       "geometry": [
         {
-          "node": 230,
+          "node": 252,
           "path": "power/PWR1/C7"
         }
       ],
@@ -9151,7 +9472,7 @@
       ],
       "geometry": [
         {
-          "node": 231,
+          "node": 253,
           "path": "power/PWR1/C8"
         }
       ],
@@ -9173,7 +9494,7 @@
       ],
       "geometry": [
         {
-          "node": 232,
+          "node": 254,
           "path": "power/PWR1/C9"
         }
       ],
@@ -9195,7 +9516,7 @@
       ],
       "geometry": [
         {
-          "node": 263,
+          "node": 285,
           "path": "power/PWR1/D1"
         }
       ],
@@ -9217,7 +9538,7 @@
       ],
       "geometry": [
         {
-          "node": 388,
+          "node": 410,
           "path": "power/PWR1/D10"
         }
       ],
@@ -9239,7 +9560,7 @@
       ],
       "geometry": [
         {
-          "node": 264,
+          "node": 286,
           "path": "power/PWR1/D2"
         }
       ],
@@ -9261,7 +9582,7 @@
       ],
       "geometry": [
         {
-          "node": 265,
+          "node": 287,
           "path": "power/PWR1/D3"
         }
       ],
@@ -9283,7 +9604,7 @@
       ],
       "geometry": [
         {
-          "node": 266,
+          "node": 288,
           "path": "power/PWR1/D4"
         }
       ],
@@ -9305,7 +9626,7 @@
       ],
       "geometry": [
         {
-          "node": 267,
+          "node": 289,
           "path": "power/PWR1/D5"
         }
       ],
@@ -9327,7 +9648,7 @@
       ],
       "geometry": [
         {
-          "node": 268,
+          "node": 290,
           "path": "power/PWR1/D6"
         }
       ],
@@ -9349,7 +9670,7 @@
       ],
       "geometry": [
         {
-          "node": 269,
+          "node": 291,
           "path": "power/PWR1/D7"
         }
       ],
@@ -9371,7 +9692,7 @@
       ],
       "geometry": [
         {
-          "node": 270,
+          "node": 292,
           "path": "power/PWR1/D8"
         }
       ],
@@ -9393,7 +9714,7 @@
       ],
       "geometry": [
         {
-          "node": 271,
+          "node": 293,
           "path": "power/PWR1/D9"
         }
       ],
@@ -9415,7 +9736,7 @@
       ],
       "geometry": [
         {
-          "node": 272,
+          "node": 294,
           "path": "power/PWR1/F1"
         }
       ],
@@ -9437,7 +9758,7 @@
       ],
       "geometry": [
         {
-          "node": 273,
+          "node": 295,
           "path": "power/PWR1/F2"
         }
       ],
@@ -9459,7 +9780,7 @@
       ],
       "geometry": [
         {
-          "node": 274,
+          "node": 296,
           "path": "power/PWR1/F3"
         }
       ],
@@ -9481,7 +9802,7 @@
       ],
       "geometry": [
         {
-          "node": 275,
+          "node": 297,
           "path": "power/PWR1/F4"
         }
       ],
@@ -9503,7 +9824,7 @@
       ],
       "geometry": [
         {
-          "node": 276,
+          "node": 298,
           "path": "power/PWR1/F5"
         }
       ],
@@ -9525,7 +9846,7 @@
       ],
       "geometry": [
         {
-          "node": 277,
+          "node": 299,
           "path": "power/PWR1/F6"
         }
       ],
@@ -9547,7 +9868,7 @@
       ],
       "geometry": [
         {
-          "node": 278,
+          "node": 300,
           "path": "power/PWR1/F7"
         }
       ],
@@ -9569,11 +9890,11 @@
       ],
       "geometry": [
         {
-          "node": 137,
+          "node": 159,
           "path": "power/PWR1/J1_1"
         },
         {
-          "node": 138,
+          "node": 160,
           "path": "power/PWR1/J1_2"
         }
       ],
@@ -9593,31 +9914,31 @@
       ],
       "geometry": [
         {
-          "node": 162,
+          "node": 184,
           "path": "power/PWR1/J10_1"
         },
         {
-          "node": 163,
+          "node": 185,
           "path": "power/PWR1/J10_2"
         },
         {
-          "node": 164,
+          "node": 186,
           "path": "power/PWR1/J10_3"
         },
         {
-          "node": 165,
+          "node": 187,
           "path": "power/PWR1/J10_4"
         },
         {
-          "node": 166,
+          "node": 188,
           "path": "power/PWR1/J10_5"
         },
         {
-          "node": 167,
+          "node": 189,
           "path": "power/PWR1/J10_6"
         },
         {
-          "node": 282,
+          "node": 304,
           "path": "power/PWR1/J10"
         }
       ],
@@ -9640,31 +9961,31 @@
       ],
       "geometry": [
         {
-          "node": 168,
+          "node": 190,
           "path": "power/PWR1/J11_1"
         },
         {
-          "node": 169,
+          "node": 191,
           "path": "power/PWR1/J11_2"
         },
         {
-          "node": 170,
+          "node": 192,
           "path": "power/PWR1/J11_3"
         },
         {
-          "node": 171,
+          "node": 193,
           "path": "power/PWR1/J11_4"
         },
         {
-          "node": 172,
+          "node": 194,
           "path": "power/PWR1/J11_5"
         },
         {
-          "node": 173,
+          "node": 195,
           "path": "power/PWR1/J11_6"
         },
         {
-          "node": 283,
+          "node": 305,
           "path": "power/PWR1/J11"
         }
       ],
@@ -9686,11 +10007,11 @@
       ],
       "geometry": [
         {
-          "node": 139,
+          "node": 161,
           "path": "power/PWR1/J2_1"
         },
         {
-          "node": 140,
+          "node": 162,
           "path": "power/PWR1/J2_2"
         }
       ],
@@ -9709,11 +10030,11 @@
       ],
       "geometry": [
         {
-          "node": 141,
+          "node": 163,
           "path": "power/PWR1/J3_1"
         },
         {
-          "node": 142,
+          "node": 164,
           "path": "power/PWR1/J3_2"
         }
       ],
@@ -9732,11 +10053,11 @@
       ],
       "geometry": [
         {
-          "node": 143,
+          "node": 165,
           "path": "power/PWR1/J4_1"
         },
         {
-          "node": 144,
+          "node": 166,
           "path": "power/PWR1/J4_2"
         }
       ],
@@ -9755,11 +10076,11 @@
       ],
       "geometry": [
         {
-          "node": 145,
+          "node": 167,
           "path": "power/PWR1/J5_1"
         },
         {
-          "node": 146,
+          "node": 168,
           "path": "power/PWR1/J5_2"
         }
       ],
@@ -9778,11 +10099,11 @@
       ],
       "geometry": [
         {
-          "node": 147,
+          "node": 169,
           "path": "power/PWR1/J6_1"
         },
         {
-          "node": 148,
+          "node": 170,
           "path": "power/PWR1/J6_2"
         }
       ],
@@ -9802,15 +10123,15 @@
       ],
       "geometry": [
         {
-          "node": 149,
+          "node": 171,
           "path": "power/PWR1/J7_1"
         },
         {
-          "node": 150,
+          "node": 172,
           "path": "power/PWR1/J7_2"
         },
         {
-          "node": 279,
+          "node": 301,
           "path": "power/PWR1/J7"
         }
       ],
@@ -9833,23 +10154,23 @@
       ],
       "geometry": [
         {
-          "node": 151,
+          "node": 173,
           "path": "power/PWR1/J8_1"
         },
         {
-          "node": 152,
+          "node": 174,
           "path": "power/PWR1/J8_2"
         },
         {
-          "node": 153,
+          "node": 175,
           "path": "power/PWR1/J8_3"
         },
         {
-          "node": 154,
+          "node": 176,
           "path": "power/PWR1/J8_4"
         },
         {
-          "node": 280,
+          "node": 302,
           "path": "power/PWR1/J8"
         }
       ],
@@ -9872,35 +10193,35 @@
       ],
       "geometry": [
         {
-          "node": 155,
+          "node": 177,
           "path": "power/PWR1/J9_1"
         },
         {
-          "node": 156,
+          "node": 178,
           "path": "power/PWR1/J9_2"
         },
         {
-          "node": 157,
+          "node": 179,
           "path": "power/PWR1/J9_3"
         },
         {
-          "node": 158,
+          "node": 180,
           "path": "power/PWR1/J9_4"
         },
         {
-          "node": 159,
+          "node": 181,
           "path": "power/PWR1/J9_5"
         },
         {
-          "node": 160,
+          "node": 182,
           "path": "power/PWR1/J9_6"
         },
         {
-          "node": 161,
+          "node": 183,
           "path": "power/PWR1/J9_7"
         },
         {
-          "node": 281,
+          "node": 303,
           "path": "power/PWR1/J9"
         }
       ],
@@ -9922,47 +10243,47 @@
       ],
       "geometry": [
         {
-          "node": 174,
+          "node": 196,
           "path": "power/PWR1/K1_6"
         },
         {
-          "node": 175,
+          "node": 197,
           "path": "power/PWR1/K1_5"
         },
         {
-          "node": 176,
+          "node": 198,
           "path": "power/PWR1/K1_1"
         },
         {
-          "node": 177,
+          "node": 199,
           "path": "power/PWR1/K1_1_b"
         },
         {
-          "node": 178,
+          "node": 200,
           "path": "power/PWR1/K1_2"
         },
         {
-          "node": 179,
+          "node": 201,
           "path": "power/PWR1/K1_2_b"
         },
         {
-          "node": 180,
+          "node": 202,
           "path": "power/PWR1/K1_3"
         },
         {
-          "node": 181,
+          "node": 203,
           "path": "power/PWR1/K1_3_b"
         },
         {
-          "node": 182,
+          "node": 204,
           "path": "power/PWR1/K1_4"
         },
         {
-          "node": 183,
+          "node": 205,
           "path": "power/PWR1/K1_4_b"
         },
         {
-          "node": 284,
+          "node": 306,
           "path": "power/PWR1/K1"
         }
       ],
@@ -9984,47 +10305,47 @@
       ],
       "geometry": [
         {
-          "node": 184,
+          "node": 206,
           "path": "power/PWR1/K2_6"
         },
         {
-          "node": 185,
+          "node": 207,
           "path": "power/PWR1/K2_5"
         },
         {
-          "node": 186,
+          "node": 208,
           "path": "power/PWR1/K2_1"
         },
         {
-          "node": 187,
+          "node": 209,
           "path": "power/PWR1/K2_1_b"
         },
         {
-          "node": 188,
+          "node": 210,
           "path": "power/PWR1/K2_2"
         },
         {
-          "node": 189,
+          "node": 211,
           "path": "power/PWR1/K2_2_b"
         },
         {
-          "node": 190,
+          "node": 212,
           "path": "power/PWR1/K2_3"
         },
         {
-          "node": 191,
+          "node": 213,
           "path": "power/PWR1/K2_3_b"
         },
         {
-          "node": 192,
+          "node": 214,
           "path": "power/PWR1/K2_4"
         },
         {
-          "node": 193,
+          "node": 215,
           "path": "power/PWR1/K2_4_b"
         },
         {
-          "node": 285,
+          "node": 307,
           "path": "power/PWR1/K2"
         }
       ],
@@ -10046,47 +10367,47 @@
       ],
       "geometry": [
         {
-          "node": 194,
+          "node": 216,
           "path": "power/PWR1/K3_6"
         },
         {
-          "node": 195,
+          "node": 217,
           "path": "power/PWR1/K3_5"
         },
         {
-          "node": 196,
+          "node": 218,
           "path": "power/PWR1/K3_1"
         },
         {
-          "node": 197,
+          "node": 219,
           "path": "power/PWR1/K3_1_b"
         },
         {
-          "node": 198,
+          "node": 220,
           "path": "power/PWR1/K3_2"
         },
         {
-          "node": 199,
+          "node": 221,
           "path": "power/PWR1/K3_2_b"
         },
         {
-          "node": 200,
+          "node": 222,
           "path": "power/PWR1/K3_3"
         },
         {
-          "node": 201,
+          "node": 223,
           "path": "power/PWR1/K3_3_b"
         },
         {
-          "node": 202,
+          "node": 224,
           "path": "power/PWR1/K3_4"
         },
         {
-          "node": 203,
+          "node": 225,
           "path": "power/PWR1/K3_4_b"
         },
         {
-          "node": 286,
+          "node": 308,
           "path": "power/PWR1/K3"
         }
       ],
@@ -10108,7 +10429,7 @@
       ],
       "geometry": [
         {
-          "node": 287,
+          "node": 309,
           "path": "power/PWR1/Q1"
         }
       ],
@@ -10130,7 +10451,7 @@
       ],
       "geometry": [
         {
-          "node": 296,
+          "node": 318,
           "path": "power/PWR1/Q10"
         }
       ],
@@ -10152,7 +10473,7 @@
       ],
       "geometry": [
         {
-          "node": 297,
+          "node": 319,
           "path": "power/PWR1/Q11"
         }
       ],
@@ -10174,7 +10495,7 @@
       ],
       "geometry": [
         {
-          "node": 414,
+          "node": 436,
           "path": "power/PWR1/Q12"
         }
       ],
@@ -10196,7 +10517,7 @@
       ],
       "geometry": [
         {
-          "node": 288,
+          "node": 310,
           "path": "power/PWR1/Q2"
         }
       ],
@@ -10218,7 +10539,7 @@
       ],
       "geometry": [
         {
-          "node": 289,
+          "node": 311,
           "path": "power/PWR1/Q3"
         }
       ],
@@ -10240,7 +10561,7 @@
       ],
       "geometry": [
         {
-          "node": 290,
+          "node": 312,
           "path": "power/PWR1/Q4"
         }
       ],
@@ -10262,7 +10583,7 @@
       ],
       "geometry": [
         {
-          "node": 291,
+          "node": 313,
           "path": "power/PWR1/Q5"
         }
       ],
@@ -10284,7 +10605,7 @@
       ],
       "geometry": [
         {
-          "node": 292,
+          "node": 314,
           "path": "power/PWR1/Q6"
         }
       ],
@@ -10306,7 +10627,7 @@
       ],
       "geometry": [
         {
-          "node": 293,
+          "node": 315,
           "path": "power/PWR1/Q7"
         }
       ],
@@ -10328,7 +10649,7 @@
       ],
       "geometry": [
         {
-          "node": 294,
+          "node": 316,
           "path": "power/PWR1/Q8"
         }
       ],
@@ -10350,7 +10671,7 @@
       ],
       "geometry": [
         {
-          "node": 295,
+          "node": 317,
           "path": "power/PWR1/Q9"
         }
       ],
@@ -10372,7 +10693,7 @@
       ],
       "geometry": [
         {
-          "node": 298,
+          "node": 320,
           "path": "power/PWR1/R1"
         }
       ],
@@ -10394,7 +10715,7 @@
       ],
       "geometry": [
         {
-          "node": 419,
+          "node": 441,
           "path": "power/PWR1/R100"
         }
       ],
@@ -10416,7 +10737,7 @@
       ],
       "geometry": [
         {
-          "node": 420,
+          "node": 442,
           "path": "power/PWR1/R101"
         }
       ],
@@ -10438,7 +10759,7 @@
       ],
       "geometry": [
         {
-          "node": 421,
+          "node": 443,
           "path": "power/PWR1/R102"
         }
       ],
@@ -10460,7 +10781,7 @@
       ],
       "geometry": [
         {
-          "node": 422,
+          "node": 444,
           "path": "power/PWR1/R103"
         }
       ],
@@ -10482,7 +10803,7 @@
       ],
       "geometry": [
         {
-          "node": 423,
+          "node": 445,
           "path": "power/PWR1/R104"
         }
       ],
@@ -10504,7 +10825,7 @@
       ],
       "geometry": [
         {
-          "node": 424,
+          "node": 446,
           "path": "power/PWR1/R105"
         }
       ],
@@ -10526,7 +10847,7 @@
       ],
       "geometry": [
         {
-          "node": 425,
+          "node": 447,
           "path": "power/PWR1/R106"
         }
       ],
@@ -10548,7 +10869,7 @@
       ],
       "geometry": [
         {
-          "node": 426,
+          "node": 448,
           "path": "power/PWR1/R107"
         }
       ],
@@ -10570,7 +10891,7 @@
       ],
       "geometry": [
         {
-          "node": 427,
+          "node": 449,
           "path": "power/PWR1/R108"
         }
       ],
@@ -10592,7 +10913,7 @@
       ],
       "geometry": [
         {
-          "node": 429,
+          "node": 451,
           "path": "power/PWR1/R109"
         }
       ],
@@ -10614,7 +10935,7 @@
       ],
       "geometry": [
         {
-          "node": 306,
+          "node": 328,
           "path": "power/PWR1/R11"
         }
       ],
@@ -10636,7 +10957,7 @@
       ],
       "geometry": [
         {
-          "node": 430,
+          "node": 452,
           "path": "power/PWR1/R110"
         }
       ],
@@ -10658,7 +10979,7 @@
       ],
       "geometry": [
         {
-          "node": 431,
+          "node": 453,
           "path": "power/PWR1/R111"
         }
       ],
@@ -10680,7 +11001,7 @@
       ],
       "geometry": [
         {
-          "node": 432,
+          "node": 454,
           "path": "power/PWR1/R112"
         }
       ],
@@ -10702,7 +11023,7 @@
       ],
       "geometry": [
         {
-          "node": 428,
+          "node": 450,
           "path": "power/PWR1/R113"
         }
       ],
@@ -10724,7 +11045,7 @@
       ],
       "geometry": [
         {
-          "node": 307,
+          "node": 329,
           "path": "power/PWR1/R12"
         }
       ],
@@ -10746,7 +11067,7 @@
       ],
       "geometry": [
         {
-          "node": 308,
+          "node": 330,
           "path": "power/PWR1/R13"
         }
       ],
@@ -10768,7 +11089,7 @@
       ],
       "geometry": [
         {
-          "node": 309,
+          "node": 331,
           "path": "power/PWR1/R14"
         }
       ],
@@ -10790,7 +11111,7 @@
       ],
       "geometry": [
         {
-          "node": 299,
+          "node": 321,
           "path": "power/PWR1/R2"
         }
       ],
@@ -10812,7 +11133,7 @@
       ],
       "geometry": [
         {
-          "node": 310,
+          "node": 332,
           "path": "power/PWR1/R20"
         }
       ],
@@ -10834,7 +11155,7 @@
       ],
       "geometry": [
         {
-          "node": 311,
+          "node": 333,
           "path": "power/PWR1/R21"
         }
       ],
@@ -10856,7 +11177,7 @@
       ],
       "geometry": [
         {
-          "node": 312,
+          "node": 334,
           "path": "power/PWR1/R22"
         }
       ],
@@ -10878,7 +11199,7 @@
       ],
       "geometry": [
         {
-          "node": 313,
+          "node": 335,
           "path": "power/PWR1/R23"
         }
       ],
@@ -10900,7 +11221,7 @@
       ],
       "geometry": [
         {
-          "node": 314,
+          "node": 336,
           "path": "power/PWR1/R24"
         }
       ],
@@ -10922,7 +11243,7 @@
       ],
       "geometry": [
         {
-          "node": 315,
+          "node": 337,
           "path": "power/PWR1/R25"
         }
       ],
@@ -10944,7 +11265,7 @@
       ],
       "geometry": [
         {
-          "node": 316,
+          "node": 338,
           "path": "power/PWR1/R26"
         }
       ],
@@ -10966,7 +11287,7 @@
       ],
       "geometry": [
         {
-          "node": 317,
+          "node": 339,
           "path": "power/PWR1/R27"
         }
       ],
@@ -10988,7 +11309,7 @@
       ],
       "geometry": [
         {
-          "node": 318,
+          "node": 340,
           "path": "power/PWR1/R28"
         }
       ],
@@ -11010,7 +11331,7 @@
       ],
       "geometry": [
         {
-          "node": 319,
+          "node": 341,
           "path": "power/PWR1/R29"
         }
       ],
@@ -11032,7 +11353,7 @@
       ],
       "geometry": [
         {
-          "node": 300,
+          "node": 322,
           "path": "power/PWR1/R3"
         }
       ],
@@ -11054,7 +11375,7 @@
       ],
       "geometry": [
         {
-          "node": 320,
+          "node": 342,
           "path": "power/PWR1/R30"
         }
       ],
@@ -11076,7 +11397,7 @@
       ],
       "geometry": [
         {
-          "node": 321,
+          "node": 343,
           "path": "power/PWR1/R31"
         }
       ],
@@ -11098,7 +11419,7 @@
       ],
       "geometry": [
         {
-          "node": 322,
+          "node": 344,
           "path": "power/PWR1/R32"
         }
       ],
@@ -11120,7 +11441,7 @@
       ],
       "geometry": [
         {
-          "node": 323,
+          "node": 345,
           "path": "power/PWR1/R33"
         }
       ],
@@ -11142,7 +11463,7 @@
       ],
       "geometry": [
         {
-          "node": 324,
+          "node": 346,
           "path": "power/PWR1/R34"
         }
       ],
@@ -11164,7 +11485,7 @@
       ],
       "geometry": [
         {
-          "node": 325,
+          "node": 347,
           "path": "power/PWR1/R35"
         }
       ],
@@ -11186,7 +11507,7 @@
       ],
       "geometry": [
         {
-          "node": 326,
+          "node": 348,
           "path": "power/PWR1/R36"
         }
       ],
@@ -11208,7 +11529,7 @@
       ],
       "geometry": [
         {
-          "node": 327,
+          "node": 349,
           "path": "power/PWR1/R37"
         }
       ],
@@ -11230,7 +11551,7 @@
       ],
       "geometry": [
         {
-          "node": 328,
+          "node": 350,
           "path": "power/PWR1/R38"
         }
       ],
@@ -11252,7 +11573,7 @@
       ],
       "geometry": [
         {
-          "node": 329,
+          "node": 351,
           "path": "power/PWR1/R39"
         }
       ],
@@ -11274,7 +11595,7 @@
       ],
       "geometry": [
         {
-          "node": 301,
+          "node": 323,
           "path": "power/PWR1/R4"
         }
       ],
@@ -11296,7 +11617,7 @@
       ],
       "geometry": [
         {
-          "node": 330,
+          "node": 352,
           "path": "power/PWR1/R40"
         }
       ],
@@ -11318,7 +11639,7 @@
       ],
       "geometry": [
         {
-          "node": 331,
+          "node": 353,
           "path": "power/PWR1/R41"
         }
       ],
@@ -11340,7 +11661,7 @@
       ],
       "geometry": [
         {
-          "node": 332,
+          "node": 354,
           "path": "power/PWR1/R42"
         }
       ],
@@ -11362,7 +11683,7 @@
       ],
       "geometry": [
         {
-          "node": 333,
+          "node": 355,
           "path": "power/PWR1/R43"
         }
       ],
@@ -11384,7 +11705,7 @@
       ],
       "geometry": [
         {
-          "node": 334,
+          "node": 356,
           "path": "power/PWR1/R44"
         }
       ],
@@ -11406,7 +11727,7 @@
       ],
       "geometry": [
         {
-          "node": 335,
+          "node": 357,
           "path": "power/PWR1/R45"
         }
       ],
@@ -11428,7 +11749,7 @@
       ],
       "geometry": [
         {
-          "node": 336,
+          "node": 358,
           "path": "power/PWR1/R46"
         }
       ],
@@ -11450,7 +11771,7 @@
       ],
       "geometry": [
         {
-          "node": 337,
+          "node": 359,
           "path": "power/PWR1/R47"
         }
       ],
@@ -11472,7 +11793,7 @@
       ],
       "geometry": [
         {
-          "node": 338,
+          "node": 360,
           "path": "power/PWR1/R48"
         }
       ],
@@ -11494,7 +11815,7 @@
       ],
       "geometry": [
         {
-          "node": 339,
+          "node": 361,
           "path": "power/PWR1/R49"
         }
       ],
@@ -11516,7 +11837,7 @@
       ],
       "geometry": [
         {
-          "node": 302,
+          "node": 324,
           "path": "power/PWR1/R5"
         }
       ],
@@ -11538,7 +11859,7 @@
       ],
       "geometry": [
         {
-          "node": 340,
+          "node": 362,
           "path": "power/PWR1/R50"
         }
       ],
@@ -11560,7 +11881,7 @@
       ],
       "geometry": [
         {
-          "node": 341,
+          "node": 363,
           "path": "power/PWR1/R51"
         }
       ],
@@ -11582,7 +11903,7 @@
       ],
       "geometry": [
         {
-          "node": 342,
+          "node": 364,
           "path": "power/PWR1/R52"
         }
       ],
@@ -11604,7 +11925,7 @@
       ],
       "geometry": [
         {
-          "node": 343,
+          "node": 365,
           "path": "power/PWR1/R53"
         }
       ],
@@ -11626,7 +11947,7 @@
       ],
       "geometry": [
         {
-          "node": 344,
+          "node": 366,
           "path": "power/PWR1/R54"
         }
       ],
@@ -11648,7 +11969,7 @@
       ],
       "geometry": [
         {
-          "node": 345,
+          "node": 367,
           "path": "power/PWR1/R55"
         }
       ],
@@ -11670,7 +11991,7 @@
       ],
       "geometry": [
         {
-          "node": 346,
+          "node": 368,
           "path": "power/PWR1/R56"
         }
       ],
@@ -11692,7 +12013,7 @@
       ],
       "geometry": [
         {
-          "node": 347,
+          "node": 369,
           "path": "power/PWR1/R57"
         }
       ],
@@ -11714,7 +12035,7 @@
       ],
       "geometry": [
         {
-          "node": 348,
+          "node": 370,
           "path": "power/PWR1/R58"
         }
       ],
@@ -11736,7 +12057,7 @@
       ],
       "geometry": [
         {
-          "node": 349,
+          "node": 371,
           "path": "power/PWR1/R59"
         }
       ],
@@ -11758,7 +12079,7 @@
       ],
       "geometry": [
         {
-          "node": 303,
+          "node": 325,
           "path": "power/PWR1/R6"
         }
       ],
@@ -11780,7 +12101,7 @@
       ],
       "geometry": [
         {
-          "node": 350,
+          "node": 372,
           "path": "power/PWR1/R60"
         }
       ],
@@ -11802,7 +12123,7 @@
       ],
       "geometry": [
         {
-          "node": 351,
+          "node": 373,
           "path": "power/PWR1/R61"
         }
       ],
@@ -11824,7 +12145,7 @@
       ],
       "geometry": [
         {
-          "node": 352,
+          "node": 374,
           "path": "power/PWR1/R62"
         }
       ],
@@ -11846,7 +12167,7 @@
       ],
       "geometry": [
         {
-          "node": 353,
+          "node": 375,
           "path": "power/PWR1/R63"
         }
       ],
@@ -11868,7 +12189,7 @@
       ],
       "geometry": [
         {
-          "node": 354,
+          "node": 376,
           "path": "power/PWR1/R64"
         }
       ],
@@ -11890,7 +12211,7 @@
       ],
       "geometry": [
         {
-          "node": 355,
+          "node": 377,
           "path": "power/PWR1/R65"
         }
       ],
@@ -11912,7 +12233,7 @@
       ],
       "geometry": [
         {
-          "node": 356,
+          "node": 378,
           "path": "power/PWR1/R66"
         }
       ],
@@ -11934,7 +12255,7 @@
       ],
       "geometry": [
         {
-          "node": 357,
+          "node": 379,
           "path": "power/PWR1/R67"
         }
       ],
@@ -11956,7 +12277,7 @@
       ],
       "geometry": [
         {
-          "node": 358,
+          "node": 380,
           "path": "power/PWR1/R68"
         }
       ],
@@ -11978,7 +12299,7 @@
       ],
       "geometry": [
         {
-          "node": 359,
+          "node": 381,
           "path": "power/PWR1/R69"
         }
       ],
@@ -12000,7 +12321,7 @@
       ],
       "geometry": [
         {
-          "node": 304,
+          "node": 326,
           "path": "power/PWR1/R7"
         }
       ],
@@ -12022,7 +12343,7 @@
       ],
       "geometry": [
         {
-          "node": 360,
+          "node": 382,
           "path": "power/PWR1/R70"
         }
       ],
@@ -12044,7 +12365,7 @@
       ],
       "geometry": [
         {
-          "node": 361,
+          "node": 383,
           "path": "power/PWR1/R71"
         }
       ],
@@ -12066,7 +12387,7 @@
       ],
       "geometry": [
         {
-          "node": 362,
+          "node": 384,
           "path": "power/PWR1/R72"
         }
       ],
@@ -12088,7 +12409,7 @@
       ],
       "geometry": [
         {
-          "node": 363,
+          "node": 385,
           "path": "power/PWR1/R73"
         }
       ],
@@ -12110,7 +12431,7 @@
       ],
       "geometry": [
         {
-          "node": 364,
+          "node": 386,
           "path": "power/PWR1/R74"
         }
       ],
@@ -12132,7 +12453,7 @@
       ],
       "geometry": [
         {
-          "node": 365,
+          "node": 387,
           "path": "power/PWR1/R75"
         }
       ],
@@ -12154,7 +12475,7 @@
       ],
       "geometry": [
         {
-          "node": 371,
+          "node": 393,
           "path": "power/PWR1/R76"
         }
       ],
@@ -12176,7 +12497,7 @@
       ],
       "geometry": [
         {
-          "node": 366,
+          "node": 388,
           "path": "power/PWR1/R77"
         }
       ],
@@ -12198,7 +12519,7 @@
       ],
       "geometry": [
         {
-          "node": 367,
+          "node": 389,
           "path": "power/PWR1/R78"
         }
       ],
@@ -12220,7 +12541,7 @@
       ],
       "geometry": [
         {
-          "node": 368,
+          "node": 390,
           "path": "power/PWR1/R79"
         }
       ],
@@ -12242,7 +12563,7 @@
       ],
       "geometry": [
         {
-          "node": 305,
+          "node": 327,
           "path": "power/PWR1/R8"
         }
       ],
@@ -12264,7 +12585,7 @@
       ],
       "geometry": [
         {
-          "node": 369,
+          "node": 391,
           "path": "power/PWR1/R80"
         }
       ],
@@ -12286,7 +12607,7 @@
       ],
       "geometry": [
         {
-          "node": 389,
+          "node": 411,
           "path": "power/PWR1/R81"
         }
       ],
@@ -12308,7 +12629,7 @@
       ],
       "geometry": [
         {
-          "node": 390,
+          "node": 412,
           "path": "power/PWR1/R82"
         }
       ],
@@ -12330,7 +12651,7 @@
       ],
       "geometry": [
         {
-          "node": 391,
+          "node": 413,
           "path": "power/PWR1/R83"
         }
       ],
@@ -12352,7 +12673,7 @@
       ],
       "geometry": [
         {
-          "node": 392,
+          "node": 414,
           "path": "power/PWR1/R84"
         }
       ],
@@ -12374,7 +12695,7 @@
       ],
       "geometry": [
         {
-          "node": 398,
+          "node": 420,
           "path": "power/PWR1/R85"
         }
       ],
@@ -12396,7 +12717,7 @@
       ],
       "geometry": [
         {
-          "node": 399,
+          "node": 421,
           "path": "power/PWR1/R86"
         }
       ],
@@ -12418,7 +12739,7 @@
       ],
       "geometry": [
         {
-          "node": 400,
+          "node": 422,
           "path": "power/PWR1/R87"
         }
       ],
@@ -12440,7 +12761,7 @@
       ],
       "geometry": [
         {
-          "node": 404,
+          "node": 426,
           "path": "power/PWR1/R88"
         }
       ],
@@ -12462,7 +12783,7 @@
       ],
       "geometry": [
         {
-          "node": 405,
+          "node": 427,
           "path": "power/PWR1/R89"
         }
       ],
@@ -12484,7 +12805,7 @@
       ],
       "geometry": [
         {
-          "node": 406,
+          "node": 428,
           "path": "power/PWR1/R90"
         }
       ],
@@ -12506,7 +12827,7 @@
       ],
       "geometry": [
         {
-          "node": 407,
+          "node": 429,
           "path": "power/PWR1/R91"
         }
       ],
@@ -12528,7 +12849,7 @@
       ],
       "geometry": [
         {
-          "node": 408,
+          "node": 430,
           "path": "power/PWR1/R92"
         }
       ],
@@ -12550,7 +12871,7 @@
       ],
       "geometry": [
         {
-          "node": 409,
+          "node": 431,
           "path": "power/PWR1/R93"
         }
       ],
@@ -12572,7 +12893,7 @@
       ],
       "geometry": [
         {
-          "node": 410,
+          "node": 432,
           "path": "power/PWR1/R94"
         }
       ],
@@ -12594,7 +12915,7 @@
       ],
       "geometry": [
         {
-          "node": 411,
+          "node": 433,
           "path": "power/PWR1/R95"
         }
       ],
@@ -12616,7 +12937,7 @@
       ],
       "geometry": [
         {
-          "node": 415,
+          "node": 437,
           "path": "power/PWR1/R96"
         }
       ],
@@ -12638,7 +12959,7 @@
       ],
       "geometry": [
         {
-          "node": 416,
+          "node": 438,
           "path": "power/PWR1/R97"
         }
       ],
@@ -12660,7 +12981,7 @@
       ],
       "geometry": [
         {
-          "node": 417,
+          "node": 439,
           "path": "power/PWR1/R98"
         }
       ],
@@ -12682,7 +13003,7 @@
       ],
       "geometry": [
         {
-          "node": 418,
+          "node": 440,
           "path": "power/PWR1/R99"
         }
       ],
@@ -12704,7 +13025,7 @@
       ],
       "geometry": [
         {
-          "node": 370,
+          "node": 392,
           "path": "power/PWR1/RS1"
         }
       ],
@@ -12726,7 +13047,7 @@
       ],
       "geometry": [
         {
-          "node": 395,
+          "node": 417,
           "path": "power/PWR1/RS2"
         }
       ],
@@ -12748,7 +13069,7 @@
       ],
       "geometry": [
         {
-          "node": 372,
+          "node": 394,
           "path": "power/PWR1/RT1"
         }
       ],
@@ -12770,15 +13091,15 @@
       ],
       "geometry": [
         {
-          "node": 204,
+          "node": 226,
           "path": "power/PWR1/RV1_1"
         },
         {
-          "node": 205,
+          "node": 227,
           "path": "power/PWR1/RV1_2"
         },
         {
-          "node": 373,
+          "node": 395,
           "path": "power/PWR1/RV1"
         }
       ],
@@ -12800,15 +13121,15 @@
       ],
       "geometry": [
         {
-          "node": 206,
+          "node": 228,
           "path": "power/PWR1/RV2_1"
         },
         {
-          "node": 207,
+          "node": 229,
           "path": "power/PWR1/RV2_2"
         },
         {
-          "node": 374,
+          "node": 396,
           "path": "power/PWR1/RV2"
         }
       ],
@@ -12830,15 +13151,15 @@
       ],
       "geometry": [
         {
-          "node": 208,
+          "node": 230,
           "path": "power/PWR1/RV3_1"
         },
         {
-          "node": 209,
+          "node": 231,
           "path": "power/PWR1/RV3_2"
         },
         {
-          "node": 375,
+          "node": 397,
           "path": "power/PWR1/RV3"
         }
       ],
@@ -12860,7 +13181,7 @@
       ],
       "geometry": [
         {
-          "node": 376,
+          "node": 398,
           "path": "power/PWR1/U1"
         }
       ],
@@ -12882,23 +13203,23 @@
       ],
       "geometry": [
         {
-          "node": 216,
+          "node": 238,
           "path": "power/PWR1/U10_1"
         },
         {
-          "node": 217,
+          "node": 239,
           "path": "power/PWR1/U10_2"
         },
         {
-          "node": 218,
+          "node": 240,
           "path": "power/PWR1/U10_3"
         },
         {
-          "node": 219,
+          "node": 241,
           "path": "power/PWR1/U10_4"
         },
         {
-          "node": 385,
+          "node": 407,
           "path": "power/PWR1/U10"
         }
       ],
@@ -12920,7 +13241,7 @@
       ],
       "geometry": [
         {
-          "node": 386,
+          "node": 408,
           "path": "power/PWR1/U11"
         }
       ],
@@ -12942,23 +13263,23 @@
       ],
       "geometry": [
         {
-          "node": 220,
+          "node": 242,
           "path": "power/PWR1/U12_1"
         },
         {
-          "node": 221,
+          "node": 243,
           "path": "power/PWR1/U12_2"
         },
         {
-          "node": 222,
+          "node": 244,
           "path": "power/PWR1/U12_3"
         },
         {
-          "node": 223,
+          "node": 245,
           "path": "power/PWR1/U12_4"
         },
         {
-          "node": 387,
+          "node": 409,
           "path": "power/PWR1/U12"
         }
       ],
@@ -12980,7 +13301,7 @@
       ],
       "geometry": [
         {
-          "node": 394,
+          "node": 416,
           "path": "power/PWR1/U13"
         }
       ],
@@ -13002,7 +13323,7 @@
       ],
       "geometry": [
         {
-          "node": 396,
+          "node": 418,
           "path": "power/PWR1/U14"
         }
       ],
@@ -13024,7 +13345,7 @@
       ],
       "geometry": [
         {
-          "node": 402,
+          "node": 424,
           "path": "power/PWR1/U15"
         }
       ],
@@ -13046,7 +13367,7 @@
       ],
       "geometry": [
         {
-          "node": 412,
+          "node": 434,
           "path": "power/PWR1/U16"
         }
       ],
@@ -13068,7 +13389,7 @@
       ],
       "geometry": [
         {
-          "node": 435,
+          "node": 457,
           "path": "power/PWR1/U17"
         }
       ],
@@ -13090,7 +13411,7 @@
       ],
       "geometry": [
         {
-          "node": 377,
+          "node": 399,
           "path": "power/PWR1/U2"
         }
       ],
@@ -13112,31 +13433,31 @@
       ],
       "geometry": [
         {
-          "node": 210,
+          "node": 232,
           "path": "power/PWR1/U3_1"
         },
         {
-          "node": 211,
+          "node": 233,
           "path": "power/PWR1/U3_7"
         },
         {
-          "node": 212,
+          "node": 234,
           "path": "power/PWR1/U3_8"
         },
         {
-          "node": 213,
+          "node": 235,
           "path": "power/PWR1/U3_9"
         },
         {
-          "node": 214,
+          "node": 236,
           "path": "power/PWR1/U3_10"
         },
         {
-          "node": 215,
+          "node": 237,
           "path": "power/PWR1/U3_16"
         },
         {
-          "node": 378,
+          "node": 400,
           "path": "power/PWR1/U3"
         }
       ],
@@ -13158,7 +13479,7 @@
       ],
       "geometry": [
         {
-          "node": 379,
+          "node": 401,
           "path": "power/PWR1/U4"
         }
       ],
@@ -13180,7 +13501,7 @@
       ],
       "geometry": [
         {
-          "node": 380,
+          "node": 402,
           "path": "power/PWR1/U5"
         }
       ],
@@ -13202,7 +13523,7 @@
       ],
       "geometry": [
         {
-          "node": 381,
+          "node": 403,
           "path": "power/PWR1/U6"
         }
       ],
@@ -13224,7 +13545,7 @@
       ],
       "geometry": [
         {
-          "node": 382,
+          "node": 404,
           "path": "power/PWR1/U7"
         }
       ],
@@ -13246,7 +13567,7 @@
       ],
       "geometry": [
         {
-          "node": 383,
+          "node": 405,
           "path": "power/PWR1/U8"
         }
       ],
@@ -13268,7 +13589,7 @@
       ],
       "geometry": [
         {
-          "node": 384,
+          "node": 406,
           "path": "power/PWR1/U9"
         }
       ],
@@ -13292,7 +13613,7 @@
       ],
       "geometry": [
         {
-          "node": 436,
+          "node": 458,
           "path": "power/XT1_F"
         }
       ],
@@ -13315,7 +13636,7 @@
       ],
       "geometry": [
         {
-          "node": 437,
+          "node": 459,
           "path": "power/XT2_F"
         }
       ],
@@ -13338,7 +13659,7 @@
       ],
       "geometry": [
         {
-          "node": 438,
+          "node": 460,
           "path": "power/XT3_F"
         }
       ],
@@ -13361,7 +13682,7 @@
       ],
       "geometry": [
         {
-          "node": 439,
+          "node": 461,
           "path": "power/XT4_F"
         }
       ],
@@ -13383,11 +13704,11 @@
       ],
       "geometry": [
         {
-          "node": 441,
+          "node": 463,
           "path": "power/pwr_post0/sleeve"
         },
         {
-          "node": 442,
+          "node": 464,
           "path": "power/pwr_post0/screws"
         }
       ],
@@ -13410,11 +13731,11 @@
       ],
       "geometry": [
         {
-          "node": 444,
+          "node": 466,
           "path": "power/pwr_post1/sleeve"
         },
         {
-          "node": 445,
+          "node": 467,
           "path": "power/pwr_post1/screws"
         }
       ],
@@ -13437,11 +13758,11 @@
       ],
       "geometry": [
         {
-          "node": 447,
+          "node": 469,
           "path": "power/pwr_post2/sleeve"
         },
         {
-          "node": 448,
+          "node": 470,
           "path": "power/pwr_post2/screws"
         }
       ],
@@ -13464,11 +13785,11 @@
       ],
       "geometry": [
         {
-          "node": 450,
+          "node": 472,
           "path": "power/pwr_post3/sleeve"
         },
         {
-          "node": 451,
+          "node": 473,
           "path": "power/pwr_post3/screws"
         }
       ],
@@ -13491,11 +13812,11 @@
       ],
       "geometry": [
         {
-          "node": 453,
+          "node": 475,
           "path": "power/pwr_post4/sleeve"
         },
         {
-          "node": 454,
+          "node": 476,
           "path": "power/pwr_post4/screws"
         }
       ],
@@ -13518,11 +13839,11 @@
       ],
       "geometry": [
         {
-          "node": 456,
+          "node": 478,
           "path": "power/pwr_post5/sleeve"
         },
         {
-          "node": 457,
+          "node": 479,
           "path": "power/pwr_post5/screws"
         }
       ],
@@ -13545,11 +13866,11 @@
       ],
       "geometry": [
         {
-          "node": 684,
+          "node": 712,
           "path": "radiator/RD1/case"
         },
         {
-          "node": 685,
+          "node": 713,
           "path": "radiator/RD1/terminal_gauge"
         }
       ],
@@ -13571,11 +13892,11 @@
       ],
       "geometry": [
         {
-          "node": 687,
+          "node": 715,
           "path": "radiator/RD2/case"
         },
         {
-          "node": 688,
+          "node": 716,
           "path": "radiator/RD2/terminal_gauge"
         }
       ],
@@ -13597,11 +13918,11 @@
       ],
       "geometry": [
         {
-          "node": 690,
+          "node": 718,
           "path": "radiator/RD3/case"
         },
         {
-          "node": 691,
+          "node": 719,
           "path": "radiator/RD3/terminal_gauge"
         }
       ],
@@ -13623,11 +13944,11 @@
       ],
       "geometry": [
         {
-          "node": 693,
+          "node": 721,
           "path": "radiator/RD4/case"
         },
         {
-          "node": 694,
+          "node": 722,
           "path": "radiator/RD4/terminal_gauge"
         }
       ],
@@ -13649,19 +13970,19 @@
       ],
       "geometry": [
         {
-          "node": 653,
+          "node": 681,
           "path": "radiator/TS1/tab"
         },
         {
-          "node": 654,
+          "node": 682,
           "path": "radiator/TS1/body"
         },
         {
-          "node": 655,
+          "node": 683,
           "path": "radiator/TS1/lead"
         },
         {
-          "node": 656,
+          "node": 684,
           "path": "radiator/TS1/lead"
         }
       ],
@@ -13683,19 +14004,19 @@
       ],
       "geometry": [
         {
-          "node": 658,
+          "node": 686,
           "path": "radiator/TS2/tab"
         },
         {
-          "node": 659,
+          "node": 687,
           "path": "radiator/TS2/body"
         },
         {
-          "node": 660,
+          "node": 688,
           "path": "radiator/TS2/lead"
         },
         {
-          "node": 661,
+          "node": 689,
           "path": "radiator/TS2/lead"
         }
       ],
@@ -13717,19 +14038,19 @@
       ],
       "geometry": [
         {
-          "node": 663,
+          "node": 691,
           "path": "radiator/TS3/tab"
         },
         {
-          "node": 664,
+          "node": 692,
           "path": "radiator/TS3/body"
         },
         {
-          "node": 665,
+          "node": 693,
           "path": "radiator/TS3/lead"
         },
         {
-          "node": 666,
+          "node": 694,
           "path": "radiator/TS3/lead"
         }
       ],
@@ -13751,19 +14072,19 @@
       ],
       "geometry": [
         {
-          "node": 668,
+          "node": 696,
           "path": "radiator/TS4/tab"
         },
         {
-          "node": 669,
+          "node": 697,
           "path": "radiator/TS4/body"
         },
         {
-          "node": 670,
+          "node": 698,
           "path": "radiator/TS4/lead"
         },
         {
-          "node": 671,
+          "node": 699,
           "path": "radiator/TS4/lead"
         }
       ],
@@ -13785,19 +14106,19 @@
       ],
       "geometry": [
         {
-          "node": 673,
+          "node": 701,
           "path": "radiator/TS5/tab"
         },
         {
-          "node": 674,
+          "node": 702,
           "path": "radiator/TS5/body"
         },
         {
-          "node": 675,
+          "node": 703,
           "path": "radiator/TS5/lead"
         },
         {
-          "node": 676,
+          "node": 704,
           "path": "radiator/TS5/lead"
         }
       ],
@@ -13819,11 +14140,11 @@
       ],
       "geometry": [
         {
-          "node": 681,
+          "node": 709,
           "path": "radiator/W11/case"
         },
         {
-          "node": 682,
+          "node": 710,
           "path": "radiator/W11/terminal_gauge"
         }
       ],
@@ -13844,7 +14165,7 @@
       ],
       "geometry": [
         {
-          "node": 695,
+          "node": 723,
           "path": "radiator/hot_bolt0"
         }
       ],
@@ -13865,7 +14186,7 @@
       ],
       "geometry": [
         {
-          "node": 696,
+          "node": 724,
           "path": "radiator/hot_bolt1"
         }
       ],
@@ -13886,7 +14207,7 @@
       ],
       "geometry": [
         {
-          "node": 697,
+          "node": 725,
           "path": "radiator/hot_bolt2"
         }
       ],
@@ -13907,7 +14228,7 @@
       ],
       "geometry": [
         {
-          "node": 698,
+          "node": 726,
           "path": "radiator/hot_bolt3"
         }
       ],
@@ -13928,7 +14249,7 @@
       ],
       "geometry": [
         {
-          "node": 699,
+          "node": 727,
           "path": "radiator/hot_bolt4"
         }
       ],
@@ -13949,7 +14270,7 @@
       ],
       "geometry": [
         {
-          "node": 700,
+          "node": 728,
           "path": "radiator/hot_bolt5"
         }
       ],
@@ -13970,7 +14291,7 @@
       ],
       "geometry": [
         {
-          "node": 701,
+          "node": 729,
           "path": "radiator/hot_bolt6"
         }
       ],
@@ -13991,7 +14312,7 @@
       ],
       "geometry": [
         {
-          "node": 702,
+          "node": 730,
           "path": "radiator/hot_bolt7"
         }
       ],
@@ -14012,7 +14333,7 @@
       ],
       "geometry": [
         {
-          "node": 703,
+          "node": 731,
           "path": "radiator/hot_bolt8"
         }
       ],
@@ -14033,7 +14354,7 @@
       ],
       "geometry": [
         {
-          "node": 704,
+          "node": 732,
           "path": "radiator/hot_bolt9"
         }
       ],
@@ -14054,7 +14375,7 @@
       ],
       "geometry": [
         {
-          "node": 677,
+          "node": 705,
           "path": "radiator/hot_ntc"
         }
       ],
@@ -14075,7 +14396,7 @@
       ],
       "geometry": [
         {
-          "node": 679,
+          "node": 707,
           "path": "radiator/panel_link"
         }
       ],
@@ -14096,7 +14417,7 @@
       ],
       "geometry": [
         {
-          "node": 651,
+          "node": 679,
           "path": "radiator/spreader"
         }
       ],
@@ -14117,7 +14438,7 @@
       ],
       "geometry": [
         {
-          "node": 678,
+          "node": 706,
           "path": "radiator/stop_link"
         }
       ],
@@ -14138,7 +14459,7 @@
       ],
       "geometry": [
         {
-          "node": 952,
+          "node": 980,
           "path": "routing_datums/RD1"
         }
       ],
@@ -14159,7 +14480,7 @@
       ],
       "geometry": [
         {
-          "node": 960,
+          "node": 988,
           "path": "routing_datums/RD2"
         }
       ],
@@ -14180,7 +14501,7 @@
       ],
       "geometry": [
         {
-          "node": 976,
+          "node": 1004,
           "path": "routing_datums/RD3"
         }
       ],
@@ -14201,7 +14522,7 @@
       ],
       "geometry": [
         {
-          "node": 968,
+          "node": 996,
           "path": "routing_datums/RD4"
         }
       ],
@@ -14222,7 +14543,7 @@
       ],
       "geometry": [
         {
-          "node": 988,
+          "node": 1016,
           "path": "routing_datums/TS_A"
         }
       ],
@@ -14243,7 +14564,7 @@
       ],
       "geometry": [
         {
-          "node": 989,
+          "node": 1017,
           "path": "routing_datums/TS_B"
         }
       ],
@@ -14264,7 +14585,7 @@
       ],
       "geometry": [
         {
-          "node": 990,
+          "node": 1018,
           "path": "routing_datums/TS_C"
         }
       ],
@@ -14285,7 +14606,7 @@
       ],
       "geometry": [
         {
-          "node": 991,
+          "node": 1019,
           "path": "routing_datums/TS_D"
         }
       ],
@@ -14306,7 +14627,7 @@
       ],
       "geometry": [
         {
-          "node": 992,
+          "node": 1020,
           "path": "routing_datums/TS_E"
         }
       ],
@@ -14327,7 +14648,7 @@
       ],
       "geometry": [
         {
-          "node": 993,
+          "node": 1021,
           "path": "routing_datums/TS_F"
         }
       ],
@@ -14348,7 +14669,7 @@
       ],
       "geometry": [
         {
-          "node": 980,
+          "node": 1008,
           "path": "routing_datums/W10_in"
         }
       ],
@@ -14369,7 +14690,7 @@
       ],
       "geometry": [
         {
-          "node": 979,
+          "node": 1007,
           "path": "routing_datums/W10_pack"
         }
       ],
@@ -14390,7 +14711,7 @@
       ],
       "geometry": [
         {
-          "node": 981,
+          "node": 1009,
           "path": "routing_datums/W11"
         }
       ],
@@ -14411,7 +14732,7 @@
       ],
       "geometry": [
         {
-          "node": 982,
+          "node": 1010,
           "path": "routing_datums/W12"
         }
       ],
@@ -14432,7 +14753,7 @@
       ],
       "geometry": [
         {
-          "node": 983,
+          "node": 1011,
           "path": "routing_datums/W13"
         }
       ],
@@ -14453,7 +14774,7 @@
       ],
       "geometry": [
         {
-          "node": 977,
+          "node": 1005,
           "path": "routing_datums/W14_USB"
         }
       ],
@@ -14474,7 +14795,7 @@
       ],
       "geometry": [
         {
-          "node": 985,
+          "node": 1013,
           "path": "routing_datums/W16"
         }
       ],
@@ -14495,7 +14816,7 @@
       ],
       "geometry": [
         {
-          "node": 986,
+          "node": 1014,
           "path": "routing_datums/W16_stop"
         }
       ],
@@ -14516,7 +14837,7 @@
       ],
       "geometry": [
         {
-          "node": 978,
+          "node": 1006,
           "path": "routing_datums/W17_IMU"
         }
       ],
@@ -14537,7 +14858,7 @@
       ],
       "geometry": [
         {
-          "node": 987,
+          "node": 1015,
           "path": "routing_datums/W18"
         }
       ],
@@ -14558,7 +14879,7 @@
       ],
       "geometry": [
         {
-          "node": 994,
+          "node": 1022,
           "path": "routing_datums/W18_ntc"
         }
       ],
@@ -14579,7 +14900,7 @@
       ],
       "geometry": [
         {
-          "node": 995,
+          "node": 1023,
           "path": "routing_datums/W18_reset"
         }
       ],
@@ -14600,7 +14921,7 @@
       ],
       "geometry": [
         {
-          "node": 996,
+          "node": 1024,
           "path": "routing_datums/W18_start"
         }
       ],
@@ -14621,7 +14942,7 @@
       ],
       "geometry": [
         {
-          "node": 984,
+          "node": 1012,
           "path": "routing_datums/W19"
         }
       ],
@@ -14642,7 +14963,7 @@
       ],
       "geometry": [
         {
-          "node": 948,
+          "node": 976,
           "path": "routing_datums/W1C_FL"
         }
       ],
@@ -14663,7 +14984,7 @@
       ],
       "geometry": [
         {
-          "node": 956,
+          "node": 984,
           "path": "routing_datums/W1C_FR"
         }
       ],
@@ -14684,7 +15005,7 @@
       ],
       "geometry": [
         {
-          "node": 964,
+          "node": 992,
           "path": "routing_datums/W1C_RL"
         }
       ],
@@ -14705,7 +15026,7 @@
       ],
       "geometry": [
         {
-          "node": 972,
+          "node": 1000,
           "path": "routing_datums/W1C_RR"
         }
       ],
@@ -14726,7 +15047,7 @@
       ],
       "geometry": [
         {
-          "node": 949,
+          "node": 977,
           "path": "routing_datums/W1P_FL"
         }
       ],
@@ -14747,7 +15068,7 @@
       ],
       "geometry": [
         {
-          "node": 957,
+          "node": 985,
           "path": "routing_datums/W1P_FR"
         }
       ],
@@ -14768,7 +15089,7 @@
       ],
       "geometry": [
         {
-          "node": 965,
+          "node": 993,
           "path": "routing_datums/W1P_RL"
         }
       ],
@@ -14789,7 +15110,7 @@
       ],
       "geometry": [
         {
-          "node": 973,
+          "node": 1001,
           "path": "routing_datums/W1P_RR"
         }
       ],
@@ -14810,7 +15131,7 @@
       ],
       "geometry": [
         {
-          "node": 945,
+          "node": 973,
           "path": "routing_datums/W1_FL"
         }
       ],
@@ -14831,7 +15152,7 @@
       ],
       "geometry": [
         {
-          "node": 953,
+          "node": 981,
           "path": "routing_datums/W1_FR"
         }
       ],
@@ -14852,7 +15173,7 @@
       ],
       "geometry": [
         {
-          "node": 961,
+          "node": 989,
           "path": "routing_datums/W1_RL"
         }
       ],
@@ -14873,7 +15194,7 @@
       ],
       "geometry": [
         {
-          "node": 969,
+          "node": 997,
           "path": "routing_datums/W1_RR"
         }
       ],
@@ -14894,7 +15215,7 @@
       ],
       "geometry": [
         {
-          "node": 946,
+          "node": 974,
           "path": "routing_datums/W2_FL"
         }
       ],
@@ -14915,7 +15236,7 @@
       ],
       "geometry": [
         {
-          "node": 954,
+          "node": 982,
           "path": "routing_datums/W2_FR"
         }
       ],
@@ -14936,7 +15257,7 @@
       ],
       "geometry": [
         {
-          "node": 962,
+          "node": 990,
           "path": "routing_datums/W2_RL"
         }
       ],
@@ -14957,7 +15278,7 @@
       ],
       "geometry": [
         {
-          "node": 970,
+          "node": 998,
           "path": "routing_datums/W2_RR"
         }
       ],
@@ -14978,7 +15299,7 @@
       ],
       "geometry": [
         {
-          "node": 947,
+          "node": 975,
           "path": "routing_datums/W3_FL"
         }
       ],
@@ -14999,7 +15320,7 @@
       ],
       "geometry": [
         {
-          "node": 955,
+          "node": 983,
           "path": "routing_datums/W3_FR"
         }
       ],
@@ -15020,7 +15341,7 @@
       ],
       "geometry": [
         {
-          "node": 963,
+          "node": 991,
           "path": "routing_datums/W3_RL"
         }
       ],
@@ -15041,7 +15362,7 @@
       ],
       "geometry": [
         {
-          "node": 971,
+          "node": 999,
           "path": "routing_datums/W3_RR"
         }
       ],
@@ -15062,7 +15383,7 @@
       ],
       "geometry": [
         {
-          "node": 950,
+          "node": 978,
           "path": "routing_datums/feed_M1"
         }
       ],
@@ -15083,7 +15404,7 @@
       ],
       "geometry": [
         {
-          "node": 951,
+          "node": 979,
           "path": "routing_datums/feed_M1_top"
         }
       ],
@@ -15104,7 +15425,7 @@
       ],
       "geometry": [
         {
-          "node": 958,
+          "node": 986,
           "path": "routing_datums/feed_M2"
         }
       ],
@@ -15125,7 +15446,7 @@
       ],
       "geometry": [
         {
-          "node": 959,
+          "node": 987,
           "path": "routing_datums/feed_M2_top"
         }
       ],
@@ -15146,7 +15467,7 @@
       ],
       "geometry": [
         {
-          "node": 974,
+          "node": 1002,
           "path": "routing_datums/feed_M3"
         }
       ],
@@ -15167,7 +15488,7 @@
       ],
       "geometry": [
         {
-          "node": 975,
+          "node": 1003,
           "path": "routing_datums/feed_M3_top"
         }
       ],
@@ -15188,7 +15509,7 @@
       ],
       "geometry": [
         {
-          "node": 966,
+          "node": 994,
           "path": "routing_datums/feed_M4"
         }
       ],
@@ -15209,7 +15530,7 @@
       ],
       "geometry": [
         {
-          "node": 967,
+          "node": 995,
           "path": "routing_datums/feed_M4_top"
         }
       ],
